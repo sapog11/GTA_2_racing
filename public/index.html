@@ -291,6 +291,7 @@ body.two.driving #twHint{display:flex}
 #menuProg{flex-basis:100%;margin:4px 0 0;width:100%;max-width:240px;text-align:left;font-weight:400;font-family:Oswald,sans-serif;color:#ccd;text-shadow:0 1px 4px #000}#menuProg .pt{font-size:13px;letter-spacing:2px}#menuProg .pt b{font-family:Bangers;font-size:26px;letter-spacing:1px;color:#ffcc1a;margin-right:4px}#menuProg .pb{height:7px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);border-radius:4px;overflow:hidden;margin:3px 0}#menuProg .pb i{display:block;height:100%;background:linear-gradient(90deg,#ff2e63,#ffcc1a)}#menuProg .ps{font-size:11px;color:#aab}
 #wpB{position:fixed;pointer-events:auto;z-index:9;display:none;width:56px;height:56px;padding:0;border-radius:12px;border:2px solid #ffcc1a;background:rgba(10,12,20,.8);color:#fff;font-size:20px;line-height:1;flex-direction:column;align-items:center;justify-content:center;right:calc(max(10px,env(safe-area-inset-right)) + 12px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 160px)}#wpB small{font:700 10px Oswald;color:#ffcc1a}body.gun.driving #wpB{display:flex}
 .mgc{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;text-align:left;min-height:120px;padding:14px;border-radius:14px;border:2px solid #7bd34a;color:#fff;cursor:pointer}.mgc b{font:400 28px Bangers,sans-serif;letter-spacing:1.5px}.mgc small{font:600 13px Oswald,sans-serif;color:#ccd}
+#abI{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 150px);background:rgba(255,60,80,.85);color:#fff;font:700 12px Oswald;padding:3px 10px;border-radius:10px;letter-spacing:1px;display:none;pointer-events:none;z-index:9}#abI.on{display:block}
 </style>
 </head>
 <body><h1 style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden">ÚSTÍ – Město andělů: akční závodní hra ve stylu GTA z Ústí nad Labem a Děčína</h1>
@@ -355,7 +356,7 @@ body.two.driving #twHint{display:flex}
   <div id="bust"><b>POLICIE TĚ MÁ!</b><div class="hp"><i id="hBust"></i></div></div>
   <div id="mpop"></div><div id="center"></div><div id="area"></div><div id="obj"></div><div id="street"></div><div id="nav"><div id="navA">⬆</div><div class="nt"><b id="navD"></b><span id="navS"></span><i id="navC"></i></div></div><div id="wgrip"></div><div id="drift"></div>
   <div id="spd"><div class="rpm" id="spR"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b id="spN">0</b><em>km/h</em><span id="spG">N</span></div>
-  <div id="hint"></div><button id="wpB" title="Zbraň (Q)"></button>
+  <div id="hint"></div><div id="abI">🅰 AUTO-BRZDA</div><button id="wpB" title="Zbraň (Q)"></button>
 </div>
 
 <div id="stick"><i></i></div><div id="stickL" class="tw"><i></i><span>◀ ▶</span></div><div id="stickR" class="tw"><i></i><span>▲<br>▼</span></div>
@@ -1095,7 +1096,7 @@ function walls(w,c){const ca=Math.cos(c.a),sa=Math.sin(c.a),off=c.L*.28;let hit=
       if(d<.001){const e=[px-rx,rx+T-px,py-ry,ry+T-py],m=Math.min(...e),ix=e.indexOf(m);nx=ix===0?-1:ix===1?1:0;ny=ix===2?-1:ix===3?1:0;pen=r+m}else{nx=dx/d;ny=dy/d;pen=r-d}
       c.x+=nx*pen;c.y+=ny*pen;px+=nx*pen;py+=ny*pen;const vn=c.vx*nx+c.vy*ny;if(vn<0){c.vx-=vn*nx*1.08;c.vy-=vn*ny*1.08;if(-vn>hit){hit=-vn;hx=px-nx*r;hy=py-ny*r}}}}
   if(hit>8&&c===w.player&&Math.abs(c.v)>30){const ta=Math.atan2(c.vy,c.vx),d=wrapA(ta-c.a);if(Math.abs(d)<1.2&&c.v>0)c.a=wrapA(c.a+d*.35);c.v=Math.sign(c.v)*Math.min(Math.abs(c.v),Math.hypot(c.vx,c.vy)*1.02)}
-  if(hit>45){if(c===w.player)c.crashT=w.t;c.v*=hit>150?.45:.7;const dmg=(hit-45)*.045*(c.kind==='police'?1.3:c.kind==='player'?.45:1);hurt(c,dmg);sparks(w,hx,hy,Math.min(14,hit/15|0));if(c===w.player&&hit>70){Snd.crash(hit/600);shake(hit/60)}}}
+  if(hit>45&&c===w.player&&isTouch&&SAVE.abrake!==false)hit=Math.min(hit,44);if(hit>45){if(c===w.player)c.crashT=w.t;c.v*=hit>150?.45:.7;const dmg=(hit-45)*.045*(c.kind==='police'?1.3:c.kind==='player'?.45:1);hurt(c,dmg);sparks(w,hx,hy,Math.min(14,hit/15|0));if(c===w.player&&hit>70){Snd.crash(hit/600);shake(hit/60)}}}
 function carCollide(w){const C=w.cars;for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const a=C[i],b=C[j];if(a.kind==='net'||b.kind==='net')continue;if(Math.abs(a.x-b.x)>70||Math.abs(a.y-b.y)>70)continue;
   for(const ka of[-1,1])for(const kb of[-1,1]){const ax=a.x+Math.cos(a.a)*a.L*.25*ka,ay=a.y+Math.sin(a.a)*a.L*.25*ka,bx=b.x+Math.cos(b.a)*b.L*.25*kb,by=b.y+Math.sin(b.a)*b.L*.25*kb;
     const ra=a.Wd*.55,rb=b.Wd*.55;let dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy);if(d>=ra+rb||d<.01)continue;const nx=dx/d,ny=dy/d,pen=ra+rb-d;
@@ -1659,7 +1660,7 @@ function netStop(){if(!NET.on)return;NET.on=false;G.online=false;try{NET.ref&&NE
 function netTick(w,p,dt){if(!NET.on)return;$('obj').textContent='🌐 ONLINE • hráčů: '+(NET.others.size+1)+' • '+((NET.user.displayName||'Hráč').split(' ')[0]);NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=.12;const u=NET.user;NET.ref.set({n:(u.displayName||'Hráč').split(' ')[0].slice(0,14),car:SAVE.car,x:Math.round(p.x),y:Math.round(p.y),a:+p.a.toFixed(3),v:Math.round(p.v),sh:(w.muzzle||0)>0?1:0,w:SAVE.wpn,ts:firebase.database.ServerValue.TIMESTAMP})}
   for(const o of NET.others.values()){if(o.tx===undefined)continue;const k=Math.min(1,dt*8);o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;o.a+=wrapA(o.ta-o.a)*k;o.vx=Math.cos(o.a)*o.v;o.vy=Math.sin(o.a)*o.v;o.hp=o.maxhp;
    if(o.netSh&&R()<dt*14){const ca=Math.cos(o.a),sa=Math.sin(o.a);w.bullets.push({x:o.x+ca*o.L*.55,y:o.y+sa*o.L*.55,vx:ca*950,vy:sa*950,life:.45,dmg:0,net:1});Snd.ping&&Snd.ping(.015)}}}
-function updateRoam(dt){const w=G.world,p=w.player;
+function updateRoam(dt){const w=G.world,p=w.player;$('abI').classList.toggle('on',AB.on);
   const ctl=playerCtl();const act=G.keys.a;
   document.body.classList.add('gun');wpnUI();const MK=SAVE.hero==='marek',kf=$('kF');if(kf.dataset.k!==(MK?'n':'f')){kf.dataset.k=MK?'n':'f';kf.firstChild.textContent=MK?'NITRO':'PAL'}
   if(SAVE.hero!=='marek'){freeGun(w,p,dt,G.keys.f);$('kF').style.setProperty('--p',((1-(RS.gHeat||0))*100)+'%');$('kF').classList.toggle('hot',!!RS.gOver)}
@@ -1750,11 +1751,17 @@ function gpPoll(){const L=navigator.getGamepads?navigator.getGamepads():[];const
   if(edge(0)&&mPopId&&$('mGo')&&G.mode==='roam')$('mGo').click();for(let i=0;i<17;i++)P[i]=B(i);
   const g2=pads[1];if(g2){const ax2=g2.axes[2]||0,ay2=g2.axes[3]||0,lx=g2.axes[0]||0,ly=g2.axes[1]||0;const x=Math.abs(ax2)+Math.abs(ay2)>.3?ax2:lx,y=Math.abs(ax2)+Math.abs(ay2)>.3?ay2:ly;GP.p2={aim:Math.hypot(x,y)>.3?Math.atan2(y,x):null,fire:!!((g2.buttons[7]&&g2.buttons[7].value>.3)||(g2.buttons[5]&&g2.buttons[5].pressed)||(g2.buttons[0]&&g2.buttons[0].pressed)),sw:!!(g2.buttons[4]&&g2.buttons[4].pressed)}}else GP.p2=null}
 addEventListener('gamepadconnected',e=>toast('🎮 Gamepad připojen'+(e.gamepad.index?' (hráč 2)':'')));
+const AB={t:0,on:false};
+function autoBrake(p,c){if(SAVE.abrake===false||!G.world||p.v<20||c.thr<0){AB.on=false;return c}const w=G.world,v=p.v,ha=p.a+(c.steer||0)*.22,ca=Math.cos(ha),sa=Math.sin(ha),nx=-sa,ny=ca,hw=(p.Wd||20)*.55,look=Math.min(520,p.L*.5+v*1.05+30);let dmin=1e9;
+  for(let d=p.L*.5;d<look;d+=12){for(const o of[-hw,0,hw]){const x=p.x+ca*d+nx*o,y=p.y+sa*d+ny*o;if(isSolid(tileAt(Math.floor(x/T),Math.floor(y/T)))){dmin=Math.min(dmin,d-p.L*.5);break}}if(dmin<1e9)break}
+  for(const o of w.cars){if(o===p||o.kind==='net')continue;const dx=o.x-p.x,dy=o.y-p.y,fw=dx*ca+dy*sa;if(fw<0||fw>look)continue;const lat=Math.abs(-dx*sa+dy*ca);if(lat>hw+(o.Wd||20)*.6)continue;const ov=(o.vx||0)*ca+(o.vy||0)*sa,rel=v-Math.max(0,ov);if(rel<=10)continue;const dd=fw-p.L*.5-(o.L||40)*.5;if(dd<dmin)dmin=dd}
+  if(dmin>=1e9){AB.on=false;return c}const dec=(p.st.acc||200)*1.7,margin=14,vs=Math.sqrt(Math.max(0,2*dec*Math.max(0,dmin-margin)))+28;
+  if(v>vs){c.thr=v>vs+40?-1:-.5;AB.on=true;AB.t=performance.now()}else if(v>vs*.85&&c.thr>0){c.thr=0;AB.on=true}else AB.on=false;return c}
 function playerCtl(){const k=G.keys;const p=G.world&&G.world.player;
   if(G.engineOff)return{thr:p&&p.v>3?-1:0,steer:0};
   let thr=k.d?-1:(k.u?1:0);let steer=(k.r?1:0)-(k.l?1:0);if(GP.on&&(Math.abs(GP.steer)>.01||Math.abs(GP.thr)>.01)&&!k.u&&!k.d&&!k.l&&!k.r)return{thr:GP.thr,steer:GP.steer,hb:!!k.h};
   const drag=effSteer()==='drag'&&isTouch,two=SAVE.steer==='two'&&isTouch;
-  if(effSteer()==='arrows'&&isTouch&&p){const A=APAD;steer=(A.r?1:0)-(A.l?1:0);thr=A.d?-1:(A.u||A.lat)?1:0;return{thr,steer,hb:!!k.h}}
+  if(effSteer()==='arrows'&&isTouch&&p){const A=APAD;steer=(A.r?1:0)-(A.l?1:0);thr=A.d?-1:(A.u||A.lat)?1:0;return autoBrake(p,{thr,steer,hb:!!k.h})}
   if(effSteer()==='wheel'&&isTouch&&p){wheelUI();steer=WH.ang/WMAX;return{thr,steer,hb:!!k.h}}
   if(two&&p){if(TW.L.id!==null){const x=clamp(TW.L.dx/62,-1,1);steer=Math.sign(x)*x*x*.35+x*.65}if(TW.R.id!==null){const dy=TW.R.dy;thr=dy<-6?clamp(-dy/50,.35,1):dy>18?-1:0}else if(!k.u&&!k.d)thr=-.3;if(k.d)thr=-1;return{thr,steer,hb:!!k.h}}
   if(SAVE.autoGas&&!k.d&&isTouch&&!drag)thr=1;
@@ -1867,7 +1874,7 @@ cv.addEventListener('wheel',e=>{if(!menuOn())return;e.preventDefault();mzoom(e.d
 $('zIn').onclick=()=>mzoom(1.25);$('zOut').onclick=()=>mzoom(.8);
 cv.style.cursor='';setInterval(()=>{cv.style.cursor=menuOn()?(PAN.id!==null?'grabbing':'grab'):''},300);
 let lastEff='';function applySteerMode(){const m=effSteer();lastEff=m;document.body.classList.toggle('arrows',m==='arrows'&&isTouch);document.body.classList.toggle('wheel',m==='wheel'&&isTouch);document.body.classList.toggle('drag',m==='drag'&&isTouch);document.body.classList.toggle('two',SAVE.steer==='two'&&isTouch)}applySteerMode();
-function updateRace(dt){const w=G.world,p=w.player,L=RS.L;RS.t+=dt;
+function updateRace(dt){$('abI').classList.toggle('on',AB.on);const w=G.world,p=w.player,L=RS.L;RS.t+=dt;
   if(RS.count>0){RS.count-=dt;const n=Math.ceil(RS.count-.4);$('center').textContent=RS.count>.4?(L.type==='race'?String(n):'JEĎ!'):'JEĎ!';if(RS.count<=0){for(const c of w.cars)c.frozen=false;floatMsg('JEĎ!',.8)}}
   else if(msgT>0){msgT-=dt;if(msgT<=0)$('center').textContent=''}
   const ctl=RS.end?{thr:-1,steer:0}:playerCtl();const shR=L.type==='race'&&SAVE.hero==='marek',kfN=L.type!=='race'||shR,kf=$('kF');document.body.classList.add('gun');wpnUI();if(kf.dataset.k!==(kfN?'n':'f')){kf.dataset.k=kfN?'n':'f';kf.firstChild.textContent=kfN?'NITRO':'PAL'}if(kfN&&!RS.end&&RS.count<=0){nitroTick(p,dt,!!G.keys.n);kf.style.setProperty('--p',(RS.nitro*100)+'%');kf.classList.toggle('hot',!!RS.nLatch)}if(L.type==='race'&&!RS.end&&RS.count<=0){freeGun(w,p,dt,shR?(G.keys.a||G.keys.f):G.keys.f);if(!shR){$('kF').style.setProperty('--p',((1-(RS.gHeat||0))*100)+'%');$('kF').classList.toggle('hot',!!RS.gOver)}}
@@ -1958,8 +1965,8 @@ for(const b of document.querySelectorAll('#ctrl button')){let k=b.dataset.k;
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
 function pause(){if(!(G.mode==='race'||G.mode==='roam')||(RS&&RS.end))return;DJ.stop();G.prevMode=G.mode;G.mode='paused';Snd.engine(0,false);Snd.siren(0,0);const el=$('scr-pause');
   el.innerHTML=`<h2 class="logo"><span class="b" style="font-size:44px">PAUZA</span></h2><button class="btn" id="pRes">POKRAČOVAT</button>${G.prevMode==='race'?`<button class="btn dark" data-lvlgo="${RS.L.id}">ZNOVU</button><button class="btn dark" data-go="city">VZDÁT → MĚSTO</button>`:''}
-  <div class="toggle">Grafika: <button class="btn sm dark" id="pGfx">${typeof R3!=='undefined'&&R3.q==='high'?'VYSOKÁ':'NÍZKÁ'}</button></div><button class="btn sm dark" id="pTod">${TODN[SAVE.tod||'night']}</button><button class="btn sm dark" id="pRadio">📻 ${STY[Snd.style]?STY[Snd.style].name:'RÁDIO'}</button><button class="btn sm dark" id="pMute">${SAVE.mute?'🔇 Zvuk vyp':'🔊 Zvuk zap'}</button><button class="btn dark" id="pMap">🗺 MAPA MISÍ</button><button class="btn dark" id="pMis">📋 VŠECHNY MISE</button><button class="btn dark" id="pWpn">🔫 ZBRANĚ</button><div class="toggle" style="font-size:13px">🎮 ${(navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean))?'Gamepad připojen: RT plyn • LT brzda • RB střelba • Y nitro • LB zbraň':'Gamepad nenalezen — připoj ho a zmáčkni libovolné tlačítko'}</div><button class="btn pink" data-go="menu">MENU</button>`;
-  $('ctrl').classList.remove('on');el.classList.add('on');$('pMap').onclick=()=>openBigMap();$('pMis').onclick=()=>pauseMissions();$('pWpn').onclick=()=>pauseWeapons();
+  <div class="toggle">Grafika: <button class="btn sm dark" id="pGfx">${typeof R3!=='undefined'&&R3.q==='high'?'VYSOKÁ':'NÍZKÁ'}</button></div><button class="btn sm dark" id="pTod">${TODN[SAVE.tod||'night']}</button><button class="btn sm dark" id="pRadio">📻 ${STY[Snd.style]?STY[Snd.style].name:'RÁDIO'}</button><button class="btn sm dark" id="pMute">${SAVE.mute?'🔇 Zvuk vyp':'🔊 Zvuk zap'}</button><button class="btn dark" id="pMap">🗺 MAPA MISÍ</button><button class="btn dark" id="pMis">📋 VŠECHNY MISE</button><button class="btn dark" id="pWpn">🔫 ZBRANĚ</button><div class="toggle">Auto-brzda: <button class="btn sm dark" id="pAB">${SAVE.abrake===false?'VYP':'ZAP'}</button></div><div class="toggle" style="font-size:13px">🎮 ${(navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean))?'Gamepad připojen: RT plyn • LT brzda • RB střelba • Y nitro • LB zbraň':'Gamepad nenalezen — připoj ho a zmáčkni libovolné tlačítko'}</div><button class="btn pink" data-go="menu">MENU</button>`;
+  $('ctrl').classList.remove('on');el.classList.add('on');$('pMap').onclick=()=>openBigMap();$('pMis').onclick=()=>pauseMissions();$('pWpn').onclick=()=>pauseWeapons();$('pAB').onclick=()=>{SAVE.abrake=SAVE.abrake===false;save();$('pAB').textContent=SAVE.abrake===false?'VYP':'ZAP'};
   $('pRes').onclick=()=>{el.classList.remove('on');if(isTouch)$('ctrl').classList.add('on');G.mode=G.prevMode;G.keys={}};
   
   $('pGfx').onclick=()=>{if(typeof R3==='undefined'||!R3.ok)return;R3.q=R3.q==='high'?'low':'high';SAVE.gfx=R3.q;save();R3.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,R3.q==='high'?(isTouch?1.5:2):1));R3.renderer.setSize(VW,VH,false);R3.setupComposer();$('pGfx').textContent=R3.q==='high'?'VYSOKÁ':'NÍZKÁ'};
