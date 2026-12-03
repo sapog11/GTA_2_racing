@@ -6,7 +6,7 @@
    ========================================================= */
 const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:28,HK:620,camMode:'top',
  cars:new Map(),peds:new Map(),markers:[],tmp:null,lastT:0,
- init(){this.PX=(matchMedia('(pointer:coarse)').matches)?36:48;
+ init(){let lost=0;try{lost=sessionStorage.getItem('glLost')==='1'}catch(_){}this.lowMem=lost;this.PX=lost?20:(matchMedia('(pointer:coarse)').matches)?28:48;if(lost)setTimeout(()=>{try{sessionStorage.removeItem('glLost')}catch(_){}},90000);
   if(this.off||!window.THREE)return;const T3=THREE;
   try{
    const cv=document.getElementById('c3');
@@ -29,7 +29,7 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
    pan(4,.4,2,-6,2,1,4,1.5);pan(.4,3,4,6,1.5,-2,3,1.2);pan(4,2,.6,1,2.5,6,5,1);pan(.5,.6,1,0,9,0,10,10);pan(3,1.4,.4,-2,1,-6,3,.8);pan(.6,.2,2.5,4,3,5,2,1);
    this.env=pm.fromScene(es,.03).texture;S.environment=this.env;pm.dispose()}
   // post-processing: bloom (adaptive)
-  this.q=SAVE.gfx||'high';this.setupComposer();
+  this.q=this.lowMem?'low':(SAVE.gfx||'high');this.setupComposer();
   this.hemi=new T3.HemisphereLight(0x7f90d0,0x141626,.6);S.add(this.hemi);
   const moon=this.sun=new T3.DirectionalLight(0x9fb0ff,.35);moon.position.set(-400,900,-300);S.add(moon);
   // player headlights
@@ -155,7 +155,7 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
   for(const j in BRIDGES){const y=IX(+j),x=(8*RIVER+5)*T;if(y>y0-40&&y<y1+40&&x>x0-200&&x<x1+200)g.fillText(BRIDGES[j].toUpperCase(),x,y)}
   if(window.USTI){g.font='700 11px Oswald, sans-serif';for(const L of USTI.labels){const x=L[1]*T,y=L[2]*T;if(x<x0-200||x>x1+200||y<y0-200||y>y1+200)continue;let a=L[3];if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;g.save();g.translate(x,y);g.rotate(a);g.fillStyle=L[4]?'rgba(255,220,120,.7)':'rgba(240,240,230,.55)';g.fillText(L[0],0,0);g.restore()}}
   const tex=new T3.CanvasTexture(cv);tex.colorSpace=T3.SRGBColorSpace;tex.anisotropy=Math.min(4,this.renderer.capabilities.getMaxAnisotropy());
-  let gmk=null;if(window.USTI){const MN=CH*8,mc=document.createElement('canvas');mc.width=mc.height=MN;const mx=mc.getContext('2d'),kk=MN/S;mx.fillStyle='#000';mx.fillRect(0,0,MN,MN);const tx0=Math.floor(x0/T),ty0=Math.floor(y0/T);for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const t=tileAt(tx0+i,ty0+j);mx.fillStyle=t===WALK||t===PLAZA||t===LOT?'#0f0':t===GRASS||t===FOREST?'#00f':'#000';if(t!==BUILD&&t!==WATER&&t!==ROCK&&t!==ROAD&&t!==BRIDGE)mx.fillRect(i*8,j*8,8,8)}
+  let gmk=null;if(window.USTI){const MN=CH*(this.PX<40?4:8),mc=document.createElement('canvas');mc.width=mc.height=MN;const mx=mc.getContext('2d'),kk=MN/S;mx.fillStyle='#000';mx.fillRect(0,0,MN,MN);const tx0=Math.floor(x0/T),ty0=Math.floor(y0/T);for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const t=tileAt(tx0+i,ty0+j);mx.fillStyle=t===WALK||t===PLAZA||t===LOT?'#0f0':t===GRASS||t===FOREST?'#00f':'#000';if(t!==BUILD&&t!==WATER&&t!==ROCK&&t!==ROAD&&t!==BRIDGE)mx.fillRect(i*(MN/CH),j*(MN/CH),MN/CH,MN/CH)}
    mx.setTransform(kk,0,0,kk,-x0*kk,-y0*kk);mx.lineJoin=mx.lineCap='round';for(const e of USTI.edges){const P=e[2];let near=false;for(const q of P){if(q[0]*T>x0-200&&q[0]*T<x1+200&&q[1]*T>y0-200&&q[1]*T<y1+200){near=true;break}}if(!near)continue;mx.strokeStyle=e[3]<1.6&&!e[5]?'#f0f':'#f00';mx.lineWidth=e[3]*T;mx.beginPath();P.forEach((q,i)=>i?mx.lineTo(q[0]*T,q[1]*T):mx.moveTo(q[0]*T,q[1]*T));mx.stroke()}
    gmk=new T3.CanvasTexture(mc);gmk.flipY=tex.flipY}
   const grp=new T3.Group();const gm=new T3.Mesh(this.groundGeo,this.groundMat(tex,gmk));gm.rotation.x=-Math.PI/2;gm.position.set(x0+S/2,0,y0+S/2);grp.add(gm);
@@ -212,7 +212,7 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
   for(const sg of signs){if(sg.x<x0||sg.x>x1||sg.y<y0||sg.y>y1+2)continue;const m=this.signMesh(sg);if(m)grp.add(m)}
   this.scene.add(grp);return{grp,tex,gm}},
  signCache:{},
- detail(nm){nm=nm||'asphalt';this.detT=this.detT||{};if(this.detT[nm])return this.detT[nm];const T3=THREE,N=1024,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,N,N);
+ detail(nm){nm=nm||'asphalt';this.detT=this.detT||{};if(this.detT[nm])return this.detT[nm];const T3=THREE,N=(this.PX<40?512:1024),cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,N,N);
   const t=this.detT[nm]=new T3.CanvasTexture(cv);t.wrapS=t.wrapT=T3.RepeatWrapping;t.anisotropy=Math.min(8,this.renderer.capabilities.getMaxAnisotropy());
   const im=new Image();im.onload=()=>{x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N),a=d.data;let sum=0;for(let i=0;i<a.length;i+=4)sum+=a[i]*.3+a[i+1]*.59+a[i+2]*.11;const mean=sum/(a.length/4),k=nm==='walk'?1.9:nm==='grass'?1.7:1.6;
    for(let i=0;i<a.length;i+=4){const l=a[i]*.3+a[i+1]*.59+a[i+2]*.11,v=clamp(128+(l-mean)*k,0,255);a[i]=a[i+1]=a[i+2]=v}x.putImageData(d,0,0);t.needsUpdate=true};im.src='art/tex/'+nm+'.jpg?v=3';return t},
