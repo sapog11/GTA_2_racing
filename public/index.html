@@ -1148,7 +1148,9 @@ function updateWorld(w,dt,pctl){
   }
   carCollide(w);
   // bullets
-  for(let i=w.bullets.length-1;i>=0;i--){const b=w.bullets[i];if(b.ex){b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.gr){b.vx*=1-1.6*dt;b.vy*=1-1.6*dt}if(b.rk&&w.parts.length<450){part(w,{x:b.x,y:b.y,vx:rr(-15,15),vy:rr(-15,15),life:rr(.5,.9),max:.9,type:'smoke',size:rr(6,10),z:.02});part(w,{x:b.x,y:b.y,vx:-b.vx*.05,vy:-b.vy*.05,life:.15,max:.15,type:'fire',size:8})}
+  for(let i=w.bullets.length-1;i>=0;i--){const b=w.bullets[i];if(b.ex){b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.gr){b.vx*=1-1.6*dt;b.vy*=1-1.6*dt}if(b.rk){const sp=Math.hypot(b.vx,b.vy)||1,va=Math.atan2(b.vy,b.vx);if(!b.tg||b.tg.wreck||b.tg.dead||b.tg.hp<=0){b.tg=null;let bd=650;const cand=w.cars.filter(c=>c!==w.player&&!c.wreck&&c.kind!=='net'&&!(c.st&&c.st.police&&!c.st.gang)).concat(w.peds.filter(q=>q.zombie&&!q.dead));for(const c of cand){const dx=c.x-b.x,dy=c.y-b.y,d=Math.hypot(dx,dy);if(d<bd&&Math.abs(wrapA(Math.atan2(dy,dx)-va))<1.1){bd=d;b.tg=c}}}
+     if(b.tg){const ta=Math.atan2(b.tg.y-b.y,b.tg.x-b.x),df=wrapA(ta-va),na=va+clamp(df,-10*dt,10*dt),ns=Math.abs(df)>.5?Math.max(300,sp-900*dt):Math.min(760,sp+400*dt);b.vx=Math.cos(na)*ns;b.vy=Math.sin(na)*ns;if(b.tg.zombie&&Math.hypot(b.tg.x-b.x,b.tg.y-b.y)<22)b.life=0}}
+    if(b.rk&&w.parts.length<450){part(w,{x:b.x,y:b.y,vx:rr(-15,15),vy:rr(-15,15),life:rr(.5,.9),max:.9,type:'smoke',size:rr(6,10),z:.02});part(w,{x:b.x,y:b.y,vx:-b.vx*.05,vy:-b.vy*.05,life:.15,max:.15,type:'fire',size:8})}
     let hit=b.life<=0||isSolid(tileAt(Math.floor(b.x/T),Math.floor(b.y/T)));if(!hit&&b.rk)for(const c of w.cars){if(c===w.player||c.wreck)continue;if(Math.hypot(c.x-b.x,c.y-b.y)<c.L*.55){hit=true;break}}
     if(hit){blast(w,b.x,b.y,b.rad,b.edmg);w.bullets.splice(i,1)}continue}
     b.life-=dt;b.px=b.x;b.py=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;let dead=b.life<=0;if(G.zombie&&!dead)for(const z of w.peds){if(!z.zombie||z.dead)continue;if(Math.abs(z.x-b.x)<14&&Math.abs(z.y-b.y)<14){z.hp-=b.dmg*1.2;z.hitT=.1;sparks(w,b.x,b.y,6,'#7a0a0a');if(z.hp<=0)zKill(w,z,'gun');dead=true;break}}
@@ -1591,7 +1593,7 @@ function wpnInit(){SAVE.wpns=['mg','rpg','gren'];SAVE.ammo=SAVE.ammo||{};if(!SAV
 function wpnUI(){wpnInit();const b=$('wpB');if(b){const W=WPN[SAVE.wpn];b.innerHTML='<img src="art/ui/w_'+SAVE.wpn+'.png" style="width:38px;height:38px;pointer-events:none"><small>∞</small>'}}
 function wpnNext(){wpnInit();const L=SAVE.wpns;SAVE.wpn=L[(L.indexOf(SAVE.wpn)+1)%L.length];save();wpnUI();toast('🔁 '+WPN[SAVE.wpn].n);Snd.click()}
 function heavyShot(w,p,a){wpnInit();const k=SAVE.wpn;if(k==='mg')return 0;const ca=Math.cos(p.a),sa=Math.sin(p.a);
-  if(k==='rpg'){w.bullets.push({x:p.x+ca*p.L*.6,y:p.y+sa*p.L*.6,vx:Math.cos(a)*620+p.vx,vy:Math.sin(a)*620+p.vy,life:1.2,dmg:0,ex:1,rad:95,edmg:90,rk:1});Snd.nz(.5,'lowpass',900,.5);Snd.tone(220,60,.5,'sawtooth',.2);return .7}
+  if(k==='rpg'){w.bullets.push({x:p.x+ca*p.L*.6,y:p.y+sa*p.L*.6,vx:Math.cos(a)*560+p.vx*.5,vy:Math.sin(a)*560+p.vy*.5,life:2.2,dmg:0,ex:1,rad:95,edmg:90,rk:1});Snd.nz(.5,'lowpass',900,.5);Snd.tone(220,60,.5,'sawtooth',.2);return .7}
   w.bullets.push({x:p.x+ca*p.L*.4,y:p.y+sa*p.L*.4,vx:Math.cos(a)*330+p.vx*.8,vy:Math.sin(a)*330+p.vy*.8,life:.95,dmg:0,ex:1,rad:120,edmg:110,gr:1});Snd.tone(500,250,.12,'triangle',.15);return .55}
 function blast(w,x,y,rad,dmg){explode(w,x,y);if(w.booms&&w.booms.length)w.booms[w.booms.length-1].big=rad/80;for(let k=0;k<3;k++)setTimeout(()=>sparks(w,x+rr(-20,20),y+rr(-20,20),20,'#ffb347'),k*90);for(const c of w.cars){if(c===w.player||c.wreck||c.kind==='net')continue;if(c.st&&c.st.police&&!c.st.gang)continue;const d=Math.hypot(c.x-x,c.y-y);if(d<rad){hurt(c,dmg*(1-d/rad*.6));const a=Math.atan2(c.y-y,c.x-x);c.vx+=Math.cos(a)*220;c.vy+=Math.sin(a)*220;c.hitT=.2}}
   for(const q of w.peds.slice()){const d=Math.hypot(q.x-x,q.y-y);if(q.zombie&&d<rad){q.hp-=dmg*(1-d/rad*.5);if(q.hp<=0){zKill(w,q,'boom');continue}}if(d<rad&&!(q.down>0)){q.down=2.4;const a=Math.atan2(q.y-y,q.x-x);q.kvx=Math.cos(a)*200;q.kvy=Math.sin(a)*200}}
@@ -1775,20 +1777,24 @@ function autopilot(p,c,A){const now=performance.now();
   const P=AP.path;while(AP.i<P.length-2&&Math.hypot(P[AP.i+1].x-p.x,P[AP.i+1].y-p.y)<Math.hypot(P[AP.i].x-p.x,P[AP.i].y-p.y)+4)AP.i++;
   if(Math.hypot(P[AP.i].x-p.x,P[AP.i].y-p.y)>T*2.5){apSnap(p);return c}apExtend();
   const la=45+Math.abs(p.v)*.38;let acc=0,tg=P[P.length-1];for(let i=AP.i+1;i<P.length;i++){acc+=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);if(acc>=la){tg=P[i];break}}
+  {const w=G.world,ha=Math.atan2(tg.y-p.y,tg.x-p.x),ca=Math.cos(ha),sa=Math.sin(ha),hw=(p.Wd||20)*.55;let want=0,ob=null,bd=1e9;
+   for(const o of w.cars){if(o===p||o.kind==='net')continue;const dx=o.x-p.x,dy=o.y-p.y,fw=dx*ca+dy*sa;if(fw<-10||fw>300+p.v*.7)continue;const lat=-dx*sa+dy*ca,need=hw+(o.Wd||20)*.6+8;if(Math.abs(lat)>need)continue;const ov=(o.vx||0)*ca+(o.vy||0)*sa;if(!o.wreck&&!o.parked&&ov>p.v*.8)continue;if(fw<bd){bd=fw;ob={o,lat,need}}}
+   if(ob){const free=sd=>{const x=ob.o.x+(-sa)*sd*ob.need*1.2,y=ob.o.y+ca*sd*ob.need*1.2;return!isSolid(tileAt(Math.floor(x/T),Math.floor(y/T)))};let sd=ob.lat>0?-1:1;if(!free(sd))sd=-sd;if(free(sd)){want=sd*(ob.need-Math.abs(ob.lat)*Math.sign(ob.lat)*sd+6);AP.avoid=ob.o}else AP.avoid=null}else AP.avoid=null;
+   AP.off=(AP.off||0)+(clamp(want,-80,80)-(AP.off||0))*(want?.2:.04);tg={x:tg.x-sa*AP.off,y:tg.y+ca*AP.off}}
   const err=wrapA(Math.atan2(tg.y-p.y,tg.x-p.x)-p.a);c.steer=clamp(err*2.4,-1,1);
   let bend=0,ac2=0;for(let i=AP.i+1;i<P.length-1&&ac2<160+p.v*.5;i++){ac2+=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);bend=Math.max(bend,Math.abs(wrapA(Math.atan2(P[i+1].y-P[i].y,P[i+1].x-P[i].x)-p.a)))}
   const vmax=bend>1.2?130:bend>.7?190:bend>.35?280:9e9;if(c.thr>0&&p.v>vmax)c.thr=p.v>vmax+50?-.6:0;return c}
 $('apB').addEventListener('click',e=>{e.stopPropagation();SAVE.autopilot=SAVE.autopilot===false;save();AP.path=null;$('apB').classList.toggle('on',SAVE.autopilot!==false);toast(SAVE.autopilot!==false?'🚋 AUTOPILOT ZAP — ťukni ◀ ▶ = odbočka, drž = ruční řízení':'🚋 AUTOPILOT VYP');if(SAVE.autopilot!==false)APAD.lat=1});
 function autoBrake(p,c){if(SAVE.abrake===false||!G.world||p.v<20||c.thr<0){AB.on=false;return c}const w=G.world,v=p.v,ha=p.a+(c.steer||0)*.22,ca=Math.cos(ha),sa=Math.sin(ha),nx=-sa,ny=ca,hw=(p.Wd||20)*.55,look=Math.min(520,p.L*.5+v*1.05+30);let dmin=1e9;
   for(let d=p.L*.5;d<look;d+=12){for(const o of[-hw,0,hw]){const x=p.x+ca*d+nx*o,y=p.y+sa*d+ny*o;if(isSolid(tileAt(Math.floor(x/T),Math.floor(y/T)))){dmin=Math.min(dmin,d-p.L*.5);break}}if(dmin<1e9)break}
-  for(const o of w.cars){if(o===p||o.kind==='net')continue;const dx=o.x-p.x,dy=o.y-p.y,fw=dx*ca+dy*sa;if(fw<0||fw>look)continue;const lat=Math.abs(-dx*sa+dy*ca);if(lat>hw+(o.Wd||20)*.6)continue;const ov=(o.vx||0)*ca+(o.vy||0)*sa,rel=v-Math.max(0,ov);if(rel<=10)continue;const dd=fw-p.L*.5-(o.L||40)*.5;if(dd<dmin)dmin=dd}
+  for(const o of w.cars){if(o===p||o.kind==='net')continue;const dx=o.x-p.x,dy=o.y-p.y,fw=dx*ca+dy*sa;if(fw<0||fw>look)continue;if(o===AP.avoid&&Math.abs(AP.off||0)>Math.abs(-dx*sa+dy*ca)*.0+((p.Wd||20)*.55+(o.Wd||20)*.6)*.75)continue;const lat=Math.abs(-dx*sa+dy*ca);if(lat>hw+(o.Wd||20)*.6)continue;const ov=(o.vx||0)*ca+(o.vy||0)*sa,rel=v-Math.max(0,ov);if(rel<=10)continue;const dd=fw-p.L*.5-(o.L||40)*.5;if(dd<dmin)dmin=dd}
   if(dmin>=1e9){AB.on=false;return c}const dec=(p.st.acc||200)*1.7,margin=14,vs=Math.sqrt(Math.max(0,2*dec*Math.max(0,dmin-margin)))+28;
   if(v>vs){c.thr=v>vs+40?-1:-.5;AB.on=true;AB.t=performance.now()}else if(v>vs*.85&&c.thr>0){c.thr=0;AB.on=true}else AB.on=false;return c}
 function playerCtl(){const k=G.keys;const p=G.world&&G.world.player;
   if(G.engineOff)return{thr:p&&p.v>3?-1:0,steer:0};
   let thr=k.d?-1:(k.u?1:0);let steer=(k.r?1:0)-(k.l?1:0);if(GP.on&&(Math.abs(GP.steer)>.01||Math.abs(GP.thr)>.01)&&!k.u&&!k.d&&!k.l&&!k.r)return{thr:GP.thr,steer:GP.steer,hb:!!k.h};
   const drag=effSteer()==='drag'&&isTouch,two=SAVE.steer==='two'&&isTouch;
-  if(effSteer()==='arrows'&&isTouch&&p){const A=APAD;steer=(A.r?1:0)-(A.l?1:0);thr=A.d?-1:(A.u||A.lat)?1:0;let c0={thr,steer,hb:!!k.h};if(apOn()&&(G.mode==='roam'||G.mode==='race'))c0=autopilot(p,c0,A);return autoBrake(p,c0)}
+  if(effSteer()==='arrows'&&isTouch&&p){const A=APAD;steer=(A.r?1:0)-(A.l?1:0);thr=A.d?-1:(A.u||A.lat)?1:0;AP.avoid=null;let c0={thr,steer,hb:!!k.h};if(apOn()&&(G.mode==='roam'||G.mode==='race'))c0=autopilot(p,c0,A);return autoBrake(p,c0)}
   if(effSteer()==='wheel'&&isTouch&&p){wheelUI();steer=WH.ang/WMAX;return{thr,steer,hb:!!k.h}}
   if(two&&p){if(TW.L.id!==null){const x=clamp(TW.L.dx/62,-1,1);steer=Math.sign(x)*x*x*.35+x*.65}if(TW.R.id!==null){const dy=TW.R.dy;thr=dy<-6?clamp(-dy/50,.35,1):dy>18?-1:0}else if(!k.u&&!k.d)thr=-.3;if(k.d)thr=-1;return{thr,steer,hb:!!k.h}}
   if(SAVE.autoGas&&!k.d&&isTouch&&!drag)thr=1;
