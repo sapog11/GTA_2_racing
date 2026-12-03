@@ -294,6 +294,8 @@ body.two.driving #twHint{display:flex}
 #abI{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 150px);background:rgba(255,60,80,.85);color:#fff;font:700 12px Oswald;padding:3px 10px;border-radius:10px;letter-spacing:1px;display:none;pointer-events:none;z-index:9}#abI.on{display:block}
 #apB{pointer-events:auto;font-size:16px;background:rgba(8,9,16,.8);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:5px;width:34px;height:34px;padding:0;display:none}body.arrows.driving #apB{display:block}#apB.on{background:#3ddc84;border:2px solid #fff;box-shadow:0 0 10px rgba(61,220,132,.7)}#apHint{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 96px);background:rgba(10,12,20,.85);border:2px solid #3ddc84;color:#fff;font:700 15px Oswald;padding:4px 14px;border-radius:14px;display:none;pointer-events:none;z-index:9}#apHint.on{display:block}
 @media (max-width:480px){#apB,#camB,#keyB,#pauseB{width:30px!important;height:30px!important;font-size:14px!important}body.arrows.driving #keyB{display:none!important}}
+#rmir{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 46px);width:min(34vw,260px);height:min(9vw,66px);border:3px solid #15161b;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.15);pointer-events:none;display:none;z-index:2;background:#000}
+@media (max-width:600px){#rmir{top:calc(max(8px,env(safe-area-inset-top)) + 150px)!important;width:46vw!important;height:12vw!important}}
 </style>
 </head>
 <body><h1 style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden">ÚSTÍ – Město andělů: akční závodní hra ve stylu GTA z Ústí nad Labem a Děčína</h1>
@@ -358,7 +360,7 @@ body.two.driving #twHint{display:flex}
   <div id="bust"><b>POLICIE TĚ MÁ!</b><div class="hp"><i id="hBust"></i></div></div>
   <div id="mpop"></div><div id="center"></div><div id="area"></div><div id="obj"></div><div id="street"></div><div id="nav"><div id="navA">⬆</div><div class="nt"><b id="navD"></b><span id="navS"></span><i id="navC"></i></div></div><div id="wgrip"></div><div id="drift"></div>
   <div id="spd"><div class="rpm" id="spR"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b id="spN">0</b><em>km/h</em><span id="spG">N</span></div>
-  <div id="hint"></div><div id="abI">🅰 AUTO-BRZDA</div><div id="apHint"></div><button id="wpB" title="Zbraň (Q)"></button>
+  <div id="hint"></div><canvas id="rmir"></canvas><div id="abI">🅰 AUTO-BRZDA</div><div id="apHint"></div><button id="wpB" title="Zbraň (Q)"></button>
 </div>
 
 <div id="stick"><i></i></div><div id="stickL" class="tw"><i></i><span>◀ ▶</span></div><div id="stickR" class="tw"><i></i><span>▲<br>▼</span></div>
@@ -398,7 +400,7 @@ const $=id=>document.getElementById(id);
 const SAVEKEY='usti_mesto_andelu_v1';
 let SAVE={steer:'drag',resp:0,cash:0,hero:null,car:'civka',owned:['civka'],done:{},seenIntro:false,comics:['intro'],mute:false,autoGas:null};
 try{const s=JSON.parse(localStorage.getItem(SAVEKEY)||'null');if(s)SAVE=Object.assign(SAVE,s)}catch(e){}
-if(!SAVE.owned.includes('koncept'))SAVE.owned.push('koncept');if(!SAVE.kcMig){SAVE.kcMig=1;SAVE.cash=(SAVE.cash||0)+(SAVE.resp||0)*50}if(!SAVE.machtCk){SAVE.machtCk=1;SAVE.radio='macht'}if(!SAVE.camCk2){SAVE.camCk2=1;SAVE.camCk=1;SAVE.cam='chase'}if(!SAVE.tune)SAVE.tune={};if(!SAVE.tuned)SAVE.tuned=[];if(!SAVE.unl){SAVE.unl={};for(const id of SAVE.tuned)SAVE.unl[id]=['*']}
+if(!SAVE.owned.includes('koncept'))SAVE.owned.push('koncept');if(!SAVE.kcMig){SAVE.kcMig=1;SAVE.cash=(SAVE.cash||0)+(SAVE.resp||0)*50}if(!SAVE.machtCk){SAVE.machtCk=1;SAVE.radio='macht'}if(!SAVE.camCk2){SAVE.camCk2=1;SAVE.camCk=1;SAVE.cam='cockpit'}if(!SAVE.tune)SAVE.tune={};if(!SAVE.tuned)SAVE.tuned=[];if(!SAVE.unl){SAVE.unl={};for(const id of SAVE.tuned)SAVE.unl[id]=['*']}
 if((('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches)&&!SAVE.steer3){SAVE.steer2=SAVE.steer3=1;SAVE.steer='wheel'}if(SAVE.steer==='two')SAVE.steer='wheel';if(!SAVE.arrCk&&matchMedia('(pointer:coarse)').matches){SAVE.arrCk=1;SAVE.steer='arrows'}
 SAVE.steer='arrows';SAVE.autoGas=false;if(SAVE.radio==='rap'||SAVE.radio==='trap')SAVE.radio='disco';if(!SAVE.camCk3){SAVE.camCk3=1;SAVE.cam='cockpit'}
 function save(){try{localStorage.setItem(SAVEKEY,JSON.stringify(SAVE))}catch(e){}}
@@ -1865,6 +1867,9 @@ const APAD={l:0,r:0,u:0,d:0,lat:0};
  const down=e=>{const b=e.target.closest('#apad button');if(!b)return;e.preventDefault();const a=b.dataset.a;pid.set(e.pointerId,a);APAD[a]=1;if(a==='u'){b._t0=performance.now();b._was=APAD.lat;APAD.lat=1}if(a==='d'&&!APAD.l&&!APAD.r)APAD.lat=0;try{b.setPointerCapture(e.pointerId)}catch(_){}navigator.vibrate&&navigator.vibrate(8);sync()};
  const up=e=>{const a=pid.get(e.pointerId);if(!a)return;pid.delete(e.pointerId);APAD[a]=0;if(a==='u'){const b=document.querySelector('#apad [data-a=u]');if(b&&b._was&&performance.now()-b._t0<280)APAD.lat=0}sync()};
  document.addEventListener('pointerdown',down);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
+{const tp=new Map();const isGame=e=>e.target&&e.target.tagName==='CANVAS'&&(e.target.id==='c3'||e.target.id==='c');
+ document.addEventListener('pointerdown',e=>{if(!isTouch||!(G.mode==='roam'||G.mode==='race')||effSteer()!=='arrows'||!isGame(e))return;const k=e.clientX>innerWidth/2?'r':'l';tp.set(e.pointerId,k);APAD[k]=1;const b=document.querySelector('#apad [data-a='+k+']');b&&b.classList.add('on');navigator.vibrate&&navigator.vibrate(6)},true);
+ const up=e=>{const k=tp.get(e.pointerId);if(!k)return;tp.delete(e.pointerId);if(![...tp.values()].includes(k)){APAD[k]=0;const b=document.querySelector('#apad [data-a='+k+']');b&&b.classList.remove('on')}};document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true)}
 function effSteer(){return'arrows';if(SAVE.steer==='arrows')return'arrows';if(SAVE.steer!=='wheel')return SAVE.steer;return((SAVE.cam||'cockpit')==='cockpit'&&typeof R3!=='undefined'&&R3.ok)?'wheel':'drag'}
 function pedUI(){$('pG').classList.toggle('on',!!G.keys.u);$('pB').classList.toggle('on',!!G.keys.d)}
 function wheelOn(){return effSteer()==='wheel'&&isTouch&&(G.mode==='race'||G.mode==='roam')}
@@ -1990,8 +1995,8 @@ for(const b of document.querySelectorAll('#ctrl button')){let k=b.dataset.k;
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
 function pause(){if(!(G.mode==='race'||G.mode==='roam')||(RS&&RS.end))return;DJ.stop();G.prevMode=G.mode;G.mode='paused';Snd.engine(0,false);Snd.siren(0,0);const el=$('scr-pause');
   el.innerHTML=`<h2 class="logo"><span class="b" style="font-size:44px">PAUZA</span></h2><button class="btn" id="pRes">POKRAČOVAT</button>${G.prevMode==='race'?`<button class="btn dark" data-lvlgo="${RS.L.id}">ZNOVU</button><button class="btn dark" data-go="city">VZDÁT → MĚSTO</button>`:''}
-  <div class="toggle">Grafika: <button class="btn sm dark" id="pGfx">${typeof R3!=='undefined'&&R3.q==='high'?'VYSOKÁ':'NÍZKÁ'}</button></div><button class="btn sm dark" id="pTod">${TODN[SAVE.tod||'night']}</button><button class="btn sm dark" id="pRadio">📻 ${STY[Snd.style]?STY[Snd.style].name:'RÁDIO'}</button><button class="btn sm dark" id="pMute">${SAVE.mute?'🔇 Zvuk vyp':'🔊 Zvuk zap'}</button><button class="btn dark" id="pMap">🗺 MAPA MISÍ</button><button class="btn dark" id="pMis">📋 VŠECHNY MISE</button><button class="btn dark" id="pWpn">🔫 ZBRANĚ</button><div class="toggle">Auto-brzda: <button class="btn sm dark" id="pAB">${SAVE.abrake===false?'VYP':'ZAP'}</button></div><div class="toggle" style="font-size:13px">🎮 ${(navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean))?'Gamepad připojen: RT plyn • LT brzda • RB střelba • Y nitro • LB zbraň':'Gamepad nenalezen — připoj ho a zmáčkni libovolné tlačítko'}</div><button class="btn pink" data-go="menu">MENU</button>`;
-  $('ctrl').classList.remove('on');el.classList.add('on');$('pMap').onclick=()=>openBigMap();$('pMis').onclick=()=>pauseMissions();$('pWpn').onclick=()=>pauseWeapons();$('pAB').onclick=()=>{SAVE.abrake=SAVE.abrake===false;save();$('pAB').textContent=SAVE.abrake===false?'VYP':'ZAP'};
+  <div class="toggle">Grafika: <button class="btn sm dark" id="pGfx">${typeof R3!=='undefined'&&R3.q==='high'?'VYSOKÁ':'NÍZKÁ'}</button></div><button class="btn sm dark" id="pTod">${TODN[SAVE.tod||'night']}</button><button class="btn sm dark" id="pRadio">📻 ${STY[Snd.style]?STY[Snd.style].name:'RÁDIO'}</button><button class="btn sm dark" id="pMute">${SAVE.mute?'🔇 Zvuk vyp':'🔊 Zvuk zap'}</button><button class="btn dark" id="pMap">🗺 MAPA MISÍ</button><button class="btn dark" id="pMis">📋 VŠECHNY MISE</button><button class="btn dark" id="pWpn">🔫 ZBRANĚ</button><div class="toggle">Zpětné zrcátko: <button class="btn sm dark" id="pMir">${SAVE.mirror===false?'VYP':'ZAP'}</button></div><div class="toggle">Auto-brzda: <button class="btn sm dark" id="pAB">${SAVE.abrake===false?'VYP':'ZAP'}</button></div><div class="toggle" style="font-size:13px">🎮 ${(navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean))?'Gamepad připojen: RT plyn • LT brzda • RB střelba • Y nitro • LB zbraň':'Gamepad nenalezen — připoj ho a zmáčkni libovolné tlačítko'}</div><button class="btn pink" data-go="menu">MENU</button>`;
+  $('ctrl').classList.remove('on');el.classList.add('on');$('pMap').onclick=()=>openBigMap();$('pMis').onclick=()=>pauseMissions();$('pWpn').onclick=()=>pauseWeapons();$('pMir').onclick=()=>{SAVE.mirror=SAVE.mirror===false;save();$('pMir').textContent=SAVE.mirror===false?'VYP':'ZAP'};$('pAB').onclick=()=>{SAVE.abrake=SAVE.abrake===false;save();$('pAB').textContent=SAVE.abrake===false?'VYP':'ZAP'};
   $('pRes').onclick=()=>{el.classList.remove('on');if(isTouch)$('ctrl').classList.add('on');G.mode=G.prevMode;G.keys={}};
   
   $('pGfx').onclick=()=>{if(typeof R3==='undefined'||!R3.ok)return;R3.q=R3.q==='high'?'low':'high';SAVE.gfx=R3.q;save();R3.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,R3.q==='high'?(isTouch?1.5:2):1));R3.renderer.setSize(VW,VH,false);R3.setupComposer();$('pGfx').textContent=R3.q==='high'?'VYSOKÁ':'NÍZKÁ'};
@@ -2185,7 +2190,7 @@ import {KTX2Loader} from './vendor/jsm/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
-const s=document.createElement('script');s.src='r3.js?v=131';document.body.appendChild(s);
+const s=document.createElement('script');s.src='r3.js?v=132';document.body.appendChild(s);
 </script>
 </body>
 </html>
