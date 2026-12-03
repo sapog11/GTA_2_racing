@@ -1776,8 +1776,8 @@ function apExtend(){let len=0;for(let i=AP.i+1;i<AP.path.length;i++)len+=Math.hy
    AP.path=AP.path.concat(pick.pts.slice(1));for(let i=1;i<pick.pts.length;i++)len+=Math.hypot(pick.pts[i].x-pick.pts[i-1].x,pick.pts[i].y-pick.pts[i-1].y);AP.E=pick.o.E;AP.node=pick.o.dir>0?pick.o.E.b:pick.o.E.a}
   if(AP.i>60){AP.path=AP.path.slice(AP.i-1);AP.i=1}}
 function autopilot(p,c,A){const now=performance.now();
-  for(const k of['l','r']){if(A[k]){if(!AP.hold[k])AP.hold[k]=now}else if(AP.hold[k]){const dur=now-AP.hold[k];AP.hold[k]=0;if(dur<320){AP.pref=k==='r'?1:-1;AP.prefT=now;const h=$('apHint');h.textContent=(k==='r'?'➡ Na další křižovatce DOPRAVA':'⬅ Na další křižovatce DOLEVA');h.classList.add('on');AP.path=null}else{AP.path=null}}}
-  const manual=(A.l&&now-AP.hold.l>=320)||(A.r&&now-AP.hold.r>=320);if(manual){AP.path=null;return c}
+  for(const k of['l','r']){if(A[k]){if(!AP.hold[k])AP.hold[k]=now}else if(AP.hold[k]){const dur=now-AP.hold[k];AP.hold[k]=0;if(dur<200){AP.pref=k==='r'?1:-1;AP.prefT=now;const h=$('apHint');h.textContent=(k==='r'?'➡ Na další křižovatce DOPRAVA':'⬅ Na další křižovatce DOLEVA');h.classList.add('on');AP.path=null}else{AP.path=null}}}
+  if(A.l||A.r){AP.path=null;AP.relT=now;c.steer=(A.r?1:0)-(A.l?1:0);return c}
   if(!AP.path)apSnap(p);if(!AP.path||AP.path.length<2){c.steer=(A.r?1:0)-(A.l?1:0);return c}
   const P=AP.path;while(AP.i<P.length-2&&Math.hypot(P[AP.i+1].x-p.x,P[AP.i+1].y-p.y)<Math.hypot(P[AP.i].x-p.x,P[AP.i].y-p.y)+4)AP.i++;
   if(Math.hypot(P[AP.i].x-p.x,P[AP.i].y-p.y)>T*2.5){apSnap(p);return c}apExtend();
@@ -1786,7 +1786,7 @@ function autopilot(p,c,A){const now=performance.now();
    for(const o of w.cars){if(o===p||o.kind==='net')continue;const dx=o.x-p.x,dy=o.y-p.y,fw=dx*ca+dy*sa;if(fw<-10||fw>300+p.v*.7)continue;const lat=-dx*sa+dy*ca,need=hw+(o.Wd||20)*.6+8;if(Math.abs(lat)>need)continue;const ov=(o.vx||0)*ca+(o.vy||0)*sa;if(!o.wreck&&!o.parked&&ov>p.v*.8)continue;if(fw<bd){bd=fw;ob={o,lat,need}}}
    if(ob){const free=sd=>{const x=ob.o.x+(-sa)*sd*ob.need*1.2,y=ob.o.y+ca*sd*ob.need*1.2;return!isSolid(tileAt(Math.floor(x/T),Math.floor(y/T)))};let sd=ob.lat>0?-1:1;if(!free(sd))sd=-sd;if(free(sd)){want=sd*(ob.need-Math.abs(ob.lat)*Math.sign(ob.lat)*sd+6);AP.avoid=ob.o}else AP.avoid=null}else AP.avoid=null;
    AP.off=(AP.off||0)+(clamp(want,-80,80)-(AP.off||0))*(want?.2:.04);tg={x:tg.x-sa*AP.off,y:tg.y+ca*AP.off}}
-  const err=wrapA(Math.atan2(tg.y-p.y,tg.x-p.x)-p.a);c.steer=clamp(err*2.4,-1,1);
+  const err=wrapA(Math.atan2(tg.y-p.y,tg.x-p.x)-p.a);c.steer=clamp(err*2.4,-1,1)*clamp((now-(AP.relT||0))/350,.25,1);
   let bend=0,ac2=0;for(let i=AP.i+1;i<P.length-1&&ac2<160+p.v*.5;i++){ac2+=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);bend=Math.max(bend,Math.abs(wrapA(Math.atan2(P[i+1].y-P[i].y,P[i+1].x-P[i].x)-p.a)))}
   const vmax=bend>1.2?130:bend>.7?190:bend>.35?280:9e9;if(c.thr>0&&p.v>vmax)c.thr=p.v>vmax+50?-.6:0;return c}
 $('apB').addEventListener('click',e=>{e.stopPropagation();SAVE.autopilot=SAVE.autopilot===false;save();AP.path=null;$('apB').classList.toggle('on',SAVE.autopilot!==false);toast(SAVE.autopilot!==false?'🚋 AUTOPILOT ZAP — ťukni ◀ ▶ = odbočka, drž = ruční řízení':'🚋 AUTOPILOT VYP');if(SAVE.autopilot!==false)APAD.lat=1});
