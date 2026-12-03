@@ -1624,7 +1624,7 @@ function zMusic(){Snd.setStyle(STY.jungle?'jungle':'chase')}
 function zSpot(p,dmin,dmax){const v=Math.hypot(p.vx||0,p.vy||0),ha=v>40?Math.atan2(p.vy,p.vx):p.a;for(let k=0;k<40;k++){const a=ha+(R()<.65?rr(-.9,.9):rr(-3.1,3.1)),d=rr(dmin,dmax),x=p.x+Math.cos(a)*d,y=p.y+Math.sin(a)*d,tx=Math.floor(x/T),ty=Math.floor(y/T),t=tileAt(tx,ty);if(t===ROAD||t===BRIDGE||isWalk(t)||t===GRASS){let open=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(!isSolid(tileAt(tx+dx,ty+dy)))open++;if(open>=3)return{x,y}}}return null}
 function zSpawn(w,p,n,opt){const Z=G.zombie;for(let i=0;i<n;i++){const q=zSpot(p,260,620);if(!q)continue;
   const z=makePed('walker',q.x,q.y);z.zombie=1;z.scl=1.3;z.mi=Math.floor(R()*1e6);z.hp=z.maxhp=22+Z.wave*6;z.sp=0;z.zsp=R()<.3+Z.wave*.03?140:70+Z.wave*4;z.atk=0;
-  const sp=n<=1?(opt||null):null;if(sp==='tank'){z.zt='tank';z.scl=2.3;z.hp=z.maxhp=500+Z.wave*120;z.zsp=58;z.big=1;toast('⚠ TANK!');Snd.tone(70,40,1.4,'sawtooth',.4)}else if(sp==='boom'){z.zt='boom';z.scl=1.6;z.hp=z.maxhp=40;z.zsp=34;z.big=1}else if(sp==='hunt'){z.zt='hunt';z.hp=z.maxhp=60+Z.wave*8;z.zsp=70;z.leapT=rr(1,3)}
+  const sp=n<=1?(opt||null):null;if(!sp&&R()<.2){z.zt='crawl';z.zsp=120+Z.wave*4;z.scl=1.15;z.hp=z.maxhp=Math.round(z.maxhp*.7)}if(sp==='tank'){z.zt='tank';z.scl=2.3;z.hp=z.maxhp=500+Z.wave*120;z.zsp=58;z.big=1;toast('⚠ TANK!');Snd.tone(70,40,1.4,'sawtooth',.4)}else if(sp==='boom'){z.zt='boom';z.scl=1.6;z.hp=z.maxhp=40;z.zsp=34;z.big=1}else if(sp==='hunt'){z.zt='hunt';z.hp=z.maxhp=60+Z.wave*8;z.zsp=70;z.leapT=rr(1,3)}
   w.peds.push(z)}}
 function zSafe(w,p){const Z=G.zombie;let best=null;for(let k=0;k<40;k++){const q=randWalkTile({cam:p,player:null},1800,2600);if(q){best=q;break}}if(best){const r=roadNear(best.x,best.y);Z.safe={x:r.x,y:r.y};NAV.to={id:'z:safe',x:r.x,y:r.y,name:'🏁 BEZPEČNÁ ZÓNA'};NAV.key=''}}
 function zKill(w,z,how){const Z=G.zombie;if(!Z||z.dead)return;z.dead=1;Z.kills++;Z.combo=Math.min(10,Z.comboT>0?Z.combo+1:1);Z.comboT=2.5;const pts=(z.zt==='tank'?500:z.zt?60:10)*Z.combo,kc=z.zt==='tank'?2000:z.zt?300:50;SAVE.cash+=kc;Z.cash=(Z.cash||0)+kc;if(z.zt==='boom'){blast(w,z.x,z.y,130,40);if(Math.hypot(z.x-w.player.x,z.y-w.player.y)<180){Z.bile=4;toast('🤮 POZVRACENÝ! Horda jde!');zSpawn(w,w.player,14)}}if(z.zt==='tank'){for(let k=0;k<3;k++)setTimeout(()=>explode(w,z.x+rr(-20,20),z.y+rr(-20,20)),k*180);w.pickups.push({x:z.x,y:z.y,k:'ammo',t:0},{x:z.x+30,y:z.y,k:'hp',t:0})}Z.score+=pts;floatMsg('+'+pts+(Z.combo>1?' ×'+Z.combo:'')+'  +'+kc+' Kč',.7);if(Z.kills%10===0)save();
@@ -2202,7 +2202,7 @@ import {KTX2Loader} from './vendor/jsm/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
-const s=document.createElement('script');s.src='r3.js?v=135';document.body.appendChild(s);
+const s=document.createElement('script');s.src='r3.js?v=136';document.body.appendChild(s);
 </script>
 </body>
 </html>
