@@ -292,7 +292,7 @@ body.two.driving #twHint{display:flex}
 #wpB{position:fixed;pointer-events:auto;z-index:9;display:none;width:56px;height:56px;padding:0;border-radius:12px;border:2px solid #ffcc1a;background:rgba(10,12,20,.8);color:#fff;font-size:20px;line-height:1;flex-direction:column;align-items:center;justify-content:center;right:calc(max(10px,env(safe-area-inset-right)) + 12px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 160px)}#wpB small{font:700 10px Oswald;color:#ffcc1a}body.gun.driving #wpB{display:flex}
 .mgc{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;text-align:left;min-height:120px;padding:14px;border-radius:14px;border:2px solid #7bd34a;color:#fff;cursor:pointer}.mgc b{font:400 28px Bangers,sans-serif;letter-spacing:1.5px}.mgc small{font:600 13px Oswald,sans-serif;color:#ccd}
 #abI{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 150px);background:rgba(255,60,80,.85);color:#fff;font:700 12px Oswald;padding:3px 10px;border-radius:10px;letter-spacing:1px;display:none;pointer-events:none;z-index:9}#abI.on{display:block}
-#apB{pointer-events:auto;font-size:16px;background:rgba(8,9,16,.8);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:5px;width:34px;height:34px;padding:0;display:none}body.arrows.driving:not(.inrace) #apB{display:block}#apB.on{background:#3ddc84;border:2px solid #fff;box-shadow:0 0 10px rgba(61,220,132,.7)}#apHint{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 96px);background:rgba(10,12,20,.85);border:2px solid #3ddc84;color:#fff;font:700 15px Oswald;padding:4px 14px;border-radius:14px;display:none;pointer-events:none;z-index:9}#apHint.on{display:block}
+#apB{pointer-events:auto;font-size:16px;background:rgba(8,9,16,.8);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:5px;width:34px;height:34px;padding:0;display:none}body.arrows.driving:not(.inrace) #apB,body.driving:not(.inrace):not(.arrows) #apB{display:block}#apB.on{background:#3ddc84;border:2px solid #fff;box-shadow:0 0 10px rgba(61,220,132,.7)}#apHint{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 96px);background:rgba(10,12,20,.85);border:2px solid #3ddc84;color:#fff;font:700 15px Oswald;padding:4px 14px;border-radius:14px;display:none;pointer-events:none;z-index:9}#apHint.on{display:block}
 @media (max-width:480px){#apB,#camB,#keyB,#pauseB{width:30px!important;height:30px!important;font-size:14px!important}body.arrows.driving #keyB{display:none!important}}
 #rmir{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 46px);width:min(34vw,260px);height:min(9vw,66px);border:3px solid #15161b;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.15);pointer-events:none;display:none;z-index:2;background:#000}
 @media (max-width:600px){#rmir{top:calc(max(8px,env(safe-area-inset-top)) + 150px)!important;width:46vw!important;height:12vw!important}}
@@ -1584,7 +1584,7 @@ function startRoam(at,target){if(typeof netStop==='function')netStop();G.zombie=
   RS={roam:true,nitro:.6,nitroFill:SAVE.hero==='lucie'?.098:.07,target:target||SAVE.sel||null,enterCD:2.5};G.roamDist='';
   $('hud').classList.add('on');if(isTouch)$('ctrl').classList.add('on');$('kU').style.display=SAVE.autoGas?'none':'block';$('kAt').textContent=SAVE.hero==='marek'?'PAL':'NITRO';$('kA').classList.remove('hot');
   $('hMainL').textContent='ČTVRŤ';$('hMain').classList.add('small');$('bust').style.display='none';$('center').textContent='';$('obj').classList.add('on');
-  $('hint').textContent=isTouch?'':(SAVE.hero==='marek'?'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MEZERNÍK / F střelba • N nitro • SHIFT smyk • C kamera • R rádio • P pauza':'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MEZERNÍK nitro • F střelba • SHIFT smyk • C kamera • R rádio • P pauza');if(isTouch&&effSteer()==='wheel'&&!SAVE.wheelTip){SAVE.wheelTip=1;save();floatMsg('🛞 TOČ VOLANTEM PRSTEM',3);}
+  $('hint').textContent=isTouch?'':(SAVE.hero==='marek'?'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MYŠ / MEZERNÍK střelba (pravé = zbraň) • T autopilot • N nitro • SHIFT smyk • C kamera • R rádio • P pauza':'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MEZERNÍK nitro • MYŠ míření+střelba (pravé = zbraň) • T autopilot • SHIFT smyk • C kamera • R rádio • P pauza');if(isTouch&&effSteer()==='wheel'&&!SAVE.wheelTip){SAVE.wheelTip=1;save();floatMsg('🛞 TOČ VOLANTEM PRSTEM',3);}
   Snd.setCar&&Snd.setCar(SAVE.car);Snd.startMusic(false);Snd.setStyle(SAVE.radio||'macht');Snd.rain(w.rain);drawMinimapBg();setTimeout(()=>{const a=$('area');if(G.mode==='roam'){a.textContent='📻 '+STY[Snd.style].name;a.classList.add('on');areaT=2.2}},2600)}
 let areaT=0;
 function nitroTick(p,dt,act){if(act&&!RS.aPrev){RS.nLatch=!RS.nLatch&&RS.nitro>.08}RS.aPrev=act;if(RS.nLatch&&RS.nitro>.02){if(!p.boost)Snd.nitro();p.boost=true;RS.nitro=Math.max(0,RS.nitro-.42*dt)}else{p.boost=false;RS.nLatch=false;RS.nitro=Math.min(1,RS.nitro+RS.nitroFill*dt)}}
@@ -1603,11 +1603,11 @@ function heavyShot(w,p,a){wpnInit();const k=SAVE.wpn;if(k==='mg')return 0;const 
 function blast(w,x,y,rad,dmg){explode(w,x,y);if(w.booms&&w.booms.length)w.booms[w.booms.length-1].big=rad/80;for(let k=0;k<3;k++)setTimeout(()=>sparks(w,x+rr(-20,20),y+rr(-20,20),20,'#ffb347'),k*90);for(const c of w.cars){if(c===w.player||c.wreck||c.kind==='net')continue;if(c.st&&c.st.police&&!c.st.gang)continue;const d=Math.hypot(c.x-x,c.y-y);if(d<rad){hurt(c,dmg*(1-d/rad*.6));const a=Math.atan2(c.y-y,c.x-x);c.vx+=Math.cos(a)*220;c.vy+=Math.sin(a)*220;c.hitT=.2}}
   for(const q of w.peds.slice()){const d=Math.hypot(q.x-x,q.y-y);if(q.zombie&&d<rad){q.hp-=dmg*(1-d/rad*.5);if(q.hp<=0){zKill(w,q,'boom');continue}}if(d<rad&&!(q.down>0)){q.down=2.4;const a=Math.atan2(q.y-y,q.x-x);q.kvx=Math.cos(a)*200;q.kvy=Math.sin(a)*200}}
   if(w.player&&Math.hypot(x-w.player.x,y-w.player.y)<600)shakeA=Math.max(shakeA,12)}
-function zAim(p){if(GP.p2&&GP.p2.aim!==null)return p.a+GP.p2.aim+Math.PI/2;if(performance.now()-ZG.mT<4000&&typeof R3!=='undefined'&&R3.ok){const q=R3.unproj(ZG.mx,ZG.my);if(q)return Math.atan2(q.y-p.y,q.x-p.x)}return null}
+function zAim(p){if(!G.zombie&&!G.keys.mf&&!(GP.p2&&GP.p2.fire))return null;if(GP.p2&&GP.p2.aim!==null)return p.a+GP.p2.aim+Math.PI/2;if(performance.now()-ZG.mT<4000&&typeof R3!=='undefined'&&R3.ok){const q=R3.unproj(ZG.mx,ZG.my);if(q)return Math.atan2(q.y-p.y,q.x-p.x)}return null}
 function freeGun(w,p,dt,fire){RS.gCD=(RS.gCD||0)-dt;if(RS.gOver){RS.gHeat-=dt*.45;if(RS.gHeat<=.25)RS.gOver=false}else RS.gHeat=Math.max(0,(RS.gHeat||0)-dt*.3);
-  if(G.zombie&&(ZG.mfire||(GP.p2&&GP.p2.fire)))fire=true;
+  if(ZG.mfire||(G.zombie&&GP.p2&&GP.p2.fire))fire=true;
   if(fire&&!RS.gOver&&RS.gCD<=0){RS.gCD=.1;let a=p.a,best=null,bd=1e9;if(G.zombie)for(const z of w.peds){if(!z.zombie)continue;const dx=z.x-p.x,dy=z.y-p.y,d=Math.hypot(dx,dy);if(d>520)continue;const da=Math.abs(wrapA(Math.atan2(dy,dx)-p.a));if(da<.6&&d<bd){bd=d;best=z}}for(const c of w.cars){if(c===p||c.wreck||c.parked||(c.st&&c.st.police&&!c.st.gang))continue;const dx=c.x-p.x,dy=c.y-p.y,d=Math.hypot(dx,dy);if(d>480)continue;const da=Math.abs(wrapA(Math.atan2(dy,dx)-p.a));if(da<.5&&d<bd){bd=d;best=c}}
-    if(best)a=Math.atan2(best.y-p.y,best.x-p.x);if(G.zombie){const ga=zAim(p);if(ga!==null)a=ga}a+=rr(-.05,.05);const ca=Math.cos(p.a),sa=Math.sin(p.a);const hv=heavyShot(w,p,a);if(hv){RS.gCD=hv;w.muzzle=.12}else
+    if(best)a=Math.atan2(best.y-p.y,best.x-p.x);{const ga=zAim(p);if(ga!==null)a=ga}a+=rr(-.05,.05);const ca=Math.cos(p.a),sa=Math.sin(p.a);const hv=heavyShot(w,p,a);if(hv){RS.gCD=hv;w.muzzle=.12}else
     mgShoot(w,p,a,12);w.muzzle=.05;Snd.shot();if(R()<.08)quip(w,'shoot');RS.gHeat+=.055;if(RS.gHeat>=1){RS.gHeat=1;RS.gOver=true;floatMsg('PŘEHŘÁTO!',.7)}}
   w.muzzle=Math.max(0,(w.muzzle||0)-dt)}
 /* ---------------- ZOMBIE SURVIVAL ---------------- */
@@ -1671,7 +1671,7 @@ function netStop(){if(!NET.on)return;NET.on=false;G.online=false;try{NET.ref&&NE
 function netTick(w,p,dt){if(!NET.on)return;$('obj').textContent='🌐 ONLINE • hráčů: '+(NET.others.size+1)+' • '+((NET.user.displayName||'Hráč').split(' ')[0]);NET.sendT-=dt;if(NET.sendT<=0){NET.sendT=.12;const u=NET.user;NET.ref.set({n:(u.displayName||'Hráč').split(' ')[0].slice(0,14),car:SAVE.car,x:Math.round(p.x),y:Math.round(p.y),a:+p.a.toFixed(3),v:Math.round(p.v),sh:(w.muzzle||0)>0?1:0,w:SAVE.wpn,ts:firebase.database.ServerValue.TIMESTAMP})}
   for(const o of NET.others.values()){if(o.tx===undefined)continue;const k=Math.min(1,dt*8);o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;o.a+=wrapA(o.ta-o.a)*k;o.vx=Math.cos(o.a)*o.v;o.vy=Math.sin(o.a)*o.v;o.hp=o.maxhp;
    if(o.netSh&&R()<dt*14){const ca=Math.cos(o.a),sa=Math.sin(o.a);w.bullets.push({x:o.x+ca*o.L*.55,y:o.y+sa*o.L*.55,vx:ca*950,vy:sa*950,life:.45,dmg:0,net:1});Snd.ping&&Snd.ping(.015)}}}
-function updateRoam(dt){const w=G.world,p=w.player;document.body.classList.remove('inrace');$('apB').classList.toggle('on',SAVE.autopilot!==false);$('abI').classList.toggle('on',AB.on);
+function updateRoam(dt){const w=G.world,p=w.player;document.body.classList.remove('inrace');$('apB').classList.toggle('on',isTouch?SAVE.autopilot!==false:SAVE.autopilotPC!==false);$('abI').classList.toggle('on',AB.on);
   const ctl=playerCtl();const act=G.keys.a;
   document.body.classList.add('gun');wpnUI();const MK=SAVE.hero==='marek',kf=$('kF');if(kf.dataset.k!==(MK?'n':'f')){kf.dataset.k=MK?'n':'f';kf.firstChild.textContent=MK?'NITRO':'PAL'}
   if(SAVE.hero!=='marek'){freeGun(w,p,dt,G.keys.f);$('kF').style.setProperty('--p',((1-(RS.gHeat||0))*100)+'%');$('kF').classList.toggle('hot',!!RS.gOver)}
@@ -1722,7 +1722,7 @@ function beginRace(L){hideAll();const w=newWorld({rain:L.rain,dark:L.dark,civMax
   $('hud').classList.add('on');if(isTouch)$('ctrl').classList.add('on');
   $('kU').style.display=SAVE.autoGas?'none':'block';
   $('kAt').textContent=L.type==='race'&&SAVE.hero!=='marek'?'NITRO':'PAL';
-  $('hint').textContent=isTouch?'':(L.type==='race'?(SAVE.hero==='marek'?'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MEZERNÍK / F střelba • SHIFT smyk • C kamera • R rádio • P pauza':'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MEZERNÍK nitro • F střelba • SHIFT smyk • C kamera • R rádio • P pauza'):'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MEZERNÍK střelba • P pauza');
+  $('hint').textContent=isTouch?'':(L.type==='race'?(SAVE.hero==='marek'?'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MYŠ / MEZERNÍK střelba (pravé = zbraň) • T autopilot • SHIFT smyk • C kamera • R rádio • P pauza':'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MEZERNÍK nitro • MYŠ míření+střelba (pravé = zbraň) • T autopilot • SHIFT smyk • C kamera • R rádio • P pauza'):'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MEZERNÍK střelba • P pauza');
   $('keyB').style.display='none';G.engineOff=false;
   $('hMainL').textContent=L.type==='race'?'POZICE':L.kills?'ZNIČENO':L.time?'ČAS':'DO CÍLE';$('hMain').classList.remove('small');$('obj').classList.remove('on');$('area').classList.remove('on');
   Snd.setCar&&Snd.setCar(SAVE.car);Snd.startMusic(false);Snd.setStyle(L.type==='chase'?'chase':'race');DJ.stop();DJ.t=L.type==='chase'?6:12;Snd.rain(L.rain);drawMinimapBg();
@@ -1789,7 +1789,7 @@ function autopilot(p,c,A){const now=performance.now();
   const err=wrapA(Math.atan2(tg.y-p.y,tg.x-p.x)-p.a);c.steer=clamp(err*2.4,-1,1)*clamp((now-(AP.relT||0))/350,.25,1);
   let bend=0,ac2=0;for(let i=AP.i+1;i<P.length-1&&ac2<160+p.v*.5;i++){ac2+=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);bend=Math.max(bend,Math.abs(wrapA(Math.atan2(P[i+1].y-P[i].y,P[i+1].x-P[i].x)-p.a)))}
   const vmax=bend>1.2?130:bend>.7?190:bend>.35?280:9e9;if(c.thr>0&&p.v>vmax)c.thr=p.v>vmax+50?-.6:0;return c}
-$('apB').addEventListener('click',e=>{e.stopPropagation();SAVE.autopilot=SAVE.autopilot===false;save();AP.path=null;$('apB').classList.toggle('on',SAVE.autopilot!==false);toast(SAVE.autopilot!==false?'🚋 AUTOPILOT ZAP — ťukni ◀ ▶ = odbočka, drž = ruční řízení':'🚋 AUTOPILOT VYP');if(SAVE.autopilot!==false)APAD.lat=1});
+$('apB').addEventListener('click',e=>{e.stopPropagation();if(!isTouch){SAVE.autopilotPC=SAVE.autopilotPC===false;save();AP.path=null;toast(SAVE.autopilotPC!==false?'🚋 AUTOPILOT ZAP — drž ↑ pro plyn, ←/→ = ruční řízení (T)':'🚋 AUTOPILOT VYP (T)');return}SAVE.autopilot=SAVE.autopilot===false;save();AP.path=null;$('apB').classList.toggle('on',SAVE.autopilot!==false);toast(SAVE.autopilot!==false?'🚋 AUTOPILOT ZAP — ťukni ◀ ▶ = odbočka, drž = ruční řízení':'🚋 AUTOPILOT VYP');if(SAVE.autopilot!==false)APAD.lat=1});
 function autoBrake(p,c){if(SAVE.abrake===false||!G.world||p.v<20||c.thr<0){AB.on=false;return c}const w=G.world,v=p.v,ha=p.a+(c.steer||0)*.22,ca=Math.cos(ha),sa=Math.sin(ha),nx=-sa,ny=ca,hw=(p.Wd||20)*.55,look=Math.min(520,p.L*.5+v*1.05+30);let dmin=1e9;
   for(let d=p.L*.5;d<look;d+=12){for(const o of[-hw,0,hw]){const x=p.x+ca*d+nx*o,y=p.y+sa*d+ny*o;if(isSolid(tileAt(Math.floor(x/T),Math.floor(y/T)))){dmin=Math.min(dmin,d-p.L*.5);break}}if(dmin<1e9)break}
   for(const o of w.cars){if(o===p||o.kind==='net')continue;const dx=o.x-p.x,dy=o.y-p.y,fw=dx*ca+dy*sa;if(fw<0||fw>look)continue;if(o===AP.avoid&&Math.abs(AP.off||0)>Math.abs(-dx*sa+dy*ca)*.0+((p.Wd||20)*.55+(o.Wd||20)*.6)*.75)continue;const lat=Math.abs(-dx*sa+dy*ca);if(lat>hw+(o.Wd||20)*.6)continue;const ov=(o.vx||0)*ca+(o.vy||0)*sa,rel=v-Math.max(0,ov);if(rel<=10)continue;const dd=fw-p.L*.5-(o.L||40)*.5;if(dd<dmin)dmin=dd}
@@ -1807,6 +1807,7 @@ function playerCtl(){const k=G.keys;const p=G.world&&G.world.player;
   if(STK.id!==null&&p&&chaseCam){const dx=STK.dx,dy=STK.dy;if(Math.hypot(dx,dy)>10){steer=clamp(dx/55,-1,1);if(!k.d)thr=dy<-8?clamp(-dy/55,.4,1):dy>30?-1:.55}}
   else if(STK.id!==null&&p){const L=Math.hypot(STK.dx,STK.dy);if(L>14){const want=Math.atan2(STK.dy,STK.dx);const d=wrapA(want-p.a);steer=clamp(d*2.4,-1,1);if(!k.d)thr=Math.max(thr,clamp(L/60,.35,1))}}
   else if(drag&&!k.d&&!k.u)thr=-.3;
+  if(!isTouch&&p){AP.avoid=null;let c0={thr,steer,hb:!!k.h};if(SAVE.autopilotPC!==false&&U0&&RG&&G.mode==='roam')c0=autopilot(p,c0,{l:k.l,r:k.r});if(SAVE.abrakePC!==false)c0=autoBrake(p,c0);return c0}
   return{thr,steer,hb:!!k.h}}
 
 /* ---------------- NAVIGATION (yellow) ---------------- */
@@ -1918,12 +1919,12 @@ let lastEff='';function applySteerMode(){const m=effSteer();lastEff=m;document.b
 function updateRace(dt){document.body.classList.add('inrace');$('abI').classList.toggle('on',AB.on);const w=G.world,p=w.player,L=RS.L;RS.t+=dt;
   if(RS.count>0){RS.count-=dt;const n=Math.ceil(RS.count-.4);$('center').textContent=RS.count>.4?(L.type==='race'?String(n):'JEĎ!'):'JEĎ!';if(RS.count<=0){for(const c of w.cars)c.frozen=false;floatMsg('JEĎ!',.8)}}
   else if(msgT>0){msgT-=dt;if(msgT<=0)$('center').textContent=''}
-  const ctl=RS.end?{thr:-1,steer:0}:playerCtl();const shR=L.type==='race'&&SAVE.hero==='marek',kfN=L.type!=='race'||shR,kf=$('kF');document.body.classList.add('gun');wpnUI();if(kf.dataset.k!==(kfN?'n':'f')){kf.dataset.k=kfN?'n':'f';kf.firstChild.textContent=kfN?'NITRO':'PAL'}if(kfN&&!RS.end&&RS.count<=0){nitroTick(p,dt,!!G.keys.n);kf.style.setProperty('--p',(RS.nitro*100)+'%');kf.classList.toggle('hot',!!RS.nLatch)}if(L.type==='race'&&!RS.end&&RS.count<=0){freeGun(w,p,dt,shR?(G.keys.a||G.keys.f):G.keys.f);if(!shR){$('kF').style.setProperty('--p',((1-(RS.gHeat||0))*100)+'%');$('kF').classList.toggle('hot',!!RS.gOver)}}
+  const ctl=RS.end?{thr:-1,steer:0}:playerCtl();const shR=L.type==='race'&&SAVE.hero==='marek',kfN=L.type!=='race'||shR,kf=$('kF');document.body.classList.add('gun');wpnUI();if(kf.dataset.k!==(kfN?'n':'f')){kf.dataset.k=kfN?'n':'f';kf.firstChild.textContent=kfN?'NITRO':'PAL'}if(kfN&&!RS.end&&RS.count<=0){nitroTick(p,dt,!!G.keys.n);kf.style.setProperty('--p',(RS.nitro*100)+'%');kf.classList.toggle('hot',!!RS.nLatch)}if(L.type==='race'&&!RS.end&&RS.count<=0){freeGun(w,p,dt,shR?(G.keys.a||G.keys.f||ZG.mfire):G.keys.f);if(!shR){$('kF').style.setProperty('--p',((1-(RS.gHeat||0))*100)+'%');$('kF').classList.toggle('hot',!!RS.gOver)}}
   // action
-  const act=G.keys.a&&!RS.end&&RS.count<=0;
+  const act=(G.keys.a||(ZG.mfire&&!isTouch))&&!RS.end&&RS.count<=0;
   if(L.type==='chase'){RS.fireCD-=dt;if(RS.over){RS.heat-=dt*.45;if(RS.heat<=.25)RS.over=false}else RS.heat=Math.max(0,RS.heat-dt*.32);
     if(act&&!RS.over&&RS.fireCD<=0){RS.fireCD=RS.fireRate;let a=p.a;let best=null,bd=1e9;for(const c of w.cars){if(c.kind!=='police'||c.wreck||(c.st&&c.st.police&&!c.st.gang))continue;const dx=c.x-p.x,dy=c.y-p.y,d=Math.hypot(dx,dy);if(d>480)continue;const da=Math.abs(wrapA(Math.atan2(dy,dx)-p.a));if(da<.5&&d<bd){bd=d;best=c}}
-      if(best)a=Math.atan2(best.y-p.y,best.x-p.x);a+=rr(-.05,.05);const ca=Math.cos(p.a),sa=Math.sin(p.a);const hv=heavyShot(w,p,a);if(hv){RS.fireCD=hv;w.muzzle=.12}else
+      if(best)a=Math.atan2(best.y-p.y,best.x-p.x);{const ga=zAim(p);if(ga!==null)a=ga}a+=rr(-.05,.05);const ca=Math.cos(p.a),sa=Math.sin(p.a);const hv=heavyShot(w,p,a);if(hv){RS.fireCD=hv;w.muzzle=.12}else
       mgShoot(w,p,a,10*RS.dmgMul);w.muzzle=.05;Snd.shot();if(R()<.08)quip(w,'shoot');RS.heat+=RS.heatPer;if(RS.heat>=1){RS.heat=1;RS.over=true;floatMsg('PŘEHŘÁTO!',.7)}}
     w.muzzle=Math.max(0,(w.muzzle||0)-dt);
     $('kA').style.setProperty('--p',((1-RS.heat)*100)+'%');$('kA').classList.toggle('hot',RS.over);
@@ -2063,7 +2064,7 @@ $('keyB').addEventListener('click',toggleEngine);
 function toggleCam(){if(typeof R3==='undefined'||!R3.ok)return;const L=['cockpit','chase','top'];SAVE.cam=L[(L.indexOf(SAVE.cam||'chase')+1)%3];save();toast({chase:'🎥 KAMERA: ZVENKU',cockpit:'🎥 KAMERA: Z AUTA',top:'🎥 KAMERA: SHORA'}[SAVE.cam]);AN.ev('cam_change',{cam:SAVE.cam})}
 $('camB').addEventListener('click',toggleCam);addEventListener('keydown',e=>{if(e.code==='KeyC'&&(G.mode==='race'||G.mode==='roam'))toggleCam()});
 
-addEventListener('keydown',e=>{if(e.code==='KeyE')toggleEngine();if(e.code==='KeyQ'&&(G.mode==='roam'||G.mode==='race'))wpnNext()});$('wpB').addEventListener('click',e=>{e.stopPropagation();wpnNext()});$('mMini').addEventListener('click',()=>{Snd.click();miniMenu()});
+addEventListener('keydown',e=>{if(e.code==='KeyT'&&G.mode==='roam')$('apB').click();if(e.code==='KeyE')toggleEngine();if(e.code==='KeyQ'&&(G.mode==='roam'||G.mode==='race'))wpnNext()});$('wpB').addEventListener('click',e=>{e.stopPropagation();wpnNext()});$('mMini').addEventListener('click',()=>{Snd.click();miniMenu()});
 function miniMenu(){hideAll();ensureAmbient();const el=$('scr-pause');el.innerHTML=`<h2 class="logo"><span class="b" style="font-size:40px;color:#7bd34a">MINIHRY</span></h2>
   <div style="width:min(520px,94vw);display:flex;flex-direction:column;gap:12px"><button class="mgc" id="mgZ" style="background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.2)),url(art/zombie.jpg) center/cover"><b>🧟 ZOMBIE PŘEŽITÍ</b><small>Hordy, Tank, bezpečné zóny • rekord ${(SAVE.zbest||0).toLocaleString('cs-CZ')} b.</small></button>
   <div class="mgc" style="opacity:.5;background:#1a1c26"><b>🔒 BRZY</b><small>Další minihry se chystají…</small></div></div><button class="btn dark" data-go="menu" style="margin-top:14px">◀ MENU</button>`;el.classList.add('on');$('mgZ').onclick=()=>{Snd.click();zombieIntro()}}$('mRap').addEventListener('click',()=>{Snd.click();rapIntro()});setInterval(()=>{if(!NET.fb||!NET.user||NET.on)return},5000);$('mOnline').addEventListener('click',()=>{Snd.click();Snd.unlock&&Snd.unlock();netLogin()});
@@ -2073,7 +2074,7 @@ function rapIntro(){hideAll();ensureAmbient();const el=$('scr-pause');const RL=L
   <div class="pml" style="width:100%;max-height:none">${RL.map(L=>`<button data-rl="${L.id}"><span>${SAVE.done[L.id]?'✔ ':''}${L.name}<small>${L.sub}</small></span><em>${SAVE.done[L.id]?'ZNOVU':L===next?'▶ HRÁT':'🔒'}</em></button>`).join('')}</div>
   <p style="font:13px Oswald;color:#ffcc1a">Splněno ${dn} / ${RL.length}</p>${next?`<button class="btn" id="rGo" style="background:#7a2bd6;color:#fff">▶ ${next.name.toUpperCase()}</button> `:''}<button class="btn dark" data-go="menu">MENU</button></div>`;el.classList.add('on');
   const go=L=>{el.classList.remove('on');if(SAVE.done[L.id])SAVE.replay=L.id;startLevel(L.id)};if($('rGo'))$('rGo').onclick=()=>go(next);el.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>{const L=LEVELS.find(x=>x.id===b.dataset.rl);if(SAVE.done[L.id]||L===next)go(L)})}
-addEventListener('mousemove',e=>{if(!ZG.on||isTouch)return;ZG.mx=e.clientX;ZG.my=e.clientY;ZG.mT=performance.now()});addEventListener('mousedown',e=>{if(ZG.on&&!isTouch&&e.button===0&&e.target.tagName==='CANVAS'){ZG.mfire=true;ZG.mT=performance.now()}});addEventListener('mouseup',()=>{ZG.mfire=false});
+addEventListener('mousemove',e=>{if(isTouch||!(G.mode==='roam'||G.mode==='race'))return;ZG.mx=e.clientX;ZG.my=e.clientY;ZG.mT=performance.now()});addEventListener('mousedown',e=>{if(isTouch||!(G.mode==='roam'||G.mode==='race')||e.target.tagName!=='CANVAS')return;if(e.button===0){ZG.mfire=true;ZG.mT=performance.now();G.keys.mf=true}else if(e.button===2){e.preventDefault();wpnNext()}});addEventListener('mouseup',e=>{if(e.button===0){ZG.mfire=false;G.keys.mf=false}});addEventListener('contextmenu',e=>{if(G.mode==='roam'||G.mode==='race')e.preventDefault()});addEventListener('wheel',e=>{if(!isTouch&&(G.mode==='roam'||G.mode==='race'))wpnNext()},{passive:true});
 
 addEventListener('keydown',e=>{if(e.code==='KeyR'&&(G.mode==='race'||G.mode==='roam'))nextRadio()});
 
@@ -2202,7 +2203,7 @@ import {KTX2Loader} from './vendor/jsm/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
-const s=document.createElement('script');s.src='r3.js?v=136';document.body.appendChild(s);
+const s=document.createElement('script');s.src='r3.js?v=137';document.body.appendChild(s);
 </script>
 </body>
 </html>
