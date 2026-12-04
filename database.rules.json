@@ -7,6 +7,12 @@
           ".write": "auth != null && auth.uid === $uid",
           ".validate": "newData.hasChildren(['x','y','a','ts']) || !newData.exists()"
         }
+      },
+      "lobby": {
+        ".read": "auth != null",
+        "$lid": {
+          ".write": "auth != null"
+        }
       }
     }
   }
