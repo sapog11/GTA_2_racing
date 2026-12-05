@@ -413,7 +413,7 @@ const DU=window.USTI?.2:1,U0=(()=>{const u=window.USTI;if(u&&!u._nw){u._nw=1;for
 const BRIDGES=U0?{}:{4:'Tyršův most',8:'Nový most',14:'Most v Povrlech',19:'Most v Neštěmicích',23:'Benešův most',25:'Mariánský most'};
 const ROAD=0,WALK=1,BUILD=2,GRASS=3,WATER=4,BRIDGE=5,PLAZA=6,LOT=7,FOREST=8,ROCK=9;
 const tiles=new Uint8Array(MAPW*MAPH);
-const blocks=[],buildings=[],lamps=[],trees=[],signs=[],parked=[],landmarks=[],barriers=[],awn=[];
+const blades=[];window.BLADES=blades;const blocks=[],buildings=[],lamps=[],trees=[],signs=[],parked=[],landmarks=[],barriers=[],awn=[];
 const SHOPS=['POTRAVINY','VEČERKA','TABÁK','LÉKÁRNA','PEKÁRNA','SMÍŠENÉ ZBOŽÍ','KADEŘNICTVÍ','SECOND HAND','TETOVÁNÍ','ELEKTRO','ŘEZNICTVÍ','KVĚTINY'];
 const BARS=['HOSPODA U LABE','BAR NONSTOP','PIVNICE','HERNA BAR','KLUB ATOM','HOSPODA NA RAŽÁKU','PIVO 29,-'];
 const IX=i=>(8*i+1)*T;
@@ -484,6 +484,8 @@ function genCityOSM(){const r=rng(20260124),rp=a=>a[Math.floor(r()*a.length)];
     const b=addB(x,y,w,h,ht,col,o);
     if(o.shop||o.bar||o.hotel){const bot=tileAt(tx,ty+th)===WALK,ey=bot?y+h:y;const txt=o.shop?rp(SHOPS):o.bar?rp(BARS):'HOTEL '+rp(['LABE','PALACE','VAŇOV','ATOM','MĚSTO']);
       signs.push({x:x+w/2,y:ey,text:txt,col:o.shop?'#f4f1e6':o.bar?rp(NEON):'#ffd02e',ht,top:!bot,big:o.hotel?1:0});if(o.shop)awn.push({x:x+6,y:bot?ey:ey-12,w:w-12,c:rp(['#c8102e','#1f7a3a','#1e4bd6','#e8a21a'])})}
+    if(street&&!ind&&!panel&&ht>.09&&r()<((o.shop||o.bar)?.75:.16)){const sides=[];if(tileAt(tx,ty+th)===WALK)sides.push([0,1]);if(tileAt(tx,ty-1)===WALK)sides.push([0,-1]);if(tileAt(tx+tw,ty)===WALK)sides.push([1,0]);if(tileAt(tx-1,ty)===WALK)sides.push([-1,0]);
+     if(sides.length){const sd=sides[(r()*sides.length)|0],f=.15+r()*.7,bx=sd[0]?(sd[0]>0?x+w:x):x+w*f,by=sd[1]?(sd[1]>0?y+h:y):y+h*f;const sw=sg=>(sg.text.length*(sg.big?27:17.5)+24)*(sg.big?.9:.55)/2+22;const hi=signs.some(sg=>Math.abs(sg.y-by)<(sd[1]?40:75)&&Math.abs(sg.x-bx)<sw(sg));if(!blades.some(q=>Math.abs(q.x-bx)<60&&Math.abs(q.y-by)<60))blades.push({x:bx,y:by,nx:sd[0],ny:sd[1],ht,hi,k:(r()*1e6)|0,bar:!!o.bar,shop:o.shop?1:0})}}
     if(ind&&tw*th>=6&&r()<.12)addB(x+w-T*.8,y+T*.2,T*.6,T*.6,.75,'#8a3d2c',{chimney:1})}
   const H=(x,y)=>{let h=(x*374761393+y*668265263)>>>0;h=(h^(h>>>13))*1274126177>>>0;return((h^(h>>>16))>>>0)/4294967296};
   for(let ty=1;ty<MAPH-1;ty++)for(let tx=1;tx<MAPW-1;tx++){const t=tiles[ty*MAPW+tx],h=H(tx,ty),X=tx*T,Y=ty*T;
@@ -2267,7 +2269,7 @@ import {KTX2Loader} from './vendor/jsm/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
-const s=document.createElement('script');s.src='r3.js?v=145';document.body.appendChild(s);
+const s=document.createElement('script');s.src='r3.js?v=146';document.body.appendChild(s);
 </script>
 </body>
 </html>
