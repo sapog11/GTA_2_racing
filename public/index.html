@@ -1063,9 +1063,20 @@ function randWalkTile(w,minD,maxD){const C=spawnC(w);for(let k=0;k<30;k++){const
 function spawnPed(w,minD,maxD){if(window.DECO&&DECO.bench.length&&R()<.2){const C=w.player||w.cam,L=DECO.bench.filter(b=>{const d=Math.hypot(b.x-C.x,b.y-C.y);return d>350&&d<1100&&!b.used});if(L.length){const b=pick(L);b.used=1;for(const sd of[-1,1]){if(R()<.35&&sd>0)break;const q=makePed(pick(['walker','girl','smoker','drunk']),b.x+Math.cos(b.a)*sd*6,b.y+Math.sin(b.a)*sd*6);q.sp=0;q.stand=1;q.sit=1;q.a=b.a-Math.PI/2;q.dx=Math.cos(q.a);q.dy=Math.sin(q.a);q.bench=b;w.peds.push(q)}return}}const q=randWalkTile(w,minD,maxD);if(!q)return;const k=R();
  if(k<.07){const a=makePed('fight',q.x,q.y),b=makePed('fight',q.x+16,q.y);a.mate=b;b.mate=a;a.a=0;b.a=Math.PI;w.peds.push(a,b)}
  else if(k<.16){const n=3+(R()<.4?1:0),C={x:q.x,y:q.y};for(let j=0;j<n;j++){const an=j/n*6.283,c=makePed('crew',q.x+Math.cos(an)*13,q.y+Math.sin(an)*13);c.sp=0;c.crewC=C;c.sayT=rr(.3,4);w.peds.push(c)}}
- else w.peds.push(makePed(k<.4?'walker':k<.5?'drunk':k<.6?'worker':k<.82?'girl':'smoker',q.x,q.y))}
+ else{const pd=makePed(k<.4?'walker':k<.5?'drunk':k<.6?'worker':k<.82?'girl':'smoker',q.x,q.y);if(pd.type==='walker'&&R()<.22){pd.run=1}w.peds.push(pd)}}
 function carAt(x,y,pad){const w=G.world;if(w)for(const c of w.cars){const dx=x-c.x,dy=y-c.y;if(dx*dx+dy*dy>3600)continue;const ca=Math.cos(c.a),sa=Math.sin(c.a),lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca;if(Math.abs(lx)<(c.L||42)/2+pad&&Math.abs(ly)<(c.Wd||20)/2+pad)return c}
   for(const c of parked){const dx=x-c.x,dy=y-c.y;if(dx*dx+dy*dy>1600)continue;const ca=Math.cos(c.a),sa=Math.sin(c.a),lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca;if(Math.abs(lx)<19+pad&&Math.abs(ly)<10+pad)return c}return null}
+// sidewalk routes: peds follow the street polylines at a sidewalk offset, turn at junctions
+function rtCum(E){if(!E.cum){E.cum=[0];for(let i=1;i<E.pts.length;i++)E.cum.push(E.cum[i-1]+Math.hypot(E.pts[i].x-E.pts[i-1].x,E.pts[i].y-E.pts[i-1].y));let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of E.pts){x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x);y1=Math.max(y1,q.y)}E.bb=[x0,y0,x1,y1]}return E.cum}
+function rtAt(E,s){const c=rtCum(E),L0=c[c.length-1];s=s<0?0:s>L0?L0:s;let i=1;while(i<c.length-1&&c[i]<s)i++;const A=E.pts[i-1],B=E.pts[i],L=(c[i]-c[i-1])||1,t=(s-c[i-1])/L;return{x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t,ux:(B.x-A.x)/L,uy:(B.y-A.y)/L}}
+function rtOff(E,s,side,want){const q=rtAt(E,s),hw=E.w*T/2;for(const d of[want,hw+10,hw+18,hw+26,hw+6,hw+34]){const x=q.x-q.uy*side*d,y=q.y+q.ux*side*d;if(isWalk(tileAt(Math.floor(x/T),Math.floor(y/T))))return d}return 0}
+function rtFind(p){if(typeof RG==='undefined'||!RG.edges)return null;rgPrep();let best=null,bd=120*120;for(const E of RG.edges){if(E.w<1.2)continue;rtCum(E);const b=E.bb;if(p.x<b[0]-130||p.x>b[2]+130||p.y<b[1]-130||p.y>b[3]+130)continue;for(let i=1;i<E.pts.length;i++){const A=E.pts[i-1],B=E.pts[i],dx=B.x-A.x,dy=B.y-A.y,l2=dx*dx+dy*dy||1;let t=((p.x-A.x)*dx+(p.y-A.y)*dy)/l2;t=t<0?0:t>1?1:t;const qx=A.x+dx*t-p.x,qy=A.y+dy*t-p.y,d2=qx*qx+qy*qy;if(d2<bd){bd=d2;best={E,s:E.cum[i-1]+Math.sqrt(l2)*t,side:(dx*(p.y-A.y)-dy*(p.x-A.x))>0?1:-1}}}}
+  if(!best)return null;const off=rtOff(best.E,best.s,best.side,best.E.w*T/2+12+R()*8);if(!off)return null;return{E:best.E,s:best.s,side:best.side,off,dir:R()<.5?1:-1,stuck:0}}
+function pedRoute(p,dt,sp){if(p.rt===undefined)p.rt=rtFind(p);const r=p.rt;if(!r)return false;if(p.run)sp*=2.3;
+  let q=rtAt(r.E,r.s),tx=q.x-q.uy*r.side*r.off,ty=q.y+q.ux*r.side*r.off,dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);
+  if(d<10){const L=r.E.cum[r.E.cum.length-1];r.s+=r.dir*sp*dt*1.05;if(r.s<0||r.s>L){const nd=r.dir>0?r.E.b:r.E.a,rel=r.side*r.dir,opts=(RG.und.get(nd)||[]).filter(o=>o.E!==r.E&&o.E.w>=1.2);if(!opts.length||R()<.04){r.dir=-r.dir;r.side=-r.side;r.s=Math.max(0,Math.min(L,r.s))}else{const o=pick(opts);r.E=o.E;rtCum(o.E);r.dir=o.dir;r.s=o.dir>0?0:o.E.cum[o.E.cum.length-1];r.side=rel*o.dir;r.off=rtOff(r.E,r.s+r.dir*30,r.side,r.E.w*T/2+12+R()*8)||r.off}}
+   q=rtAt(r.E,r.s);tx=q.x-q.uy*r.side*r.off;ty=q.y+q.ux*r.side*r.off;dx=tx-p.x;dy=ty-p.y;d=Math.hypot(dx,dy)}
+  if(d>260){p.rt=null;return false}const st=Math.min(d,sp*dt);if(d>.5){const mx=dx/d*st,my=dy/d*st;if(pmove(p,mx,my)){r.stuck=0;p.dx=dx/d;p.dy=dy/d;p.a=Math.atan2(dy,dx)}else{r.stuck+=dt;p.stand=true;if(r.stuck>2.5){p.x=tx;p.y=ty;r.stuck=0}}}p.walk+=dt*sp*.4;return true}
 function pmove(p,dx,dy){const nx=p.x+dx,ny=p.y+dy,r=8;if(!p.down&&carAt(nx,ny,4)&&!carAt(p.x,p.y,4))return false;for(const[ox,oy]of[[r,0],[-r,0],[0,r],[0,-r]])if(isSolid(tileAt(Math.floor((nx+ox)/T),Math.floor((ny+oy)/T))))return false;p.x=nx;p.y=ny;return true}
 const ZL=['Mozeeek…','Hrrr…','Ááárgh!'];function say(p,arr,t){if(p.zombie&&arr!==ZL)return;p.say=pick(arr);p.sayL=t||2.2}
 const QUIPS={shoot:['Ta-ta-ta, a je to!','Kulky zdarma, bereš?','Hele, mířím, nebo ne?','To je za tu předjížďku!','Pozdravuj pojišťovnu!','Mám ještě plnej zásobník!','Blinkr nepoužíváš, tak máš!','Ty vole, uhni!'],
@@ -1198,11 +1209,12 @@ function updateWorld(w,dt,pctl){
     // two walkers meet: stop and chat for a moment
     if(p.chat>0){p.chat-=dt;p.stand=true;p.walk+=dt*1.2;if(p.chatW)p.a=Math.atan2(p.chatW.y-p.y,p.chatW.x-p.x);continue}
     if(!(p.bumpT>0)&&p.sp>0){for(const o of w.peds){if(o===p||o.down>0||o.chat>0||o.type==='crew')continue;const dx=o.x-p.x,dy=o.y-p.y;if(dx*dx+dy*dy<100&&(p.dx*dx+p.dy*dy)>0){p.bumpT=o.bumpT=4;if(R()<.7)say(p,LINES.bump,1.8);if(o.sp>0&&R()<.5){o.reply=pick(LINES.bump);o.replyT=.9}const t=p.dx;p.dx=-p.dy;p.dy=t;break}}}
-    if((p.type==='walker'||p.type==='worker')&&R()<dt*.6){for(const o of w.peds){if(o===p||o.chat>0||o.flee>0||o.down>0||(o.type!=='walker'&&o.type!=='worker'))continue;if(Math.abs(o.x-p.x)+Math.abs(o.y-p.y)<34){p.chat=o.chat=rr(4,7);p.chatW=o;o.chatW=p;const dg=pick(DIALOG);say(p,[dg[0]],2.2);o.reply=dg[1];o.replyT=1.6;break}}if(p.chat>0)continue}
+    if((p.type==='walker'||p.type==='worker')&&!p.run&&R()<dt*.6){for(const o of w.peds){if(o===p||o.chat>0||o.flee>0||o.down>0||(o.type!=='walker'&&o.type!=='worker'))continue;if(Math.abs(o.x-p.x)+Math.abs(o.y-p.y)<34){p.chat=o.chat=rr(4,7);p.chatW=o;o.chatW=p;const dg=pick(DIALOG);say(p,[dg[0]],2.2);o.reply=dg[1];o.replyT=1.6;break}}if(p.chat>0)continue}
     if(p.type==='fight'){if(p.mate){p.a=Math.atan2(p.mate.y-p.y,p.mate.x-p.x);p.punch=(Math.sin(w.t*7+(p.x%7))>.6)?1:0;p.walk+=dt*3;if(p.sayT<0){p.sayT=rr(2.5,5);say(p,LINES.fight,1.8)}}else{p.type='walker';p.sp=15}continue}
     if(p.type==='crew'){p.stand=true;continue}
     if(p.type==='girl'||p.type==='smoker'||p.type==='party'){p.walk+=dt*1.2;if(p.type==='party'){p.wob+=dt;p.a+=Math.sin(p.wob*2)*dt*.6}if(p.sayT<0){p.sayT=w.chatty?rr(3,7):rr(5,10);if(R()<.7)say(p,p.type==='girl'?LINES.girl:p.type==='party'?LINES.pub:LINES.walker,2.4)}continue}
     let sp=p.sp;if(p.type==='drunk'){p.wob+=dt*2.2;sp*=.7+.3*Math.sin(p.wob*1.7)}
+    if(p.type!=='drunk'&&pedRoute(p,dt,sp)){if(p.sayT<0){p.sayT=w.chatty?rr(2.5,6):rr(5,12);if(!p.run&&R()<(w.chatty?.8:.5))say(p,LINES[p.type]||LINES.walker,w.chatty?3:2.2)}continue}
     const nx=p.x+p.dx*12,ny=p.y+p.dy*12;
     if(!isWalk(tileAt(Math.floor(nx/T),Math.floor(ny/T)))||R()<.002){const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>isWalk(tileAt(Math.floor((p.x+d[0]*14)/T),Math.floor((p.y+d[1]*14)/T))));const nr=opts.filter(d=>!(d[0]===-p.dx&&d[1]===-p.dy));const q=pick(nr.length?nr:opts.length?opts:[[-p.dx,-p.dy]]);p.dx=q[0];p.dy=q[1]}
     const wob=p.type==='drunk'?Math.sin(p.wob*3)*.6:0;
@@ -2242,7 +2254,7 @@ import {KTX2Loader} from './vendor/jsm/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
-const s=document.createElement('script');s.src='r3.js?v=142';document.body.appendChild(s);
+const s=document.createElement('script');s.src='r3.js?v=143';document.body.appendChild(s);
 </script>
 </body>
 </html>
