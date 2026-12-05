@@ -382,7 +382,7 @@ body.two.driving #twHint{display:flex}
   <button id="kD" data-k="d" class="stopz">STOP<small>ZPÁTEČKA</small></button>
 </div>
 
-<script src="map/usti.js?v=4"></script>
+<script src="map/usti.js?v=4"></script><script src="map/trolley.js?v=1"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -511,7 +511,7 @@ function buildDeco(){if(!U0||!RG)return;rgPrep();const hsh=(x,y)=>{let h=((x|0)*
   for(const E of RG.edges){if(E.w<2.2)continue;let acc=0,lastT=-999,lastS=-999,lastB=-999;const hw=E.w*T/2;for(let i=1;i<E.pts.length;i++){const A=E.pts[i-1],B=E.pts[i],L=Math.hypot(B.x-A.x,B.y-A.y);if(L<1)continue;const ux=(B.x-A.x)/L,uy=(B.y-A.y)/L,nx=-uy,ny=ux;
     for(let t=0;t<L;t+=20){const s=acc+t,x=A.x+ux*t,y=A.y+uy*t;for(const sd of[-1,1]){const px=x+nx*sd*(hw+16),py=y+ny*sd*(hw+16),tt=tileAt(Math.floor(px/T),Math.floor(py/T));if(!isWalk(tt))continue;
       if(s-lastT>70&&hsh(px,py)<.5){trees.push({x:px+nx*sd*10,y:py+ny*sd*10,r:12+hsh(py,px)*6,c:'#2f5a2c'});lastT=s}
-      else if(s-lastS>900&&hsh(px+1,py)<.25){DECO.stop.push({x:px,y:py,a:Math.atan2(uy,ux)+(sd>0?Math.PI:0)});DECO.bin.push({x:px+ux*30,y:py+uy*30});lastS=s}
+      else if(s-lastS>900&&hsh(px+1,py)<.25){DECO.stop.push({x:px,y:py,a:Math.atan2(uy,ux)+(sd>0?Math.PI:0),E,sd,name:pick(STOPN)});DECO.bin.push({x:px+ux*30,y:py+uy*30});lastS=s}
       else if(s-lastB>160&&hsh(px,py+3)<.22){DECO.bench.push({x:px+nx*sd*4,y:py+ny*sd*4,a:Math.atan2(uy,ux)+(sd>0?Math.PI:0)});lastB=s}}}acc+=L}}
   for(let ty=0;ty<MAPH;ty+=2)for(let tx=0;tx<MAPW;tx+=2){if(tileAt(tx,ty)!==GRASS)continue;if(!(isWalk(tileAt(tx+1,ty))||isWalk(tileAt(tx-1,ty))||isWalk(tileAt(tx,ty+1))||isWalk(tileAt(tx,ty-1))))continue;if(hsh(tx,ty)>.14)continue;const a=isWalk(tileAt(tx+1,ty))?0:isWalk(tileAt(tx-1,ty))?Math.PI:isWalk(tileAt(tx,ty+1))?Math.PI/2:-Math.PI/2;DECO.bench.push({x:(tx+.5)*T+Math.cos(a)*T*.3,y:(ty+.5)*T+Math.sin(a)*T*.3,a:a+Math.PI/2,park:1})}
   // overpasses across main roads, ramps beside roads
@@ -1035,8 +1035,17 @@ function routePath(w,lane){const r=w.route,out=[];for(let k=1;k<r.length;k++){co
 function canGo(i,j,ni,nj){if(nj===j&&Math.min(i,ni)===RIVER&&!BRIDGES[j])return false;return true}
 function nbrs(i,j){const o=[];if(i>0&&canGo(i,j,i-1,j))o.push([i-1,j]);if(i<NX-1&&canGo(i,j,i+1,j))o.push([i+1,j]);if(j>0)o.push([i,j-1]);if(j<NY-1)o.push([i,j+1]);return o}
 function civPath(i,j,pi,pj,n){const out=[];let ci=i,cj=j,li=pi,lj=pj;for(let k=0;k<n;k++){let o=nbrs(ci,cj).filter(q=>!(q[0]===li&&q[1]===lj));if(!o.length)o=nbrs(ci,cj);const q=pick(o);li=ci;lj=cj;ci=q[0];cj=q[1];out.push({i:ci,j:cj,pi:li,pj:lj})}return out}
+// real Ústí MHD lines (OpenStreetMap, ODbL): trolleybus 43-62, city buses 2-27
+const TROL_L=[['43','Severní Terasa','Dobětice točna'],['46','Všebořice','Pod Vyhlídkou'],['51','Mírová','Skalka'],['53','Severní Terasa','Dobětice točna'],['54','Všebořice','Dobětice točna'],['55','Mírová','Žežická'],['56','Všebořice','Pod Vyhlídkou'],['57','Klíše lázně','Mojžíř'],['58','Skalka','Klíše lázně'],['59','Pod Vyhlídkou','Klíše lázně'],['60','Karla IV.','Mírová'],['61','Staré Předlice','Severní Terasa'],['62','Globus','Karla IV.']];
+const BUS_L=[['2','Divadlo','Severní Terasa'],['3','Divadlo','Stříbrníky'],['7','Václavské náměstí','Mírová'],['9','Vozovna DP','Kojetice'],['11','Divadlo','Božtěšice'],['13','Divadlo','Krásné Březno'],['15','Strážky','Vaňov'],['17','Předlická','Církvice'],['18','Divadlo','Střekov'],['19','Divadlo','Skřivánek'],['27','Vozovna DP','Brná']];
+const STOPN=['Divadlo','Mírové náměstí','Hlavní nádraží','Masarykova','Klíše lázně','Bělehradská','Pařížská','Severní Terasa','Mírová','Krajský soud','Hraničář','Poliklinika','Malé náměstí','Revoluční','Spojovací','Stříbrníky','Skalka','Dobětice','Všebořice','Bukov','Hornická','Na Spálence','Úřad práce','Jungmannova'];
+function trolMark(){if(trolMark.done||!window.TROLW||typeof RG==='undefined'||!RG.edges)return;trolMark.done=1;const H=new Set();for(const l of TROLW)for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1]));for(let k=0;k<=n;k++)H.add(Math.round(a[0]+(b[0]-a[0])*k/n)+','+Math.round(a[1]+(b[1]-a[1])*k/n))}
+  for(const E of RG.edges){let hit=0,tot=0;for(let i=0;i<E.pts.length;i++){const q=E.pts[i];tot++;const tx=Math.round(q.x/T),ty=Math.round(q.y/T);let f=0;for(let dy=-1;dy<=1&&!f;dy++)for(let dx=-1;dx<=1&&!f;dx++)if(H.has((tx+dx)+','+(ty+dy)))f=1;hit+=f}if(tot&&hit/tot>.6)E.trol=[]}}
+function busSpawn(w,E,p0,p1){trolMark();const near=w.cars.filter(c=>c.bus&&Math.hypot(c.x-p1.x,c.y-p1.y)<2500).length;if(near>=3)return null;const tr=!!E.trol&&R()<.8,LL=tr&&E.trol.length?TROL_L.filter(l=>E.trol.includes(l[0])):tr?TROL_L:BUS_L,L=pick(LL.length?LL:TROL_L),dest=R()<.5?L[1]:L[2];
+  const c=makeCar({col:'#f3f3ef',max:rr(85,100),acc:70,turn:1.6,grip:7,hp:420,L:tr?112:104,Wd:27},p1.x,p1.y,Math.atan2(p1.y-p0.y,p1.x-p0.x),'civ');c.bus={ref:L[0],dest,trol:tr};c.v=40;c.vx=Math.cos(c.a)*40;c.vy=Math.sin(c.a)*40;return c}
 function spawnCivRG(w){const C=spawnC(w),gx=(C.x/(16*T))|0,gy=(C.y/(16*T))|0;for(let tries=0;tries<20;tries++){const L=RG.grid.get((gx+((Math.random()*7)|0)-3)+','+(gy+((Math.random()*7)|0)-3));if(!L||!L.length)continue;const E=pick(L);if(E.w<1)continue;
   const dir=E.ow?1:(Math.random()<.5?1:-1),pts=lanePts(E,dir),k=pts.length>>1,p0=pts[Math.max(0,k-1)],p1=pts[k];const d=Math.hypot(p1.x-w.cam.x,p1.y-w.cam.y);if(d<420||d>1350)continue;if(w.cars.some(c=>Math.hypot(c.x-p1.x,c.y-p1.y)<100))continue;
+  const bc=E.w>=2.2&&(E.trol?R()<.35:R()<.1)?busSpawn(w,E,p0,p1):null;if(bc){bc.path=pts.slice(k);bc.pi=0;bc.rgE=E;bc.rgEnd=dir>0?E.b:E.a;w.cars.push(bc);return bc}
   const CT=pick(CIV_TYPES),c=makeCar({col:pick(CIV_COLS),max:rr(110,150)*(CT.sp||1),acc:130*(CT.sp||1),turn:2.4,grip:6,hp:40*(CT.hp||1),L:rr(CT.L[0],CT.L[1]),Wd:CT.W},p1.x,p1.y,Math.atan2(p1.y-p0.y,p1.x-p0.x),'civ');c.aiId=CT.id;c.v=60;c.vx=Math.cos(c.a)*60;c.vy=Math.sin(c.a)*60;
   c.path=pts.slice(k);c.pi=0;c.rgE=E;c.rgEnd=dir>0?E.b:E.a;w.cars.push(c);return c}}
 function civExtend(c){for(let n=0;n<2;n++){const q=rgNext(c.rgEnd,c.rgE);if(!q)return;const pts=lanePts(q.E,q.dir);c.path=c.path.concat(pts.slice(1));c.rgE=q.E;c.rgEnd=q.dir>0?q.E.b:q.E.a}if(c.pi>40){c.path=c.path.slice(c.pi-1);c.pi=1}}
@@ -1060,7 +1069,8 @@ function makePed(type,x,y){const p={type,x,y,a:pick([0,Math.PI/2,Math.PI,-Math.P
  p.dx=Math.round(Math.cos(p.a));p.dy=Math.round(Math.sin(p.a));return p}
 function spawnC(w){const p=w.player;if(p&&G.mode==='roam'){const v=Math.hypot(p.vx||0,p.vy||0);if(v>40)return{x:w.cam.x+p.vx/v*Math.min(500,v*1.6),y:w.cam.y+p.vy/v*Math.min(500,v*1.6)}}return w.cam}
 function randWalkTile(w,minD,maxD){const C=spawnC(w);for(let k=0;k<30;k++){const a=R()*6.28,d=rr(minD,maxD);const x=C.x+Math.cos(a)*d,y=C.y+Math.sin(a)*d;if(G.mode==='roam'&&Math.hypot(x-w.cam.x,y-w.cam.y)<420)continue;const tx=Math.floor(x/T),ty=Math.floor(y/T);if(isWalk(tileAt(tx,ty)))return{x:(tx+.2+R()*.6)*T,y:(ty+.2+R()*.6)*T}}return null}
-function spawnPed(w,minD,maxD){if(window.DECO&&DECO.bench.length&&R()<.2){const C=w.player||w.cam,L=DECO.bench.filter(b=>{const d=Math.hypot(b.x-C.x,b.y-C.y);return d>350&&d<1100&&!b.used});if(L.length){const b=pick(L);b.used=1;for(const sd of[-1,1]){if(R()<.35&&sd>0)break;const q=makePed(pick(['walker','girl','smoker','drunk']),b.x+Math.cos(b.a)*sd*6,b.y+Math.sin(b.a)*sd*6);q.sp=0;q.stand=1;q.sit=1;q.a=b.a-Math.PI/2;q.dx=Math.cos(q.a);q.dy=Math.sin(q.a);q.bench=b;w.peds.push(q)}return}}const q=randWalkTile(w,minD,maxD);if(!q)return;const k=R();
+function spawnPed(w,minD,maxD){if(window.DECO&&DECO.stop.length&&R()<.3){const C=w.player||w.cam,L=DECO.stop.filter(b=>{const d=Math.hypot(b.x-C.x,b.y-C.y);return d>300&&d<1100&&(b.waitN||0)<3&&!(w.t-(b.busT||-99)<8)});if(L.length){const b=pick(L),n=1+((R()*3)|0);for(let j=0;j<n&&(b.waitN||0)<4;j++){const ca=Math.cos(b.a),sa=Math.sin(b.a),o=rr(-22,22),q=makePed(pick(['walker','girl','worker','smoker','walker']),b.x+ca*o+Math.cos(b.a-Math.PI/2)*rr(2,8),b.y+sa*o+Math.sin(b.a-Math.PI/2)*rr(2,8));q.stopW=b;q.a=b.a+Math.PI/2+rr(-.6,.6);q.sayT=rr(2,9);b.waitN=(b.waitN||0)+1;w.peds.push(q)}return}}
+if(window.DECO&&DECO.bench.length&&R()<.2){const C=w.player||w.cam,L=DECO.bench.filter(b=>{const d=Math.hypot(b.x-C.x,b.y-C.y);return d>350&&d<1100&&!b.used});if(L.length){const b=pick(L);b.used=1;for(const sd of[-1,1]){if(R()<.35&&sd>0)break;const q=makePed(pick(['walker','girl','smoker','drunk']),b.x+Math.cos(b.a)*sd*6,b.y+Math.sin(b.a)*sd*6);q.sp=0;q.stand=1;q.sit=1;q.a=b.a-Math.PI/2;q.dx=Math.cos(q.a);q.dy=Math.sin(q.a);q.bench=b;w.peds.push(q)}return}}const q=randWalkTile(w,minD,maxD);if(!q)return;const k=R();
  if(k<.07){const a=makePed('fight',q.x,q.y),b=makePed('fight',q.x+16,q.y);a.mate=b;b.mate=a;a.a=0;b.a=Math.PI;w.peds.push(a,b)}
  else if(k<.16){const n=3+(R()<.4?1:0),C={x:q.x,y:q.y};for(let j=0;j<n;j++){const an=j/n*6.283,c=makePed('crew',q.x+Math.cos(an)*13,q.y+Math.sin(an)*13);c.sp=0;c.crewC=C;c.sayT=rr(.3,4);w.peds.push(c)}}
  else{const pd=makePed(k<.4?'walker':k<.5?'drunk':k<.6?'worker':k<.82?'girl':'smoker',q.x,q.y);if(pd.type==='walker'&&R()<.22){pd.run=1}w.peds.push(pd)}}
@@ -1077,6 +1087,7 @@ function pedRoute(p,dt,sp){if(p.rt===undefined)p.rt=rtFind(p);const r=p.rt;if(!r
   if(d<10){const L=r.E.cum[r.E.cum.length-1];r.s+=r.dir*sp*dt*1.05;if(r.s<0||r.s>L){const nd=r.dir>0?r.E.b:r.E.a,rel=r.side*r.dir,opts=(RG.und.get(nd)||[]).filter(o=>o.E!==r.E&&o.E.w>=1.2);if(!opts.length||R()<.04){r.dir=-r.dir;r.side=-r.side;r.s=Math.max(0,Math.min(L,r.s))}else{const o=pick(opts);r.E=o.E;rtCum(o.E);r.dir=o.dir;r.s=o.dir>0?0:o.E.cum[o.E.cum.length-1];r.side=rel*o.dir;r.off=rtOff(r.E,r.s+r.dir*30,r.side,r.E.w*T/2+12+R()*8)||r.off}}
    q=rtAt(r.E,r.s);tx=q.x-q.uy*r.side*r.off;ty=q.y+q.ux*r.side*r.off;dx=tx-p.x;dy=ty-p.y;d=Math.hypot(dx,dy)}
   if(d>260){p.rt=null;return false}const st=Math.min(d,sp*dt);if(d>.5){const mx=dx/d*st,my=dy/d*st;if(pmove(p,mx,my)){r.stuck=0;p.dx=dx/d;p.dy=dy/d;p.a=Math.atan2(dy,dx)}else{r.stuck+=dt;p.stand=true;if(r.stuck>2.5){p.x=tx;p.y=ty;r.stuck=0}}}p.walk+=dt*sp*.4;return true}
+function busBoard(w,c){const st=c.lastStop;if(!st)return;for(let i=w.peds.length-1;i>=0;i--){const p=w.peds[i];if(p.stopW===st){w.peds.splice(i,1)}}st.waitN=0;const k=(R()*3)|0;for(let j=0;j<k;j++){const q=makePed(pick(['walker','girl','worker']),st.x+rr(-15,15),st.y+rr(-15,15));w.peds.push(q)}}
 function pmove(p,dx,dy){const nx=p.x+dx,ny=p.y+dy,r=8;if(!p.down&&carAt(nx,ny,4)&&!carAt(p.x,p.y,4))return false;for(const[ox,oy]of[[r,0],[-r,0],[0,r],[0,-r]])if(isSolid(tileAt(Math.floor((nx+ox)/T),Math.floor((ny+oy)/T))))return false;p.x=nx;p.y=ny;return true}
 const ZL=['Mozeeek…','Hrrr…','Ááárgh!'];function say(p,arr,t){if(p.zombie&&arr!==ZL)return;p.say=pick(arr);p.sayL=t||2.2}
 const QUIPS={shoot:['Ta-ta-ta, a je to!','Kulky zdarma, bereš?','Hele, mířím, nebo ne?','To je za tu předjížďku!','Pozdravuj pojišťovnu!','Mám ještě plnej zásobník!','Blinkr nepoužíváš, tak máš!','Ty vole, uhni!'],
@@ -1144,7 +1155,8 @@ function ai(w,c,dt){
   if(c.kind==='police'&&w.player){const p=w.player,d=Math.hypot(p.x-c.x,p.y-c.y);
     if(c.parked){if(d<260){c.parked=false}else return{thr:0,steer:0}}
     if(d<330||c.s>p.s+150){tx=p.x+p.vx*.35;ty=p.y+p.vy*.35}else{const q=routeAt(w,Math.min(c.s+150,w.total));tx=q.x;ty=q.y}
-  }else if(c.kind==='civ'&&RG){if(c.pi>=c.path.length-3)civExtend(c);const P=c.path[c.pi];if(!P)return{thr:-1,steer:0};tx=P.x;ty=P.y;const d=Math.hypot(tx-c.x,ty-c.y);if(d<30+Math.abs(c.v)*.1)c.pi++;
+  }else if(c.kind==='civ'&&RG){if(c.bus){if(c.dwell>0){c.dwell-=dt;if(c.dwell<=0)busBoard(w,c);return{thr:c.v>4?-1:0,steer:0}}if(window.DECO&&(c.stT=(c.stT||0)-dt)<0){c.stT=.4;const ca=Math.cos(c.a),sa=Math.sin(c.a);for(const st of DECO.stop){const dx=st.x-c.x,dy=st.y-c.y;if(dx*dx+dy*dy>200*200||st===c.lastStop)continue;const f=dx*ca+dy*sa,l=-dx*sa+dy*ca;if(f>c.L*.2&&f<c.L*.5+50&&l>0&&l<70){c.lastStop=st;c.dwell=rr(3.5,6);st.busT=w.t;break}}}}
+    if(c.pi>=c.path.length-3)civExtend(c);const P=c.path[c.pi];if(!P)return{thr:-1,steer:0};tx=P.x;ty=P.y;const d=Math.hypot(tx-c.x,ty-c.y);if(d<30+Math.abs(c.v)*.1)c.pi++;
     const N=c.path[c.pi+1],Pv=c.path[c.pi-1]||{x:c.x,y:c.y};if(N&&d<90){const a1=Math.atan2(P.y-Pv.y,P.x-Pv.x),a2=Math.atan2(N.y-P.y,N.x-P.x);if(Math.abs(wrapA(a2-a1))>.5)want*=.5}
   }else if(c.kind==='civ'){if(c.pi>=c.path.length-1){const L=c.path[c.path.length-1];c.path=c.path.concat(civPath(L.i,L.j,L.pi,L.pj,4))}
     const q=civTarget(c);tx=q.x;ty=q.y;const d=Math.hypot(tx-c.x,ty-c.y);if(d<38+Math.abs(c.v)*.1){c.pi++;}
@@ -1157,7 +1169,7 @@ function ai(w,c,dt){
   const desired=Math.atan2(ty-c.y,tx-c.x),diff=wrapA(desired-c.a);const steer=clamp(diff*2.6,-1,1);
   let thr=c.v<want?1:(c.v>want+25?-.7:0);if(Math.abs(diff)>1.2&&c.v>130)thr=-.4;
   // avoid rear-ending (civ)
-  if(c.kind==='civ'){for(const o of w.cars){if(o===c)continue;const dx=o.x-c.x,dy=o.y-c.y;const f=dx*Math.cos(c.a)+dy*Math.sin(c.a),l=Math.abs(-dx*Math.sin(c.a)+dy*Math.cos(c.a));if(f>0&&f<70&&l<18){thr=-1;break}}}
+  if(c.kind==='civ'){for(const o of w.cars){if(o===c)continue;const dx=o.x-c.x,dy=o.y-c.y;const f=dx*Math.cos(c.a)+dy*Math.sin(c.a),l=Math.abs(-dx*Math.sin(c.a)+dy*Math.cos(c.a));if(f>0&&f<70+(c.bus?c.L*.35:0)&&l<18+(c.bus?6:0)){thr=-1;break}}}
   if(thr>0&&Math.abs(c.v)<14){c.stuck+=dt;if(c.stuck>1.1){c.rev=.8;c.revSteer=steer>=0?1:-1;c.stuck=0}}else c.stuck=Math.max(0,c.stuck-dt);
   return{thr,steer};
 }
@@ -1192,7 +1204,7 @@ function updateWorld(w,dt,pctl){
   for(let i=w.peds.length-1;i>=0;i--){const p=w.peds[i];if(p.zombie){if(p.down>0){p.down-=dt;if(p.kvx){p.x+=p.kvx*dt;p.y+=p.kvy*dt;p.kvx*=.9;p.kvy*=.9}}if(p.say){p.sayL-=dt;if(p.sayL<=0)p.say=null}continue}p.sayT-=dt;p.stand=false;if(p.reply){p.replyT-=dt;if(p.replyT<=0){say(p,[p.reply],2.4);p.reply=null}}
     if(p.type==='crew'){p.stand=true;p.walk+=dt*1.2;if(p.crewC)p.a=Math.atan2(p.crewC.y-p.y,p.crewC.x-p.x);if(p.sayT<0&&!p.say){p.sayT=rr(3,7);if(R()<.75)say(p,R()<.25?LINES.drunk:LINES.group,2.6)}}
     if(p.bumpT>0)p.bumpT-=dt;if(p.say){p.sayL-=dt;if(p.sayL<=0)p.say=null}
-    if(Math.hypot(p.x-w.cam.x,p.y-w.cam.y)>(G.mode==='ambient'||G.mode==='promo'?1200:1500)){if(p.bench)p.bench.used=0;w.peds.splice(i,1);if(p.mate)p.mate.mate=null;continue}
+    if(Math.hypot(p.x-w.cam.x,p.y-w.cam.y)>(G.mode==='ambient'||G.mode==='promo'?1200:1500)){if(p.bench)p.bench.used=0;if(p.stopW)p.stopW.waitN=Math.max(0,(p.stopW.waitN||1)-1);w.peds.splice(i,1);if(p.mate)p.mate.mate=null;continue}
     if(isSolid(tileAt(Math.floor(p.x/T),Math.floor(p.y/T)))){w.peds.splice(i,1);continue}
     if(p.kvx){pmove(p,p.kvx*dt,p.kvy*dt);p.kvx*=Math.max(0,1-dt*7);p.kvy*=Math.max(0,1-dt*7);if(Math.abs(p.kvx)+Math.abs(p.kvy)<4)p.kvx=p.kvy=0}
     if(p.down>0){p.down-=dt;if(p.down<=0){if(p.gran||!PL){say(p,LINES.hit,2);if(PL){const a=Math.atan2(p.y-PL.y,p.x-PL.x);p.fdx=Math.cos(a);p.fdy=Math.sin(a);p.flee=1.2}}else{p.angry=1.8;say(p,LINES.angry,1.8)}}continue}
@@ -1213,6 +1225,7 @@ function updateWorld(w,dt,pctl){
     if(p.type==='fight'){if(p.mate){p.a=Math.atan2(p.mate.y-p.y,p.mate.x-p.x);p.punch=(Math.sin(w.t*7+(p.x%7))>.6)?1:0;p.walk+=dt*3;if(p.sayT<0){p.sayT=rr(2.5,5);say(p,LINES.fight,1.8)}}else{p.type='walker';p.sp=15}continue}
     if(p.type==='crew'){p.stand=true;continue}
     if(p.type==='girl'||p.type==='smoker'||p.type==='party'){p.walk+=dt*1.2;if(p.type==='party'){p.wob+=dt;p.a+=Math.sin(p.wob*2)*dt*.6}if(p.sayT<0){p.sayT=w.chatty?rr(3,7):rr(5,10);if(R()<.7)say(p,p.type==='girl'?LINES.girl:p.type==='party'?LINES.pub:LINES.walker,2.4)}continue}
+    if(p.stopW){p.stand=true;p.walk+=dt*1.2;if(p.sayT<0){p.sayT=rr(6,14);if(R()<.5)say(p,['Kde je ten autobus?','Zase má zpoždění.','Jede ' +(R()<.5?'padesátjednička':'třiapadesátka')+'?','Ty trolejbusy jezděj jak chtěj.','Do práce zase pozdě…'],2.4)}continue}
     let sp=p.sp;if(p.type==='drunk'){p.wob+=dt*2.2;sp*=.7+.3*Math.sin(p.wob*1.7)}
     if(p.type!=='drunk'&&pedRoute(p,dt,sp)){if(p.sayT<0){p.sayT=w.chatty?rr(2.5,6):rr(5,12);if(!p.run&&R()<(w.chatty?.8:.5))say(p,LINES[p.type]||LINES.walker,w.chatty?3:2.2)}continue}
     const nx=p.x+p.dx*12,ny=p.y+p.dy*12;
@@ -2254,7 +2267,7 @@ import {KTX2Loader} from './vendor/jsm/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
-const s=document.createElement('script');s.src='r3.js?v=143';document.body.appendChild(s);
+const s=document.createElement('script');s.src='r3.js?v=145';document.body.appendChild(s);
 </script>
 </body>
 </html>
