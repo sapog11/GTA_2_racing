@@ -2042,11 +2042,11 @@ for(const b of document.querySelectorAll('#ctrl button')){let k=b.dataset.k;
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
 function pause(){if(!(G.mode==='race'||G.mode==='roam')||(RS&&RS.end))return;DJ.stop();G.prevMode=G.mode;G.mode='paused';Snd.engine(0,false);Snd.siren(0,0);const el=$('scr-pause');
   el.innerHTML=`<h2 class="logo"><span class="b" style="font-size:44px">PAUZA</span></h2><button class="btn" id="pRes">POKRAČOVAT</button>${G.prevMode==='race'?`<button class="btn dark" data-lvlgo="${RS.L.id}">ZNOVU</button><button class="btn dark" data-go="city">VZDÁT → MĚSTO</button>`:''}
-  <div class="toggle">Grafika: <button class="btn sm dark" id="pGfx">${typeof R3!=='undefined'&&R3.q==='high'?'VYSOKÁ':'NÍZKÁ'}</button></div><button class="btn sm dark" id="pTod">${TODN[SAVE.tod||'night']}</button><button class="btn sm dark" id="pRadio">📻 ${STY[Snd.style]?STY[Snd.style].name:'RÁDIO'}</button><button class="btn sm dark" id="pMute">${SAVE.mute?'🔇 Zvuk vyp':'🔊 Zvuk zap'}</button><button class="btn dark" id="pMap">🗺 MAPA MISÍ</button><button class="btn dark" id="pMis">📋 VŠECHNY MISE</button><button class="btn dark" id="pWpn">🔫 ZBRANĚ</button><div class="toggle">Zpětné zrcátko: <button class="btn sm dark" id="pMir">${SAVE.mirror===false?'VYP':'ZAP'}</button></div><div class="toggle">Auto-brzda: <button class="btn sm dark" id="pAB">${SAVE.abrake===false?'VYP':'ZAP'}</button></div><div class="toggle" style="font-size:13px">🎮 ${(navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean))?'Gamepad připojen: RT plyn • LT brzda • RB střelba • Y nitro • LB zbraň':'Gamepad nenalezen — připoj ho a zmáčkni libovolné tlačítko'}</div><button class="btn pink" data-go="menu">MENU</button>`;
+  <div class="toggle">Grafika: <button class="btn sm dark" id="pGfx">${typeof R3!=='undefined'?({ultra:'ULTRA',high:'VYSOKÁ',low:'NÍZKÁ'}[R3.q]||'NÍZKÁ'):'NÍZKÁ'}</button></div><button class="btn sm dark" id="pTod">${TODN[SAVE.tod||'night']}</button><button class="btn sm dark" id="pRadio">📻 ${STY[Snd.style]?STY[Snd.style].name:'RÁDIO'}</button><button class="btn sm dark" id="pMute">${SAVE.mute?'🔇 Zvuk vyp':'🔊 Zvuk zap'}</button><button class="btn dark" id="pMap">🗺 MAPA MISÍ</button><button class="btn dark" id="pMis">📋 VŠECHNY MISE</button><button class="btn dark" id="pWpn">🔫 ZBRANĚ</button><div class="toggle">Zpětné zrcátko: <button class="btn sm dark" id="pMir">${SAVE.mirror===false?'VYP':'ZAP'}</button></div><div class="toggle">Auto-brzda: <button class="btn sm dark" id="pAB">${SAVE.abrake===false?'VYP':'ZAP'}</button></div><div class="toggle" style="font-size:13px">🎮 ${(navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean))?'Gamepad připojen: RT plyn • LT brzda • RB střelba • Y nitro • LB zbraň':'Gamepad nenalezen — připoj ho a zmáčkni libovolné tlačítko'}</div><button class="btn pink" data-go="menu">MENU</button>`;
   $('ctrl').classList.remove('on');el.classList.add('on');$('pMap').onclick=()=>openBigMap();$('pMis').onclick=()=>pauseMissions();$('pWpn').onclick=()=>pauseWeapons();$('pMir').onclick=()=>{SAVE.mirror=SAVE.mirror===false;save();$('pMir').textContent=SAVE.mirror===false?'VYP':'ZAP'};$('pAB').onclick=()=>{SAVE.abrake=SAVE.abrake===false;save();$('pAB').textContent=SAVE.abrake===false?'VYP':'ZAP'};
   $('pRes').onclick=()=>{el.classList.remove('on');if(isTouch)$('ctrl').classList.add('on');G.mode=G.prevMode;G.keys={}};
   
-  $('pGfx').onclick=()=>{if(typeof R3==='undefined'||!R3.ok)return;R3.q=R3.q==='high'?'low':'high';SAVE.gfx=R3.q;save();R3.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,R3.q==='high'?(isTouch?1.5:2):1));R3.renderer.setSize(VW,VH,false);R3.setupComposer();$('pGfx').textContent=R3.q==='high'?'VYSOKÁ':'NÍZKÁ'};
+  $('pGfx').onclick=()=>{if(typeof R3==='undefined'||!R3.ok)return;const Q=isTouch?['low','high']:['low','high','ultra'];R3.q=Q[(Q.indexOf(R3.q)+1)%Q.length];SAVE.gfx=R3.q;save();R3.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,R3.q!=='low'?(isTouch?1.5:2):1));R3.renderer.setSize(VW,VH,false);R3.setupComposer();$('pGfx').textContent={ultra:'ULTRA',high:'VYSOKÁ',low:'NÍZKÁ'}[R3.q]};
   
   $('pRadio').onclick=()=>nextRadio();$('pTod').onclick=nextTod;
   $('pMute').onclick=()=>{Snd.setMute(!SAVE.mute);$('pMute').textContent=SAVE.mute?'🔇 Zvuk vyp':'🔊 Zvuk zap'}}
@@ -2231,14 +2231,16 @@ import {EffectComposer} from './vendor/jsm/postprocessing/EffectComposer.js';
 import {RenderPass} from './vendor/jsm/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from './vendor/jsm/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from './vendor/jsm/postprocessing/OutputPass.js';
+import {GTAOPass} from './vendor/jsm/postprocessing/GTAOPass.js';
+import {SMAAPass} from './vendor/jsm/postprocessing/SMAAPass.js';
 import {GLTFLoader} from './vendor/jsm/loaders/GLTFLoader.js';
 import {RGBELoader} from './vendor/jsm/loaders/RGBELoader.js';
 import {DRACOLoader} from './vendor/jsm/loaders/DRACOLoader.js';
 import {KTX2Loader} from './vendor/jsm/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
-window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
-const s=document.createElement('script');s.src='r3.js?v=138';document.body.appendChild(s);
+window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
+const s=document.createElement('script');s.src='r3.js?v=139';document.body.appendChild(s);
 </script>
 </body>
 </html>
