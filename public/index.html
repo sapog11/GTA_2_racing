@@ -1076,7 +1076,9 @@ function makePed(type,x,y){const p={type,x,y,a:pick([0,Math.PI/2,Math.PI,-Math.P
  if(type==='party'){p.col=pick(['#3a6ea5','#555','#7a3a3a','#4a8a4a','#2a2a2a'])}
  p.dx=Math.round(Math.cos(p.a));p.dy=Math.round(Math.sin(p.a));return p}
 function spawnC(w){const p=w.player;if(p&&G.mode==='roam'){const v=Math.hypot(p.vx||0,p.vy||0);if(v>40)return{x:w.cam.x+p.vx/v*Math.min(500,v*1.6),y:w.cam.y+p.vy/v*Math.min(500,v*1.6)}}return w.cam}
-function randWalkTile(w,minD,maxD){const C=spawnC(w);for(let k=0;k<30;k++){const a=R()*6.28,d=rr(minD,maxD);const x=C.x+Math.cos(a)*d,y=C.y+Math.sin(a)*d;if(G.mode==='roam'&&Math.hypot(x-w.cam.x,y-w.cam.y)<420)continue;const tx=Math.floor(x/T),ty=Math.floor(y/T);if(isWalk(tileAt(tx,ty)))return{x:(tx+.2+R()*.6)*T,y:(ty+.2+R()*.6)*T}}return null}
+function randWalkTile(w,minD,maxD){const C=spawnC(w);for(let k=0;k<30;k++){const a=R()*6.28,d=rr(minD,maxD);const x=C.x+Math.cos(a)*d,y=C.y+Math.sin(a)*d;if(G.mode==='roam'&&Math.hypot(x-w.cam.x,y-w.cam.y)<420)continue;const tx=Math.floor(x/T),ty=Math.floor(y/T);if(isWalk(tileAt(tx,ty))){const px=(tx+.2+R()*.6)*T,py=(ty+.2+R()*.6)*T;if(offRoad(px,py,8))return{x:px,y:py}}}return null}
+// true when (x,y) is clear of every drivable carriageway (+margin m)
+function offRoad(x,y,m){if(typeof RG==='undefined'||!RG.edges)return true;rgPrep();for(const E of RG.edges){rtCum(E);const b=E.bb,h=E.w*T/2+m;if(x<b[0]-h||x>b[2]+h||y<b[1]-h||y>b[3]+h)continue;for(let i=1;i<E.pts.length;i++){const A=E.pts[i-1],B=E.pts[i],dx=B.x-A.x,dy=B.y-A.y,l2=dx*dx+dy*dy||1;let t=((x-A.x)*dx+(y-A.y)*dy)/l2;t=t<0?0:t>1?1:t;const qx=A.x+dx*t-x,qy=A.y+dy*t-y;if(qx*qx+qy*qy<h*h)return false}}return true}
 function spawnPed(w,minD,maxD){if(window.DECO&&DECO.cafe.length&&R()<.22){const C=w.player||w.cam,L=DECO.cafe.filter(b=>{const d=Math.hypot(b.x-C.x,b.y-C.y);return d>300&&d<1100&&!b.used});if(L.length){const b=pick(L);b.used=1;for(const sd of[-1,1]){if(sd>0&&R()<.3)break;const q=makePed(pick(['walker','girl','girl','smoker','worker']),b.x+sd*12,b.y);q.sp=0;q.stand=1;q.sit=1;q.a=sd>0?Math.PI:0;q.dx=Math.cos(q.a);q.dy=Math.sin(q.a);q.bench=b;q.sayT=rr(1,6);w.peds.push(q)}return}}
 if(window.DECO&&DECO.stop.length&&R()<.3){const C=w.player||w.cam,L=DECO.stop.filter(b=>{const d=Math.hypot(b.x-C.x,b.y-C.y);return d>300&&d<1100&&(b.waitN||0)<3&&!(w.t-(b.busT||-99)<8)});if(L.length){const b=pick(L),n=1+((R()*3)|0);for(let j=0;j<n&&(b.waitN||0)<4;j++){const ca=Math.cos(b.a),sa=Math.sin(b.a),o=rr(-22,22),q=makePed(pick(['walker','girl','worker','smoker','walker']),b.x+ca*o+Math.cos(b.a-Math.PI/2)*rr(2,8),b.y+sa*o+Math.sin(b.a-Math.PI/2)*rr(2,8));q.stopW=b;q.a=b.a+Math.PI/2+rr(-.6,.6);q.sayT=rr(2,9);b.waitN=(b.waitN||0)+1;w.peds.push(q)}return}}
 if(window.DECO&&DECO.bench.length&&R()<.2){const C=w.player||w.cam,L=DECO.bench.filter(b=>{const d=Math.hypot(b.x-C.x,b.y-C.y);return d>350&&d<1100&&!b.used});if(L.length){const b=pick(L);b.used=1;for(const sd of[-1,1]){if(R()<.35&&sd>0)break;const q=makePed(pick(['walker','girl','smoker','drunk']),b.x+Math.cos(b.a)*sd*6,b.y+Math.sin(b.a)*sd*6);q.sp=0;q.stand=1;q.sit=1;q.a=b.a-Math.PI/2;q.dx=Math.cos(q.a);q.dy=Math.sin(q.a);q.bench=b;w.peds.push(q)}return}}const q=randWalkTile(w,minD,maxD);if(!q)return;const k=R();
@@ -1238,7 +1240,7 @@ function updateWorld(w,dt,pctl){
     let sp=p.sp;if(p.type==='drunk'){p.wob+=dt*2.2;sp*=.7+.3*Math.sin(p.wob*1.7)}
     if(p.type!=='drunk'&&pedRoute(p,dt,sp)){if(p.sayT<0){p.sayT=w.chatty?rr(2.5,6):rr(5,12);if(!p.run&&R()<(w.chatty?.8:.5))say(p,LINES[p.type]||LINES.walker,w.chatty?3:2.2)}continue}
     const nx=p.x+p.dx*12,ny=p.y+p.dy*12;
-    if(!isWalk(tileAt(Math.floor(nx/T),Math.floor(ny/T)))||R()<.002){const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>isWalk(tileAt(Math.floor((p.x+d[0]*14)/T),Math.floor((p.y+d[1]*14)/T))));const nr=opts.filter(d=>!(d[0]===-p.dx&&d[1]===-p.dy));const q=pick(nr.length?nr:opts.length?opts:[[-p.dx,-p.dy]]);p.dx=q[0];p.dy=q[1]}
+    if(!isWalk(tileAt(Math.floor(nx/T),Math.floor(ny/T)))||((p.orC=(p.orC||0)+1)%6===0&&!offRoad(nx,ny,2)&&offRoad(p.x,p.y,2))||R()<.002){const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>isWalk(tileAt(Math.floor((p.x+d[0]*14)/T),Math.floor((p.y+d[1]*14)/T))));const nr=opts.filter(d=>!(d[0]===-p.dx&&d[1]===-p.dy));const q=pick(nr.length?nr:opts.length?opts:[[-p.dx,-p.dy]]);p.dx=q[0];p.dy=q[1]}
     const wob=p.type==='drunk'?Math.sin(p.wob*3)*.6:0;
     if(!pmove(p,(p.dx*sp+(p.dy?wob*sp:0))*dt,(p.dy*sp+(p.dx?wob*sp:0))*dt)){p.dx=-p.dx;p.dy=-p.dy}p.a=Math.atan2(p.dy,p.dx)+wob*.5;p.walk+=dt*sp*.4;
     if(p.sayT<0){p.sayT=w.chatty?rr(2.5,6):rr(5,12);if(R()<(w.chatty?.8:.5))say(p,LINES[p.type]||LINES.walker,w.chatty?3:2.2)}}
@@ -1540,10 +1542,15 @@ function hideAll(){for(const s of screens)$(s).classList.remove('on');$('hud').c
 function show(id){hideAll();$(id).classList.add('on');$(id).scrollTop=0}
 function moneyHTML(){return`<span>PRACHY <b>${SAVE.cash.toLocaleString('cs-CZ')} Kč</b></span>`}
 function ensureAmbient(){if(!G.world||G.mode==='race'||G.mode==='result'){G.world=ambientWorld()}G.mode='ambient'}
-function menuStage(){const w=G.world;if(!w)return;const SS=U0?streetSpot():null,sx=U0?SS.x-T*3:IX(2)+T*1.6,sy=U0?SS.y:IX(24)+T*1.45;w.peds.length=0;w.userPan=false;G.menuZoom=1;{const Zm=baseZoom()*1.15;w.cam.x=sx+T*3-VW*.17/Zm;w.cam.y=sy-VH*.14/Zm}
-  const f1=makePed('fight',sx+T*2,sy),f2=makePed('fight',sx+T*2+16,sy);f1.mate=f2;f2.mate=f1;f1.sayT=.5;f2.sayT=2;w.peds.push(f1,f2);
-  const add=(t,x,dy,st)=>{const q=makePed(t,x,sy+(dy||0));q.sayT=st;w.peds.push(q)};add('drunk',sx+T*3.6,2,1.2);add('drunk',sx+T*.6,-3,3);add('girl',sx+T*4.4,-4,2.2);add('girl',sx+T*4.75,4,4);add('smoker',sx+T*1.2,-6,1.6);add('walker',sx+T*5.5,0,3.5);add('worker',sx-T*.5,0,5);
-  for(let k=0;k<10;k++)spawnPed(w,150,600);w.stage={x:sx+T*3,y:sy}}
+function menuStage(){const w=G.world;if(!w)return;const SS=U0?streetSpot():null,sx=U0?SS.x-T*3:IX(2)+T*1.6,sy=U0?SS.y:IX(24)+T*1.45;w.peds.length=0;w.userPan=false;G.menuZoom=1;
+  let B=null;try{if(SS&&typeof RG!=='undefined')B=rtFind({x:SS.x,y:SS.y})}catch(e){}
+  // stage people stand on the sidewalk along the real street (not on a straight line that may cross the roadway)
+  const PS=(x,dy)=>{if(!B)return{x,y:sy+(dy||0)};const q=rtAt(B.E,B.s+(x-sx-T*3)),o=B.off+(dy||0)*B.side;return{x:q.x-q.uy*B.side*o,y:q.y+q.ux*B.side*o}};
+  {const c=PS(sx+T*3,0),Zm=baseZoom()*1.15;w.cam.x=c.x-VW*.17/Zm;w.cam.y=c.y-VH*.14/Zm}
+  const mk=(t,x,dy)=>{const P=PS(x,dy);return makePed(t,P.x,P.y)};
+  const f1=mk('fight',sx+T*2,0),f2=mk('fight',sx+T*2+16,0);f1.mate=f2;f2.mate=f1;f1.sayT=.5;f2.sayT=2;w.peds.push(f1,f2);
+  const add=(t,x,dy,st)=>{const q=mk(t,x,dy);q.sayT=st;w.peds.push(q)};add('drunk',sx+T*3.6,2,1.2);add('drunk',sx+T*.6,-3,3);add('girl',sx+T*4.4,-4,2.2);add('girl',sx+T*4.75,4,4);add('smoker',sx+T*1.2,-6,1.6);add('walker',sx+T*5.5,0,3.5);add('worker',sx-T*.5,0,5);
+  for(let k=0;k<10;k++)spawnPed(w,150,600);w.stage=PS(sx+T*3,0)}
 function gameProgress(){const A=LEVELS.filter(L=>!L.soon),M=A.filter(L=>L.main),S=A.filter(L=>!L.main),md=M.filter(L=>SAVE.done[L.id]).length,sd=S.filter(L=>SAVE.done[L.id]).length;let pct=Math.floor(60*md/M.length+40*sd/S.length);if(md===M.length&&sd===S.length)pct=100;return{pct,md,mt:M.length,sd,st:S.length}}
 function showMenu(){ensureAmbient();garageBadge();if($('mTod'))$('mTod').textContent=TODN[SAVE.tod||'night'];{const r=SAVE.radio&&SAVE.radio!=='chase'&&SAVE.radio!=='race'?SAVE.radio:'labe';Snd.setStyle(r);if(r==='labe')Snd.lead=true;if($('mRadio'))$('mRadio').textContent='📻 '+STY[r].name}{const P=gameProgress();$('menuMoney').innerHTML=moneyHTML()+`<div id="menuProg"><div class="pt"><b>${P.pct}%</b> HOTOVO</div><div class="pb"><i style="width:${P.pct}%"></i></div><div class="ps">★ Hlavní ${P.md}/${P.mt} • Vedlejší ${P.sd}/${P.st}</div></div>`}menuStage();$('bMute').textContent=SAVE.mute?'🔇 Zvuk':'🔊 Zvuk';show('scr-menu');Snd.startMusic(true)}
 function topBar(title,back){return`<div class="top"><button class="btn sm dark" data-back="${back||'menu'}">◂ Zpět</button><h2>${title}</h2><div style="width:60px"></div></div><div class="money">${moneyHTML()}</div>`}
@@ -1658,7 +1665,7 @@ function MARKERS(){if(G.zombie)return[];const mm=mainMission(),sel=(typeof RS!==
 function mStory(L){const C=COMICS[L.comic];if(!C)return L.story||L.sub||'';for(const P of C.panels){if(P.cap)return P.cap;if(P.bubs&&P.bubs[0])return '„'+P.bubs[0].t+'“'}return L.sub||''}
 let mPopId=null;function mPop(m){const el=$('mpop');if(!m){if(mPopId){el.classList.remove('on');mPopId=null}return}if(mPopId===m.L.id)return;mPopId=m.L.id;const L=m.L;
   el.innerHTML=`<div class="mt">${m.main?'★ HLAVNÍ MISE':'VEDLEJŠÍ MISE'}${SAVE.done[L.id]?' • ZNOVU':''}</div><b>${L.name}</b><p>${mStory(L)}</p><div class="mr">${L.reward?'Odměna '+L.reward.cash.toLocaleString('cs-CZ')+' Kč':''}<button class="btn sm" id="mGo">VZÍT MISI ▶</button></div>`;el.className='on'+(m.main?' main':'');$('mGo').onclick=e=>{e.stopPropagation();Snd.click();mPop(null);if(SAVE.sel!==L.id){SAVE.sel=null;save()}enterMission(L)};Snd.click()}
-function startRoam(at,target){const wasCo=!!G.coop;if(wasCo){G.coop=null;CO.started=false;CO.lid=null;CO.lob=null}if(typeof netStop==='function'&&!wasCo)netStop();G.zombie=null;ZG.on=false;if(NAV.to&&NAV.to.id==='z:safe')NAV.to=null;AN.ev('roam_start');hideAll();G.engineOff=false;$('keyB').classList.remove('off');$('keyB').style.display='';at=at||HOME;const w=newWorld({rain:R()<.45,dark:.8,civMax:isTouch?28:34,pedMax:isTouch?95:115});G.world=w;G.mode='roam';G.level=null;
+function startRoam(at,target){const wasCo=!!G.coop;if(wasCo){G.coop=null;CO.started=false;CO.lid=null;CO.lob=null}if(typeof netStop==='function'&&!wasCo)netStop();G.zombie=null;ZG.on=false;if(NAV.to&&NAV.to.id==='z:safe')NAV.to=null;AN.ev('roam_start');hideAll();G.engineOff=false;$('keyB').classList.remove('off');$('keyB').style.display='';at=at||HOME;const w=newWorld({rain:R()<.45,dark:.8,civMax:isTouch?28:34,pedMax:isTouch?36:74});G.world=w;G.mode='roam';G.level=null;
   const car=CARS.find(c=>c.id===SAVE.car)||CARS[0];const p=makeCar(Object.assign({},car),at.x,at.y,at.a,'player');applyArmor(p,car.id);p.handMul=SAVE.hero==='lucie'?1.15:1;w.player=p;w.cars.push(p);
   w.cam={x:p.x,y:p.y};w.zoom=baseZoom();for(let i=0;i<18;i++)spawnCiv(w);for(let i=0;i<48;i++)spawnPed(w,40,520);
   RS={roam:true,nitro:.6,nitroFill:SAVE.hero==='lucie'?.098:.07,target:target||SAVE.sel||null,enterCD:2.5};G.roamDist='';
@@ -2305,7 +2312,7 @@ import {KTX2Loader} from './vendor/jsm/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
-const s=document.createElement('script');s.src='r3.js?v=150';document.body.appendChild(s);
+const s=document.createElement('script');s.src='r3.js?v=151';document.body.appendChild(s);
 </script>
 <script src="vs.js?v=1"></script>
 </body>
