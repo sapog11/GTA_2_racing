@@ -7,3 +7,5 @@ models/cars/*.glb — Kenney Car Kit (kenney.nl), CC0 1.0; optimized copies from
 three.js meshopt decoder (MIT).
 
 Textures: asphalt_02, concrete_pavers, leafy_grass - Poly Haven (polyhaven.com), CC0 1.0 public domain.
+
+Music: original instrumental tracks generated with Lyria 3 (Figma Weave) for this game, 2026.
