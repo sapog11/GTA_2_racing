@@ -1225,7 +1225,7 @@ function updateWorld(w,dt,pctl){
     // danger
     for(const c of w.cars){const sp=Math.hypot(c.vx,c.vy);if(sp<50)continue;const dx=p.x-c.x,dy=p.y-c.y,d=Math.hypot(dx,dy);
       if(p.zombie&&c===w.player&&d<c.L*.5+8&&sp>60){p.hp-=sp*.35;if(p.hp<=0){zKill(w,p,'ram');break}p.down=.6;const k2=Math.min(1,sp/500)*200;p.kvx=c.vx/sp*k2;p.kvy=c.vy/sp*k2;break}if(p.zombie)continue;if(d<c.L*.5+5&&sp>70){p.down=2.2;p.a=Math.atan2(c.vy,c.vx);const k=Math.min(1,sp/500)*160;p.kvx=c.vx/sp*k;p.kvy=c.vy/sp*k;if(c===w.player){c.v*=.995}say(p,['Au!','Ty kreténe!','Kurva!'],1.4);if(p.mate){p.mate.mate=null;p.mate=null}break}
-      if(d<100&&p.flee<=0){const vx=c.vx/sp,vy=c.vy/sp;if((dx*vx+dy*vy)/d>.55){const side=(-vy*dx+vx*dy)>0?1:-1;p.fdx=-vy*side;p.fdy=vx*side;p.flee=.6;if(R()<.4&&!p.say)say(p,LINES.hit,1.6)}}}
+      if(d<100&&p.flee<=0){const vx=c.vx/sp,vy=c.vy/sp,ah=dx*vx+dy*vy,lat=Math.abs(-vy*dx+vx*dy);if(ah>0&&lat<(c.Wd||20)/2+10&&!(c!==w.player&&offRoad(p.x,p.y,3))){const side=(-vy*dx+vx*dy)>0?1:-1;p.fdx=-vy*side;p.fdy=vx*side;p.flee=.6;if(R()<.4&&!p.say)say(p,LINES.hit,1.6)}}}
     if(p.flee>0){p.flee-=dt;const fs=p.scared?78:64;if(!pmove(p,p.fdx*fs*dt,p.fdy*fs*dt)){const a=Math.atan2(p.fdy,p.fdx)+(R()<.5?1.4:-1.4);p.fdx=Math.cos(a);p.fdy=Math.sin(a)}p.a=Math.atan2(p.fdy,p.fdx);p.walk+=dt*16;if(p.flee<=0){p.scared=0;if(p.type==='girl'||p.type==='smoker'||p.type==='fight'||p.type==='crew'){p.type='walker';p.sp=15}}continue}
     // player car stopped next to them: turn and comment
     if(PL&&Math.abs(PL.v)<15){const dd=Math.hypot(p.x-PL.x,p.y-PL.y);if(dd<85){p.a=Math.atan2(PL.y-p.y,PL.x-p.x);if(!p.say&&p.sayT<0){p.sayT=rr(4,8);say(p,p.type==='girl'?LINES.girl:p.type==='drunk'?LINES.drunk:LINES.near,2.6)}p.stand=true;p.walk+=dt*1.2;continue}}
@@ -1238,11 +1238,11 @@ function updateWorld(w,dt,pctl){
     if(p.type==='girl'||p.type==='smoker'||p.type==='party'){p.walk+=dt*1.2;if(p.type==='party'){p.wob+=dt;p.a+=Math.sin(p.wob*2)*dt*.6}if(p.sayT<0){p.sayT=w.chatty?rr(3,7):rr(5,10);if(R()<.7)say(p,p.type==='girl'?LINES.girl:p.type==='party'?LINES.pub:LINES.walker,2.4)}continue}
     if(p.stopW){p.stand=true;p.walk+=dt*1.2;if(p.sayT<0){p.sayT=rr(6,14);if(R()<.5)say(p,['Kde je ten autobus?','Zase má zpoždění.','Jede ' +(R()<.5?'padesátjednička':'třiapadesátka')+'?','Ty trolejbusy jezděj jak chtěj.','Do práce zase pozdě…'],2.4)}continue}
     let sp=p.sp;if(p.type==='drunk'){p.wob+=dt*2.2;sp*=.7+.3*Math.sin(p.wob*1.7)}
-    if(p.type!=='drunk'&&pedRoute(p,dt,sp)){if(p.sayT<0){p.sayT=w.chatty?rr(2.5,6):rr(5,12);if(!p.run&&R()<(w.chatty?.8:.5))say(p,LINES[p.type]||LINES.walker,w.chatty?3:2.2)}continue}
+    if(pedRoute(p,dt,sp)){if(p.sayT<0){p.sayT=w.chatty?rr(2.5,6):rr(5,12);if(!p.run&&R()<(w.chatty?.8:.5))say(p,LINES[p.type]||LINES.walker,w.chatty?3:2.2)}continue}
     const nx=p.x+p.dx*12,ny=p.y+p.dy*12;
     if(!isWalk(tileAt(Math.floor(nx/T),Math.floor(ny/T)))||((p.orC=(p.orC||0)+1)%6===0&&!offRoad(nx,ny,2)&&offRoad(p.x,p.y,2))||R()<.002){const opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>isWalk(tileAt(Math.floor((p.x+d[0]*14)/T),Math.floor((p.y+d[1]*14)/T))));const nr=opts.filter(d=>!(d[0]===-p.dx&&d[1]===-p.dy));const q=pick(nr.length?nr:opts.length?opts:[[-p.dx,-p.dy]]);p.dx=q[0];p.dy=q[1]}
-    const wob=p.type==='drunk'?Math.sin(p.wob*3)*.6:0;
-    if(!pmove(p,(p.dx*sp+(p.dy?wob*sp:0))*dt,(p.dy*sp+(p.dx?wob*sp:0))*dt)){p.dx=-p.dx;p.dy=-p.dy}p.a=Math.atan2(p.dy,p.dx)+wob*.5;p.walk+=dt*sp*.4;
+    const wob=p.type==='drunk'?Math.sin(p.wob*3)*.3:0;
+    if(!pmove(p,(p.dx*sp+(p.dy?wob*sp:0))*dt,(p.dy*sp+(p.dx?wob*sp:0))*dt)){p.blk=(p.blk||0)+1;if(p.blk>2){p.blk=0;const o=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>!(d[0]===p.dx&&d[1]===p.dy));const q=pick(o);p.dx=q[0];p.dy=q[1]}p.stand=true}else p.blk=0;p.a=Math.atan2(p.dy,p.dx)+wob*.5;p.walk+=dt*sp*.4;
     if(p.sayT<0){p.sayT=w.chatty?rr(2.5,6):rr(5,12);if(R()<(w.chatty?.8:.5))say(p,LINES[p.type]||LINES.walker,w.chatty?3:2.2)}}
   if(R()<.05)for(const sg of signs){if(!/HOSPODA|BAR|PIVO|HERNA|PIVNICE|KLUB/.test(sg.text))continue;const d=Math.hypot(sg.x-w.cam.x,sg.y-w.cam.y);if(d>900)continue;if(sg.popW===w&&w.t-sg.popT<25)continue;sg.popT=w.t;sg.popW=w;
     for(const yy of[sg.y+T*.5,sg.y+T*3.5]){if(!isWalk(tileAt(Math.floor(sg.x/T),Math.floor(yy/T))))continue;const n=2+Math.floor(R()*2);for(let k=0;k<n;k++){const q=makePed('party',sg.x+(k-n/2)*16+rr(-4,4),yy+rr(-5,5));q.a=k%2?Math.PI/2:-Math.PI/2;q.sayT=rr(.5,5);w.peds.push(q)}}}
