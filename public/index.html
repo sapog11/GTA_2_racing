@@ -876,7 +876,7 @@ const WHO_NAME={rap:'DOKTOR RAP',sky:'SKY',pepa:'PEPA',denis:'DENIS',lucie:'LUCI
 
 /* ---------------- AUDIO ---------------- */
 const STY={
- macht:{name:'MACHT FM',bpm:150,file:'music/macht_fm.mp3',vol:.9},
+ macht:{name:'MACHT FM',bpm:150,file:'music/macht_fm.mp3?v=2',files:['music/macht_fm.mp3?v=2','music/macht_fm2.mp3?v=2'],vol:.9},
  noc:{name:'NOC NA KLÍŠI',bpm:88,file:'music/noc_na_klisi.mp3',vol:.9},
  chem174:{name:'CHEMIČKA 174',bpm:174,file:'music/chemicka_174.mp3',vol:.85},
  labe:{name:'LABE FM',bpm:92,file:'music/labe_fm.mp3',vol:.85},
@@ -890,8 +890,8 @@ const STY={
  rap:{name:'RAP PŘEDLICE',bpm:88,file:'music/rap_predlice.mp3',vol:.85,kick:[0,3,10],snare:[4,12],hat:2,bass:'sub',harm:1,keys:[0,7],vinyl:1,ch:[[57,60,64,67],[53,57,60,64],[50,53,57,60],[52,55,59,62]],vol:.4},
  trap:{name:'BASS ÚSTÍ',bpm:140,file:'music/bass_usti.mp3',vol:.85,kick:[0,7,10],kf:120,snare:[8],sf:1500,hat:'roll',bass:'808',harm:1,bell:[0,3,6,11],ch:[[52,55,59],[52,55,59],[48,52,55],[50,53,57]],vol:.42},
  oldschool:{name:'OLDSCHOOL HIP-HOP',bpm:96,file:'music/oldschool.mp3',vol:.85,kick:[0,6,8],snare:[4,12],hat:2,bass:'funk',harm:1,stab:[14],so:0,sw:'sawtooth',scratch:1,ch:[[55,58,62],[53,57,60],[51,55,58],[53,57,60]],vol:.38},
- disco:{name:'DISCO ÚSTÍ',bpm:124,file:'music/disco_usti.mp3',vol:.85},
- tramp:{name:'TRAMP COUNTRY',bpm:118,file:'music/tramp_fm.mp3',vol:.85},
+ disco:{name:'DISCO ÚSTÍ',bpm:124,file:'music/disco_usti2.mp3?v=2',files:['music/disco_usti2.mp3?v=2','music/disco_usti.mp3'],vol:.85},
+ tramp:{name:'TRAMP COUNTRY',bpm:118,file:'music/tramp_fm.mp3?v=2',vol:.85},
  classic:{name:'KLASIKA FM',bpm:66,file:'music/klasika_fm.mp3',vol:.85,classic:1,vol:.5},
  off:{name:'VYPNUTO',bpm:92}};
 const RADIO=['disco','macht','tramp','labe','oldschool','synth','chem174','noc','dnb','liquid','jungle','classic','polka','off'];
@@ -993,7 +993,7 @@ const Snd={ctx:null,
  stopMusic(){clearInterval(this.timer);this.timer=null},
  fileTrack(S){const c=this.ctx;if(!c)return;if(!this.fa){this.fa=new Audio();this.fa.loop=true;this.fa.crossOrigin='anonymous';this.fa.preload='auto';try{this.fsrc=c.createMediaElementSource(this.fa);this.fg=c.createGain();this.fg.gain.value=0;this.fsrc.connect(this.fg);this.fg.connect(this.master)}catch(e){}}
   if(!S){if(this.fg)this.fg.gain.setTargetAtTime(0,c.currentTime,.15);setTimeout(()=>{if(!this.fa.dataset.keep)this.fa.pause()},300);this.fa.dataset.keep='';return}
-  const url=S.file;this.fa.dataset.keep='1';if(!this.fa.src.endsWith(url)){this.fa.src=url;this.fa.currentTime=0}this.fa.play().catch(()=>{});if(this.fg)this.fg.gain.setTargetAtTime(S.vol||.85,c.currentTime,.3)},
+  const L=S.files||[S.file];this.fa.dataset.keep='1';if(!L.some(u=>this.fa.src.endsWith(u))){this.fa.src=L[(Math.random()*L.length)|0];this.fa.currentTime=0}this.fa.loop=L.length<2;this.fa.onended=()=>{const L2=(STY[this.style]||{}).files||[];if(!L2.length)return;const i=L2.findIndex(u=>this.fa.src.endsWith(u));this.fa.src=L2[(i+1)%L2.length];this.fa.play().catch(()=>{})};this.fa.play().catch(()=>{});if(this.fg)this.fg.gain.setTargetAtTime(S.vol||.85,c.currentTime,.3)},
  SB:{},loadSfx(){const c=this.ctx;if(!c||this.sfxL)return;this.sfxL=1;for(const n of['crash','explosion','shot','horn','nitro','skid','blowoff','thud','siren','click','cash'])fetch('sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>c.decodeAudioData(a)).then(b=>{this.SB[n]=b}).catch(()=>{})},
  pb(n,vol,rate){const c=this.ctx,b=this.SB[n];if(!c||!b)return false;const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=rate||1;const g=c.createGain();g.gain.value=vol;s.connect(g);g.connect(this.sfx);s.start();return true},
  sched(){const c=this.ctx;while(this.nextT<c.currentTime+.12){this.play(this.step,this.nextT);this.nextT+=this.spb;this.step++}},
