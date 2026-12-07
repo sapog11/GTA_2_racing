@@ -185,7 +185,7 @@ function flyRender(w,dt){if(!FLY.on||!FLY.mesh||!w.player||!w.player.air)return;
 /* ---------- hangar ---------- */
 const PINFO={sport:{price:0,d:'Lehké akrobatické letadlo. Obratné, hravé, s kulometem, raketometem a granáty.'},liner:{price:80000,d:'Velký dopravní stroj. Pomalý a těžký, ale z výšky uvidíš celé Ústí. Shodí granáty a vystřelí rakety.'},jet:{price:200000,d:'Stíhačka s kanónem, naváděnými raketami a přídavným spalováním. Nejrychlejší nad Labem.'},koncept:{price:350000,d:'Tajný trojúhelník se znakem Z. Fialový laser pálí bez přestávky, k tomu raketomet a granáty.'}};
 const PORD=['sport','liner','jet','koncept'];let hIdx=0;
-function flyOwned(){if(!SAVE.planes)SAVE.planes=['sport'];return SAVE.planes}
+function flyOwned(){if(!SAVE.planes)SAVE.planes=['sport'];for(const k of PORD)if(!SAVE.planes.includes(k))SAVE.planes.push(k);return SAVE.planes}
 function flyBuy(k){const P=PINFO[k];if(flyOwned().includes(k))return true;SAVE.planes.push(k);SAVE.plane=k;save();toast('✈ '+PLANES[k].name+' JE TVOJE!');AN&&AN.ev&&AN.ev('plane_unlock',{plane:k});return true}
 function showHangar(){hIdx=Math.max(0,PORD.indexOf(SAVE.plane||'sport'));show('scr-hangar');renderHangar()}
 function renderHangar(){const el=$('scr-hangar'),k=PORD[hIdx],P=PLANES[k],I=PINFO[k],own=flyOwned().includes(k),bar=(l,v)=>`<div class="stat"><span>${l}</span><div class="bar"><i style="width:${clamp(v,5,100)}%"></i></div></div>`;
