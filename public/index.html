@@ -136,6 +136,7 @@ h1,h2,h3{margin:0}
 #djsub{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(170px + env(safe-area-inset-bottom));max-width:min(92vw,560px);background:rgba(5,6,12,.82);border:1px solid rgba(255,204,26,.5);border-radius:8px;padding:7px 12px;font-size:14px;line-height:1.3;color:#f3efe6;z-index:12;display:none;pointer-events:none}
 body.driving #djsub{left:auto;right:76px;transform:none;top:calc(64% - 4px);bottom:auto;max-width:min(58vw,360px);font-size:12px;padding:5px 9px;background:rgba(5,6,12,.62);border-color:rgba(255,204,26,.3)}
 #rbtn{position:fixed;right:14px;top:64%;width:38px;height:38px;border-radius:8px;border:0;background:rgba(8,9,16,.35);color:#fff;font-size:20px;z-index:12;display:none;padding:0;pointer-events:auto}
+#tbtn{position:fixed;right:58px;top:64%;width:38px;height:38px;border-radius:8px;border:0;background:rgba(8,9,16,.35);color:#fff;font-size:17px;z-index:12;display:none;padding:0;pointer-events:auto}body.driving #tbtn{display:block}body.driving:not(.cock) #tbtn{top:48%}body.driving.cock #tbtn{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 92px);right:62px}
 #rbtn:before{content:'📻'}body.driving #rbtn{display:block}body.driving:not(.cock) #rbtn{top:48%}body.driving:not(.cock) #djsub{top:calc(48% - 4px)}body.driving.cock #rbtn{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 92px);right:18px}body.driving.cock #djsub{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 140px);right:14px}#rbtn i{position:absolute;inset:-2px;border-radius:8px;border:1px solid rgba(255,204,26,.35);opacity:0;pointer-events:none}
 #rbtn.play i{animation:rbeat .5s ease-out infinite}#rbtn.play{animation:rthump .5s ease-out infinite}
 #rbtn span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;font-family:Oswald;font-size:10px;color:rgba(255,255,255,.6);letter-spacing:.5px}
@@ -316,7 +317,7 @@ body.two.driving #twHint{display:flex}
 </div>
 
 <div id="cine"><div class="ci" id="ciA"></div><div class="ci" id="ciB"></div><div class="shade"></div><div id="card"></div><div id="titlecard"><div class="studio">ZORYX STUDIO</div><div class="logo"><span class="a">ÚSTÍ</span><span class="nad">NAD LABEM</span><span class="b">MĚSTO ANDĚLŮ</span></div><div class="tag" style="color:#ffcc1a;margin-top:10px;font-size:clamp(16px,4.4vw,24px)">Na mobilu i na PC</div></div><div id="grain"></div><div id="flash"></div></div>
-<div id="djsub"></div><button id="rbtn" title="Rádio"><i></i><span id="rbtnN"></span></button>
+<div id="djsub"></div><button id="tbtn" title="Další písnička (B)">⏭</button><button id="rbtn" title="Rádio"><i></i><span id="rbtnN"></span></button>
 <div id="consent"><div class="cimg"><span>ÚSTÍ</span></div><div>Hra sbírá anonymní statistiky (Google Analytics), abychom věděli, kolik lidí hraje a co je baví. Žádná osobní data neprodáváme.</div><div class="row" style="margin-top:8px"><button class="btn sm" id="cYes">👑 KRÁL A JEDU</button><button class="btn sm dark" id="cNo">NE</button></div></div>
 <div id="promoTxt"></div>
 <button id="skip" class="btn sm dark">Přeskočit ▸</button>
@@ -894,7 +895,7 @@ const STY={
  tramp:{name:'TRAMP COUNTRY',bpm:118,file:'music/tramp_fm.mp3?v=2',files:['music/tramp_fm.mp3?v=2','music/tramp_fm2.mp3?v=2'],vol:.85},
  classic:{name:'KLASIKA FM',bpm:66,file:'music/klasika_fm.mp3?v=2',vol:.85,classic:1,vol:.5},
  techno:{name:'TECHNO TOVÁRNA',bpm:130,file:'music/techno.mp3?v=2',vol:.85},
- rock:{name:'ROCK RÁDIO',bpm:140,file:'music/rock.mp3?v=2',vol:.85},
+ rock:{name:'ROCK RÁDIO',bpm:140,file:'music/rock_metal.mp3?v=1',files:['music/rock_metal.mp3?v=1','music/rock_industrial.mp3?v=1','music/rock_alt.mp3?v=1','music/rock_rapmetal.mp3?v=1','music/rock_groove.mp3?v=1','music/rock.mp3?v=2'],vol:.85},
  lofi:{name:'LO-FI VEČER',bpm:82,file:'music/lofi.mp3?v=2',vol:.85},
  phonk:{name:'PHONK DRIFT',bpm:130,file:'music/phonk.mp3?v=2',vol:.85},
  off:{name:'VYPNUTO',bpm:92}};
@@ -998,6 +999,7 @@ const Snd={ctx:null,
  fileTrack(S){const c=this.ctx;if(!c)return;if(!this.fa){this.fa=new Audio();this.fa.loop=true;this.fa.crossOrigin='anonymous';this.fa.preload='auto';try{this.fsrc=c.createMediaElementSource(this.fa);this.fg=c.createGain();this.fg.gain.value=0;this.fsrc.connect(this.fg);this.fg.connect(this.master)}catch(e){}}
   if(!S){if(this.fg)this.fg.gain.setTargetAtTime(0,c.currentTime,.15);setTimeout(()=>{if(!this.fa.dataset.keep)this.fa.pause()},300);this.fa.dataset.keep='';return}
   const L=S.files||[S.file];this.fa.dataset.keep='1';if(!L.some(u=>this.fa.src.endsWith(u))){this.fa.src=L[(Math.random()*L.length)|0];this.fa.currentTime=0}this.fa.loop=L.length<2;this.fa.onended=()=>{const L2=(STY[this.style]||{}).files||[];if(!L2.length)return;const i=L2.findIndex(u=>this.fa.src.endsWith(u));this.fa.src=L2[(i+1)%L2.length];this.fa.play().catch(()=>{})};this.fa.play().catch(()=>{});if(this.fg)this.fg.gain.setTargetAtTime(S.fv||.85,c.currentTime,.3)},
+ nextTrack(){const S=STY[this.style];if(!S||!(S.files||S.file)||!this.fa)return null;const L=S.files||[S.file],i=L.findIndex(u=>this.fa.src.endsWith(u)),j=(i+1)%L.length;this.fa.src=L[j];this.fa.currentTime=0;this.fa.play().catch(()=>{});return{j,n:L.length}},
  SB:{},loadSfx(){const c=this.ctx;if(!c||this.sfxL)return;this.sfxL=1;for(const n of['crash','explosion','shot','horn','nitro','skid','blowoff','thud','siren','click','cash'])fetch('sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>c.decodeAudioData(a)).then(b=>{this.SB[n]=b}).catch(()=>{})},
  pb(n,vol,rate){const c=this.ctx,b=this.SB[n];if(!c||!b)return false;const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=rate||1;const g=c.createGain();g.gain.value=vol;s.connect(g);g.connect(this.sfx);s.start();return true},
  sched(){const c=this.ctx;while(this.nextT<c.currentTime+.12){this.play(this.step,this.nextT);this.nextT+=this.spb;this.step++}},
@@ -1671,7 +1673,7 @@ function startRoam(at,target){const wasCo=!!G.coop;if(wasCo){G.coop=null;CO.star
   RS={roam:true,nitro:.6,nitroFill:SAVE.hero==='lucie'?.098:.07,target:target||SAVE.sel||null,enterCD:2.5};G.roamDist='';
   $('hud').classList.add('on');if(isTouch)$('ctrl').classList.add('on');$('kU').style.display=SAVE.autoGas?'none':'block';$('kAt').textContent=SAVE.hero==='marek'?'PAL':'NITRO';$('kA').classList.remove('hot');
   $('hMainL').textContent='ČTVRŤ';$('hMain').classList.add('small');$('bust').style.display='none';$('center').textContent='';$('obj').classList.add('on');
-  $('hint').textContent=isTouch?'':(SAVE.hero==='marek'?'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MYŠ / MEZERNÍK střelba (pravé = zbraň) • T autopilot • N nitro • SHIFT smyk • C kamera • R rádio • P pauza':'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MEZERNÍK nitro • MYŠ míření+střelba (pravé = zbraň) • T autopilot • SHIFT smyk • C kamera • R rádio • P pauza');if(isTouch&&effSteer()==='wheel'&&!SAVE.wheelTip){SAVE.wheelTip=1;save();floatMsg('🛞 TOČ VOLANTEM PRSTEM',3);}
+  $('hint').textContent=isTouch?'':(SAVE.hero==='marek'?'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MYŠ / MEZERNÍK střelba (pravé = zbraň) • T autopilot • N nitro • SHIFT smyk • C kamera • R rádio • B další písnička • P pauza':'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MEZERNÍK nitro • MYŠ míření+střelba (pravé = zbraň) • T autopilot • SHIFT smyk • C kamera • R rádio • B další písnička • P pauza');if(isTouch&&effSteer()==='wheel'&&!SAVE.wheelTip){SAVE.wheelTip=1;save();floatMsg('🛞 TOČ VOLANTEM PRSTEM',3);}
   Snd.setCar&&Snd.setCar(SAVE.car);Snd.startMusic(false);Snd.setStyle(SAVE.radio||'macht');Snd.rain(w.rain);drawMinimapBg();setTimeout(()=>{const a=$('area');if(G.mode==='roam'){a.textContent='📻 '+STY[Snd.style].name;a.classList.add('on');areaT=2.2}},2600)}
 let areaT=0;
 function nitroTick(p,dt,act){if(act&&!RS.aPrev){RS.nLatch=!RS.nLatch&&RS.nitro>.08}RS.aPrev=act;if(RS.nLatch&&RS.nitro>.02){if(!p.boost)Snd.nitro();p.boost=true;RS.nitro=Math.max(0,RS.nitro-.42*dt)}else{p.boost=false;RS.nLatch=false;RS.nitro=Math.min(1,RS.nitro+RS.nitroFill*dt)}}
@@ -1828,7 +1830,7 @@ function beginRace(L){hideAll();const w=newWorld({rain:L.rain,dark:L.dark,civMax
   $('hud').classList.add('on');if(isTouch)$('ctrl').classList.add('on');
   $('kU').style.display=SAVE.autoGas?'none':'block';
   $('kAt').textContent=L.type==='race'&&SAVE.hero!=='marek'?'NITRO':'PAL';
-  $('hint').textContent=isTouch?'':(L.type==='race'?(SAVE.hero==='marek'?'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MYŠ / MEZERNÍK střelba (pravé = zbraň) • T autopilot • SHIFT smyk • C kamera • R rádio • P pauza':'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MEZERNÍK nitro • MYŠ míření+střelba (pravé = zbraň) • T autopilot • SHIFT smyk • C kamera • R rádio • P pauza'):'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MEZERNÍK střelba • P pauza');
+  $('hint').textContent=isTouch?'':(L.type==='race'?(SAVE.hero==='marek'?'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MYŠ / MEZERNÍK střelba (pravé = zbraň) • T autopilot • SHIFT smyk • C kamera • R rádio • B další písnička • P pauza':'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MEZERNÍK nitro • MYŠ míření+střelba (pravé = zbraň) • T autopilot • SHIFT smyk • C kamera • R rádio • B další písnička • P pauza'):'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MEZERNÍK střelba • P pauza');
   $('keyB').style.display='none';G.engineOff=false;
   $('hMainL').textContent=L.type==='race'?'POZICE':L.kills?'ZNIČENO':L.time?'ČAS':'DO CÍLE';$('hMain').classList.remove('small');$('obj').classList.remove('on');$('area').classList.remove('on');
   Snd.setCar&&Snd.setCar(SAVE.car);Snd.startMusic(false);Snd.setStyle(L.type==='chase'?'chase':'race');DJ.stop();DJ.t=L.type==='chase'?6:12;Snd.rain(L.rain);drawMinimapBg();
@@ -2164,7 +2166,7 @@ function bmCard(L){BM.sel=L;const c=$('bmCard'),lk=L.req&&!SAVE.done[L.req];c.cl
  $('mm').addEventListener('click',()=>{if(G.mode==='roam'||G.mode==='race'){Snd.click();openBigMap()}});addEventListener('keydown',e=>{if(e.code==='KeyM'&&(G.mode==='roam'||G.mode==='race'))openBigMap()})}
 function radioList(){const md=G.mode==='paused'?G.prevMode:G.mode;const L=md==='race'&&G.level?[G.level.type==='chase'?'chase':'race']:[];return L.concat(RADIO)}
 function nextRadio(){const L=radioList();let i=L.indexOf(Snd.style);const n=L[(i+1)%L.length];Snd.setStyle(n);AN.ev('radio_change',{station:n});if(n==='off')DJ.stop();else DJ.stationId(n);{const md=G.mode==='paused'?G.prevMode:G.mode;if(n==='labe')Snd.lead=md!=='race'&&md!=='roam';if(md!=='race'){SAVE.radio=n;save()}}if($('mRadio'))$('mRadio').textContent='📻 '+STY[n].name;if($('pRadio'))$('pRadio').textContent='📻 '+STY[n].name;const a=$('area');a.textContent='📻 '+STY[n].name;a.classList.add('on');areaT=2.5}
-$('radioB').addEventListener('click',nextRadio);$('mRadio').addEventListener('click',()=>{Snd.unlock();nextRadio()});$('mTod').addEventListener('click',nextTod);
+$('radioB').addEventListener('click',nextRadio);$('tbtn').addEventListener('click',e=>{e.stopPropagation();nextSong()});$('mRadio').addEventListener('click',()=>{Snd.unlock();nextRadio()});$('mTod').addEventListener('click',nextTod);
 function toast(t){const a=$('area');a.textContent=t;a.classList.add('on');areaT=2.2}
 function toggleEngine(){if(G.mode!=='roam')return;G.engineOff=!G.engineOff;$('keyB').classList.toggle('off',G.engineOff);if(G.engineOff){toast('🔑 MOTOR VYPNUTÝ');Snd.engine(0,false)}else{toast('🔑 NASTARTOVÁNO');Snd.nz(.5,'lowpass',300,.4);Snd.tone(50,90,.6,'sawtooth',.2)}}
 $('keyB').addEventListener('click',toggleEngine);
@@ -2183,7 +2185,8 @@ function rapIntro(){hideAll();ensureAmbient();const el=$('scr-pause');const RL=L
   const go=L=>{el.classList.remove('on');if(SAVE.done[L.id])SAVE.replay=L.id;startLevel(L.id)};if($('rGo'))$('rGo').onclick=()=>go(next);el.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>{const L=LEVELS.find(x=>x.id===b.dataset.rl);if(SAVE.done[L.id]||L===next)go(L)})}
 addEventListener('mousemove',e=>{if(isTouch||!(G.mode==='roam'||G.mode==='race'))return;ZG.mx=e.clientX;ZG.my=e.clientY;ZG.mT=performance.now()});addEventListener('mousedown',e=>{if(isTouch||!(G.mode==='roam'||G.mode==='race')||e.target.tagName!=='CANVAS')return;if(e.button===0){ZG.mfire=true;ZG.mT=performance.now();G.keys.mf=true}else if(e.button===2){e.preventDefault();wpnNext()}});addEventListener('mouseup',e=>{if(e.button===0){ZG.mfire=false;G.keys.mf=false}});addEventListener('contextmenu',e=>{if(G.mode==='roam'||G.mode==='race')e.preventDefault()});addEventListener('wheel',e=>{if(!isTouch&&(G.mode==='roam'||G.mode==='race'))wpnNext()},{passive:true});
 
-addEventListener('keydown',e=>{if(e.code==='KeyR'&&(G.mode==='race'||G.mode==='roam'))nextRadio()});
+addEventListener('keydown',e=>{if(e.code==='KeyR'&&(G.mode==='race'||G.mode==='roam'))nextRadio();if(e.code==='KeyB'&&(G.mode==='race'||G.mode==='roam'))nextSong()});
+function nextSong(){const r=Snd.nextTrack(),a=$('area');a.textContent=r?'⏭ '+STY[Snd.style].name+' • '+(r.j+1)+'/'+r.n:'📻 Tahle stanice hraje jen jednu písničku';a.classList.add('on');areaT=2.2}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-lvl],[data-comic]');if(!t)return;
   if(t.dataset.go||t.dataset.back||t.dataset.hero||t.dataset.lvl||t.dataset.comic||t.dataset.buy||t.dataset.pick||t.dataset.gnav||t.dataset.lvlgo)Snd.click();
