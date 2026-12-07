@@ -98,8 +98,8 @@ function flyEnd(){const w=G.world,p=w&&w.player;FLY.on=false;FLY.las=null;if(FLY
 
 /* ---------- physics + weapons (called from updateWorld for the player) ---------- */
 function flyPhys(w,p,ctl,dt){const P=PLANES[p.air],K=FLY.k,J=FLY.joy;
- let roll=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0),pit=(K.ArrowUp?1:0)-(K.ArrowDown?1:0),thr=(K.KeyW?1:0)-(K.KeyS?1:0);
- if(J.id!==null){roll=J.x;pit=-J.y}if(typeof GP!=='undefined'&&GP.on){if(Math.abs(GP.steer)>.05)roll=GP.steer;if(Math.abs(GP.thr)>.05)pit=GP.thr}
+ let roll=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0),pit=(K.ArrowDown?1:0)-(K.ArrowUp?1:0),thr=(K.KeyW?1:0)-(K.KeyS?1:0);
+ if(J.id!==null){roll=J.x;pit=J.y}if(typeof GP!=='undefined'&&GP.on){if(Math.abs(GP.steer)>.05)roll=GP.steer;if(Math.abs(GP.thr)>.05)pit=-GP.thr}
  const boost=K.ShiftLeft||K.ShiftRight||FLY.tboost,brake=FLY.tbrake;if(boost)thr=1;if(brake)thr=-1;
  p.roll+=((roll*1.15)-p.roll)*Math.min(1,dt*P.roll*.8);
  if(pit)p.pitch+=pit*P.pitch*dt;else p.pitch*=1-dt*.6;p.pitch=clamp(p.pitch,-1.25,1.25);
@@ -110,7 +110,7 @@ function flyPhys(w,p,ctl,dt){const P=PLANES[p.air],K=FLY.k,J=FLY.joy;
  p.z+=p.vz*dt;p.z=Math.min(p.z,3400);p.v=Math.min(260,p.spd*.32);p.boost=!!(boost&&P.ab);p.hp=p.maxhp;p.steer=roll;
  // indestructible: ground & roofs push the plane up (sampled ahead of the nose)
  FLY.gT-=dt;if(FLY.gT<=0||p.z<FLY.gH+60){FLY.gT=.12;const la=Math.min(.35,120/Math.max(1,p.spd));FLY.gH=Math.max(flyGround(p.x,p.y),flyGround(p.x+p.vx*la,p.y+p.vy*la))}
- const fl=FLY.gH+P.len*.12+4;if(p.z<fl){const hard=p.vz<-120||FLY.gH>12;p.z=fl;if(p.pitch<.05)p.pitch=hard?.32:.05;if(hard){shake(6);if(!FLY.bumpT||w.t-FLY.bumpT>.6){FLY.bumpT=w.t;Snd.crash&&Snd.crash(.4);sparks(w,p.x,p.y,10,'#ffd27a')}}}
+ const fl=FLY.gH+P.len*.12+4;if(p.z<fl){const hard=p.vz<-120||FLY.gH>12;p.z=fl;if(p.pitch<.05)p.pitch=hard?.32:.05;if(hard){shake(6);if(!FLY.bumpT||w.t-FLY.bumpT>.6){FLY.bumpT=w.t;Snd.crash&&Snd.crash(.45,'plane');sparks(w,p.x,p.y,10,'#ffd27a')}}}
  // weapons
  FLY.cd-=dt;const L=P.wpn;if(L.length){const wk=L[FLY.wi%L.length];if(wk==='rocket')flyLockScan(w,p,dt);else FLY.lock=null;
   const fire=K.Space||K.KeyF||K.KeyK||K.ControlLeft||FLY.tfire||(typeof ZG!=='undefined'&&ZG.mfire)||(typeof GP!=='undefined'&&GP.on&&G.keys.f);if(fire&&FLY.cd<=0)flyShoot(w,p,wk)}
@@ -179,7 +179,7 @@ function flyRender(w,dt){if(!FLY.on||!FLY.mesh||!w.player||!w.player.air)return;
  if(!FLY.lz){FLY.lz=new T3.Group();const c1=new T3.Mesh(new T3.CylinderGeometry(1,1,1,10,1,true),new T3.MeshBasicMaterial({color:new T3.Color(.8,.3,1).multiplyScalar(3),transparent:true,opacity:.95,blending:T3.AdditiveBlending,depthWrite:false})),c2=new T3.Mesh(new T3.CylinderGeometry(1,1,1,12,1,true),new T3.MeshBasicMaterial({color:new T3.Color(.55,.1,1),transparent:true,opacity:.35,blending:T3.AdditiveBlending,depthWrite:false}));c1.scale.set(1.6,1,1.6);c2.scale.set(5,1,5);FLY.lz.add(c1,c2);FLY.lz.children.forEach(m=>m.frustumCulled=false);FLY.lzH=new T3.Mesh(new T3.SphereGeometry(1,12,8),c1.material);FLY.lzH.frustumCulled=false;R3.scene.add(FLY.lz,FLY.lzH)}
  {const L=FLY.las;if(L&&L.t>0){L.t-=dt;const dx=L.x1-L.x0,dy=L.y1-L.y0,dz=L.z1-L.z0,len=Math.hypot(dx,dy,dz)||1;FLY.lz.visible=FLY.lzH.visible=true;FLY.lz.position.set((L.x0+L.x1)/2,(L.z0+L.z1)/2,(L.y0+L.y1)/2);FLY.vd.set(dx/len,dz/len,dy/len);FLY.lz.quaternion.setFromUnitVectors(FLY.vy||(FLY.vy=new T3.Vector3(0,1,0)),FLY.vd);FLY.lz.scale.set(1+Math.random()*.4,len,1+Math.random()*.4);FLY.lzH.position.set(L.x1,L.z1,L.y1);FLY.lzH.scale.setScalar(10+Math.random()*8)}else FLY.lz.visible=FLY.lzH.visible=false}
  // HUD
- if(FLY.tip>0){FLY.tip-=dt;const h=$('hint');if(h)h.textContent=isTouch?'':'←→ náklon • ↑↓ nahoru/dolů • W/S rychlost • SHIFT přídavné spalování • MEZERNÍK/MYŠ střelba • Q zbraň • C kokpit • V přistát'}const hud=$('flyHud');if(hud){const P=PLANES[p.air],wk=P.wpn.length?P.wpn[FLY.wi%P.wpn.length]:null;hud.innerHTML=`<b>${P.ic} ${P.name}</b><span>${Math.round(p.spd*.42*1.6)} km/h</span><span>▲ ${Math.round(alt*flyM)} m</span>${wk?`<span class="w">${FWPN[wk].n}</span>`:'<span class="w">BEZ ZBRANÍ</span>'}`}
+ if(FLY.tip>0){FLY.tip-=dt;const h=$('hint');if(h)h.textContent=isTouch?'':'←→ náklon • ↓ nahoru • ↑ dolů • W/S rychlost • SHIFT přídavné spalování • MEZERNÍK/MYŠ střelba • Q zbraň • C kokpit • V přistát'}const hud=$('flyHud');if(hud){const P=PLANES[p.air],wk=P.wpn.length?P.wpn[FLY.wi%P.wpn.length]:null;hud.innerHTML=`<b>${P.ic} ${P.name}</b><span>${Math.round(p.spd*.42*1.6)} km/h</span><span>▲ ${Math.round(alt*flyM)} m</span>${wk?`<span class="w">${FWPN[wk].n}</span>`:'<span class="w">BEZ ZBRANÍ</span>'}`}
  const lk=$('flyLock');if(lk){const t=FLY.lock;if(t&&PLANES[p.air].wpn[FLY.wi%PLANES[p.air].wpn.length]==='rocket'){const v=FLY.vp.set(t.x,6,t.y).project(R3.cam);if(v.z<1){lk.style.display='block';lk.style.left=((v.x+1)/2*VW)+'px';lk.style.top=((1-v.y)/2*VH)+'px';lk.classList.toggle('ok',FLY.lockT>.35)}else lk.style.display='none'}else lk.style.display='none'}}
 
 /* ---------- hangar ---------- */

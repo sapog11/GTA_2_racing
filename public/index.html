@@ -535,7 +535,7 @@ function buildDeco(){if(!U0||!RG)return;rgPrep();const hsh=(x,y)=>{let h=((x|0)*
   for(let ty=1;ty<MAPH-1;ty++)for(let tx=1;tx<MAPW-1;tx++){if(tileAt(tx,ty)!==GRASS||hsh(tx*2.3,ty*1.9)>.035)continue;if(tileAt(tx+1,ty)!==GRASS&&tileAt(tx-1,ty)!==GRASS)continue;DECO.flower.push({x:(tx+.5)*T,y:(ty+.5)*T,r:9+hsh(ty,tx*3)*5})}
   for(const r of DECO.ramp){const k=((r.x/T)|0)+','+((r.y/T)|0);(RAMPG.get(k)||RAMPG.set(k,[]).get(k)).push(r)}
   window.DECO=DECO}
-function rampTick(w,c,dt){if(c.z>0||c.vz){c.vz=(c.vz||0)-950*dt;c.z=Math.max(0,(c.z||0)+c.vz*dt);c.pitch=clamp(c.vz/900,-.35,.35);if(c.z<=0){const imp=-c.vz;c.vz=0;c.z=0;c.pitch=0;if(imp>180&&c===w.player){shake(imp/40);Snd.crash&&Snd.crash(imp/900);sparks(w,c.x,c.y,10);if(imp>420)hurt(c,(imp-420)*.03);if(imp>220){const air=performance.now()-(c.airT0||0);if(air>500){const pts=Math.round(air/10);SAVE.cash+=pts;floatMsg('🛫 SKOK '+(air/1000).toFixed(1)+' s  +'+pts+' Kč',1.2)}}}}return}
+function rampTick(w,c,dt){if(c.z>0||c.vz){c.vz=(c.vz||0)-950*dt;c.z=Math.max(0,(c.z||0)+c.vz*dt);c.pitch=clamp(c.vz/900,-.35,.35);if(c.z<=0){const imp=-c.vz;c.vz=0;c.z=0;c.pitch=0;if(imp>180&&c===w.player){shake(imp/40);Snd.crash&&Snd.crash(imp/900,'land');sparks(w,c.x,c.y,10);if(imp>420)hurt(c,(imp-420)*.03);if(imp>220){const air=performance.now()-(c.airT0||0);if(air>500){const pts=Math.round(air/10);SAVE.cash+=pts;floatMsg('🛫 SKOK '+(air/1000).toFixed(1)+' s  +'+pts+' Kč',1.2)}}}}return}
   const tx=(c.x/T)|0,ty=(c.y/T)|0;let on=null,u=0;for(let j=-1;j<=1&&!on;j++)for(let i=-1;i<=1&&!on;i++)for(const r of RAMPG.get((tx+i)+','+(ty+j))||[]){const dx=c.x-r.x,dy=c.y-r.y,ca=Math.cos(r.a),sa=Math.sin(r.a),uu=dx*ca+dy*sa,vv=-dx*sa+dy*ca;if(uu>=0&&uu<=r.len&&Math.abs(vv)<=r.w/2){on=r;u=uu;break}}
   if(!on){c.rz=0;return}const along=c.vx*Math.cos(on.a)+c.vy*Math.sin(on.a);c.rz=on.h*u/on.len;c.pitch=Math.atan2(on.h,on.len)*Math.sign(along);if(u>on.len-8&&along>90){c.vz=along*.62;c.z=on.h;c.airT0=performance.now();c.rz=0}}
 function lanePts(E,dir){const P=dir>0?E.pts:E.pts.slice().reverse(),off=E.ow?0:Math.max(11,E.w*T*.25),out=[];for(let i=0;i<P.length;i++){const A=P[Math.max(0,i-1)],B=P[Math.min(P.length-1,i+1)],L=Math.hypot(B.x-A.x,B.y-A.y)||1,nx=-(B.y-A.y)/L,ny=(B.x-A.x)/L;out.push({x:P[i].x+nx*off,y:P[i].y+ny*off})}return out}
@@ -955,7 +955,7 @@ const Snd={ctx:null,
  tone(f0,f1,dur,type,vol,dest,t0){const c=this.ctx;if(!c)return;const t=t0||c.currentTime;const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);const g=c.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(dest||this.sfx);o.start(t);o.stop(t+dur+.05)},
  ping(v){v=v||.05;const f=1900+Math.random()*900;this.tone(f,f*.72,.07,'square',v);this.tone(f*1.5,f*1.1,.05,'triangle',v*.6)},
  shot(){this.ping(.035);if(this.pb('shot',.55,.92+Math.random()*.16))return;this.nz(.09,'bandpass',1500,.3);this.nz(.2,'lowpass',300,.25);this.tone(140,50,.08,'sine',.12)},
- crash(v){const c=this.ctx;if(!c)return;v=clamp(v,.05,.6);if(this.pb('crash',v*1.6,.9+Math.random()*.2))return;const t=c.currentTime;
+ crash(v,k){const c=this.ctx;if(!c)return;v=clamp(v,.05,.6);const n=k==='plane'?'pcrash':k==='wall'?'wall':k==='land'?(v>.3?'wall':'bump'):(v>.22?'crash':'bump');if(this.pb(this.SB[n]?n:'crash',v*1.6,.92+Math.random()*.16))return;const t=c.currentTime;
   {const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(38,t+.25);g.gain.setValueAtTime(v*1.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(this.sfx);o.start(t);o.stop(t+.35)}
   this.nz(.18,'lowpass',420,v*.9);this.nz(.32,'bandpass',1300,v*.55,t+.01);if(v>.22){for(let i=0;i<3;i++)this.nz(.06,'highpass',4200,v*.22,t+.05+i*.045+Math.random()*.03)}},
  boom(){if(this.pb('explosion',1))return;this.nz(1,'lowpass',260,.7);this.tone(120,30,.8,'sine',.5)},
@@ -1003,7 +1003,7 @@ const Snd={ctx:null,
   if(!S){if(this.fg)this.fg.gain.setTargetAtTime(0,c.currentTime,.15);setTimeout(()=>{if(!this.fa.dataset.keep)this.fa.pause()},300);this.fa.dataset.keep='';return}
   const L=S.files||[S.file];this.fa.dataset.keep='1';if(!L.some(u=>this.fa.src.endsWith(u))){this.fa.src=L[(Math.random()*L.length)|0];this.fa.currentTime=0}this.fa.loop=L.length<2;this.fa.onended=()=>{const L2=(STY[this.style]||{}).files||[];if(!L2.length)return;const i=L2.findIndex(u=>this.fa.src.endsWith(u));this.fa.src=L2[(i+1)%L2.length];this.fa.play().catch(()=>{})};this.fa.play().catch(()=>{});if(this.fg)this.fg.gain.setTargetAtTime(S.fv||.85,c.currentTime,.3)},
  nextTrack(){const S=STY[this.style];if(!S||!(S.files||S.file)||!this.fa)return null;const L=S.files||[S.file],i=L.findIndex(u=>this.fa.src.endsWith(u)),j=(i+1)%L.length;this.fa.src=L[j];this.fa.currentTime=0;this.fa.play().catch(()=>{});return{j,n:L.length}},
- SB:{},loadSfx(){const c=this.ctx;if(!c||this.sfxL)return;this.sfxL=1;for(const n of['crash','explosion','shot','horn','nitro','skid','blowoff','thud','siren','click','cash'])fetch('sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>c.decodeAudioData(a)).then(b=>{this.SB[n]=b}).catch(()=>{})},
+ SB:{},loadSfx(){const c=this.ctx;if(!c||this.sfxL)return;this.sfxL=1;for(const n of['crash','bump','wall','pcrash','explosion','shot','horn','nitro','skid','blowoff','thud','siren','click','cash'])fetch('sfx/'+n+'.mp3?v=2').then(r=>r.arrayBuffer()).then(a=>c.decodeAudioData(a)).then(b=>{this.SB[n]=b}).catch(()=>{})},
  pb(n,vol,rate){const c=this.ctx,b=this.SB[n];if(!c||!b)return false;const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=rate||1;const g=c.createGain();g.gain.value=vol;s.connect(g);g.connect(this.sfx);s.start();return true},
  sched(){const c=this.ctx;while(this.nextT<c.currentTime+.12){this.play(this.step,this.nextT);this.nextT+=this.spb;this.step++}},
  mtof:m=>440*Math.pow(2,(m-69)/12),
@@ -1155,13 +1155,13 @@ function walls(w,c){const ca=Math.cos(c.a),sa=Math.sin(c.a),off=c.L*.28;let hit=
       if(d<.001){const e=[px-rx,rx+T-px,py-ry,ry+T-py],m=Math.min(...e),ix=e.indexOf(m);nx=ix===0?-1:ix===1?1:0;ny=ix===2?-1:ix===3?1:0;pen=r+m}else{nx=dx/d;ny=dy/d;pen=r-d}
       c.x+=nx*pen;c.y+=ny*pen;px+=nx*pen;py+=ny*pen;const vn=c.vx*nx+c.vy*ny;if(vn<0){c.vx-=vn*nx*1.08;c.vy-=vn*ny*1.08;if(-vn>hit){hit=-vn;hx=px-nx*r;hy=py-ny*r}}}}
   if(hit>8&&c===w.player&&Math.abs(c.v)>30){const ta=Math.atan2(c.vy,c.vx),d=wrapA(ta-c.a);if(Math.abs(d)<1.2&&c.v>0)c.a=wrapA(c.a+d*.35);c.v=Math.sign(c.v)*Math.min(Math.abs(c.v),Math.hypot(c.vx,c.vy)*1.02)}
-  if(hit>45&&c===w.player&&isTouch&&SAVE.abrake!==false)hit=Math.min(hit,44);if(hit>45){if(c===w.player)c.crashT=w.t;c.v*=hit>150?.45:.7;const dmg=(hit-45)*.045*(c.kind==='police'?1.3:c.kind==='player'?.45:1);hurt(c,dmg);sparks(w,hx,hy,Math.min(14,hit/15|0));if(c===w.player&&hit>70){Snd.crash(hit/600);shake(hit/60)}}}
+  if(hit>45&&c===w.player&&isTouch&&SAVE.abrake!==false)hit=Math.min(hit,44);if(hit>45){if(c===w.player)c.crashT=w.t;c.v*=hit>150?.45:.7;const dmg=(hit-45)*.045*(c.kind==='police'?1.3:c.kind==='player'?.45:1);hurt(c,dmg);sparks(w,hx,hy,Math.min(14,hit/15|0));if(c===w.player&&hit>70){Snd.crash(hit/600,'wall');shake(hit/60)}}}
 function carCollide(w){const C=w.cars;for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const a=C[i],b=C[j];if(a.kind==='net'||b.kind==='net'||a.air||b.air)continue;if(Math.abs(a.x-b.x)>70||Math.abs(a.y-b.y)>70)continue;
   for(const ka of[-1,1])for(const kb of[-1,1]){const ax=a.x+Math.cos(a.a)*a.L*.25*ka,ay=a.y+Math.sin(a.a)*a.L*.25*ka,bx=b.x+Math.cos(b.a)*b.L*.25*kb,by=b.y+Math.sin(b.a)*b.L*.25*kb;
     const ra=a.Wd*.55,rb=b.Wd*.55;let dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy);if(d>=ra+rb||d<.01)continue;const nx=dx/d,ny=dy/d,pen=ra+rb-d;
     const ma=(a.parked||a.wreck)?6:1,mb=(b.parked||b.wreck)?6:1,sm=ma+mb;a.x-=nx*pen*mb/sm;a.y-=ny*pen*mb/sm;b.x+=nx*pen*ma/sm;b.y+=ny*pen*ma/sm;
     const vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(vn<0){const J=-(1.12)*vn/(1/ma+1/mb);a.vx-=J/ma*nx;a.vy-=J/ma*ny;b.vx+=J/mb*nx;b.vy+=J/mb*ny;
-      if(-vn>60){const dmg=-vn*.05;hurt(a,dmg*(a===w.player?.35:1)*(b.ramMul||1));hurt(b,dmg*(b===w.player?.35:1)*(a.ramMul||1));a.v*=.85;b.v*=.85;sparks(w,(ax+bx)/2,(ay+by)/2,6);if(a===w.player||b===w.player){Snd.crash(-vn/500);shake(-vn/70);const o=a===w.player?b:a;if(!o.say&&!o.wreck){o.say=pick(LINES[o.kind==='police'?'police':o.kind==='rival'?'rival':'car']);o.sayL=2;if(o.kind==='civ')Snd.honk()}}}}}}}
+      if(-vn>60){const dmg=-vn*.05;hurt(a,dmg*(a===w.player?.35:1)*(b.ramMul||1));hurt(b,dmg*(b===w.player?.35:1)*(a.ramMul||1));a.v*=.85;b.v*=.85;sparks(w,(ax+bx)/2,(ay+by)/2,6);if(a===w.player||b===w.player){Snd.crash(-vn/500,'car');shake(-vn/70);const o=a===w.player?b:a;if(!o.say&&!o.wreck){o.say=pick(LINES[o.kind==='police'?'police':o.kind==='rival'?'rival':'car']);o.sayL=2;if(o.kind==='civ')Snd.honk()}}}}}}}
 
 /* ---------------- AI ---------------- */
 function ai(w,c,dt){
@@ -2320,6 +2320,6 @@ import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
 const s=document.createElement('script');s.src='r3.js?v=152';document.body.appendChild(s);
 </script>
-<script src="vs.js?v=1"></script><script src="fly.js?v=6"></script>
+<script src="vs.js?v=1"></script><script src="fly.js?v=7"></script>
 </body>
 </html>
