@@ -67,6 +67,7 @@ h1,h2,h3{margin:0}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#ff7a1a)}
 .carview{width:100%;aspect-ratio:3/2;display:block;border-radius:4px;background:#0c0d14 center/cover no-repeat;position:relative;overflow:hidden}
 .carview.locked:after{content:"🔒";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px;background:rgba(0,0,0,.5)}
+.oldp{opacity:.7;font-size:.8em;text-decoration-thickness:2px}.sale{white-space:nowrap;background:#ff2d55;color:#fff;border-radius:4px;padding:0 5px;font-size:.85em;margin-left:2px}
 .gnav{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:8px;margin-top:10px}
 .gnav .btn{min-width:0;width:52px;padding:6px 0;margin:0;font-family:Oswald;font-size:26px;line-height:1}
 .gnav h3{font-size:clamp(22px,6vw,30px);text-align:center;line-height:1.05}
@@ -1590,7 +1591,7 @@ function g3d(){return typeof R3!=='undefined'&&R3.ok&&!!R3.concept}
 function garage3D(){const c=gList()[gIdx];if(g3d()){if(R3.garageSet(c,SAVE.tune[c.id]||null))G.g3=c.id+R3.tuneKey(c.id)}}
 function renderGarage(){const el=$('scr-garage'),c=gList()[gIdx],own=SAVE.owned.includes(c.id),is3=typeof R3!=='undefined'&&R3.ok;el.classList.toggle('dim',!is3);el.classList.toggle('g3d',is3);
   const bar=(l,v)=>`<div class="stat"><span>${l}</span><div class="bar"><i style="width:${clamp(v,5,100)}%"></i></div></div>`;
-  let btn=c.soon?`<button class="btn" disabled>🔒 BRZY</button>`:own?(SAVE.car===c.id?`<button class="btn" disabled>VYBRÁNO</button>`:`<button class="btn" data-pick="${c.id}">VYBRAT</button>`):`<button class="btn pink" data-buy="${c.id}" ${SAVE.cash<c.price?'disabled':''}>KOUPIT • ${c.price.toLocaleString('cs-CZ')} Kč</button>`;
+  let btn=c.soon?`<button class="btn" disabled>🔒 BRZY</button>`:own?(SAVE.car===c.id?`<button class="btn" disabled>VYBRÁNO</button>`:`<button class="btn" data-pick="${c.id}">VYBRAT</button>`):`<button class="btn pink" data-buy="${c.id}">ZDARMA <s class="oldp">${c.price.toLocaleString('cs-CZ')} Kč</s> <b class="sale">−100&nbsp;%</b></button>`;
   const Z=(typeof R3!=='undefined'&&R3.ZB&&R3.ZB[c.id])||{},T=Object.assign({},Z,SAVE.tune[c.id]||{}),hasW=(T.wing===1)||(T.wing!==0&&(Z.kit||[]).includes('wing'));
   let tn='';if(c.soon)tn=`<p class="note">Tohle vozidlo zatím nejde koupit. Brzy ve hře.</p>`;else if(!own)tn=`<p class="note">Tuning až po odemčení auta.</p>`;
   else{const U=SAVE.unl[c.id]||[],all=U.includes('*'),has=k=>all||U.includes(k),pr=n=>n.toLocaleString('cs-CZ')+' Kč',cur={...T,wing:hasW?1:0,low:T.low?1:0,tint:T.tint?1:0,sw:T.sw||'sport',pat:T.pat||'none',grill:T.grill||'none',armor:T.armor||0,spz:T.spz||'def',roof:T.roof||'off',hood:T.hood||'off',mir:T.mir||'off',trim:T.trim||'body',rims:T.rims||'stock',hl:T.hl||'stock',tl:T.tl||'stock',cal:T.cal||'#2a2a2e',dice:T.dice||'off',amb:T.amb||'off',seat:T.seat||'#1a1a1e'};
@@ -2206,7 +2207,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-lvl
   if(t.dataset.tbuy){const key=t.dataset.tbuy,id=gList()[gIdx].id,p=tunePrice(key);if(SAVE.cash<p){floatMsg('Málo prachů',1.5);return}SAVE.cash-=p;(SAVE.unl[id]||(SAVE.unl[id]=[])).push(key);AN.ev('tune_buy',{car:id,item:key,price:p});Snd.unlock&&Snd.unlock();save();
     if(key.includes(':')){const[k,v]=key.split(':');tuneSet(id,k,v)}else{const sc=$('scr-garage').scrollTop;renderGarage();$('scr-garage').scrollTop=sc}return}
   if(t.dataset.pick){SAVE.car=t.dataset.pick;save();renderGarage();return}
-  if(t.dataset.buy){const c=CARS.find(x=>x.id===t.dataset.buy);if(c.soon)return;if(SAVE.cash>=c.price){AN.ev('car_unlock',{car:c.id});SAVE.cash-=c.price;SAVE.owned.push(c.id);SAVE.car=c.id;save();renderGarage()}return}
+  if(t.dataset.buy){const c=CARS.find(x=>x.id===t.dataset.buy);if(c.soon)return;if(true){AN.ev('car_unlock',{car:c.id});SAVE.owned.push(c.id);SAVE.car=c.id;save();renderGarage()}return}
 });
 const pv=$('pv');
 if(!location.search.includes('rec')){const v=innerWidth<innerHeight?'vertical':'landscape';pv.poster='promo/'+v+'.jpg?v=5';pv.src='promo/'+v+'.mp4?v=4';pv.play&&pv.play().catch(()=>{})}
@@ -2319,6 +2320,6 @@ import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
 const s=document.createElement('script');s.src='r3.js?v=152';document.body.appendChild(s);
 </script>
-<script src="vs.js?v=1"></script><script src="fly.js?v=4"></script>
+<script src="vs.js?v=1"></script><script src="fly.js?v=5"></script>
 </body>
 </html>
