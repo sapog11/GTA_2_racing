@@ -9,3 +9,5 @@ three.js meshopt decoder (MIT).
 Textures: asphalt_02, concrete_pavers, leafy_grass - Poly Haven (polyhaven.com), CC0 1.0 public domain.
 
 Music: original instrumental tracks and original songs with vocals (lyrics written for this game) generated with Lyria 3 (Figma Weave), 2026.
+
+Letadla (models/planes/*.glb) a promo art/plane_*.jpg: originální AI generace (Figma Weave: Nano Banana Pro + Tripo), vytvořeno pro tuto hru.

@@ -334,6 +334,7 @@ body.two.driving #twHint{display:flex}
   <button class="btn" id="mMini" style="background:#7bd34a;color:#111">🎮 MINIHRY</button>
   <button class="btn pink" data-go="heroes">POSTAVY</button>
   <button class="btn dark" data-go="garage" id="mGarage">GARÁŽ<i class="newb">NOVÁ AUTA</i></button>
+  <button class="btn dark" data-go="hangar" id="mHangar">✈ HANGÁR</button>
   <button class="btn dark" data-go="missions">MISE</button>
   <button class="btn dark" data-go="comics">KOMIKS</button>
   <div class="row" style="margin-top:10px">
@@ -349,6 +350,7 @@ body.two.driving #twHint{display:flex}
 <div id="scr-garage" class="scr dim"></div>
 <div id="scr-levels" class="scr dim"></div>
 <div id="scr-comics" class="scr dim"></div>
+<div id="scr-hangar" class="scr dim"></div>
 <div id="scr-comic" class="scr"></div>
 <div id="scr-pause" class="scr dim" style="justify-content:center"></div><div id="bmap"><canvas id="bmc"></canvas><div id="bmTop"><b>MAPA MISÍ</b><span><i style="background:#ffcc1a"></i>hlavní <i style="background:#4dd8ff"></i>vedlejší <i style="background:#777"></i>zamčená</span><button class="btn sm dark" id="bmX">✖</button></div><div id="bmZ"><button class="btn sm dark" data-bz="1.6">＋</button><button class="btn sm dark" data-bz=".625">－</button><button class="btn sm dark" id="bmMe">◎</button></div><div id="bmCard"></div></div>
 <div id="scr-result" class="scr dim"></div>
@@ -1539,7 +1541,7 @@ function updatePromo(dt){promo.t+=dt;const w=promo.w;let i=-1;for(let k=0;k<PROM
 function endPromo(){$('promoTxt').innerHTML='';document.body.classList.remove('bars');$('skip').style.display='none';$('cine').style.display='none';$('card').className='';$('titlecard').classList.remove('on');$('ciA').className='ci';$('ciB').className='ci';Snd.siren(0,0);const w=promo.w;promo=null;G.world=w;w.follow=null;G.mode='ambient';showMenu()}
 
 /* ---------------- SCREENS ---------------- */
-const screens=['scr-start','scr-menu','scr-heroes','scr-garage','scr-levels','scr-comics','scr-comic','scr-pause','scr-result'];
+const screens=['scr-start','scr-menu','scr-heroes','scr-garage','scr-levels','scr-comics','scr-hangar','scr-comic','scr-pause','scr-result'];
 function hideAll(){for(const s of screens)$(s).classList.remove('on');$('hud').classList.remove('on');$('ctrl').classList.remove('on');document.body.classList.remove('gun')}
 function show(id){hideAll();$(id).classList.add('on');$(id).scrollTop=0}
 function moneyHTML(){return`<span>PRACHY <b>${SAVE.cash.toLocaleString('cs-CZ')} Kč</b></span>`}
@@ -2170,7 +2172,7 @@ $('radioB').addEventListener('click',nextRadio);$('tbtn').addEventListener('clic
 function toast(t){const a=$('area');a.textContent=t;a.classList.add('on');areaT=2.2}
 function toggleEngine(){if(G.mode!=='roam')return;G.engineOff=!G.engineOff;$('keyB').classList.toggle('off',G.engineOff);if(G.engineOff){toast('🔑 MOTOR VYPNUTÝ');Snd.engine(0,false)}else{toast('🔑 NASTARTOVÁNO');Snd.nz(.5,'lowpass',300,.4);Snd.tone(50,90,.6,'sawtooth',.2)}}
 $('keyB').addEventListener('click',toggleEngine);
-function toggleCam(){if(typeof R3==='undefined'||!R3.ok)return;const L=['cockpit','chase','top'];SAVE.cam=L[(L.indexOf(SAVE.cam||'chase')+1)%3];save();toast({chase:'🎥 KAMERA: ZVENKU',cockpit:'🎥 KAMERA: Z AUTA',top:'🎥 KAMERA: SHORA'}[SAVE.cam]);AN.ev('cam_change',{cam:SAVE.cam})}
+function toggleCam(){if(typeof R3==='undefined'||!R3.ok)return;if(typeof FLY!=='undefined'&&FLY.on){flyCockpit();return}const L=['cockpit','chase','top'];SAVE.cam=L[(L.indexOf(SAVE.cam||'chase')+1)%3];save();toast({chase:'🎥 KAMERA: ZVENKU',cockpit:'🎥 KAMERA: Z AUTA',top:'🎥 KAMERA: SHORA'}[SAVE.cam]);AN.ev('cam_change',{cam:SAVE.cam})}
 $('camB').addEventListener('click',toggleCam);addEventListener('keydown',e=>{if(e.code==='KeyC'&&(G.mode==='race'||G.mode==='roam'))toggleCam()});
 
 addEventListener('keydown',e=>{if(e.code==='KeyT'&&G.mode==='roam')$('apB').click();if(e.code==='KeyE')toggleEngine();if(e.code==='KeyQ'&&(G.mode==='roam'||G.mode==='race'))wpnNext()});$('wpB').addEventListener('click',e=>{e.stopPropagation();wpnNext()});$('mMini').addEventListener('click',()=>{Snd.click();miniMenu()});
@@ -2192,7 +2194,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-lvl
   if(t.dataset.go||t.dataset.back||t.dataset.hero||t.dataset.lvl||t.dataset.comic||t.dataset.buy||t.dataset.pick||t.dataset.gnav||t.dataset.lvlgo)Snd.click();
   const go=t.dataset.go||t.dataset.back;
   if(go){if(G.mode==='paused'||G.mode==='result'){if(go!=='city'||!G.lastPos)G.lastPos=go==='city'?G.lastPos:null;G.world=null;G.mode='ambient'}
-    if(go==='menu')showMenu();else if(go==='play'||go==='city'){if(!SAVE.hero){ensureAmbient();showHeroes('roam')}else startRoam(go==='city'&&G.lastPos?G.lastPos:HOME)}else if(go==='missions'){ensureAmbient();showLevels()}else if(go==='heroes'){ensureAmbient();showHeroes()}else if(go==='garage'){ensureAmbient();showGarage()}else if(go==='comics'){ensureAmbient();showComics()}else if(go==='promo')startPromo();return}
+    if(go==='menu')showMenu();else if(go==='play'||go==='city'){if(!SAVE.hero){ensureAmbient();showHeroes('roam')}else startRoam(go==='city'&&G.lastPos?G.lastPos:HOME)}else if(go==='missions'){ensureAmbient();showLevels()}else if(go==='heroes'){ensureAmbient();showHeroes()}else if(go==='garage'){ensureAmbient();showGarage()}else if(go==='hangar'){ensureAmbient();showHangar()}else if(go==='comics'){ensureAmbient();showComics()}else if(go==='promo')startPromo();return}
   if(t.dataset.hero){AN.ev('hero_select',{hero:t.dataset.hero});SAVE.hero=t.dataset.hero;save();const nx=$('scr-heroes').dataset.next;if(nx==='roam'){if(!SAVE.seenIntro){SAVE.seenIntro=true;save();playComic('intro',()=>introCredits(()=>startRoam(HOME)))}else startRoam(HOME)}else showHeroes();return}
   if(t.dataset.replay){const L=LEVELS.find(l=>l.id===t.dataset.replay),pr=replayPrice(L);if(SAVE.cash<pr){floatMsg('Málo prachů',1.5);return}SAVE.cash-=pr;SAVE.replay=L.id;save();AN.ev('mission_replay',{mission:L.id});startLevel(L.id);return}
   if(t.dataset.lvl){SAVE.sel=t.dataset.lvl;save();startRoam(HOME,t.dataset.lvl);return}
@@ -2317,6 +2319,6 @@ import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
 const s=document.createElement('script');s.src='r3.js?v=152';document.body.appendChild(s);
 </script>
-<script src="vs.js?v=1"></script><script src="fly.js?v=1"></script>
+<script src="vs.js?v=1"></script><script src="fly.js?v=4"></script>
 </body>
 </html>
