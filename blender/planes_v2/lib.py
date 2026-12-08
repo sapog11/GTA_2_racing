@@ -38,7 +38,8 @@ def mat(name, rgb=(0.5, 0.5, 0.5), metal=0.0, rough=0.5, emit=None, estr=0.0, al
     return m
 
 class Builder:
-    def __init__(self, mats, atlas=None):
+    def __init__(self, mats, atlas=None, atlases=None):
+        self.atlases = atlases or {}
         self.M = mats; self.MATS = list(mats.values()); self.MI = {k: self.MATS.index(v) for k, v in mats.items()}
         self.A = atlas or Atlas(); self.parts = {}; self.part = 'body'
 
@@ -49,8 +50,8 @@ class Builder:
     def _p(self):
         return self.parts.setdefault(self.part, dict(V=[], F=[], FM=[], FS=[], FUV=[]))
 
-    def face_uv(self, pts, mode):
-        A = self.A
+    def face_uv(self, pts, mode, m=None):
+        A = self.atlases.get(m, self.A)
         if mode == 'top': return [A.uv(A.top(p[0], p[1])) for p in pts]
         n = Vector((0, 0, 0))
         for i in range(len(pts)):
@@ -67,7 +68,7 @@ class Builder:
         P = self._p(); o = len(P['V']); P['V'].extend(verts)
         for f in faces:
             P['F'].append([o + i for i in f]); P['FM'].append(self.MI[m]); P['FS'].append(smooth)
-            P['FUV'].append([uvs[i] for i in f] if uvs else self.face_uv([verts[i] for i in f], mode))
+            P['FUV'].append([uvs[i] for i in f] if uvs else self.face_uv([verts[i] for i in f], mode, m))
 
     def grid(self, rows, m, closed_u=True, smooth=True, flip=False, mode='auto', skip=None):
         n = len(rows[0]); verts = [p for r in rows for p in r]; faces = []
