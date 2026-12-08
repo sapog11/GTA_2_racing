@@ -120,6 +120,7 @@ h1,h2,h3{margin:0}
 .startui .logo .a{font-size:clamp(40px,11vw,80px)}.startui .logo .b{font-size:clamp(18px,4.6vw,30px)}
 #bSound{animation:wig 2.6s infinite}@keyframes wig{0%,78%,100%{transform:skew(-6deg) rotate(0) scale(1)}82%{transform:skew(-6deg) rotate(-4deg) scale(1.07)}86%{transform:skew(-6deg) rotate(4deg) scale(1.07)}90%{transform:skew(-6deg) rotate(-3deg) scale(1.04)}94%{transform:skew(-6deg) rotate(2deg)}}
 #scr-start.full .startui{opacity:0;pointer-events:none;transition:opacity .4s}
+@supports (height:100dvh){.scr{bottom:auto;height:100dvh}}#scr-menu{padding-bottom:calc(max(16px,env(safe-area-inset-bottom)) + 28px)}
 #scr-menu{pointer-events:none}#scr-menu>*{pointer-events:auto}
 #scr-menu{align-items:flex-start;justify-content:flex-start;padding-left:max(14px,env(safe-area-inset-left));background:linear-gradient(100deg,rgba(5,6,12,.82) 0,rgba(5,6,12,.45) 30%,rgba(5,6,12,0) 48%)}
 #scr-menu .logo{text-align:left;margin:0 0 2px}
