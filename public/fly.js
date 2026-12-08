@@ -169,7 +169,7 @@ function flyShots(w,dt){if(FLY.bq&&FLY.bq.n>0){FLY.bq.t-=dt;if(FLY.bq.t<=0){FLY.
 /* ---------- camera (called from R3.camFor) ---------- */
 function flyCam(R,w,dt){const C=R.cam,p=w.player,P=PLANES[p.air],f=flyFwd(p),L=P.len;
  if(C.far!==14000){C.far=14000;C.near=4;C.updateProjectionMatrix()}R.fogMul=.32;
- if(FLY.cockpit){const ck={sport:[.12,.11],jet:[.28,.1],liner:[.44,.06],koncept:[.2,.1]}[p.air],ax=FLY.ax||(FLY.ax=new THREE.Vector3()),q=FLY.q||(FLY.q=new THREE.Quaternion());ax.set(f.x,f.z,f.y).normalize();
+ if(FLY.cockpit){const ck={sport:[.12,.11],jet:[.28,.1],su7:[.3,.1],liner:[.44,.06],koncept:[.2,.1]}[p.air]||[.25,.1],ax=FLY.ax||(FLY.ax=new THREE.Vector3()),q=FLY.q||(FLY.q=new THREE.Quaternion());ax.set(f.x,f.z,f.y).normalize();
   const sk=shakeA*.25,hy=L*ck[1]+3;C.position.set(p.x+f.x*L*ck[0]+rr(-sk,sk),p.z+f.z*L*ck[0]+hy,p.y+f.y*L*ck[0]+rr(-sk,sk));FLY.cam={x:C.position.x,y:C.position.y,z:C.position.z};
   q.setFromAxisAngle(ax,p.roll);C.up.set(0,1,0).applyQuaternion(q);C.lookAt(C.position.x+f.x*1000,C.position.y+f.z*1000-60,C.position.z+f.y*1000);C.up.set(0,1,0);
   C.fov+=((72+Math.min(10,p.spd/140)+(p.boost?6:0))-C.fov)*Math.min(1,dt*3);C.updateProjectionMatrix();R.focus={x:p.x+f.x*900,y:p.y+f.y*900,r:Math.min(isTouch?2300:3200,1500+p.z*1.1)};return}
