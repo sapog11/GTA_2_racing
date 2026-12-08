@@ -71,6 +71,32 @@ import numpy as np
 img = next(n.image for m in ob.data.materials for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.name.startswith('Color'))
 TW, TH = img.size; px = np.array(img.pixels[:], dtype=np.float32).reshape(TH, TW, 4)
 mask = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'su7_bort27.png'))
+# remove all red markings (stars) from the texture: red-dominant texels + their white rim -> inpaint with nearby metal
+def boxblur(a, r):
+    c = np.cumsum(np.cumsum(np.pad(a, ((r + 1, r), (r + 1, r)) + ((0, 0),) * (a.ndim - 2), mode='edge'), 0), 1)
+    return (c[2 * r + 1:, 2 * r + 1:] - c[:-2 * r - 1, 2 * r + 1:] - c[2 * r + 1:, :-2 * r - 1] + c[:-2 * r - 1, :-2 * r - 1])
+rgb = px[..., :3]
+red = (rgb[..., 0] > rgb[..., 1] + 0.12) & (rgb[..., 0] > rgb[..., 2] + 0.12) & (rgb[..., 0] > 0.25)
+mask_r = boxblur(red.astype(np.float32), 12) > 0.5      # dilate ~12 px to catch the white outline
+keep = (~mask_r).astype(np.float32)
+fill = rgb.copy()
+for r in (6, 14, 30):
+    num = boxblur(rgb * keep[..., None], r); den = boxblur(keep, r)[..., None]
+    est = num / np.maximum(den, 1e-6)
+    todo = mask_r & (den[..., 0] > 0.5)
+    fill[todo] = est[todo]
+    if r == 30: fill[mask_r & ~todo] = np.median(rgb[~mask_r], 0)
+rgb[mask_r] = fill[mask_r]
+px[..., :3] = rgb
+print('STARS removed texels:', int(mask_r.sum()))
+nimg = next((n.image for m in ob.data.materials for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image and n.image.name.startswith('Normal')), None)
+if nimg is not None and tuple(nimg.size) == (TW, TH):
+    npx = np.array(nimg.pixels[:], dtype=np.float32).reshape(TH, TW, 4)
+    nf = npx[..., :3].copy()
+    for r in (6, 14, 30):
+        e = boxblur(nf * keep[..., None], r) / np.maximum(boxblur(keep, r), 1e-6)[..., None]
+        npx[..., :3][mask_r] = e[mask_r]
+    nimg.pixels[:] = npx.ravel(); nimg.update(); print('normal map cleaned')
 MW, MH = mask.size; mk = np.array(mask.pixels[:], dtype=np.float32).reshape(MH, MW, 4)[::-1]   # row 0 = top
 NX, NZ, NHt = float(os.environ.get('BX', '5.05')), float(os.environ.get('BZ', '-0.97')), 0.9
 WIPE = (4.25, 5.85, -1.5, -0.45)   # x0, x1, z0, z1 of the old garbled marking
