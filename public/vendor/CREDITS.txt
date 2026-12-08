@@ -11,3 +11,5 @@ Textures: asphalt_02, concrete_pavers, leafy_grass - Poly Haven (polyhaven.com),
 Music: original instrumental tracks and original songs with vocals (lyrics written for this game) generated with Lyria 3 (Figma Weave), 2026.
 
 Letadla (models/planes/*.glb) a promo art/plane_*.jpg: originální AI generace (Figma Weave: Nano Banana Pro + Tripo), vytvořeno pro tuto hru.
+
+Rádio: rockové verze stanic (music/*_rock.mp3) — originální AI písně (Lyria), Zoryx Studio.

@@ -883,11 +883,11 @@ const WHO_NAME={rap:'DOKTOR RAP',sky:'SKY',pepa:'PEPA',denis:'DENIS',lucie:'LUCI
 
 /* ---------------- AUDIO ---------------- */
 const STY={
- macht:{name:'MACHT FM',bpm:150,file:'music/macht_fm.mp3?v=2',files:['music/macht_v1.mp3?v=1','music/macht_fm.mp3?v=2','music/macht_v2.mp3?v=1','music/macht_fm2.mp3?v=2'],vol:.9},
+ macht:{name:'MACHT FM',bpm:150,file:'music/macht_fm.mp3?v=2',files:['music/macht_rock.mp3?v=1','music/macht_v1.mp3?v=1','music/macht_fm.mp3?v=2','music/macht_v2.mp3?v=1','music/macht_fm2.mp3?v=2'],vol:.9},
  noc:{name:'NOC NA KLÍŠI',bpm:88,file:'music/noc_na_klisi.mp3?v=2',files:['music/noc_v1.mp3?v=1','music/noc_na_klisi.mp3?v=2','music/noc_v2.mp3?v=1','music/noc_na_klisi2.mp3?v=2'],vol:.9},
  chem174:{name:'CHEMIČKA 174',bpm:174,file:'music/chemicka_174.mp3?v=2',files:['music/chem174_v1.mp3?v=1','music/chemicka_174.mp3?v=2','music/chem174_v2.mp3?v=1'],vol:.85},
- labe:{name:'LABE FM',bpm:92,file:'music/labe_fm.mp3?v=2',files:['music/labe_v1.mp3?v=1','music/labe_fm.mp3?v=2','music/labe_v2.mp3?v=1','music/labe_fm2.mp3?v=2'],vol:.85},
- synth:{name:'NOČNÍ ÚSTÍ',bpm:108,file:'music/nocni_usti.mp3?v=2',files:['music/synth_v1.mp3?v=1','music/nocni_usti.mp3?v=2','music/synth_v2.mp3?v=1','music/nocni_usti2.mp3?v=2'],vol:.85,kick:[0,4,8,12],snare:[4,12],hat:'off',bass:'8',pad:1,lead:'arp16',ch:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]]},
+ labe:{name:'LABE FM',bpm:92,file:'music/labe_fm.mp3?v=2',files:['music/labe_rock.mp3?v=1','music/labe_v1.mp3?v=1','music/labe_fm.mp3?v=2','music/labe_v2.mp3?v=1','music/labe_fm2.mp3?v=2'],vol:.85},
+ synth:{name:'NOČNÍ ÚSTÍ',bpm:108,file:'music/nocni_usti.mp3?v=2',files:['music/synth_rock.mp3?v=1','music/synth_v1.mp3?v=1','music/nocni_usti.mp3?v=2','music/synth_v2.mp3?v=1','music/nocni_usti2.mp3?v=2'],vol:.85,kick:[0,4,8,12],snare:[4,12],hat:'off',bass:'8',pad:1,lead:'arp16',ch:[[57,60,64],[53,57,60],[48,52,55],[55,59,62]]},
  dnb:{name:'CHEMIČKA DnB',bpm:174,file:'music/chemicka_dnb.mp3?v=2',files:['music/dnb_v1.mp3?v=1','music/chemicka_dnb.mp3?v=2','music/dnb_v2.mp3?v=1','music/chemicka_dnb2.mp3?v=2'],vol:.85,kick:[0,10],snare:[4,12],ghost:[7,15],hat:1,bass:'reese',bcut:750,harm:1,stab:[6],so:12,sw:'sawtooth',pad:1,pcut:700,ch:[[50,53,57],[50,53,57],[46,50,53],[48,52,55]],vol:.42},
  liquid:{name:'LIQUID LABE',bpm:174,file:'music/liquid_labe.mp3?v=2',files:['music/liquid_v1.mp3?v=1','music/liquid_labe.mp3?v=2','music/liquid_v2.mp3?v=1'],vol:.85,kick:[0,10],snare:[4,12],ghost:[7,14],hat:1,bass:'sub',harm:1,keys:[0,8],pad:1,pcut:1400,ch:[[57,60,64,67],[53,57,60,64],[55,59,62,65],[52,55,59,62]],vol:.4},
  jungle:{name:'JUNGLE STŘEKOV',bpm:168,file:'music/jungle_strekov.mp3?v=2',files:['music/jungle_v1.mp3?v=1','music/jungle_strekov.mp3?v=2','music/jungle_v2.mp3?v=1'],vol:.85,kick:[0,2,10,11],snare:[4,7,12,15],ghost:[6,9,13],hat:1,bass:'reese',bcut:600,harm:1,scratch:1,ch:[[45,48,52],[45,48,52],[43,46,50],[41,45,48]],vol:.42},
@@ -896,14 +896,14 @@ const STY={
  race:{name:'ZÁVOD',bpm:132,file:'music/zavod.mp3?v=2',vol:.85,kick:[0,4,8,12],snare:[4,12],hat:'off',bass:'off',pad:1,lead:'arp16',stab:[14],ch:[[57,60,64],[55,59,62],[53,57,60],[52,56,59]],vol:.36},
  rap:{name:'RAP PŘEDLICE',bpm:88,file:'music/rap_predlice.mp3?v=2',vol:.85,kick:[0,3,10],snare:[4,12],hat:2,bass:'sub',harm:1,keys:[0,7],vinyl:1,ch:[[57,60,64,67],[53,57,60,64],[50,53,57,60],[52,55,59,62]],vol:.4},
  trap:{name:'BASS ÚSTÍ',bpm:140,file:'music/bass_usti.mp3?v=2',vol:.85,kick:[0,7,10],kf:120,snare:[8],sf:1500,hat:'roll',bass:'808',harm:1,bell:[0,3,6,11],ch:[[52,55,59],[52,55,59],[48,52,55],[50,53,57]],vol:.42},
- oldschool:{name:'OLDSCHOOL HIP-HOP',bpm:96,file:'music/oldschool.mp3?v=2',files:['music/oldschool_v1.mp3?v=1','music/oldschool.mp3?v=2','music/oldschool_v2.mp3?v=1','music/oldschool2.mp3?v=2'],vol:.85,kick:[0,6,8],snare:[4,12],hat:2,bass:'funk',harm:1,stab:[14],so:0,sw:'sawtooth',scratch:1,ch:[[55,58,62],[53,57,60],[51,55,58],[53,57,60]],vol:.38},
- disco:{name:'DISCO ÚSTÍ',bpm:124,file:'music/disco_usti.mp3?v=2',files:['music/disco_v1.mp3?v=1','music/disco_usti.mp3?v=2','music/disco_v2.mp3?v=1','music/disco_usti2.mp3?v=2'],vol:.85},
- tramp:{name:'TRAMP COUNTRY',bpm:118,file:'music/tramp_fm.mp3?v=2',files:['music/tramp_v1.mp3?v=1','music/tramp_fm.mp3?v=2','music/tramp_v2.mp3?v=1','music/tramp_fm2.mp3?v=2'],vol:.85},
+ oldschool:{name:'OLDSCHOOL HIP-HOP',bpm:96,file:'music/oldschool.mp3?v=2',files:['music/oldschool_rock.mp3?v=1','music/oldschool_v1.mp3?v=1','music/oldschool.mp3?v=2','music/oldschool_v2.mp3?v=1','music/oldschool2.mp3?v=2'],vol:.85,kick:[0,6,8],snare:[4,12],hat:2,bass:'funk',harm:1,stab:[14],so:0,sw:'sawtooth',scratch:1,ch:[[55,58,62],[53,57,60],[51,55,58],[53,57,60]],vol:.38},
+ disco:{name:'DISCO ÚSTÍ',bpm:124,file:'music/disco_usti.mp3?v=2',files:['music/disco_rock.mp3?v=1','music/disco_v1.mp3?v=1','music/disco_usti.mp3?v=2','music/disco_v2.mp3?v=1','music/disco_usti2.mp3?v=2'],vol:.85},
+ tramp:{name:'TRAMP COUNTRY',bpm:118,file:'music/tramp_fm.mp3?v=2',files:['music/tramp_rock.mp3?v=1','music/tramp_v1.mp3?v=1','music/tramp_fm.mp3?v=2','music/tramp_v2.mp3?v=1','music/tramp_fm2.mp3?v=2'],vol:.85},
  classic:{name:'KLASIKA FM',bpm:66,file:'music/klasika_fm.mp3?v=2',files:['music/classic_v1.mp3?v=1','music/klasika_fm.mp3?v=2','music/classic_v2.mp3?v=1'],vol:.85,classic:1,vol:.5},
- techno:{name:'TECHNO TOVÁRNA',bpm:130,file:'music/techno.mp3?v=2',files:['music/techno_v1.mp3?v=1','music/techno.mp3?v=2','music/techno_v2.mp3?v=1'],vol:.85},
+ techno:{name:'TECHNO TOVÁRNA',bpm:130,file:'music/techno.mp3?v=2',files:['music/techno_rock.mp3?v=1','music/techno_v1.mp3?v=1','music/techno.mp3?v=2','music/techno_v2.mp3?v=1'],vol:.85},
  rock:{name:'ROCK RÁDIO',bpm:140,file:'music/rock_metal.mp3?v=1',files:['music/rock_metal.mp3?v=1','music/rock_industrial.mp3?v=1','music/rock_alt.mp3?v=1','music/rock_rapmetal.mp3?v=1','music/rock_groove.mp3?v=1','music/rock.mp3?v=2'],vol:.85},
  lofi:{name:'LO-FI VEČER',bpm:82,file:'music/lofi.mp3?v=2',files:['music/lofi_v1.mp3?v=1','music/lofi.mp3?v=2','music/lofi_v2.mp3?v=1'],vol:.85},
- phonk:{name:'PHONK DRIFT',bpm:130,file:'music/phonk.mp3?v=2',files:['music/phonk_v1.mp3?v=1','music/phonk.mp3?v=2','music/phonk_v2.mp3?v=1'],vol:.85},
+ phonk:{name:'PHONK DRIFT',bpm:130,file:'music/phonk.mp3?v=2',files:['music/phonk_rock.mp3?v=1','music/phonk_v1.mp3?v=1','music/phonk.mp3?v=2','music/phonk_v2.mp3?v=1'],vol:.85},
  off:{name:'VYPNUTO',bpm:92}};
 const RADIO=['disco','macht','phonk','tramp','labe','oldschool','rock','synth','techno','chem174','noc','lofi','dnb','liquid','jungle','classic','polka','off'];
 const BACH=[[48,52,55,60,64],[48,50,57,62,65],[47,50,55,62,65],[48,52,55,60,64],[48,52,57,64,69],[48,50,54,57,62],[47,50,55,62,67],[47,48,52,55,60],[45,48,52,55,60],[38,45,50,54,60],[43,47,50,55,59],[43,46,52,55,61],[41,45,50,57,62],[41,44,50,53,59],[40,43,48,55,60],[40,41,45,48,53]];
@@ -1004,8 +1004,8 @@ const Snd={ctx:null,
  stopMusic(){clearInterval(this.timer);this.timer=null},
  fileTrack(S){const c=this.ctx;if(!c)return;if(!this.fa){this.fa=new Audio();this.fa.loop=true;this.fa.crossOrigin='anonymous';this.fa.preload='auto';try{this.fsrc=c.createMediaElementSource(this.fa);this.fg=c.createGain();this.fg.gain.value=0;this.fsrc.connect(this.fg);this.fg.connect(this.master)}catch(e){}}
   if(!S){if(this.fg)this.fg.gain.setTargetAtTime(0,c.currentTime,.15);setTimeout(()=>{if(!this.fa.dataset.keep)this.fa.pause()},300);this.fa.dataset.keep='';return}
-  const L=S.files||[S.file];this.fa.dataset.keep='1';if(!L.some(u=>this.fa.src.endsWith(u))){this.fa.src=L[(Math.random()*L.length)|0];this.fa.currentTime=0}this.fa.loop=L.length<2;this.fa.onended=()=>{const L2=(STY[this.style]||{}).files||[];if(!L2.length)return;const i=L2.findIndex(u=>this.fa.src.endsWith(u));this.fa.src=L2[(i+1)%L2.length];this.fa.play().catch(()=>{})};this.fa.play().catch(()=>{});if(this.fg)this.fg.gain.setTargetAtTime(S.fv||.85,c.currentTime,.3)},
- nextTrack(){const S=STY[this.style];if(!S||!(S.files||S.file)||!this.fa)return null;const L=S.files||[S.file],i=L.findIndex(u=>this.fa.src.endsWith(u)),j=(i+1)%L.length;this.fa.src=L[j];this.fa.currentTime=0;this.fa.play().catch(()=>{});return{j,n:L.length}},
+  const L=S.files||[S.file];this.fa.dataset.keep='1';if(!L.some(u=>this.fa.src.endsWith(u))){this.fpos=this.fpos||{};const ps=this.fpos[this.style],ix=ps==null?0:(ps+1)%L.length;this.fpos[this.style]=ix;this.fa.src=L[ix];this.fa.currentTime=0}this.fa.loop=L.length<2;this.fa.onended=()=>{const L2=(STY[this.style]||{}).files||[];if(!L2.length)return;const i=L2.findIndex(u=>this.fa.src.endsWith(u)),nx=(i+1)%L2.length;(this.fpos=this.fpos||{})[this.style]=nx;this.fa.src=L2[nx];this.fa.play().catch(()=>{})};this.fa.play().catch(()=>{});if(this.fg)this.fg.gain.setTargetAtTime(S.fv||.85,c.currentTime,.3)},
+ nextTrack(){const S=STY[this.style];if(!S||!(S.files||S.file)||!this.fa)return null;const L=S.files||[S.file],i=L.findIndex(u=>this.fa.src.endsWith(u)),j=(i+1)%L.length;(this.fpos=this.fpos||{})[this.style]=j;this.fa.src=L[j];this.fa.currentTime=0;this.fa.play().catch(()=>{});return{j,n:L.length}},
  SB:{},loadSfx(){const c=this.ctx;if(!c||this.sfxL)return;this.sfxL=1;for(const n of['crash','bump','wall','pcrash','explosion','shot','horn','nitro','skid','blowoff','thud','siren','click','cash'])fetch('sfx/'+n+'.mp3?v=2').then(r=>r.arrayBuffer()).then(a=>c.decodeAudioData(a)).then(b=>{this.SB[n]=b}).catch(()=>{})},
  pb(n,vol,rate){const c=this.ctx,b=this.SB[n];if(!c||!b)return false;const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=rate||1;const g=c.createGain();g.gain.value=vol;s.connect(g);g.connect(this.sfx);s.start();return true},
  sched(){const c=this.ctx;while(this.nextT<c.currentTime+.12){this.play(this.step,this.nextT);this.nextT+=this.spb;this.step++}},
@@ -2323,6 +2323,6 @@ import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
 const s=document.createElement('script');s.src='r3.js?v=152';document.body.appendChild(s);
 </script>
-<script src="vs.js?v=1"></script><script src="fly.js?v=9"></script><script src="help.js?v=1"></script>
+<script src="vs.js?v=1"></script><script src="fly.js?v=9"></script><script src="help.js?v=2"></script>
 </body>
 </html>
