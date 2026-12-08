@@ -46,6 +46,16 @@
           }
         ]
       }
+    ],
+    "rewrites": [
+      {
+        "source": "/radio",
+        "destination": "/soundtrack.html"
+      },
+      {
+        "source": "/soundtrack",
+        "destination": "/soundtrack.html"
+      }
     ]
   },
   "database": {

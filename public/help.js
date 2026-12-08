@@ -19,7 +19,8 @@ const HELP={
   {ic:'🚀',h:'Zbraně letadel',p:'Letadla mají vlastní arzenál: kulomet, kanón, <b>naváděné rakety</b>, raketomet, granáty a <b>fialový laser</b> Konceptu Z. Přepínáš 🎯 nebo Q.'}]},
  hudba:{t:'🎵 HUDBA',s:[
   {ic:'📻',h:'Rádio',p:'17 stanic — od rocku přes phonk a disco až po dechovku. <b>📻</b> (klávesa <b>R</b>) přepne stanici, <b>⏭</b> (klávesa <b>B</b>) pustí další písničku.'},
-  {ic:'🎸',h:'Zoryx Studio',p:'Hudební doprovod: <b>Zoryx Studio</b>. Na <b>ROCK RÁDIU</b> najdeš vlastní metalové písničky na každé stanici originální songy s vokály v češtině i angličtině a na 8 stanicích nové <b>rockové verze</b> — disco, eurodance, phonk, country, pop, rap, synthwave i techno s kytarami. Stanice vždy začne písničkou. Poslechni si je! Brzy přibudou další.'}]}
+  {ic:'🎸',h:'Zoryx Studio',p:'Hudební doprovod: <b>Zoryx Studio</b>. Na <b>ROCK RÁDIU</b> najdeš vlastní metalové písničky na každé stanici originální songy s vokály v češtině i angličtině a na 8 stanicích nové <b>rockové verze</b> — disco, eurodance, phonk, country, pop, rap, synthwave i techno s kytarami. Stanice vždy začne písničkou. Poslechni si je! Brzy přibudou další.'},
+  {ic:'🎧',h:'Soundtrack ke stažení',p:'Všech 75 skladeb si pustíš i mimo hru a stáhneš zdarma (i jako ZIP) na <a href="/radio" target="_blank" style="color:#ffcc00"><b>gta-2-racing.web.app/radio</b></a>. Pošli odkaz kamarádům!'}]}
 };
 const HT=['auta','letadla','zbrane','hudba'],HS={tab:'auta',i:0,prev:null};
 function helpOpen(tab){let el=$('helpOv');if(!el){el=document.createElement('div');el.id='helpOv';document.body.appendChild(el);

@@ -19,7 +19,7 @@ const MODES=[
   d:['V garáži vybereš auto a vyladíš ho: kola, světla, spoilery, barvy, polepy, pancíř a další. Auto si otočíš prstem ve 3D.','Teď jsou <b>všechna auta zdarma — sleva 100 %</b>. Zbraně si vylepšíš v pauze → ZBRANĚ, taky zdarma.'],
   k:['‹ › přepínáš auta','Tuning se ukládá ke každému autu zvlášť'],go:'▶ DO GARÁŽE',run:()=>{ensureAmbient();showGarage()}},
  {id:'radio',img:'art/street.jpg',t:'ROCK RÁDIO',tag:'Zoryx Studio',s:'17 stanic, vlastní písničky s vokály a rockové verze.',
-  d:['Hudební doprovod: <b>Zoryx Studio</b>. Na <b>ROCK RÁDIU</b> metal a nu-metal, na ostatních stanicích originální písně v češtině i angličtině a nové <b>rockové verze</b> — disco, phonk, country, rap, synthwave, techno.','Stanice vždy začne písničkou. Brzy přibudou další!'],
+  d:['Hudební doprovod: <b>Zoryx Studio</b>. Na <b>ROCK RÁDIU</b> metal a nu-metal, na ostatních stanicích originální písně v češtině i angličtině a nové <b>rockové verze</b> — disco, phonk, country, rap, synthwave, techno.','Stanice vždy začne písničkou. Brzy přibudou další!','🎧 Celý soundtrack (75 skladeb) poslouchej a stáhni zdarma na <a href="/radio" target="_blank" style="color:#ffcc00"><b>gta-2-racing.web.app/radio</b></a>'],
   k:['📻 / R = další stanice','⏭ / B = další písnička'],go:'▶ POSLECHNOUT ROCK',run:()=>{try{SAVE.radio='rock';save();Snd.unlock&&Snd.unlock();Snd.setStyle('rock');toast('📻 ROCK RÁDIO')}catch(e){}}}
 ];
 const MB={i:0,t:0,pause:0};
