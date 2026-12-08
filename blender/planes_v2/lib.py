@@ -62,6 +62,8 @@ class Builder:
             cy = sum(p[1] for p in pts) / len(pts)          # side by position (robust to flipped windings)
             s = (1 if cy > 0 else -1) if abs(cy) > 1e-4 else (1 if n.y > 0 else -1)
             return [A.uv(A.side(p[0], p[2], s)) for p in pts]
+        if mode == 'normal' and abs(n.y) > 0.5:
+            return [A.uv(A.side(p[0], p[2], -1 if n.y > 0 else 1)) for p in pts]  # winding of lifting() faces is inward
         return [A.uv(A.top(p[0], p[1])) for p in pts]
 
     def add(self, verts, faces, m, smooth=True, mode='auto', uvs=None):
