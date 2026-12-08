@@ -2,7 +2,7 @@
 const MODES=[
  {id:'story',img:'art/keyart.jpg',t:'PŘÍBĚH',tag:'Hlavní kampaň',s:'Ústí, Děčín, gangy a honičky. Desítky misí po celém městě.',
   d:['Hlavní kampaň hry. Jezdíš po Ústí nad Labem a Děčíně, plníš mise, honíš se s gangy a utíkáš policii.','Mise najdeš ve městě jako <b>žluté (hlavní)</b> a <b>modré (vedlejší)</b> kruhy. Najeď do kruhu a mise začne. Mapu misí otevřeš v pauze.'],
-  k:['📱 Drž ▲ = jízda vpřed, ◀ ▶ nebo prst = zatáčení','💻 Šipky / WASD, MEZERNÍK nitro, myš = střelba','🚋 Autopilot (T) tě doveze k cíli mise'],go:'▶ HRÁT PŘÍBĚH',run:()=>document.querySelector('#scr-menu [data-go="play"]').click()},
+  k:['📱 Ťukni ▲ = auto jede samo, ▼ = stop, ◀ ▶ nebo prst = zatáčení','💻 Šipky / WASD, MEZERNÍK nitro, myš = střelba','🚋 Autopilot (T) tě doveze k cíli mise','🎥 Kamera (C): zvenku • z auta • shora'],go:'▶ HRÁT PŘÍBĚH',run:()=>document.querySelector('#scr-menu [data-go="play"]').click()},
  {id:'rap',img:'art/rap.jpg',t:'DOKTOR RAP',tag:'Doplňková kampaň',s:'Šílený doktor, beaty a pět bláznivých misí.',
   d:['Samostatná kampaň s vlastním příběhem a komiksovými scénami. Doktor Rap má plán — a ty jsi jeho řidič.','Pět misí plných honiček, výbuchů a rapu. Postup se ukládá, kdykoliv můžeš pokračovat.'],
   k:['Ovládání stejné jako v příběhu','Každá mise má vlastní cíl a odměnu'],go:'▶ DOKTOR RAP',run:()=>$('mRap').click()},

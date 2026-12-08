@@ -1,8 +1,9 @@
 /* Nápověda / tutoriál — tlačítko ? ve hře, v menu a v pauze */
 const HELP={
  auta:{t:'🚗 AUTA',s:[
-  {ic:'📱',h:'Jízda na telefonu',p:'Drž <b>▲</b> — auto jede dopředu, dokud držíš. <b>▼</b> brzdí a couvá. Zatáčíš šipkami <b>◀ ▶</b>, nebo prstem po obrazovce — jak ti to víc sedí. <b>NITRO</b> = zrychlení.',k:['▲ plyn','▼ brzda','◀ ▶ zatáčení','NITRO']},
+  {ic:'📱',h:'Jízda na telefonu',p:'Ťukni na <b>▲</b> jednou — auto se rozjede a <b>jede samo</b> (tempomat, tlačítko svítí). Dalším krátkým ťuknutím na ▲ nebo stiskem <b>▼</b> ho zastavíš; <b>▼</b> drž pro brzdu a couvání. Zatáčíš šipkami <b>◀ ▶</b>, nebo prstem po obrazovce — jak ti to víc sedí. <b>NITRO</b> = zrychlení.',k:['▲ ťuk = jede samo','▼ brzda / stop','◀ ▶ zatáčení','NITRO']},
   {ic:'💻',h:'Jízda na počítači',p:'Šipky nebo WASD. Myší míříš a střílíš.',k:['↑ plyn','↓ brzda / couvání','← → zatáčení','MEZERNÍK nitro','SHIFT smyk','C kamera','E motor','P pauza']},
+  {ic:'🎥',h:'3 pohledy kamery',p:'Tlačítko <b>🎥</b> (klávesa <b>C</b>) přepíná pohled: <b>ZVENKU</b> (kamera za autem), <b>Z AUTA</b> (z kabiny řidiče — vidíš volant, budíky a zpětné zrcátko) a <b>SHORA</b> (klasický pohled z výšky, dobrý přehled o ulicích). V letadle 🎥 přepíná pohled z kokpitu.'},
   {ic:'🚋',h:'Autopilot',p:'Tlačítko <b>🚋</b> (klávesa <b>T</b>). Auto pak jede samo — <b>po misi rovnou k cíli</b>, nebo jen tak po městě. Na začátku je <b>vypnutý</b>, zapni si ho, až budeš chtít. Ťuknutím na ◀ ▶ odbočíš, podržením řídíš sám.'},
   {ic:'🔧',h:'Garáž a tuning',p:'V <b>GARÁŽI</b> vybereš auto a <b>vylepšíš</b> ho: kola, světla, spoilery, barvy, pancíř. Teď jsou všechna auta <b>ZDARMA — sleva 100 %</b>.'},
   {ic:'🎯',h:'Mise',p:'Mise jsou <b>žluté a modré kruhy</b> ve městě. Najeď do kruhu a mise začne. Mapu misí najdeš v pauze. Ikona <b>?</b> nahoře tuhle nápovědu kdykoliv otevře.'}]},
@@ -14,6 +15,7 @@ const HELP={
   {ic:'💡',h:'Tipy',p:'Letadla jsou rychlá — zpomal <b>🐢</b> (nebo S). Stíhačka a Koncept Z mají přídavné spalování ⚡. <b>🎥</b> přepne pohled z kokpitu. Přistaneš tlačítkem <b>🛬 PŘISTÁT</b> — auto se objeví na nejbližší silnici.'}]},
  zbrane:{t:'🔫 ZBRANĚ',s:[
   {ic:'🔫',h:'3 typy zbraní',p:'<b>🔫 KULOMET</b> — nekonečná munice. <b>🚀 GRANÁTOMET</b> — velký výbuch. <b>💣 GRANÁTY</b> — hodíš před sebe. Ťukni na <b>ikonu zbraně</b> vedle PAL a zbraň se přepne (klávesa <b>Q</b>).'},
+  {ic:'🧲',h:'Automatické míření',p:'Tlačítko <b>🎯</b> (klávesa <b>G</b>) zapíná a vypíná automatické míření. Když svítí červeně, kulomet a granáty samy míří na nejbližšího nepřítele před tebou — <b>bosse mají přednost</b> — a střely se k cíli lehce stáčí. Platí i pro naváděné rakety. Na policii nemíří.'},
   {ic:'🎯',h:'Střelba',p:'📱 Tlačítko <b>PAL</b> střílí, ťuknutím na obrazovku míříš. 💻 <b>Myš</b> míří, kliknutí střílí. Na policii výbuchy nefungují.'},
   {ic:'⭐',h:'Vylepšování zbraní',p:'V <b>pauze → ZBRANĚ</b> vylepšíš rychlost, poškození, dosah výbuchu a další. Normálně za peníze, <b>teď je všechno ZDARMA</b> — zkoušej, měň a vylepšuj!'},
   {ic:'🚀',h:'Zbraně letadel',p:'Letadla mají vlastní arzenál: kulomet, kanón, <b>naváděné rakety</b>, raketomet, granáty a <b>fialový laser</b> Konceptu Z. Přepínáš 🎯 nebo Q.'}]},
@@ -21,7 +23,7 @@ const HELP={
   {ic:'📻',h:'Rádio',p:'17 stanic — od rocku přes phonk a disco až po dechovku. <b>📻</b> (klávesa <b>R</b>) přepne stanici, <b>⏭</b> (klávesa <b>B</b>) pustí další písničku.'},
   {ic:'🎸',h:'Zoryx Studio',p:'Hudební doprovod: <b>Zoryx Studio</b>. Na <b>ROCK RÁDIU</b> najdeš vlastní metalové písničky na každé stanici originální songy s vokály v češtině i angličtině a na 8 stanicích nové <b>rockové verze</b> — disco, eurodance, phonk, country, pop, rap, synthwave i techno s kytarami. Stanice vždy začne písničkou. Poslechni si je! Brzy přibudou další.'},
   {ic:'🎧',h:'Soundtrack ke stažení',p:'Všech 75 skladeb si pustíš i mimo hru a stáhneš zdarma (i jako ZIP) na <a href="/radio" target="_blank" style="color:#ffcc00"><b>gta-2-racing.web.app/radio</b></a>. Pošli odkaz kamarádům!'},
-  {ic:'🚗',h:'Rádio v autě a se zhasnutým displejem',p:'Rádio hraje dál, i když zhasne displej nebo přepneš aplikaci (hra se pauzne, hudba ne). V autě přes Bluetooth / CarPlay / Android Auto: <b>⏭</b> = další písnička, <b>⏮</b> = další stanice, ▶/⏸ = pauza. Stejně fungují tlačítka na zamčené obrazovce a sluchátkách.'}]}
+  {ic:'🚗',h:'Rádio v autě a se zhasnutým displejem',p:'Rádio hraje dál, i když zhasne displej nebo přepneš aplikaci (hra se pauzne, hudba ne). V autě přes Bluetooth / CarPlay / Android Auto: <b>⏭</b> = další písnička (po poslední písničce skočí na další stanici), <b>⏮</b> = další stanice, ▶/⏸ = pauza. Stejně fungují tlačítka na zamčené obrazovce a sluchátkách.'}]}
 };
 const HT=['auta','letadla','zbrane','hudba'],HS={tab:'auta',i:0,prev:null};
 function helpOpen(tab){let el=$('helpOv');if(!el){el=document.createElement('div');el.id='helpOv';document.body.appendChild(el);
