@@ -3,7 +3,7 @@
 const PLANES={
  sport:{name:'SPORTOVNÍ LETADLO',ic:'🛩️',min:180,cruise:360,max:640,turn:1.9,roll:3.4,pitch:1.7,len:60,wpn:['mg','rpg','gren','bomb']},
  jet:{name:'STÍHAČKA',ic:'🚀',min:320,cruise:680,max:1450,turn:1.45,roll:4,pitch:1.35,len:120,ab:1,wpn:['cannon','rocket','rpg','gren','bomb']},
- su7:{name:'SU-7B',ic:'⭐',min:300,cruise:640,max:1350,turn:1.25,roll:3.6,pitch:1.2,len:104,ab:1,wpn:['cannon','rpg','rocket','bomb']},
+ su7:{name:'СУ-7Б',ic:'⭐',min:300,cruise:640,max:1350,turn:1.25,roll:3.6,pitch:1.2,len:104,ab:1,wpn:['cannon','rpg','rocket','bomb']},
  koncept:{name:'KONCEPT Z',ic:'🔺',min:330,cruise:740,max:1600,turn:1.6,roll:4.4,pitch:1.5,len:110,ab:1,wpn:['laser','rpg','gren','bomb']},
  liner:{name:'DOPRAVNÍ LETADLO',ic:'✈️',min:300,cruise:520,max:850,turn:.75,roll:1.5,pitch:.75,len:320,wpn:['gren','rpg','bomb']}
 };
@@ -212,7 +212,7 @@ function flyRender(w,dt){if(!FLY.on||!FLY.mesh||!w.player||!w.player.air)return;
  const lk=$('flyLock');if(lk){const t=FLY.lock;if(t&&PLANES[p.air].wpn[FLY.wi%PLANES[p.air].wpn.length]==='rocket'){const v=FLY.vp.set(t.x,6,t.y).project(R3.cam);if(v.z<1){lk.style.display='block';lk.style.left=((v.x+1)/2*VW)+'px';lk.style.top=((1-v.y)/2*VH)+'px';lk.classList.toggle('ok',FLY.lockT>.35)}else lk.style.display='none'}else lk.style.display='none'}}
 
 /* ---------- hangar ---------- */
-const PINFO={sport:{price:0,d:'Lehké akrobatické letadlo. Obratné, hravé, s kulometem, raketometem a granáty.'},liner:{price:80000,d:'Velký dopravní stroj. Pomalý a těžký, ale z výšky uvidíš celé Ústí. Shodí granáty a vystřelí rakety.'},jet:{price:200000,d:'Stíhačka s kanónem, naváděnými raketami a přídavným spalováním. Nejrychlejší nad Labem.'},su7:{price:150000,d:'Sovětský stíhací bombardér Su-7B z 60. let – leštěný kov, číslo 27. Dva kanóny NR-30, bloky raket UB-16 a pumy. Na tomhle letadle létal děda.'},koncept:{price:350000,d:'Tajný trojúhelník se znakem Z. Fialový laser pálí bez přestávky, k tomu raketomet a granáty.'}};
+const PINFO={sport:{price:0,d:'Lehké akrobatické letadlo. Obratné, hravé, s kulometem, raketometem a granáty.'},liner:{price:80000,d:'Velký dopravní stroj. Pomalý a těžký, ale z výšky uvidíš celé Ústí. Shodí granáty a vystřelí rakety.'},jet:{price:200000,d:'Stíhačka s kanónem, naváděnými raketami a přídavným spalováním. Nejrychlejší nad Labem.'},su7:{price:150000,d:'Sovětský stíhací bombardér СУ-7Б z 60. let – leštěný kov, číslo 27. Dva kanóny NR-30, bloky raket UB-16 a pumy. Na tomhle letadle létal děda.'},koncept:{price:350000,d:'Tajný trojúhelník se znakem Z. Fialový laser pálí bez přestávky, k tomu raketomet a granáty.'}};
 const PORD=['sport','liner','jet','su7','koncept'];let hIdx=0;
 function flyOwned(){if(!SAVE.planes)SAVE.planes=['sport'];for(const k of PORD)if(!SAVE.planes.includes(k))SAVE.planes.push(k);return SAVE.planes}
 function flyBuy(k){const P=PINFO[k];if(flyOwned().includes(k))return true;SAVE.planes.push(k);SAVE.plane=k;save();toast('✈ '+PLANES[k].name+' JE TVOJE!');AN&&AN.ev&&AN.ev('plane_unlock',{plane:k});return true}

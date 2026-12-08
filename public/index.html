@@ -29,6 +29,7 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#07080c;--ink:#f3efe6}}
 :root[data-theme="dark"]{--bg:#07080c;--ink:#f3efe6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+@font-face{font-family:'Bangers';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/oswald-cyr-700.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:Oswald,"Arial Narrow",Arial,sans-serif}
 #c,#c3{position:fixed;inset:0;width:100%;height:100%;display:block}#c3{display:none}body.r3on #c3{display:block}
 .scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overflow-y:auto;touch-action:pan-y;z-index:10}
@@ -2375,6 +2376,6 @@ import {DecalGeometry} from './vendor/jsm/geometries/DecalGeometry.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder,DecalGeometry};
 const s=document.createElement('script');s.src='r3.js?v=155';document.body.appendChild(s);
 </script>
-<script src="vs.js?v=1"></script><script src="fly.js?v=17"></script><script src="help.js?v=17"></script><script src="modes.js?v=5"></script>
+<script src="vs.js?v=1"></script><script src="fly.js?v=18"></script><script src="help.js?v=18"></script><script src="modes.js?v=5"></script>
 </body>
 </html>
