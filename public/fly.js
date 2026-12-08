@@ -1,10 +1,10 @@
 /* ✈ LETADLA — free flight over Ústí & Děčín: sport plane, fighter jet, airliner.
    The player's car object becomes the aircraft (p.air = type). Indestructible: buildings/ground just bounce it. */
 const PLANES={
- sport:{name:'SPORTOVNÍ LETADLO',ic:'🛩️',min:200,cruise:430,max:720,turn:1.9,roll:3.4,pitch:1.7,len:60,wpn:['mg','rpg','gren']},
- jet:{name:'STÍHAČKA',ic:'🚀',min:360,cruise:820,max:1600,turn:1.45,roll:4,pitch:1.35,len:120,ab:1,wpn:['cannon','rocket','rpg','gren']},
- koncept:{name:'KONCEPT Z',ic:'🔺',min:380,cruise:900,max:1800,turn:1.6,roll:4.4,pitch:1.5,len:110,ab:1,wpn:['laser','rpg','gren']},
- liner:{name:'DOPRAVNÍ LETADLO',ic:'✈️',min:330,cruise:620,max:950,turn:.75,roll:1.5,pitch:.75,len:320,wpn:['gren','rpg']}
+ sport:{name:'SPORTOVNÍ LETADLO',ic:'🛩️',min:180,cruise:360,max:640,turn:1.9,roll:3.4,pitch:1.7,len:60,wpn:['mg','rpg','gren']},
+ jet:{name:'STÍHAČKA',ic:'🚀',min:320,cruise:680,max:1450,turn:1.45,roll:4,pitch:1.35,len:120,ab:1,wpn:['cannon','rocket','rpg','gren']},
+ koncept:{name:'KONCEPT Z',ic:'🔺',min:330,cruise:740,max:1600,turn:1.6,roll:4.4,pitch:1.5,len:110,ab:1,wpn:['laser','rpg','gren']},
+ liner:{name:'DOPRAVNÍ LETADLO',ic:'✈️',min:300,cruise:520,max:850,turn:.75,roll:1.5,pitch:.75,len:320,wpn:['gren','rpg']}
 };
 const FWPN={mg:{n:'KULOMET',cd:.065},cannon:{n:'KANÓN',cd:.085},rocket:{n:'NAVÁDĚNÉ RAKETY',cd:.75},rpg:{n:'RAKETOMET',cd:.5},gren:{n:'GRANÁTY',cd:.35},laser:{n:'FIALOVÝ LASER',cd:.05}};
 const FLY={on:false,wi:0,cd:0,side:1,shots:[],trail:[],k:{},joy:{id:null,x:0,y:0,ox:0,oy:0},tfire:false,tboost:false,tbrake:false,lock:null,lockT:0,gT:0,gH:0,open:false,glb:{}};
@@ -91,7 +91,7 @@ function flyCanHit(c){return !(c.st&&c.st.police&&!c.st.gang)&&c.kind!=='police'
 function flyStart(type){const w=G.world,p=w&&w.player;if(!p||G.mode!=='roam'||G.zombie||G.vs)return;const P=PLANES[type];
  Object.assign(p,{air:type,z:Math.max(260,(p.z||0)+260),pitch:.08,roll:0,spd:P.cruise,vz:0});p.v=P.cruise*.3;FLY.on=true;FLY.wi=0;FLY.shots.length=0;FLY.lock=null;FLY.mesh&&R3.scene.remove(FLY.mesh)&&R3.scene.remove(FLY.mesh.userData.sh);
  flyLoadGlb(type);FLY.mesh=flyModel(type);R3.scene.add(FLY.mesh);R3.scene.add(FLY.mesh.userData.sh);R3.cp=null;FLY.cam=null;document.body.classList.add('flying');FLY.open=false;flyDraw();$('flyTouch').classList.toggle('on',!!isTouch);
- const a=$('area');a.textContent=P.ic+' '+P.name;a.classList.add('on');areaT=2.5;FLY.tip=8}
+ const a=$('area');a.textContent=P.ic+' '+P.name;a.classList.add('on');areaT=2.5;FLY.tip=8;if(!SAVE.helpFly&&typeof helpOpen==='function'){SAVE.helpFly=1;save();setTimeout(()=>helpOpen('letadla'),500)}}
 function flyEnd(){const w=G.world,p=w&&w.player;FLY.on=false;FLY.las=null;if(FLY.lz)FLY.lz.visible=FLY.lzH.visible=false;document.body.classList.remove('flying');if(FLY.mesh){R3.scene.remove(FLY.mesh);R3.scene.remove(FLY.mesh.userData.sh);FLY.mesh=null}
  if(FLY.tr)FLY.tr.count=0;if(FLY.sm)FLY.sm.count=0;FLY.shots.length=0;FLY.trail.length=0;if(R3.cam.far!==5200){R3.cam.far=5200;R3.cam.updateProjectionMatrix()}R3.fogMul=1;
  if(p&&p.air){const r=flyRoad(p.x,p.y);if(r){p.x=r.x;p.y=r.y;p.a=r.a}p.air=null;p.z=0;p.pitch=p.roll=0;p.v=0;p.vx=p.vy=0;R3.cp=null}flyDraw()}
@@ -102,7 +102,9 @@ function flyPhys(w,p,ctl,dt){const P=PLANES[p.air],K=FLY.k,J=FLY.joy;
  if(J.id!==null){roll=J.x;pit=-J.y}if(typeof GP!=='undefined'&&GP.on){if(Math.abs(GP.steer)>.05)roll=GP.steer;if(Math.abs(GP.thr)>.05)pit=GP.thr}
  const boost=K.ShiftLeft||K.ShiftRight||FLY.tboost,brake=FLY.tbrake;if(boost)thr=1;if(brake)thr=-1;
  p.roll+=((roll*1.15)-p.roll)*Math.min(1,dt*P.roll*.8);
- if(pit)p.pitch+=pit*P.pitch*dt;else p.pitch*=1-dt*.6;p.pitch=clamp(p.pitch,-1.25,1.25);
+ const free=!pit&&Math.abs(roll)<.05;FLY.apAct=FLY.ap&&free;
+ if(pit)p.pitch+=pit*P.pitch*dt;else if(FLY.ap){const alt=p.z-(FLY.gH||0),tp=alt<160?clamp((160-alt)/300,0,.35):alt>900?-.12:0;p.pitch+=(tp-p.pitch)*Math.min(1,dt*1.8)}else p.pitch*=1-dt*.6;
+ if(FLY.apAct)p.roll*=1-Math.min(1,dt*2.5);p.pitch=clamp(p.pitch,-1.25,1.25);
  p.a+=P.turn*Math.sin(p.roll)*dt*(.55+.45*Math.cos(p.pitch));
  const tgt=thr>0?(boost&&P.ab?P.max:P.cruise+(P.max-P.cruise)*.55):thr<0?P.min:P.cruise;p.spd+=(tgt-p.spd)*Math.min(1,dt*.7);p.spd-=Math.sin(p.pitch)*180*dt;p.spd=clamp(p.spd,P.min*.85,P.max*1.05);
  const h=p.spd*Math.cos(p.pitch);p.vx=Math.cos(p.a)*h;p.vy=Math.sin(p.a)*h;p.vz=p.spd*Math.sin(p.pitch);
@@ -179,7 +181,7 @@ function flyRender(w,dt){if(!FLY.on||!FLY.mesh||!w.player||!w.player.air)return;
  if(!FLY.lz){FLY.lz=new T3.Group();const c1=new T3.Mesh(new T3.CylinderGeometry(1,1,1,10,1,true),new T3.MeshBasicMaterial({color:new T3.Color(.8,.3,1).multiplyScalar(3),transparent:true,opacity:.95,blending:T3.AdditiveBlending,depthWrite:false})),c2=new T3.Mesh(new T3.CylinderGeometry(1,1,1,12,1,true),new T3.MeshBasicMaterial({color:new T3.Color(.55,.1,1),transparent:true,opacity:.35,blending:T3.AdditiveBlending,depthWrite:false}));c1.scale.set(1.6,1,1.6);c2.scale.set(5,1,5);FLY.lz.add(c1,c2);FLY.lz.children.forEach(m=>m.frustumCulled=false);FLY.lzH=new T3.Mesh(new T3.SphereGeometry(1,12,8),c1.material);FLY.lzH.frustumCulled=false;R3.scene.add(FLY.lz,FLY.lzH)}
  {const L=FLY.las;if(L&&L.t>0){L.t-=dt;const dx=L.x1-L.x0,dy=L.y1-L.y0,dz=L.z1-L.z0,len=Math.hypot(dx,dy,dz)||1;FLY.lz.visible=FLY.lzH.visible=true;FLY.lz.position.set((L.x0+L.x1)/2,(L.z0+L.z1)/2,(L.y0+L.y1)/2);FLY.vd.set(dx/len,dz/len,dy/len);FLY.lz.quaternion.setFromUnitVectors(FLY.vy||(FLY.vy=new T3.Vector3(0,1,0)),FLY.vd);FLY.lz.scale.set(1+Math.random()*.4,len,1+Math.random()*.4);FLY.lzH.position.set(L.x1,L.z1,L.y1);FLY.lzH.scale.setScalar(10+Math.random()*8)}else FLY.lz.visible=FLY.lzH.visible=false}
  // HUD
- if(FLY.tip>0){FLY.tip-=dt;const h=$('hint');if(h)h.textContent=isTouch?'':'←→ náklon • ↑↓ nahoru/dolů • W/S rychlost • SHIFT přídavné spalování • MEZERNÍK/MYŠ střelba • Q zbraň • C kokpit • V přistát'}const hud=$('flyHud');if(hud){const P=PLANES[p.air],wk=P.wpn.length?P.wpn[FLY.wi%P.wpn.length]:null;hud.innerHTML=`<b>${P.ic} ${P.name}</b><span>${Math.round(p.spd*.42*1.6)} km/h</span><span>▲ ${Math.round(alt*flyM)} m</span>${wk?`<span class="w">${FWPN[wk].n}</span>`:'<span class="w">BEZ ZBRANÍ</span>'}`}
+ if(FLY.tip>0){FLY.tip-=dt;const h=$('hint');if(h)h.textContent=isTouch?'':'←→ náklon • ↑↓ nahoru/dolů • W/S rychlost • SHIFT přídavné spalování • MEZERNÍK/MYŠ střelba • Q zbraň • C kokpit • T autopilot • V přistát'}const hud=$('flyHud');if(hud){const P=PLANES[p.air],wk=P.wpn.length?P.wpn[FLY.wi%P.wpn.length]:null;hud.innerHTML=`<b>${P.ic} ${P.name}</b><span>${Math.round(p.spd*.42*1.6)} km/h</span><span>▲ ${Math.round(alt*flyM)} m</span>${wk?`<span class="w">${FWPN[wk].n}</span>`:'<span class="w">BEZ ZBRANÍ</span>'}${FLY.ap?'<span class="ap">AP</span>':''}`}
  const lk=$('flyLock');if(lk){const t=FLY.lock;if(t&&PLANES[p.air].wpn[FLY.wi%PLANES[p.air].wpn.length]==='rocket'){const v=FLY.vp.set(t.x,6,t.y).project(R3.cam);if(v.z<1){lk.style.display='block';lk.style.left=((v.x+1)/2*VW)+'px';lk.style.top=((1-v.y)/2*VH)+'px';lk.classList.toggle('ok',FLY.lockT>.35)}else lk.style.display='none'}else lk.style.display='none'}}
 
 /* ---------- hangar ---------- */
@@ -200,13 +202,14 @@ function renderHangar(){const el=$('scr-hangar'),k=PORD[hIdx],P=PLANES[k],I=PINF
 
 /* ---------- UI ---------- */
 function flyCockpit(){FLY.cockpit=!FLY.cockpit;try{localStorage.flyCk=FLY.cockpit?1:''}catch(e){}toast&&toast(FLY.cockpit?'🎥 KAMERA: Z KOKPITU':'🎥 KAMERA: ZVENKU')}
-try{FLY.cockpit=!!localStorage.flyCk}catch(e){}
+try{FLY.cockpit=!!localStorage.flyCk;FLY.ap=localStorage.flyAp!=='0'}catch(e){FLY.ap=true}
+function flyApT(){FLY.ap=!FLY.ap;try{localStorage.flyAp=FLY.ap?'1':'0'}catch(e){}toast&&toast(FLY.ap?'🛬 AUTOPILOT ZAP — pusť ovládání a letadlo se samo vyrovná':'AUTOPILOT VYP — letíš úplně sám');const b=$('flyAp');if(b)b.classList.toggle('on',FLY.ap)}
 function flyWpn(){const w=G.world,p=w&&w.player;if(!p||!p.air)return;const L=PLANES[p.air].wpn;if(!L.length)return;FLY.wi=(FLY.wi+1)%L.length;const a=$('area');a.textContent='🎯 '+FWPN[L[FLY.wi]].n;a.classList.add('on');areaT=1.6}
 function flyDraw(){let b=$('flyB');const p=G.world&&G.world.player,can=G.mode==='roam'&&!G.zombie&&!G.vs&&p&&!(typeof VS!=='undefined'&&VS.on);
  if(!b){b=document.createElement('button');b.id='flyB';b.onclick=e=>{e.stopPropagation();Snd.click&&Snd.click();if(FLY.on)flyEnd();else{FLY.open=!FLY.open;flyDraw()}};document.body.appendChild(b);
   const h=document.createElement('div');h.id='flyHud';document.body.appendChild(h);const l=document.createElement('div');l.id='flyLock';document.body.appendChild(l);const ck=document.createElement('div');ck.id='flyCk';ck.innerHTML='<i class="fr"></i><i class="gs"></i><i class="hz"></i>';document.body.appendChild(ck);
   const pn=document.createElement('div');pn.id='flyPan';document.body.appendChild(pn);
-  const tc=document.createElement('div');tc.id='flyTouch';tc.innerHTML='<div id="flyJoy"><i></i></div><button id="flyCam">🎥</button><button id="flyFire">PAL</button><button id="flyW">🎯</button><button id="flyBo">⚡</button><button id="flyBr">🐢</button>';document.body.appendChild(tc);flyTouchInit()}
+  const tc=document.createElement('div');tc.id='flyTouch';tc.innerHTML='<div id="flyJoy"><i></i></div><button id="flyCam">🎥</button><button id="flyAp" class="on">AP</button><button id="flyFire">PAL</button><button id="flyW">🎯</button><button id="flyBo">⚡</button><button id="flyBr">🐢</button>';document.body.appendChild(tc);flyTouchInit()}
  b.style.display=can?'flex':'none';const bh=FLY.on?'🛬 PŘISTÁT<small>zpět do auta (V)</small>':'✈ LETADLA<small>let nad Ústím (V)</small>';if(b.innerHTML!==bh)b.innerHTML=bh;
  const pn=$('flyPan');pn.classList.toggle('on',!!(FLY.open&&can&&!FLY.on));if(FLY.open&&can)for(const t in FLY_GLB)flyLoadGlb(t);const pk=flyOwned().join()+'|'+SAVE.cash;if(FLY.panK===pk)return;FLY.panK=pk;pn.innerHTML='<h3>VYBER LETADLO</h3>'+PORD.map(k=>[k,PLANES[k]]).map(([k,P])=>{const own=flyOwned().includes(k);return `<button data-fly="${k}" class="${own?'':'lk'}" style="background-image:linear-gradient(90deg,rgba(8,10,20,.92) 30%,rgba(8,10,20,.45)),url(art/plane_${k}.jpg?v=1)"><span>${own?P.ic:'🔒'}</span><b>${P.name}${own?'':` • ZDARMA <s class="oldp">${PINFO[k].price.toLocaleString('cs-CZ')} Kč</s> <span class="sale">−100&nbsp;%</span>`}</b><small>${k==='koncept'?'trojúhelník Z • FIALOVÝ LASER, raketomet, granáty':k==='jet'?'kanón, naváděné rakety, raketomet, granáty • přídavné spalování':k==='sport'?'obratné • kulomet, raketomet, granáty':'velké a pomalé • granáty a raketomet'}</small></button>`}).join('')+'<p>Letadlo je nezničitelné — o střechy a zem se jen odrazí.</p>';
  pn.querySelectorAll('[data-fly]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();const k=e.dataset.fly;if(!flyOwned().includes(k)){if(!flyBuy(k))return}SAVE.plane=k;save();flyStart(k)})}
@@ -215,7 +218,7 @@ function flyTouchInit(){const J=FLY.joy,jz=$('flyJoy'),kn=jz.firstChild;
  jz.addEventListener('pointermove',e=>{if(e.pointerId!==J.id)return;const dx=e.clientX-J.ox,dy=e.clientY-J.oy,R=55,d=Math.hypot(dx,dy),k=d>R?R/d:1;J.x=dx*k/R;J.y=dy*k/R;kn.style.transform=`translate(${dx*k}px,${dy*k}px)`});
  const up=e=>{if(e.pointerId!==J.id)return;J.id=null;J.x=J.y=0;kn.style.transform=''};jz.addEventListener('pointerup',up);jz.addEventListener('pointercancel',up);
  const hold=(id,key)=>{const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();FLY[key]=true});for(const ev of['pointerup','pointercancel','pointerleave'])el.addEventListener(ev,()=>{FLY[key]=false})};
- hold('flyFire','tfire');hold('flyBo','tboost');hold('flyBr','tbrake');$('flyW').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();flyWpn()});$('flyCam').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();flyCockpit()})}
+ hold('flyFire','tfire');hold('flyBo','tboost');hold('flyBr','tbrake');$('flyW').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();flyWpn()});$('flyAp').classList.toggle('on',FLY.ap);$('flyAp').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();flyApT()});$('flyCam').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();flyCockpit()})}
 addEventListener('keydown',e=>{FLY.k[e.code]=true;if(e.code==='KeyV'&&G.mode==='roam'){if(FLY.on)flyEnd();else{FLY.open=!FLY.open;flyDraw()}}if(FLY.on&&e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>{FLY.k[e.code]=false});addEventListener('blur',()=>{FLY.k={}});
 setInterval(()=>{if(typeof G==='undefined')return;const p=G.world&&G.world.player;if(FLY.on&&(G.mode!=='roam'&&G.mode!=='paused'||!p||!p.air)){flyEnd()}flyDraw()},700);
@@ -235,14 +238,16 @@ body.flying #flyHud{display:flex}
 #flyTouch{display:none}body.flying #flyTouch.on{display:block}
 #flyJoy{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:calc(max(22px,env(safe-area-inset-bottom)) + 20px);width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);z-index:15;touch-action:none}
 #flyJoy i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(127,208,255,.55);border:2px solid #fff;pointer-events:none}
-#flyCam{right:calc(max(22px,env(safe-area-inset-right)) + 172px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 100px);width:48px;height:48px;background:rgba(30,30,40,.6)}
+#flyCam{right:calc(max(22px,env(safe-area-inset-right)) + 62px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 148px);width:48px;height:48px;background:rgba(30,30,40,.6)}
 #flyCk{display:none;position:fixed;inset:0;z-index:2;pointer-events:none}body.flying #flyCk.on{display:block}
 #flyCk .gs{position:absolute;left:50%;top:44%;width:64px;height:64px;margin:-32px 0 0 -32px;border:2px solid rgba(90,255,140,.85);border-radius:50%;box-shadow:0 0 8px rgba(90,255,140,.6)}
 #flyCk .gs:before,#flyCk .gs:after{content:'';position:absolute;background:rgba(90,255,140,.9)}#flyCk .gs:before{left:50%;top:-14px;bottom:-14px;width:2px;margin-left:-1px}#flyCk .gs:after{top:50%;left:-14px;right:-14px;height:2px;margin-top:-1px}
 #flyCk .fr{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 72%,rgba(10,12,16,.92) 84%),radial-gradient(ellipse 120% 90% at 50% 40%,transparent 62%,rgba(10,12,16,.85) 80%)}
 #flyCk.liner .fr{background:linear-gradient(to bottom,rgba(10,12,16,.9) 0 8%,transparent 14% 66%,rgba(30,32,38,.95) 76%),linear-gradient(to right,rgba(10,12,16,.9) 0 3%,transparent 6% 47.5%,rgba(10,12,16,.9) 47.5% 52.5%,transparent 52.5% 94%,rgba(10,12,16,.9) 97%)}#flyCk.liner .gs{display:none}
 #flyCk .hz{position:absolute;left:30%;right:30%;top:44%;height:0;border-top:1px dashed rgba(90,255,140,.35)}
-#flyFire,#flyW,#flyBo,#flyBr,#flyCam{position:fixed;z-index:15;border-radius:50%;border:2px solid rgba(255,255,255,.6);color:#fff;font:400 20px Bangers,sans-serif;touch-action:none}
+#flyAp{right:calc(max(22px,env(safe-area-inset-right)) + 4px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 136px);width:48px;height:48px;background:rgba(30,30,40,.6);font-size:16px!important}#flyAp.on{background:#3ddc84;color:#111}
+#flyHud .ap{color:#3ddc84}
+#flyFire,#flyW,#flyBo,#flyBr,#flyCam,#flyAp{position:fixed;z-index:15;border-radius:50%;border:2px solid rgba(255,255,255,.6);color:#fff;font:400 20px Bangers,sans-serif;touch-action:none}
 #flyFire{right:max(22px,env(safe-area-inset-right));bottom:calc(max(22px,env(safe-area-inset-bottom)) + 30px);width:92px;height:92px;background:rgba(220,40,40,.6);font-size:26px}
 #flyW{right:calc(max(22px,env(safe-area-inset-right)) + 110px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 96px);width:54px;height:54px;background:rgba(30,30,40,.6)}
 #flyBo{right:calc(max(22px,env(safe-area-inset-right)) + 106px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 22px);width:64px;height:64px;background:rgba(26,163,255,.55)}

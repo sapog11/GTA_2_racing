@@ -218,6 +218,7 @@ body.cock #nav{top:calc(max(10px,env(safe-area-inset-top)) + 120px)}
 #radioB.on{position:relative}#radioB.on:before,#radioB.on:after{content:'';position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border:2px solid rgba(255,204,26,.8);border-radius:50%;animation:rw 1.4s ease-out infinite;pointer-events:none}#radioB.on:after{animation-delay:.7s}
 @keyframes rw{from{transform:scale(.5);opacity:.9}to{transform:scale(1.9);opacity:0}}
 #radioB{pointer-events:auto;font-size:16px;background:rgba(8,9,16,.8);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:5px;width:34px;height:34px;padding:0}
+#helpB{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 128px);z-index:13;pointer-events:auto;font:700 18px Oswald,sans-serif;background:#1aa3ff;color:#fff;border:2px solid #fff;border-radius:50%;width:34px;height:34px;padding:0;box-shadow:0 0 10px rgba(26,163,255,.6)}
 #pauseB{pointer-events:auto;font-family:Bangers;font-size:18px;background:rgba(8,9,16,.8);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:5px;width:34px;height:34px;padding:0}
 #center{position:absolute;left:0;right:0;top:30%;text-align:center;font-family:Bangers;font-size:clamp(46px,14vw,96px);letter-spacing:3px;color:#fff;text-shadow:4px 4px 0 #000,0 0 30px rgba(255,46,99,.7)}
 #bust{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;display:none}
@@ -299,6 +300,7 @@ body.two.driving #twHint{display:flex}
 #rmir{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 46px);width:min(34vw,260px);height:min(9vw,66px);border:3px solid #15161b;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.15);pointer-events:none;display:none;z-index:2;background:#000}
 @media (max-width:600px){#rmir{top:calc(max(8px,env(safe-area-inset-top)) + 150px)!important;width:46vw!important;height:12vw!important}}
 #coopBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 170px);z-index:30;display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:94vw;padding:8px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(30,136,255,.95),rgba(122,43,214,.95));border:2px solid #fff;color:#fff;font-family:Oswald;box-shadow:0 6px 24px rgba(0,0,0,.5);pointer-events:auto}#coopBar.on{display:flex}#coopBar b{font:400 18px Bangers;letter-spacing:1px}#coopBar small{opacity:.85}#coopBar span{font-weight:700;color:#ffcc1a}#coopBar button{border:0;border-radius:10px;padding:6px 12px;font:700 14px Oswald;background:#ffcc1a;color:#111;cursor:pointer}#coopBar #coX{background:rgba(0,0,0,.35);color:#fff}
+body.driving:not(.cock) #tbtn{top:calc(48% + 46px);right:14px}body.arrows.driving #tbtn{top:calc(max(10px,env(safe-area-inset-top)) + 196px);bottom:auto;right:14px}
 </style>
 </head>
 <body><h1 style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden">ÚSTÍ – Město andělů: akční závodní hra ve stylu GTA z Ústí nad Labem a Děčína</h1>
@@ -336,6 +338,7 @@ body.two.driving #twHint{display:flex}
   <button class="btn pink" data-go="heroes">POSTAVY</button>
   <button class="btn dark" data-go="garage" id="mGarage">GARÁŽ<i class="newb">NOVÁ AUTA</i></button>
   <button class="btn dark" data-go="hangar" id="mHangar">✈ HANGÁR</button>
+  <button class="btn" id="mHelp" style="background:#1aa3ff;color:#fff">❓ JAK HRÁT</button>
   <button class="btn dark" data-go="missions">MISE</button>
   <button class="btn dark" data-go="comics">KOMIKS</button>
   <div class="row" style="margin-top:10px">
@@ -360,7 +363,7 @@ body.two.driving #twHint{display:flex}
   <div class="hrow">
     <div class="hbox"><div id="hLabel">AUTO</div><div class="hp"><i id="hHp"></i></div><div class="hp arm" id="hArmW"><i id="hArm"></i></div><div style="margin-top:4px"><span id="hResp" style="color:var(--acc)">0</span> Kč</div></div>
     <div class="hbox" style="text-align:center"><div id="hMainL">POZICE</div><div class="big" id="hMain">1/5</div></div>
-    <div style="display:flex;flex-direction:column;align-items:flex-end"><div style="display:flex;gap:4px"><button id="apB" title="Autopilot">🚋</button><button id="camB" title="Kamera (C)">🎥</button><button id="keyB" title="Motor (E)">🔑</button><button id="radioB" title="Rádio (R)">📻</button><button id="pauseB">II</button></div><canvas id="mm" width="192" height="192"></canvas></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end"><div style="display:flex;gap:4px"><button id="helpB" title="Nápověda (H)">?</button><button id="apB" title="Autopilot">🚋</button><button id="camB" title="Kamera (C)">🎥</button><button id="keyB" title="Motor (E)">🔑</button><button id="radioB" title="Rádio (R)">📻</button><button id="pauseB">II</button></div><canvas id="mm" width="192" height="192"></canvas></div>
   </div>
   <div id="bust"><b>POLICIE TĚ MÁ!</b><div class="hp"><i id="hBust"></i></div></div>
   <div id="mpop"></div><div id="center"></div><div id="area"></div><div id="obj"></div><div id="street"></div><div id="nav"><div id="navA">⬆</div><div class="nt"><b id="navD"></b><span id="navS"></span><i id="navC"></i></div></div><div id="wgrip"></div><div id="drift"></div>
@@ -407,7 +410,7 @@ let SAVE={steer:'drag',resp:0,cash:0,hero:null,car:'civka',owned:['civka'],done:
 try{const s=JSON.parse(localStorage.getItem(SAVEKEY)||'null');if(s)SAVE=Object.assign(SAVE,s)}catch(e){}
 if(!SAVE.owned.includes('koncept'))SAVE.owned.push('koncept');if(!SAVE.kcMig){SAVE.kcMig=1;SAVE.cash=(SAVE.cash||0)+(SAVE.resp||0)*50}if(!SAVE.machtCk){SAVE.machtCk=1;SAVE.radio='macht'}if(!SAVE.camCk2){SAVE.camCk2=1;SAVE.camCk=1;SAVE.cam='chase'}if(!SAVE.tune)SAVE.tune={};if(!SAVE.tuned)SAVE.tuned=[];if(!SAVE.unl){SAVE.unl={};for(const id of SAVE.tuned)SAVE.unl[id]=['*']}
 if((('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches)&&!SAVE.steer3){SAVE.steer2=SAVE.steer3=1;SAVE.steer='wheel'}if(SAVE.steer==='two')SAVE.steer='wheel';if(!SAVE.arrCk&&matchMedia('(pointer:coarse)').matches){SAVE.arrCk=1;SAVE.steer='arrows'}
-SAVE.steer='arrows';SAVE.autoGas=false;if(SAVE.radio==='rap'||SAVE.radio==='trap')SAVE.radio='disco';if(!SAVE.camCk4){SAVE.camCk4=1;SAVE.camCk3=1;SAVE.cam='chase'}if(!SAVE.apCk){SAVE.apCk=1;SAVE.autopilot=true}
+SAVE.steer='arrows';SAVE.autoGas=false;if(SAVE.radio==='rap'||SAVE.radio==='trap')SAVE.radio='disco';if(!SAVE.camCk4){SAVE.camCk4=1;SAVE.camCk3=1;SAVE.cam='chase'}if(!SAVE.apCk2){SAVE.apCk2=1;SAVE.apCk=1;SAVE.autopilot=false;SAVE.autopilotPC=false}
 function save(){try{localStorage.setItem(SAVEKEY,JSON.stringify(SAVE))}catch(e){}}
 const isTouch=('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches;
 if(SAVE.autoGas===null)SAVE.autoGas=isTouch;
@@ -2118,7 +2121,7 @@ for(const b of document.querySelectorAll('#ctrl button')){let k=b.dataset.k;
   const off=e=>{G.keys[k]=false;b.classList.remove('on')};
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
 function pause(){if(!(G.mode==='race'||G.mode==='roam')||(RS&&RS.end))return;DJ.stop();G.prevMode=G.mode;G.mode='paused';Snd.engine(0,false);Snd.siren(0,0);const el=$('scr-pause');
-  el.innerHTML=`<h2 class="logo"><span class="b" style="font-size:44px">PAUZA</span></h2><button class="btn" id="pRes">POKRAČOVAT</button>${G.prevMode==='race'?`<button class="btn dark" data-lvlgo="${RS.L.id}">ZNOVU</button><button class="btn dark" data-go="city">VZDÁT → MĚSTO</button>`:''}
+  el.innerHTML=`<h2 class="logo"><span class="b" style="font-size:44px">PAUZA</span></h2><button class="btn" id="pRes">POKRAČOVAT</button><button class="btn" id="pHelp" style="background:#1aa3ff;color:#fff">❓ OVLÁDÁNÍ</button>${G.prevMode==='race'?`<button class="btn dark" data-lvlgo="${RS.L.id}">ZNOVU</button><button class="btn dark" data-go="city">VZDÁT → MĚSTO</button>`:''}
   <div class="toggle">Grafika: <button class="btn sm dark" id="pGfx">${typeof R3!=='undefined'?({ultra:'ULTRA',high:'VYSOKÁ',low:'NÍZKÁ'}[R3.q]||'NÍZKÁ'):'NÍZKÁ'}</button></div><button class="btn sm dark" id="pTod">${TODN[SAVE.tod||'night']}</button><button class="btn sm dark" id="pRadio">📻 ${STY[Snd.style]?STY[Snd.style].name:'RÁDIO'}</button><button class="btn sm dark" id="pMute">${SAVE.mute?'🔇 Zvuk vyp':'🔊 Zvuk zap'}</button><button class="btn dark" id="pMap">🗺 MAPA MISÍ</button><button class="btn dark" id="pMis">📋 VŠECHNY MISE</button><button class="btn dark" id="pWpn">🔫 ZBRANĚ</button><div class="toggle">Zpětné zrcátko: <button class="btn sm dark" id="pMir">${SAVE.mirror===false?'VYP':'ZAP'}</button></div><div class="toggle">Auto-brzda: <button class="btn sm dark" id="pAB">${SAVE.abrake===false?'VYP':'ZAP'}</button></div><div class="toggle" style="font-size:13px">🎮 ${(navigator.getGamepads&&[...navigator.getGamepads()].some(Boolean))?'Gamepad připojen: RT plyn • LT brzda • RB střelba • Y nitro • LB zbraň':'Gamepad nenalezen — připoj ho a zmáčkni libovolné tlačítko'}</div><button class="btn pink" data-go="menu">MENU</button>`;
   $('ctrl').classList.remove('on');el.classList.add('on');$('pMap').onclick=()=>openBigMap();$('pMis').onclick=()=>pauseMissions();$('pWpn').onclick=()=>pauseWeapons();$('pMir').onclick=()=>{SAVE.mirror=SAVE.mirror===false;save();$('pMir').textContent=SAVE.mirror===false?'VYP':'ZAP'};$('pAB').onclick=()=>{SAVE.abrake=SAVE.abrake===false;save();$('pAB').textContent=SAVE.abrake===false?'VYP':'ZAP'};
   $('pRes').onclick=()=>{el.classList.remove('on');if(isTouch)$('ctrl').classList.add('on');G.mode=G.prevMode;G.keys={}};
@@ -2176,7 +2179,7 @@ $('keyB').addEventListener('click',toggleEngine);
 function toggleCam(){if(typeof R3==='undefined'||!R3.ok)return;if(typeof FLY!=='undefined'&&FLY.on){flyCockpit();return}const L=['cockpit','chase','top'];SAVE.cam=L[(L.indexOf(SAVE.cam||'chase')+1)%3];save();toast({chase:'🎥 KAMERA: ZVENKU',cockpit:'🎥 KAMERA: Z AUTA',top:'🎥 KAMERA: SHORA'}[SAVE.cam]);AN.ev('cam_change',{cam:SAVE.cam})}
 $('camB').addEventListener('click',toggleCam);addEventListener('keydown',e=>{if(e.code==='KeyC'&&(G.mode==='race'||G.mode==='roam'))toggleCam()});
 
-addEventListener('keydown',e=>{if(e.code==='KeyT'&&G.mode==='roam')$('apB').click();if(e.code==='KeyE')toggleEngine();if(e.code==='KeyQ'&&(G.mode==='roam'||G.mode==='race'))wpnNext()});$('wpB').addEventListener('click',e=>{e.stopPropagation();wpnNext()});$('mMini').addEventListener('click',()=>{Snd.click();miniMenu()});
+addEventListener('keydown',e=>{if(e.code==='KeyT'&&G.mode==='roam'){if(typeof FLY!=='undefined'&&FLY.on)flyApT();else $('apB').click()}if(e.code==='KeyE')toggleEngine();if(e.code==='KeyQ'&&(G.mode==='roam'||G.mode==='race'))wpnNext()});$('wpB').addEventListener('click',e=>{e.stopPropagation();wpnNext()});$('mMini').addEventListener('click',()=>{Snd.click();miniMenu()});
 function miniMenu(){hideAll();ensureAmbient();const el=$('scr-pause');el.innerHTML=`<h2 class="logo"><span class="b" style="font-size:40px;color:#7bd34a">MINIHRY</span></h2>
   <div style="width:min(520px,94vw);display:flex;flex-direction:column;gap:12px"><button class="mgc" id="mgZ" style="background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.2)),url(art/zombie.jpg) center/cover"><b>🧟 ZOMBIE PŘEŽITÍ</b><small>Hordy, Tank, bezpečné zóny • rekord ${(SAVE.zbest||0).toLocaleString('cs-CZ')} b.</small></button>
   <div class="mgc" style="opacity:.5;background:#1a1c26"><b>🔒 BRZY</b><small>Další minihry se chystají…</small></div></div><button class="btn dark" data-go="menu" style="margin-top:14px">◀ MENU</button>`;el.classList.add('on');$('mgZ').onclick=()=>{Snd.click();zombieIntro()}}$('mRap').addEventListener('click',()=>{Snd.click();rapIntro()});setInterval(()=>{if(!NET.fb||!NET.user||NET.on)return},5000);$('mOnline').addEventListener('click',()=>{Snd.click();Snd.unlock&&Snd.unlock();netLogin()});
@@ -2320,6 +2323,6 @@ import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
 const s=document.createElement('script');s.src='r3.js?v=152';document.body.appendChild(s);
 </script>
-<script src="vs.js?v=1"></script><script src="fly.js?v=8"></script>
+<script src="vs.js?v=1"></script><script src="fly.js?v=9"></script><script src="help.js?v=1"></script>
 </body>
 </html>
