@@ -81,6 +81,7 @@ function flyModel(type){const T3=THREE,g=new T3.Group(),inner=new T3.Group();g.a
  inner.traverse(o=>{if(o.isMesh){o.frustumCulled=false}});
  const sh=new T3.Mesh(new T3.CircleGeometry(1,24),new T3.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.renderOrder=2;U.sh=sh;
  const k=8;inner.scale.setScalar(k);const L1=new T3.PointLight(0xdde6ff,U.glb?.18:.55,U.len*k*3.2,1.2);L1.position.set(-U.len*k*.3,U.len*k*.45,0);g.add(L1);
+ {const gf=SAVE.pgraf&&SAVE.pgraf[type];if(gf&&R3.grafApply)R3.grafApply(inner,gf,'plane')}
  const bc=new T3.Mesh(new T3.SphereGeometry(.3,8,6),new T3.MeshBasicMaterial({color:new T3.Color(1,.15,.1).multiplyScalar(3)}));bc.position.set(0,type==='liner'?2.1:type==='jet'?1:type==='koncept'?1:.8,0);inner.add(bc);U.bc=bc;g.userData=U;return g}
 
 function flyFlames(inner,m,U,nz){const T3=THREE;m.updateMatrixWorld(true);const bb=new T3.Box3().setFromObject(m),L=U.len;U.fl=[];
@@ -214,15 +215,18 @@ const PINFO={sport:{price:0,d:'Lehké akrobatické letadlo. Obratné, hravé, s 
 const PORD=['sport','liner','jet','koncept'];let hIdx=0;
 function flyOwned(){if(!SAVE.planes)SAVE.planes=['sport'];for(const k of PORD)if(!SAVE.planes.includes(k))SAVE.planes.push(k);return SAVE.planes}
 function flyBuy(k){const P=PINFO[k];if(flyOwned().includes(k))return true;SAVE.planes.push(k);SAVE.plane=k;save();toast('✈ '+PLANES[k].name+' JE TVOJE!');AN&&AN.ev&&AN.ev('plane_unlock',{plane:k});return true}
+const PGRAF=[['none','Bez'],['usti','ÚSTÍ tag'],['andel','Anděl'],['labe','Labe'],['plamen','Plameny'],['zoryx','Neon hvězdy'],['komix','Komiks BUM!']];
 function showHangar(){hIdx=Math.max(0,PORD.indexOf(SAVE.plane||'sport'));show('scr-hangar');renderHangar()}
 function renderHangar(){const el=$('scr-hangar'),k=PORD[hIdx],P=PLANES[k],I=PINFO[k],own=flyOwned().includes(k),bar=(l,v)=>`<div class="stat"><span>${l}</span><div class="bar"><i style="width:${clamp(v,5,100)}%"></i></div></div>`;
  const btn=own?(SAVE.plane===k?'<button class="btn" disabled>VYBRÁNO</button>':`<button class="btn" data-hpick="${k}">VYBRAT</button>`):`<button class="btn pink" data-hbuy="${k}">ZDARMA${I.price?` <s class="oldp">${I.price.toLocaleString('cs-CZ')} Kč</s> <b class="sale">−100&nbsp;%</b>`:''}</button>`;
  el.innerHTML=topBar('HANGÁR')+`<div class="card" style="width:100%;max-width:560px"><div class="carview ${own?'':'locked'}" style="background-image:url(art/plane_${k}.jpg?v=1)">${own?'':'<span class="hlk">🔒 ZAMČENO</span>'}</div>
  <div class="gnav"><button class="btn sm dark" data-hnav="-1">‹</button><div style="text-align:center"><h3>${P.ic} ${P.name}</h3><div class="tag">${hIdx+1} / ${PORD.length}${own?'':' • ZAMČENO'}</div></div><button class="btn sm dark" data-hnav="1">›</button></div>
  <p>${I.d}</p>${bar('Rychlost',P.max/18)}${bar('Obratnost',P.roll*22)}${bar('Výzbroj',P.wpn.length*24+(k==='koncept'?10:0))}<p class="note" style="margin:4px 0 8px">🎯 ${P.wpn.map(w=>FWPN[w].n).join(' • ')}</p>
+ ${own?`<div style="font:700 11px Oswald,sans-serif;letter-spacing:3px;color:#aab;margin:10px 0 4px;text-align:center">🖌 GRAFFITI NA LETADLE</div><div class="hgraf">${PGRAF.map(([v,n])=>`<button class="btn sm ${((SAVE.pgraf||{})[k]||'none')===v?'':'dark'}" data-hgraf="${v}">${n}</button>`).join('')}</div>`:''}
  <div style="text-align:center">${btn}</div><p class="note">Letadlo vybereš ve městě tlačítkem ✈ LETADLA (klávesa V). Je nezničitelné.</p></div>`;
  el.querySelectorAll('[data-hnav]').forEach(b=>b.onclick=()=>{Snd.click&&Snd.click();hIdx=(hIdx+Number(b.dataset.hnav)+PORD.length)%PORD.length;renderHangar()});
  el.querySelectorAll('[data-hbuy]').forEach(b=>b.onclick=()=>{Snd.click&&Snd.click();if(flyBuy(b.dataset.hbuy)){FLY.panK=null;renderHangar()}});
+ el.querySelectorAll('[data-hgraf]').forEach(b=>b.onclick=()=>{Snd.click&&Snd.click();SAVE.pgraf=SAVE.pgraf||{};SAVE.pgraf[k]=b.dataset.hgraf;save();renderHangar();if(FLY.on&&G.world.player.air===k&&FLY.mesh){}})
  el.querySelectorAll('[data-hpick]').forEach(b=>b.onclick=()=>{Snd.click&&Snd.click();SAVE.plane=b.dataset.hpick;save();renderHangar()})}
 
 /* ---------- UI ---------- */

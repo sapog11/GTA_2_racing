@@ -268,6 +268,7 @@ body.two.driving #twHint{display:flex}
 #drift.on{opacity:1}#drift b{display:block;font-size:clamp(28px,8vw,46px);letter-spacing:2px}#drift i{font-style:normal;font-size:16px;color:#ffcc1a;letter-spacing:3px}#drift.lost b{color:#ff4466}
 #street{position:absolute;left:10px;top:calc(max(10px,env(safe-area-inset-top)) + 108px);display:flex;gap:6px;flex-wrap:wrap}
 #street span{background:#1d4ea8;color:#fff;border:2px solid #fff;outline:2px solid #1d4ea8;border-radius:3px;padding:2px 8px;font-weight:700;font-size:14px;letter-spacing:.5px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.hgraf{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px}.hgraf .btn{font-size:13px;padding:6px 10px}
 /* controls */
 #ctrl{position:fixed;left:0;right:0;bottom:0;height:150px;display:none;z-index:9;padding:0 12px max(12px,env(safe-area-inset-bottom));pointer-events:none}
 #ctrl.on{display:block}
@@ -1577,7 +1578,7 @@ function garageBadge(){const b=$('mGarage');if(b)b.classList.toggle('new',newCar
 const CORE=['civka','koncept','dzip','krosik','felda','golfik','bavorak','imprezka','supka'];
 function gList(){return CARS.filter(c=>CORE.includes(c.id)||SAVE.owned.includes(c.id))}
 function showGarage(){G.gIntro=performance.now();SAVE.seenCars=CARS.map(c=>c.id);save();const el=$('scr-garage');gIdx=Math.max(0,gList().findIndex(c=>c.id===SAVE.car));show('scr-garage');renderGarage()}
-const TOPT=[{k:'p1',ic:'🎨',l:'Lak',price:3000,type:'sw'},{k:'pat',ic:'🐆',l:'Vzor laku',type:'ch',vals:[['none','Bez vzoru',0],['army','Armáda',6000],['zebra','Zebra',7000],['panter','Panter',7000],['leopard','Leopard',7000],['croc','Krokodýl',8000]]},
+const TOPT=[{k:'p1',ic:'🎨',l:'Lak',price:3000,type:'sw'},{k:'graf',ic:'🖌',l:'Graffiti',type:'ch',vals:[['none','Bez graffiti',0],['usti','ÚSTÍ tag',5000],['andel','Anděl',6000],['labe','Labe',5000],['plamen','Plameny',6000],['zoryx','Neon hvězdy',7000],['komix','Komiks BUM!',6000]]},{k:'pat',ic:'🐆',l:'Vzor laku',type:'ch',vals:[['none','Bez vzoru',0],['army','Armáda',6000],['zebra','Zebra',7000],['panter','Panter',7000],['leopard','Leopard',7000],['croc','Krokodýl',8000]]},
  {k:'fin',ic:'✨',l:'Povrch laku',type:'ch',vals:[['gloss','Lesk',0],['metal','Metalíza',4000],['matte','Mat',5000],['chrome','Chrom',18000]]},
  {k:'rim',ic:'🛞',l:'Disky',price:3500,type:'sw'},{k:'glow',ic:'💡',l:'Neon pod autem',price:6000,type:'sw'},
  {k:'wing',ic:'🏁',l:'Křídlo',type:'ch',vals:[[1,'Křídlo',7500],[0,'Bez křídla',0]]},{k:'low',ic:'⬇️',l:'Podvozek',type:'ch',vals:[[0,'Normál',0],[1,'Snížený',4500]]},{k:'tint',ic:'🕶️',l:'Skla',type:'ch',vals:[[0,'Čistý',0],[1,'Tónovaný',2500]]},
@@ -1610,7 +1611,7 @@ function renderGarage(){const el=$('scr-garage'),c=gList()[gIdx],own=SAVE.owned.
   let btn=c.soon?`<button class="btn" disabled>🔒 BRZY</button>`:own?(SAVE.car===c.id?`<button class="btn" disabled>VYBRÁNO</button>`:`<button class="btn" data-pick="${c.id}">VYBRAT</button>`):`<button class="btn pink" data-buy="${c.id}">ZDARMA <s class="oldp">${c.price.toLocaleString('cs-CZ')} Kč</s> <b class="sale">−100&nbsp;%</b></button>`;
   const Z=(typeof R3!=='undefined'&&R3.ZB&&R3.ZB[c.id])||{},T=Object.assign({},Z,SAVE.tune[c.id]||{}),hasW=(T.wing===1)||(T.wing!==0&&(Z.kit||[]).includes('wing'));
   let tn='';if(c.soon)tn=`<p class="note">Tohle vozidlo zatím nejde koupit. Brzy ve hře.</p>`;else if(!own)tn=`<p class="note">Tuning až po odemčení auta.</p>`;
-  else{const U=SAVE.unl[c.id]||[],all=U.includes('*'),has=k=>all||U.includes(k),pr=n=>n.toLocaleString('cs-CZ')+' Kč',cur={...T,wing:hasW?1:0,low:T.low?1:0,tint:T.tint?1:0,sw:T.sw||'sport',pat:T.pat||'none',grill:T.grill||'none',armor:T.armor||0,spz:T.spz||'def',roof:T.roof||'off',hood:T.hood||'off',mir:T.mir||'off',trim:T.trim||'body',rims:T.rims||'stock',hl:T.hl||'stock',tl:T.tl||'stock',cal:T.cal||'#2a2a2e',dice:T.dice||'off',amb:T.amb||'off',seat:T.seat||'#1a1a1e',eng:T.eng||0,gbx:T.gbx||0,turbo:T.turbo||0,aero:T.aero||0,zkit:T.zkit||0,nos:T.nos||0,nost:T.nost||0};
+  else{const U=SAVE.unl[c.id]||[],all=U.includes('*'),has=k=>all||U.includes(k),pr=n=>n.toLocaleString('cs-CZ')+' Kč',cur={...T,wing:hasW?1:0,low:T.low?1:0,tint:T.tint?1:0,sw:T.sw||'sport',pat:T.pat||'none',graf:T.graf||'none',grill:T.grill||'none',armor:T.armor||0,spz:T.spz||'def',roof:T.roof||'off',hood:T.hood||'off',mir:T.mir||'off',trim:T.trim||'body',rims:T.rims||'stock',hl:T.hl||'stock',tl:T.tl||'stock',cal:T.cal||'#2a2a2e',dice:T.dice||'off',amb:T.amb||'off',seat:T.seat||'#1a1a1e',eng:T.eng||0,gbx:T.gbx||0,turbo:T.turbo||0,aero:T.aero||0,zkit:T.zkit||0,nos:T.nos||0,nost:T.nost||0};
    tn='<div class="tn"><p class="note" style="margin:4px 0 0">Kupuješ jednou pro tohle auto, pak měníš zdarma.</p>';
    for(const o of TOPT){if(o.only&&o.only!==c.id)continue;const v0=cur[o.k];if(o.type==='sw'){const ok=!o.price||has(o.k);
      tn+=`<div class="tl">${o.ic} ${o.l} ${ok?'':`<button class="tbuy" data-tbuy="${o.k}" ${SAVE.cash<o.price?'disabled':''}>🔓 ${pr(o.price)}</button>`}</div><div class="sw ${ok?'':'lk'}">${o.vals.map(v=>`<button data-tune="${o.k}:${v}" class="${String(v0).toLowerCase()===v.toLowerCase()?'on':''}" style="background:${v==='off'?'repeating-linear-gradient(45deg,#222 0 4px,#444 4px 8px)':v}"></button>`).join('')}</div>`}
@@ -2362,9 +2363,10 @@ import {DRACOLoader} from './vendor/jsm/loaders/DRACOLoader.js';
 import {KTX2Loader} from './vendor/jsm/loaders/KTX2Loader.js';
 import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
-window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
-const s=document.createElement('script');s.src='r3.js?v=154';document.body.appendChild(s);
+import {DecalGeometry} from './vendor/jsm/geometries/DecalGeometry.js';
+window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder,DecalGeometry};
+const s=document.createElement('script');s.src='r3.js?v=155';document.body.appendChild(s);
 </script>
-<script src="vs.js?v=1"></script><script src="fly.js?v=14"></script><script src="help.js?v=13"></script><script src="modes.js?v=5"></script>
+<script src="vs.js?v=1"></script><script src="fly.js?v=15"></script><script src="help.js?v=14"></script><script src="modes.js?v=5"></script>
 </body>
 </html>
