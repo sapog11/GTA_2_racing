@@ -391,6 +391,8 @@ body.driving:not(.cock) #tbtn{top:calc(48% + 46px);right:14px}body.arrows.drivin
 
 <script src="map/usti.js?v=4"></script><script src="map/trolley.js?v=1"></script>
 <script>
+// native app (Capacitor): music streams from the web host to keep the store package small
+const REMOTE=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?'https://gta-2-racing.web.app/':'';
 'use strict';
 /* =========================================================
    ÚSTÍ: MĚSTO ANDĚLŮ — prototyp v0.1
@@ -1004,8 +1006,8 @@ const Snd={ctx:null,
  stopMusic(){clearInterval(this.timer);this.timer=null},
  fileTrack(S){const c=this.ctx;if(!c)return;if(!this.fa){this.fa=new Audio();this.fa.loop=true;this.fa.crossOrigin='anonymous';this.fa.preload='auto';try{this.fsrc=c.createMediaElementSource(this.fa);this.fg=c.createGain();this.fg.gain.value=0;this.fsrc.connect(this.fg);this.fg.connect(this.master)}catch(e){}}
   if(!S){if(this.fg)this.fg.gain.setTargetAtTime(0,c.currentTime,.15);setTimeout(()=>{if(!this.fa.dataset.keep)this.fa.pause()},300);this.fa.dataset.keep='';return}
-  const L=S.files||[S.file];this.fa.dataset.keep='1';if(!L.some(u=>this.fa.src.endsWith(u))){this.fpos=this.fpos||{};const ps=this.fpos[this.style],ix=ps==null?0:(ps+1)%L.length;this.fpos[this.style]=ix;this.fa.src=L[ix];this.fa.currentTime=0}this.fa.loop=L.length<2;this.fa.onended=()=>{const L2=(STY[this.style]||{}).files||[];if(!L2.length)return;const i=L2.findIndex(u=>this.fa.src.endsWith(u)),nx=(i+1)%L2.length;(this.fpos=this.fpos||{})[this.style]=nx;this.fa.src=L2[nx];this.fa.play().catch(()=>{})};this.fa.play().catch(()=>{});if(this.fg)this.fg.gain.setTargetAtTime(S.fv||.85,c.currentTime,.3)},
- nextTrack(){const S=STY[this.style];if(!S||!(S.files||S.file)||!this.fa)return null;const L=S.files||[S.file],i=L.findIndex(u=>this.fa.src.endsWith(u)),j=(i+1)%L.length;(this.fpos=this.fpos||{})[this.style]=j;this.fa.src=L[j];this.fa.currentTime=0;this.fa.play().catch(()=>{});return{j,n:L.length}},
+  const L=S.files||[S.file];this.fa.dataset.keep='1';if(!L.some(u=>this.fa.src.endsWith(u))){this.fpos=this.fpos||{};const ps=this.fpos[this.style],ix=ps==null?0:(ps+1)%L.length;this.fpos[this.style]=ix;this.fa.src=REMOTE+L[ix];this.fa.currentTime=0}this.fa.loop=L.length<2;this.fa.onended=()=>{const L2=(STY[this.style]||{}).files||[];if(!L2.length)return;const i=L2.findIndex(u=>this.fa.src.endsWith(u)),nx=(i+1)%L2.length;(this.fpos=this.fpos||{})[this.style]=nx;this.fa.src=REMOTE+L2[nx];this.fa.play().catch(()=>{})};this.fa.play().catch(()=>{});if(this.fg)this.fg.gain.setTargetAtTime(S.fv||.85,c.currentTime,.3)},
+ nextTrack(){const S=STY[this.style];if(!S||!(S.files||S.file)||!this.fa)return null;const L=S.files||[S.file],i=L.findIndex(u=>this.fa.src.endsWith(u)),j=(i+1)%L.length;(this.fpos=this.fpos||{})[this.style]=j;this.fa.src=REMOTE+L[j];this.fa.currentTime=0;this.fa.play().catch(()=>{});return{j,n:L.length}},
  SB:{},loadSfx(){const c=this.ctx;if(!c||this.sfxL)return;this.sfxL=1;for(const n of['crash','bump','wall','pcrash','explosion','shot','horn','nitro','skid','blowoff','thud','siren','click','cash'])fetch('sfx/'+n+'.mp3?v=2').then(r=>r.arrayBuffer()).then(a=>c.decodeAudioData(a)).then(b=>{this.SB[n]=b}).catch(()=>{})},
  pb(n,vol,rate){const c=this.ctx,b=this.SB[n];if(!c||!b)return false;const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=rate||1;const g=c.createGain();g.gain.value=vol;s.connect(g);g.connect(this.sfx);s.start();return true},
  sched(){const c=this.ctx;while(this.nextT<c.currentTime+.12){this.play(this.step,this.nextT);this.nextT+=this.spb;this.step++}},

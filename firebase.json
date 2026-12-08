@@ -7,6 +7,19 @@
     ],
     "headers": [
       {
+        "source": "**/*.@(mp3|ogg)",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
+        ]
+      },
+      {
         "source": "**/*.@(jpg|mp4)",
         "headers": [
           {
