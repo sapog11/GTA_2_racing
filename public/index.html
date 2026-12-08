@@ -1132,7 +1132,7 @@ function explode(w,x,y){Snd.boom();(w.booms||(w.booms=[])).push({x,y,t:0});if(w.
 
 /* ---------------- PHYSICS ---------------- */
 function carPhysics(w,c,ctl,dt){
-  const st=c.st,SPK=c.kind==='civ'?1.15:.95,PL=c===w.player;let maxV=st.max*SPK*(c.speedMul||1);let acc=(25+st.acc*(st.drv||1)*.17)*(PL?1:1.12),turn=st.turn*(PL?.92:1),grip=st.grip;
+  const st=c.st,SPK=c.kind==='civ'?1.15:.95,PL=c===w.player;let maxV=st.max*SPK*(c.speedMul||1);let acc=(25+st.acc*(st.drv||1)*.17)*(PL?1.25:1.12),turn=st.turn*(PL?.92:1),grip=st.grip;
   if(c.handMul){turn*=c.handMul;grip*=c.handMul}if(PL&&st.id){const F=perf(st.id);maxV*=F.m;acc*=F.a;turn*=Math.min(1.25,F.h);grip*=F.h}
   const tl=tileAt(Math.floor(c.x/T),Math.floor(c.y/T));if(tl===GRASS){maxV*=.6;grip*=.6}
   if(c.boost){const N=NOS[PL?nosLvl(st.id,'nos'):0]||NOS[0];maxV*=N[0];acc*=N[1]}
