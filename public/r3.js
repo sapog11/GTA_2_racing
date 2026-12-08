@@ -831,7 +831,7 @@ const T3=THREE,mods=['sedan','hatchback_sports','suv','sedan_sports','van'].filt
   this.finBeam=new T3.Mesh(this.beamCyl,this.mkBeamMat);this.finBeam.visible=false;this.scene.add(this.finBeam);
   this.next=new T3.Mesh(this.ringGeo,this.mkMat);this.next.visible=false;this.scene.add(this.next)},
  // ---------- camera ----------
- camFor(w,dt){if(w.player&&w.player.air&&typeof flyCam==='function'&&G.mode==='roam'){flyCam(this,w,dt);return}const C=this.cam,p=w.player,drv=p&&(G.mode==='roam'||G.mode==='race'),chase=this.camMode==='chase'&&drv,cock=this.camMode==='cockpit'&&drv;
+ camFor(w,dt){if(w.player&&w.player.air&&typeof flyCam==='function'&&(G.mode==='roam'||G.mode==='race')){flyCam(this,w,dt);return}const C=this.cam,p=w.player,drv=p&&(G.mode==='roam'||G.mode==='race'),chase=this.camMode==='chase'&&drv,cock=this.camMode==='cockpit'&&drv;
   const g=p&&this.cars.get(p);if(g)g.userData.ch.visible=!(cock&&!g.userData.concept)||true;
   if(cock){const sp=Math.hypot(p.vx,p.vy),fx=Math.cos(p.a),fz=Math.sin(p.a),lx=fz,lz=-fx,con=g&&g.userData.concept;
    if(C.near!==1){C.near=1;C.updateProjectionMatrix()}const sk=shakeA*.35;
