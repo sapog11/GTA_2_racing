@@ -4,7 +4,7 @@
 <title>ÚSTÍ RÁDIO – Soundtrack</title>
 <meta name="description" content="Kompletní soundtrack ze hry ÚSTÍ – Město andělů: 75 originálních skladeb na 21 stanicích. Poslouchej online nebo stáhni zdarma. Zoryx Studio.">
 <meta property="og:title" content="ÚSTÍ RÁDIO – Soundtrack"><meta property="og:description" content="75 skladeb • 21 stanic • Zoryx Studio. Poslouchej a stahuj zdarma.">
-<meta property="og:image" content="https://gta-2-racing.web.app/promo/landscape.jpg"><meta property="og:type" content="music.album"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://gta-2-racing.web.app/art/usti_radio_cover.jpg"><meta property="og:type" content="music.album"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0b12"><link rel="icon" href="favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bangers&family=Oswald:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -99,13 +99,13 @@ function ui(){const t=Q[qi];if(!t)return;$('bar').classList.add('on');$('bar').s
  document.querySelectorAll('.tr.on').forEach(e=>e.classList.remove('on'));const r=document.querySelector(`.tr[data-n="${t.n}"]`);
  document.querySelectorAll('.tr .pl').forEach(b=>b.textContent='▶');if(r){r.classList.add('on');r.querySelector('.pl').textContent=A.paused?'▶':'❚❚'}
  $('pp').textContent=A.paused?'▶':'❚❚';document.title=(A.paused?'':'▶ ')+t.t+' – ÚSTÍ RÁDIO';
- if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:'Zoryx Studio',album:'ÚSTÍ RÁDIO – '+t.s.n,artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}}
+ if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:'Zoryx Studio',album:'ÚSTÍ RÁDIO – '+t.s.n,artwork:[{src:'art/usti_radio_cover.jpg',sizes:'1000x1000',type:'image/jpeg'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}}
 const step=d=>{if(!Q.length)return;play(Q,(qi+d+Q.length)%Q.length)};
 A.onended=()=>step(1);A.onplay=A.onpause=ui;
 A.ontimeupdate=()=>{$('prog').firstChild.style.width=(A.duration?A.currentTime/A.duration*100:0)+'%';$('tm').textContent=fmt(A.currentTime)+' / '+fmt(A.duration)};
 $('prog').onclick=e=>{if(A.duration)A.currentTime=e.offsetX/e.currentTarget.clientWidth*A.duration};
 $('pp').onclick=()=>{if(qi<0)return play(ALL,0);A.paused?A.play():A.pause()};$('nx').onclick=()=>step(1);$('pv').onclick=()=>step(-1);
-if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))}
+if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1));navigator.mediaSession.setActionHandler('play',()=>A.play());navigator.mediaSession.setActionHandler('pause',()=>A.pause());try{navigator.mediaSession.setActionHandler('seekto',e=>{A.currentTime=e.seekTime})}catch(e){}}
 $('all').onclick=()=>play(ALL,0);$('shuf').onclick=()=>{const s=ALL.slice().sort(()=>Math.random()-.5);play(s,0)};
 $('grid').onclick=e=>{const ps=e.target.closest('[data-ps]'),zs=e.target.closest('[data-zs]'),pl=e.target.closest('.pl');
  if(ps){const s=ST.find(x=>x.k===ps.dataset.ps);play(s.tr,0)}
@@ -118,7 +118,7 @@ async function zip(list,name){zipStop=false;$('zipM').classList.add('on');$('zT'
  try{await loadZip();const z=new JSZip(),f=z.folder(name);let i=0;
   for(const t of list){if(zipStop)return;$('zN').textContent=`${i+1} / ${list.length} • ${t.t}`;const r=await fetch(t.f);f.file(fname(t),await r.arrayBuffer());i++;$('zB').style.width=(i/list.length*90)+'%'}
   f.file('INFO.txt',`ÚSTÍ RÁDIO – Soundtrack\nZoryx Studio • ZORYX Team s.r.o.\n℗ & © 2026 ZORYX Team s.r.o. Všechna práva vyhrazena.\n\nSoundtrack ze hry ÚSTÍ – Město andělů: https://gta-2-racing.web.app/radio\nSdílení a použití ve videích o hře s uvedením „Hudba: Zoryx Studio – ÚSTÍ RÁDIO“.\n`);
-  $('zT').textContent='Skoro hotovo…';const blob=await z.generateAsync({type:'blob',compression:'STORE'},m=>{$('zB').style.width=(90+m.percent/10)+'%'});
+  try{f.file('cover.jpg',await (await fetch('art/usti_radio_cover.jpg')).arrayBuffer())}catch(e){}$('zT').textContent='Skoro hotovo…';const blob=await z.generateAsync({type:'blob',compression:'STORE'},m=>{$('zB').style.width=(90+m.percent/10)+'%'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   $('zT').textContent='Hotovo! 🎉';$('zN').textContent=list.length+' skladeb staženo';$('zP').textContent='ZIP najdeš ve Stažených souborech.'}
  catch(e){$('zT').textContent='Nepovedlo se';$('zP').textContent='Zkus to znovu, nebo stáhni skladby jednotlivě.';console.error(e)}}

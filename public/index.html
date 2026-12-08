@@ -1005,7 +1005,7 @@ const Snd={ctx:null,
  playClassic(s,t){const st=s%16,bar=Math.floor(s/16)%BACH.length,v=BACH[bar],c=this.ctx,M=this.mus;const pat=[0,1,2,3,4,2,3,4],n=v[pat[st%8]];
   const f=this.mtof(n),o=c.createOscillator(),o2=c.createOscillator();o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2;const g=c.createGain(),g2=c.createGain();g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+1.6);g2.gain.setValueAtTime(.03,t);g2.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g);o2.connect(g2);g.connect(M);g2.connect(M);if(this.dl&&st%4===0)g.connect(this.dl);o.start(t);o2.start(t);o.stop(t+1.7);o2.stop(t+.7)},
  stopMusic(){clearInterval(this.timer);this.timer=null},
- fileTrack(S){const c=this.ctx;if(!c)return;if(!this.fa){this.fa=new Audio();this.fa.loop=true;this.fa.crossOrigin='anonymous';this.fa.preload='auto';try{this.fsrc=c.createMediaElementSource(this.fa);this.fg=c.createGain();this.fg.gain.value=0;this.fsrc.connect(this.fg);this.fg.connect(this.master)}catch(e){}}
+ fileTrack(S){const c=this.ctx;if(!c)return;if(!this.fa){this.fa=new Audio();this.fa.addEventListener('playing',()=>window.msUpd&&msUpd());this.fa.loop=true;this.fa.crossOrigin='anonymous';this.fa.preload='auto';try{this.fsrc=c.createMediaElementSource(this.fa);this.fg=c.createGain();this.fg.gain.value=0;this.fsrc.connect(this.fg);this.fg.connect(this.master)}catch(e){}}
   if(!S){if(this.fg)this.fg.gain.setTargetAtTime(0,c.currentTime,.15);setTimeout(()=>{if(!this.fa.dataset.keep)this.fa.pause()},300);this.fa.dataset.keep='';return}
   const L=S.files||[S.file];this.fa.dataset.keep='1';if(!L.some(u=>this.fa.src.endsWith(u))){this.fpos=this.fpos||{};const ps=this.fpos[this.style],ix=ps==null?0:(ps+1)%L.length;this.fpos[this.style]=ix;this.fa.src=REMOTE+L[ix];this.fa.currentTime=0}this.fa.loop=L.length<2;this.fa.onended=()=>{const L2=(STY[this.style]||{}).files||[];if(!L2.length)return;const i=L2.findIndex(u=>this.fa.src.endsWith(u)),nx=(i+1)%L2.length;(this.fpos=this.fpos||{})[this.style]=nx;this.fa.src=REMOTE+L2[nx];this.fa.play().catch(()=>{})};this.fa.play().catch(()=>{});if(this.fg)this.fg.gain.setTargetAtTime(S.fv||.85,c.currentTime,.3)},
  nextTrack(){const S=STY[this.style];if(!S||!(S.files||S.file)||!this.fa)return null;const L=S.files||[S.file],i=L.findIndex(u=>this.fa.src.endsWith(u)),j=(i+1)%L.length;(this.fpos=this.fpos||{})[this.style]=j;this.fa.src=REMOTE+L[j];this.fa.currentTime=0;this.fa.play().catch(()=>{});return{j,n:L.length}},
@@ -2195,7 +2195,7 @@ function rapIntro(){hideAll();ensureAmbient();const el=$('scr-pause');const RL=L
 addEventListener('mousemove',e=>{if(isTouch||!(G.mode==='roam'||G.mode==='race'))return;ZG.mx=e.clientX;ZG.my=e.clientY;ZG.mT=performance.now()});addEventListener('mousedown',e=>{if(isTouch||!(G.mode==='roam'||G.mode==='race')||e.target.tagName!=='CANVAS')return;if(e.button===0){ZG.mfire=true;ZG.mT=performance.now();G.keys.mf=true}else if(e.button===2){e.preventDefault();wpnNext()}});addEventListener('mouseup',e=>{if(e.button===0){ZG.mfire=false;G.keys.mf=false}});addEventListener('contextmenu',e=>{if(G.mode==='roam'||G.mode==='race')e.preventDefault()});addEventListener('wheel',e=>{if(!isTouch&&(G.mode==='roam'||G.mode==='race'))wpnNext()},{passive:true});
 
 addEventListener('keydown',e=>{if(e.code==='KeyR'&&(G.mode==='race'||G.mode==='roam'))nextRadio();if(e.code==='KeyB'&&(G.mode==='race'||G.mode==='roam'))nextSong()});
-function nextSong(){const r=Snd.nextTrack(),a=$('area');a.textContent=r?'⏭ '+STY[Snd.style].name+' • '+(r.j+1)+'/'+r.n:'📻 Tahle stanice hraje jen jednu písničku';a.classList.add('on');areaT=2.2}
+function nextSong(){const r=Snd.nextTrack();if(window.msUpd)msUpd();const a=$('area');a.textContent=r?'⏭ '+STY[Snd.style].name+' • '+(r.j+1)+'/'+r.n:'📻 Tahle stanice hraje jen jednu písničku';a.classList.add('on');areaT=2.2}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-lvl],[data-comic]');if(!t)return;
   if(t.dataset.go||t.dataset.back||t.dataset.hero||t.dataset.lvl||t.dataset.comic||t.dataset.buy||t.dataset.pick||t.dataset.gnav||t.dataset.lvlgo)Snd.click();
@@ -2216,7 +2216,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-lvl
   if(t.dataset.buy){const c=CARS.find(x=>x.id===t.dataset.buy);if(c.soon)return;if(true){AN.ev('car_unlock',{car:c.id});SAVE.owned.push(c.id);SAVE.car=c.id;save();renderGarage()}return}
 });
 const pv=$('pv');
-if(!location.search.includes('rec')){const v=innerWidth<innerHeight?'vertical':'landscape';pv.poster='promo/'+v+'.jpg?v=5';pv.src='promo/'+v+'.mp4?v=4';pv.play&&pv.play().catch(()=>{})}
+if(!location.search.includes('rec')){const v=innerWidth<innerHeight?'vertical':'landscape';pv.poster='promo/'+v+'.jpg?v=6';pv.src='promo/'+v+'.mp4?v=5';pv.play&&pv.play().catch(()=>{})}
 $('bStart').onclick=()=>{AN.ev('game_open');Snd.unlock();pv.pause();Snd.startMusic(true);showMenu()};
 $('bSound').onclick=()=>{AN.ev('promo_sound');Snd.unlock();try{navigator.vibrate&&navigator.vibrate([40,30,60])}catch(e){}pv.loop=false;pv.muted=false;pv.currentTime=0;pv.play().catch(()=>{});$('scr-start').classList.add('full')};
 pv.addEventListener('timeupdate',()=>{if(pv.muted&&pv.currentTime<4.5)pv.currentTime=4.7});
@@ -2225,7 +2225,16 @@ pv.addEventListener('click',()=>{if($('scr-start').classList.contains('full')){p
 $('skip').onclick=()=>{Snd.click();endPromo()};
 $('bMute').onclick=()=>{Snd.setMute(!SAVE.mute);$('bMute').textContent=SAVE.mute?'🔇 Zvuk':'🔊 Zvuk'};
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{if(G.mode!=='start'||Snd.ctx)Snd.unlock()},{passive:true}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.mode==='race'||G.mode==='roam')pause();if(Snd.ctx)Snd.ctx.suspend()}else if(Snd.ctx){Snd.ctx.resume();if(Snd.keep)Snd.keep.play().catch(()=>{})}});
+// radio keeps playing with the screen off (only music, game sounds muted); car / lock-screen controls via Media Session
+function radioOn(){return !!(Snd.fa&&!Snd.fa.paused&&Snd.fa.src)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G.mode==='race'||G.mode==='roam')pause();if(!Snd.ctx)return;if(radioOn()){Snd.bgMus=1;if(Snd.sfx)Snd.sfx.gain.setTargetAtTime(0,Snd.ctx.currentTime,.05);if(Snd.mus)Snd.mus.gain.setTargetAtTime(0,Snd.ctx.currentTime,.05)}else Snd.ctx.suspend()}
+ else if(Snd.ctx){Snd.ctx.resume();if(Snd.bgMus){Snd.bgMus=0;if(Snd.sfx)Snd.sfx.gain.setTargetAtTime(.9,Snd.ctx.currentTime,.1)}if(Snd.keep)Snd.keep.play().catch(()=>{})}});
+function msUpd(){if(!('mediaSession' in navigator)||!Snd.fa)return;const S=STY[Snd.style]||{},L=S.files||[S.file],i=L.findIndex(u=>u&&Snd.fa.src.endsWith(u)),f=(L[i]||'');
+ const t=(S.name||'ÚSTÍ RÁDIO')+(/_rock/.test(f)?' (Rock verze)':L.length>1?' • '+(i+1)+'/'+L.length:'');
+ try{navigator.mediaSession.metadata=new MediaMetadata({title:t,artist:'Zoryx Studio',album:'ÚSTÍ RÁDIO',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.playbackState='playing'}catch(e){}}
+if('mediaSession' in navigator){const M=navigator.mediaSession,h=(a,f)=>{try{M.setActionHandler(a,f)}catch(e){}};
+ h('nexttrack',()=>{Snd.ctx&&Snd.ctx.resume();nextSong()});h('previoustrack',()=>{Snd.ctx&&Snd.ctx.resume();nextRadio()});
+ h('play',()=>{Snd.ctx&&Snd.ctx.resume();Snd.fa&&Snd.fa.play().catch(()=>{});M.playbackState='playing'});h('pause',()=>{Snd.fa&&Snd.fa.pause();M.playbackState='paused'})}
 
 /* ---------------- RADIO DJ (speech synthesis) ---------------- */
 const DJL={
@@ -2326,6 +2335,6 @@ import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
 const s=document.createElement('script');s.src='r3.js?v=152';document.body.appendChild(s);
 </script>
-<script src="vs.js?v=1"></script><script src="fly.js?v=9"></script><script src="help.js?v=3"></script><script src="modes.js?v=2"></script>
+<script src="vs.js?v=1"></script><script src="fly.js?v=9"></script><script src="help.js?v=4"></script><script src="modes.js?v=2"></script>
 </body>
 </html>
