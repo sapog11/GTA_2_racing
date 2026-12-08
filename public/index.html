@@ -614,7 +614,7 @@ const HOME=U0?homeSpot(50.6628,14.0352):{x:IX(3)+18,y:IX(27)-140,a:-Math.PI/2};
 
 /* ---------------- DATA ---------------- */
 const CARS=[
- {id:'civka',name:'Drago',desc:'Stará dobrá japonka. Černá jak noc, rychlá jak důchodce. Zatím.',col:'#141519',max:336,acc:190,drv:.27,turn:2.9,grip:6,hp:100,price:0,L:40,Wd:19},
+ {id:'civka',name:'Drago',desc:'Stará dobrá japonka. Černá jak noc, rychlá jak důchodce. Zatím.',col:'#141519',max:350,acc:250,drv:.4,turn:2.9,grip:6,hp:100,price:0,L:40,Wd:19},
  {id:'dzip',name:'Džíp 4×4',desc:'Hranatej terénní džíp. Pomalej, ale tankuje rány jak tank a zombie přejíždí jak nic.',col:'#3d4a2e',max:330,acc:195,turn:2.5,grip:6.6,hp:200,price:90000,L:46,Wd:23},
 {id:'krosik',name:'Krosík SUV',desc:'Městský crossover. Vysoko sedíš, nic tě nezastaví — ani obrubník na Klíši.',col:'#e8e8ea',max:360,acc:212,turn:2.8,grip:6.4,hp:140,price:60000,L:46,Wd:22},
  {id:'felda',name:'Škodovka Felda Turbo',desc:'Česká klasika s turbem z bazaru. Kouří, ale jede.',col:'#2d6b3a',max:347,acc:215,turn:2.85,grip:6.2,hp:105,price:40000,L:38,Wd:19},
@@ -1037,6 +1037,7 @@ addEventListener('resize',resize);resize();
 /* ---------------- WORLD ---------------- */
 function newWorld(o){return Object.assign({cars:[],peds:[],parts:[],bullets:[],skids:[],glowQ:[],route:null,cum:null,total:0,night:true,rain:false,dark:.8,t:0,flash:0,player:null,civMax:6,pedMax:26,cam:{x:U0?HOME.x:IX(2),y:U0?HOME.y:IX(6)},zoom:1,follow:null,ambient:true,spawnT:0,thunderT:6},o||{})}
 const ARMOR={1:{hp:1.5,arm:.5,ram:1.4},2:{hp:2,arm:1,ram:1.8}};
+const NOS=[[1.42,1.7],[1.5,2.1],[1.6,2.5],[1.75,3]],NOST=[.2,.125,.083,.055];function nosLvl(id,k){const t=SAVE.tune&&SAVE.tune[id];return t&&t[k]?Number(t[k]):0}function nosDrain(){return NOST[nosLvl(SAVE.car,'nost')]||.2}
 function armLvl(id){const t=SAVE.tune&&SAVE.tune[id];return t&&t.armor?Number(t.armor):0}
 function applyArmor(p,id){const A=ARMOR[armLvl(id)];if(!A)return;const b=p.st.hp;p.hp=p.maxhp=Math.round(b*A.hp);p.arm=p.maxArm=Math.round(b*A.arm);p.ramMul=A.ram}
 function hurt(c,d){if(c.esc&&!c.gone&&c.hp-d<c.maxhp*.35){c.gone=1;const w=G.world;for(let k=0;k<30;k++){const a=R()*6.28,s2=rr(20,120);part(w,{x:c.x,y:c.y,vx:Math.cos(a)*s2,vy:Math.sin(a)*s2,life:rr(1,2.2),max:2.2,type:'smoke',size:rr(14,26),z:.02,col:1})}floatMsg('💨 DOKTOR RAP ZMIZEL!',2);if(w.player)say(w.player,['Zase utekl, ten hajzl!','Kde je?! Zmizel v dýmu!','Příště tě dostanu, Doktore!'],2);c.wreck=1;c.hp=0;c.x=-99999;c.y=-99999;if(w.onKill)w.onKill(c);return}if(c.arm>0){const a=Math.min(c.arm,d*.5);c.arm-=a;d=Math.max(0,d-a*2);if(c.arm<=0&&c===G.world?.player&&typeof floatMsg==='function')floatMsg('🛡 ŠTÍT ZNIČEN',1.2)}c.hp-=d}
@@ -1127,7 +1128,7 @@ function carPhysics(w,c,ctl,dt){
   const st=c.st,SPK=c.kind==='civ'?1.15:.95,PL=c===w.player;let maxV=st.max*SPK*(c.speedMul||1);let acc=(25+st.acc*(st.drv||1)*.17)*(PL?1:1.12),turn=st.turn*(PL?.92:1),grip=st.grip;
   if(c.handMul){turn*=c.handMul;grip*=c.handMul}
   const tl=tileAt(Math.floor(c.x/T),Math.floor(c.y/T));if(tl===GRASS){maxV*=.6;grip*=.6}
-  if(c.boost){maxV*=1.42;acc*=1.7}
+  if(c.boost){const N=NOS[PL?nosLvl(st.id,'nos'):0]||NOS[0];maxV*=N[0];acc*=N[1]}
   let thr=ctl.thr||0;c.brake=false;const sp0=Math.abs(c.v);
   const f=clamp(Math.abs(c.v)/maxV,0,1.05),GM=[0,.2,.37,.55,.76,1.03],rpmOf=g=>clamp(.13+.87*f/GM[g],0,1.06);let gear=c.gear||1;c.shiftT=(c.shiftT||0)-dt;
   if(c.shiftT<=0){if(c.v>0&&gear<5&&rpmOf(gear)>.96&&(ctl.thr||0)>0){gear++;c.shiftT=PL?.17:.1}else if(gear>1&&rpmOf(gear-1)<.8){gear--;c.shiftT=.09}}
@@ -1583,6 +1584,8 @@ const TOPT=[{k:'p1',ic:'🎨',l:'Lak',price:3000,type:'sw'},{k:'pat',ic:'🐆',l
  {k:'cal',ic:'🛑',l:'Brzdové třmeny',price:2500,type:'sw'},{k:'hl',ic:'🔦',l:'Přední světla',type:'ch',vals:[['stock','Originál',0],['slim','Štíhlé s očima',3500],['eye','Mandlové oči',4000],['oval','Oválky s očima',3000],['led','LED pásky',3500],['blade','Čepel',4500],['rings','Tři kroužky',4500],['angel','Angel eyes',5000],['popup','Výklopný',6500]]},
  {k:'grill',ic:'🛡️',l:'Mříže',type:'ch',vals:[['none','Bez',0],['front','Přední rám',4000],['both','Přední + zadní',6500]]},
  {k:'armor',ic:'🪖',l:'Pancíř',type:'ch',vals:[[0,'Bez',0],[1,'Pancéřování (+50 % zdraví, štít)',15000],[2,'Těžký pancíř (2× zdraví, velký štít)',45000]]},
+ {k:'nos',ic:'🚀',l:'Nitro – síla',type:'ch',vals:[[0,'Základ',0],[1,'Stage 1 (silnější tah)',12000],[2,'Stage 2 (+ vyšší rychlost)',35000],[3,'Stage 3 (raketa)',80000]]},
+ {k:'nost',ic:'🧪',l:'Nitro – zásoba (délka)',type:'ch',vals:[[0,'Základ (~5 s)',0],[1,'Větší láhev (~8 s)',10000],[2,'Dvě láhve (~12 s)',30000],[3,'Závodní nádrž (~18 s)',70000]]},
  {k:'spz',ic:'🔤',l:'SPZ',type:'ch',vals:[['def','Původní',0],['NEJLEPŠÍ ŠLAPKA','Nejlepší šlapka',800],['KOČKA','Kočka',800],['VOLE','Vole',800],['PIVO ZDARMA','Pivo zdarma',800],['TCHÝNĚ VEZE','Tchýně veze',800],['ŠNEK Z PŘEDLIC','Šnek z Předlic',800],['KRÁL ÚSTÍ','Král Ústí',800],['MÁŠ CIGO?','Máš cigo?',800],['DO PÁTKU VRÁTÍM','Do pátku vrátím',800],['LIDL 4X4','Lidl 4x4',800],['BRÁCHO','Brácho',800],['DÍTĚ NA PALUBĚ','Dítě na palubě',800]]},
  {k:'tl',ic:'🚨',l:'Zadní světla',type:'ch',vals:[['stock','Standard',0],['bar','LED pás',3000]]},
  {k:'roof',ic:'🏠',l:'Střecha (jiná barva)',price:2500,type:'sw'},{k:'hood',ic:'🔺',l:'Kapota (jiná barva)',price:2500,type:'sw'},{k:'mir',ic:'🪞',l:'Zrcátka',price:1200,type:'sw'},
@@ -1610,11 +1613,11 @@ function renderGarage(){const el=$('scr-garage'),c=gList()[gIdx],own=SAVE.owned.
   const view=is3?`<div id="gstage">${own?'':'<span class="lk">🔒 ZAMČENO</span>'}${G.gIntro&&performance.now()-G.gIntro<500?`<div class="gcard" style="background-image:url(art/car_${c.id}.jpg?v=3)"><b>${c.name}</b><i>${c.desc}</i></div>`:''}</div>`:'';
   el.innerHTML=topBar('GARÁŽ')+view+`<div class="${is3?'gsheet':'card'}" style="width:100%;max-width:560px">${is3?'':`<div class="carview ${own?'':'locked'}" style="background-image:url(art/car_${c.id}.jpg?v=3)"></div>`}
   <div class="gnav"><button class="btn sm dark" data-gnav="-1">‹</button><div style="text-align:center"><h3>${c.name}</h3><div class="tag">${gIdx+1} / ${gList().length} ${own?'':'• ZAMČENO'}${is3?' • otoč prstem':''}</div></div><button class="btn sm dark" data-gnav="1">›</button></div>
-  <p>${c.desc}</p>${bar('Rychlost',(c.max-200)/1.6)}${bar('Zrychlení',(c.acc-150)/1.3)}${bar('Ovládání',(c.turn*c.grip-14)*2.6)}${bar('Odolnost',(c.hp-80)*2)}${garArmor(c)}
+  <p>${c.desc}</p>${bar('Rychlost',(c.max-200)/1.6)}${bar('Zrychlení',(c.acc-150)/1.3)}${bar('Ovládání',(c.turn*c.grip-14)*2.6)}${bar('Odolnost',(c.hp-80)*2)}${bar('Nitro',22+nosLvl(c.id,'nos')*14+nosLvl(c.id,'nost')*12)}${garArmor(c)}
   <div style="text-align:center">${btn}</div>${tn}</div>`;
   if(is3){garage3D();const st=$('gstage');let lx=null;st.onpointerdown=e=>{lx=e.clientX;R3.gDrag=true;st.setPointerCapture(e.pointerId)};st.onpointermove=e=>{if(lx===null)return;const d=(e.clientX-lx)/120;R3.gYaw+=d;R3.gVel=d*30;lx=e.clientX};st.onpointerup=st.onpointercancel=()=>{lx=null;R3.gDrag=false}}
   else for(const k of CARS){const im=new Image();im.src='art/car_'+k.id+'.jpg'}}
-function tuneSet(id,k,v){if(k==='reset'){delete SAVE.tune[id]}else{const t=SAVE.tune[id]||(SAVE.tune[id]={});t[k]=(k==='wing'||k==='low'||k==='tint'||k==='armor')?Number(v):(k==='dice'||k==='amb'||k==='roof'||k==='hood'||k==='mir')&&v==='off'?0:v}save();const sc=$('scr-garage').scrollTop;renderGarage();$('scr-garage').scrollTop=sc}
+function tuneSet(id,k,v){if(k==='reset'){delete SAVE.tune[id]}else{const t=SAVE.tune[id]||(SAVE.tune[id]={});t[k]=(k==='wing'||k==='low'||k==='tint'||k==='armor'||k==='nos'||k==='nost')?Number(v):(k==='dice'||k==='amb'||k==='roof'||k==='hood'||k==='mir')&&v==='off'?0:v}save();const sc=$('scr-garage').scrollTop;renderGarage();$('scr-garage').scrollTop=sc}
 const replayPrice=L=>Math.round((L.reward?L.reward.cash:20000)*.3/1000)*1000;
 function showLevels(){const el=$('scr-levels');let h=topBar('MISE')+`<div class="cards">`;const open=LEVELS.filter(L=>!SAVE.done[L.id]),done=LEVELS.filter(L=>SAVE.done[L.id]);const SL=SAVE.sel&&LEVELS.find(L=>L.id===SAVE.sel);h+=SL?`<div class="card" style="border-color:#ffcc1a"><div class="role">Vybraná mise</div><h3>${SL.name}</h3><p style="color:#aab">Navigace vede jen k této misi.</p><button class="btn sm dark" data-unsel="1">✖ NEBRAT ŽÁDNOU MISI</button></div>`:`<div class="card"><div class="role">Volná jízda</div><p style="color:#aab">Žádná mise není vybraná — ve městě nic nebliká. Klepni na misi, kterou chceš vzít.</p></div>`;
   for(const L of open){const locked=!!L.soon||!!(L.req&&!SAVE.done[L.req]);const d=SAVE.done[L.id];
@@ -1685,7 +1688,7 @@ function startRoam(at,target){const wasCo=!!G.coop;if(wasCo){G.coop=null;CO.star
   $('hint').textContent=isTouch?'':(SAVE.hero==='marek'?'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MYŠ / MEZERNÍK střelba (pravé = zbraň) • T autopilot • N nitro • SHIFT smyk • C kamera • R rádio • B další písnička • P pauza':'←→ řízení • ↑ plyn • ↓ stop/zpátečka • MEZERNÍK nitro • MYŠ míření+střelba (pravé = zbraň) • T autopilot • SHIFT smyk • C kamera • R rádio • B další písnička • P pauza');if(isTouch&&effSteer()==='wheel'&&!SAVE.wheelTip){SAVE.wheelTip=1;save();floatMsg('🛞 TOČ VOLANTEM PRSTEM',3);}
   Snd.setCar&&Snd.setCar(SAVE.car);Snd.startMusic(false);Snd.setStyle(SAVE.radio||'macht');Snd.rain(w.rain);drawMinimapBg();setTimeout(()=>{const a=$('area');if(G.mode==='roam'){a.textContent='📻 '+STY[Snd.style].name;a.classList.add('on');areaT=2.2}},2600)}
 let areaT=0;
-function nitroTick(p,dt,act){if(act&&!RS.aPrev){RS.nLatch=!RS.nLatch&&RS.nitro>.08}RS.aPrev=act;if(RS.nLatch&&RS.nitro>.02){if(!p.boost)Snd.nitro();p.boost=true;RS.nitro=Math.max(0,RS.nitro-.42*dt)}else{p.boost=false;RS.nLatch=false;RS.nitro=Math.min(1,RS.nitro+RS.nitroFill*dt)}}
+function nitroTick(p,dt,act){if(act&&!RS.aPrev){RS.nLatch=!RS.nLatch&&RS.nitro>.08}RS.aPrev=act;if(RS.nLatch&&RS.nitro>.02){if(!p.boost)Snd.nitro();p.boost=true;RS.nitro=Math.max(0,RS.nitro-nosDrain()*dt)}else{p.boost=false;RS.nLatch=false;RS.nitro=Math.min(1,RS.nitro+RS.nitroFill*dt)}}
 const WPN={mg:{n:'KULOMET',ic:'🔫'},rpg:{n:'GRANÁTOMET',ic:'🚀',price:60000,pack:8,packP:15000},gren:{n:'GRANÁTY',ic:'💣',price:30000,pack:10,packP:8000}};
 function wpnInit(){SAVE.wpns=['mg','rpg','gren'];SAVE.ammo=SAVE.ammo||{};if(!SAVE.wpn||!SAVE.wpns.includes(SAVE.wpn))SAVE.wpn='mg'}
 function wpnUI(){wpnInit();const b=$('wpB');if(b){const W=WPN[SAVE.wpn];b.innerHTML='<img src="art/ui/w_'+SAVE.wpn+'.png" style="width:38px;height:38px;pointer-events:none"><small>∞</small>'}}
@@ -2050,7 +2053,7 @@ function updateRace(dt){if(NET.on&&G.world&&G.world.player){netTick(G.world,G.wo
       mgShoot(w,p,a,10*RS.dmgMul);w.muzzle=.05;Snd.shot();if(R()<.08)quip(w,'shoot');RS.heat+=RS.heatPer;if(RS.heat>=1){RS.heat=1;RS.over=true;floatMsg('PŘEHŘÁTO!',.7)}}
     w.muzzle=Math.max(0,(w.muzzle||0)-dt);
     $('kA').style.setProperty('--p',((1-RS.heat)*100)+'%');$('kA').classList.toggle('hot',RS.over);
-  }else if(shR){$('kA').style.setProperty('--p',((1-(RS.gHeat||0))*100)+'%');$('kA').classList.toggle('hot',!!RS.gOver)}else{if(act&&!RS.aPrev){RS.nLatch=!RS.nLatch&&RS.nitro>.08}RS.aPrev=act;if(RS.nLatch&&RS.nitro>.02){if(!p.boost)Snd.nitro();p.boost=true;RS.nitro=Math.max(0,RS.nitro-.42*dt)}else{p.boost=false;RS.nLatch=false;RS.nitro=Math.min(1,RS.nitro+RS.nitroFill*dt)}$('kA').style.setProperty('--p',(RS.nitro*100)+'%');$('kA').classList.toggle('hot',!!RS.nLatch);}
+  }else if(shR){$('kA').style.setProperty('--p',((1-(RS.gHeat||0))*100)+'%');$('kA').classList.toggle('hot',!!RS.gOver)}else{if(act&&!RS.aPrev){RS.nLatch=!RS.nLatch&&RS.nitro>.08}RS.aPrev=act;if(RS.nLatch&&RS.nitro>.02){if(!p.boost)Snd.nitro();p.boost=true;RS.nitro=Math.max(0,RS.nitro-nosDrain()*dt)}else{p.boost=false;RS.nLatch=false;RS.nitro=Math.min(1,RS.nitro+RS.nitroFill*dt)}$('kA').style.setProperty('--p',(RS.nitro*100)+'%');$('kA').classList.toggle('hot',!!RS.nLatch);}
   updateWorld(w,dt,ctl);if(!RS.end&&RS.count<=0)driftUpdate(p,w,dt,false);
   for(const c of w.cars)if(w.route&&(c.kind!=='civ'))progress(w,c);
   // camera
@@ -2341,6 +2344,6 @@ import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder};
 const s=document.createElement('script');s.src='r3.js?v=153';document.body.appendChild(s);
 </script>
-<script src="vs.js?v=1"></script><script src="fly.js?v=10"></script><script src="help.js?v=7"></script><script src="modes.js?v=4"></script>
+<script src="vs.js?v=1"></script><script src="fly.js?v=11"></script><script src="help.js?v=8"></script><script src="modes.js?v=4"></script>
 </body>
 </html>
