@@ -26,6 +26,7 @@ def runs(mask, minlen):
 
 
 dbg = []
+ALL = {}
 for k in ['plaster', 'brick', 'panel', 'modern', 'industrial', 'stone', 'baroque', 'plaster2', 'func', 'panel2', 'brick2']:
     base = np.asarray(Image.open(os.path.join(D, 'kit_%s.jpg' % k)).convert('RGB'), np.float32) / 255
     old = np.asarray(Image.open(os.path.join(D, 'kit_%s_em.jpg' % k)).convert('L'), np.float32) / 255
@@ -51,6 +52,7 @@ for k in ['plaster', 'brick', 'panel', 'modern', 'industrial', 'stone', 'baroque
                 rr.append((ya, yb, a, b))
             if len(rr) > len(best): best = rr
     rects = best
+    ALL[k] = [[round(a / N, 3), round(1 - yb / N, 3), round(b / N, 3), round(1 - ya / N, 3)] for (ya, yb, a, b) in rects]
     for (ya, yb, a, b) in rects:
         h, w = yb - ya, b - a
         Y0, Y1, X0, X1 = ya + int(h * .1), yb - int(h * .08), a + int(w * .12), b - int(w * .12)
@@ -68,3 +70,7 @@ if DBG:
     c = Image.new('RGB', (300 * 6, 600))
     for i, im in enumerate(dbg): c.paste(im, ((i % 6) * 300, (i // 6) * 300))
     c.save(DBG)
+
+import json
+open(os.path.join(D, '..', '..', 'winrects.js'), 'w').write('window.WINRECTS=' + json.dumps(ALL, separators=(',', ':')) + ';')
+print('WINRECTS written')
