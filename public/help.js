@@ -13,6 +13,7 @@ const HELP={
   {ic:'🔧',h:'Garáž a tuning',p:'V <b>GARÁŽI</b> vybereš auto a <b>vylepšíš</b> ho: kola, světla, spoilery, barvy, pancíř. Teď jsou všechna auta <b>ZDARMA — sleva 100 %</b>.'},
   {ic:'🎯',h:'Mise',p:'Mise jsou <b>žluté a modré kruhy</b> ve městě. Najeď do kruhu a mise začne. Mapu misí najdeš v pauze. Ikona <b>?</b> nahoře tuhle nápovědu kdykoliv otevře.'}]},
  letadla:{t:'✈ LETADLA',s:[
+  {ic:'✨',h:'Grafika ULTRA i na mobilu',p:'V pauze (⏸) tlačítkem <b>Grafika</b> přepínáš <b>NÍZKÁ → VYSOKÁ → ULTRA</b> — teď i na telefonu. ULTRA přidá stíny, odlesky na mokré silnici a jemné stínování; na mobilu ve zjednodušené verzi. Ostré textury v plném rozlišení se načtou po dalším spuštění hry. Když se to seká, vrať se na VYSOKÁ.'},
   {ic:'🎆',h:'Klamné cíle proti raketám',p:'Když na tebe letí naváděná raketa, zabliká <b>⚠ RAKETA ZA TEBOU!</b> a pípá to. Odpal <b>klamné cíle</b> — tlačítko <b>🎆</b> (vpravo nad výběrem zbraně) nebo klávesa <b>Z</b>. Rakety se nechají zmást a vybuchnou za tebou. Máš 4 dávky, každých 7 s se jedna dobije (číslo na tlačítku).'},
   {ic:'🪞',h:'Zpětný pohled v letadle',p:'Nahoře uprostřed je malé okno <b>ZPĚTNÝ POHLED</b> — vidíš, kdo tě pronásleduje, a hlavně výbuchy bomb pod sebou a za sebou. Zapneš/vypneš ho tlačítkem <b>🪞</b> nebo klávesou <b>U</b>.'},
   {ic:'🏠',h:'Střecha už není neprůstřelná',p:'Střely, rakety, granáty i bomby teď vybuchují přímo na střechách domů (i na vysokých věžích) a výbuch je vidět nahoře, ne dole na ulici.'},
