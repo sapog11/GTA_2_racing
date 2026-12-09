@@ -17,3 +17,5 @@ design/cars2/tx2.txt
 design/cars2/tr.txt
 design/osm/tiles/
 design/cars2/hy/
+__pycache__/
+*.pyc
