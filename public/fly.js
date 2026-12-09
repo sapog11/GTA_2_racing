@@ -93,6 +93,19 @@ const FLY_GLB={jet:{r:0,l:19.1,noz:{x:.01,y:.21,z:.03,r:.021},v:2},sport:{r:0,l:
 function flyLoadGlb(type){if(!FLY_GLB[type]||FLY.glb[type]||!window.TADD||!TADD.GLTFLoader)return;FLY.glb[type]='load';
  new TADD.GLTFLoader().load('models/planes/'+type+'.glb?v='+(FLY_GLB[type].v||1),g=>{const sc=g.scene;sc.traverse(o=>{if(o.isMesh&&o.material){const m=o.material;if(m.map){m.emissive=new THREE.Color(1,1,1);m.emissiveMap=m.map;m.emissiveIntensity=.07}m.metalness=Math.min(m.metalness??.3,.3);m.roughness=Math.max(.45,Math.min(m.roughness??.6,.7));if(m.color)m.color.multiplyScalar(.82)}});FLY.glb[type]=sc;
   const p=G.world&&G.world.player;if(FLY.on&&p&&p.air===type&&FLY.mesh){R3.scene.remove(FLY.mesh);R3.scene.remove(FLY.mesh.userData.sh);FLY.mesh=flyModel(type);R3.scene.add(FLY.mesh);R3.scene.add(FLY.mesh.userData.sh)}},undefined,()=>{FLY.glb[type]='fail'})}
+/* ---------- first-person 3-D cockpits (blender/cockpits): eye at origin, X fwd, Y up, Z right; built in metres, shown x4 so near=1 never clips */
+const FLY_CK_S=4;
+function flyCkLoad(type){FLY.ck=FLY.ck||{};if(FLY.ck[type]||!window.TADD||!TADD.GLTFLoader)return FLY.ck[type];FLY.ck[type]='load';
+ new TADD.GLTFLoader().load('models/planes/ck_'+type+'.glb?v=3',g=>{const sc=g.scene,U={};sc.scale.setScalar(FLY_CK_S);
+  sc.traverse(o=>{if(/^(yoke|col|thr)2?$/.test(o.name)){U[o.name]=o;o.userData.p0=o.position.clone()}if(o.isMesh){o.frustumCulled=false;o.castShadow=o.receiveShadow=false;const m=o.material;if(m&&m.name==='Panel'){m.emissiveIntensity=.55}}});
+  const L=new THREE.PointLight(0xfff0dd,1.4,3.5,1.5);L.position.set(-.1,.35,0);sc.add(L);sc.userData=U;sc.visible=false;R3.scene.add(sc);FLY.ck[type]=sc},undefined,()=>{FLY.ck[type]='fail'})}
+function flyCkPose(C,p,on){const ck=FLY.ck&&FLY.ck[p.air];for(const k in FLY.ck||{}){const o=FLY.ck[k];if(o&&o.isObject3D)o.visible=on&&k===p.air}
+ const el=$('flyCk');if(el)el.classList.toggle('ck3',!!(on&&ck&&ck.isObject3D));if(!on)return;if(!ck){flyCkLoad(p.air);return}if(!ck.isObject3D)return;
+ const q=FLY.ckq||(FLY.ckq=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.PI/2,.0599,'YZX')));ck.position.copy(C.position);ck.quaternion.copy(C.quaternion).multiply(q);
+ const U=ck.userData,r=FLY.yr||0,pt=FLY.yp||0;
+ for(const n of['yoke','yoke2']){const y=U[n];if(!y)continue;if(U.col){y.rotation.x=r*1.1;y.position.x=y.userData.p0.x-pt*.07}else{y.rotation.x=r*.32;y.rotation.z=pt*.28}}
+ for(const n of['col','col2']){const c=U[n];if(c)c.position.x=c.userData.p0.x-pt*.07}
+ if(U.thr)U.thr.rotation.z=-((p.boost?1:0)*.35+.12)}
 /* ---------- helpers ---------- */
 function flyGround(x,y){const R=R3;if(!R||!R.chunks)return 0;const S=R.CH*T,k=R.chunkKey(Math.floor(x/S),Math.floor(y/S)),c=R.chunks.get(k);if(!c||!c.grp)return 0;
  const rc=FLY.rc||(FLY.rc=new THREE.Raycaster());FLY.v0=FLY.v0||new THREE.Vector3();FLY.v1=FLY.v1||new THREE.Vector3(0,-1,0);rc.set(FLY.v0.set(x,3000,y),FLY.v1);rc.far=3200;
@@ -107,7 +120,7 @@ function flyStart(type){const w=G.world,p=w&&w.player;if(!p||!(G.mode==='roam'||
  Object.assign(p,{air:type,z:Math.max(260,(p.z||0)+260),pitch:.08,roll:0,spd:P.cruise,vz:0});p.v=P.cruise*.3;FLY.on=true;FLY.wi=0;FLY.shots.length=0;FLY.lock=null;FLY.mesh&&R3.scene.remove(FLY.mesh)&&R3.scene.remove(FLY.mesh.userData.sh);
  flyLoadGlb(type);FLY.mesh=flyModel(type);R3.scene.add(FLY.mesh);R3.scene.add(FLY.mesh.userData.sh);R3.cp=null;FLY.cam=null;document.body.classList.add('flying');FLY.open=false;flyDraw();$('flyTouch').classList.toggle('on',!!isTouch);
  const a=$('area');a.textContent=P.ic+' '+P.name;a.classList.add('on');areaT=2.5;FLY.tip=8;if(!SAVE.helpFly&&typeof helpOpen==='function'){SAVE.helpFly=1;save();setTimeout(()=>helpOpen('letadla'),500)}}
-function flyEnd(){const w=G.world,p=w&&w.player;FLY.on=false;FLY.las=null;if(FLY.lz)FLY.lz.visible=FLY.lzH.visible=false;document.body.classList.remove('flying');if(FLY.mesh){R3.scene.remove(FLY.mesh);R3.scene.remove(FLY.mesh.userData.sh);FLY.mesh=null}
+function flyEnd(){const w=G.world,p=w&&w.player;FLY.on=false;if(FLY.ck)for(const k in FLY.ck){const o=FLY.ck[k];if(o&&o.isObject3D)o.visible=false}FLY.las=null;if(FLY.lz)FLY.lz.visible=FLY.lzH.visible=false;document.body.classList.remove('flying');if(FLY.mesh){R3.scene.remove(FLY.mesh);R3.scene.remove(FLY.mesh.userData.sh);FLY.mesh=null}
  if(FLY.tr)FLY.tr.count=0;for(const k of['rb','rn','rf','ob','of','ol'])if(FLY[k])FLY[k].count=0;if(FLY.sm)FLY.sm.count=0;FLY.shots.length=0;FLY.trail.length=0;if(R3.cam.far!==5200){R3.cam.far=5200;R3.cam.updateProjectionMatrix()}R3.fogMul=1;
  if(p&&p.air){const r=flyRoad(p.x,p.y);if(r){p.x=r.x;p.y=r.y;p.a=r.a}p.air=null;p.z=0;p.pitch=p.roll=0;p.v=0;p.vx=p.vy=0;R3.cp=null}flyDraw()}
 
@@ -172,7 +185,8 @@ function flyCam(R,w,dt){const C=R.cam,p=w.player,P=PLANES[p.air],f=flyFwd(p),L=P
  if(FLY.cockpit){const ck={sport:[.12,.11],jet:[.28,.1],su7:[.3,.1],liner:[.44,.06],koncept:[.2,.1]}[p.air]||[.25,.1],ax=FLY.ax||(FLY.ax=new THREE.Vector3()),q=FLY.q||(FLY.q=new THREE.Quaternion());ax.set(f.x,f.z,f.y).normalize();
   const sk=shakeA*.25,hy=L*ck[1]+3;C.position.set(p.x+f.x*L*ck[0]+rr(-sk,sk),p.z+f.z*L*ck[0]+hy,p.y+f.y*L*ck[0]+rr(-sk,sk));FLY.cam={x:C.position.x,y:C.position.y,z:C.position.z};
   q.setFromAxisAngle(ax,p.roll);C.up.set(0,1,0).applyQuaternion(q);C.lookAt(C.position.x+f.x*1000,C.position.y+f.z*1000-60,C.position.z+f.y*1000);C.up.set(0,1,0);
-  C.fov+=((72+Math.min(10,p.spd/140)+(p.boost?6:0))-C.fov)*Math.min(1,dt*3);C.updateProjectionMatrix();R.focus={x:p.x+f.x*900,y:p.y+f.y*900,r:Math.min(isTouch?2300:3200,1500+p.z*1.1)};return}
+  C.fov+=((72+Math.min(10,p.spd/140)+(p.boost?6:0))-C.fov)*Math.min(1,dt*3);if(C.near!==1)C.near=1;C.updateProjectionMatrix();flyCkPose(C,p,true);R.focus={x:p.x+f.x*900,y:p.y+f.y*900,r:Math.min(isTouch?2300:3200,1500+p.z*1.1)};return}
+ if(C.near!==4){C.near=4;C.updateProjectionMatrix()}if(FLY.ck)flyCkPose(C,p,false);
  const D=L*1.05+40,H=L*.28+14;const tx=p.x-f.x*D,ty=p.z-f.z*D+H,tz=p.y-f.y*D;
  const c=FLY.cam||(FLY.cam={x:tx,y:ty,z:tz});const k=Math.min(1,dt*9);c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;c.z+=(tz-c.z)*k;
  const sk=shakeA*.5;C.position.set(c.x+rr(-sk,sk),Math.max(c.y,(FLY.gH||0)+12),c.z+rr(-sk,sk));
@@ -269,7 +283,7 @@ body.flying #rbtn,body.flying #tbtn{display:block!important;top:calc(max(10px,en
 #flyJoy{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:calc(max(22px,env(safe-area-inset-bottom)) + 20px);width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);z-index:15;touch-action:none}
 #flyJoy i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(127,208,255,.55);border:2px solid #fff;pointer-events:none}
 #flyCam{right:calc(max(22px,env(safe-area-inset-right)) + 62px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 148px);width:48px;height:48px;background:rgba(30,30,40,.6)}
-#flyCk{display:none;position:fixed;inset:0;z-index:2;pointer-events:none}body.flying #flyCk.on{display:block}
+#flyCk.ck3 .fr,#flyCk.ck3 .dash,#flyCk.ck3 .yk{display:none!important}#flyCk{display:none;position:fixed;inset:0;z-index:2;pointer-events:none}body.flying #flyCk.on{display:block}
 #flyCk .gs{position:absolute;left:50%;top:44%;width:64px;height:64px;margin:-32px 0 0 -32px;border:2px solid rgba(90,255,140,.85);border-radius:50%;box-shadow:0 0 8px rgba(90,255,140,.6)}
 #flyCk .gs:before,#flyCk .gs:after{content:'';position:absolute;background:rgba(90,255,140,.9)}#flyCk .gs:before{left:50%;top:-14px;bottom:-14px;width:2px;margin-left:-1px}#flyCk .gs:after{top:50%;left:-14px;right:-14px;height:2px;margin-top:-1px}
 #flyCk .fr{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 72%,rgba(10,12,16,.92) 84%),radial-gradient(ellipse 120% 90% at 50% 40%,transparent 62%,rgba(10,12,16,.85) 80%)}
