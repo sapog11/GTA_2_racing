@@ -1135,9 +1135,9 @@ function explode(w,x,y){Snd.boom();(w.booms||(w.booms=[])).push({x,y,t:0});if(w.
 /* ---------------- PHYSICS ---------------- */
 function carPhysics(w,c,ctl,dt){
   const st=c.st,SPK=c.kind==='civ'?1.15:.95,PL=c===w.player;let maxV=st.max*SPK*(c.speedMul||1);let acc=(25+st.acc*(st.drv||1)*.17)*(PL?1.25:1.12),turn=st.turn*(PL?.92:1),grip=st.grip;
-  if(c.handMul){turn*=c.handMul;grip*=c.handMul}if(PL&&st.id){const F=perf(st.id);maxV*=F.m;acc*=F.a;turn*=Math.min(1.25,F.h);grip*=F.h}
+  {const VM=PL||c.kind==='rival'?1.86:c.kind==='police'?1.45:1;maxV*=VM;if(VM>1)acc*=1.18}if(c.handMul){turn*=c.handMul;grip*=c.handMul}if(PL&&st.id){const F=perf(st.id);maxV*=F.m;acc*=F.a;turn*=Math.min(1.25,F.h);grip*=F.h}
   const tl=tileAt(Math.floor(c.x/T),Math.floor(c.y/T));if(tl===GRASS){maxV*=.6;grip*=.6}
-  if(c.boost){const N=NOS[PL?nosLvl(st.id,'nos'):0]||NOS[0];maxV*=N[0];acc*=N[1]}
+  if(c.boost){const N=NOS[PL?nosLvl(st.id,'nos'):0]||NOS[0];maxV*=1+(N[0]-1)*.6;acc*=N[1]}
   let thr=ctl.thr||0;c.brake=false;const sp0=Math.abs(c.v);
   const f=clamp(Math.abs(c.v)/maxV,0,1.05),GM=[0,.2,.37,.55,.76,1.03],rpmOf=g=>clamp(.13+.87*f/GM[g],0,1.06);let gear=c.gear||1;c.shiftT=(c.shiftT||0)-dt;
   if(c.shiftT<=0){if(c.v>0&&gear<5&&rpmOf(gear)>.96&&(ctl.thr||0)>0){gear++;c.shiftT=PL?.17:.1}else if(gear>1&&rpmOf(gear-1)<.8){gear--;c.shiftT=.09}}
