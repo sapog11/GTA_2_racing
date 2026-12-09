@@ -11,7 +11,7 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
   try{
    const cv=document.getElementById('c3');
    const r=this.renderer=new T3.WebGLRenderer({canvas:cv,antialias:!isTouch,powerPreference:'high-performance'});
-   r.useLegacyLights=true;r.outputColorSpace=T3.SRGBColorSpace;r.toneMapping=T3.ACESFilmicToneMapping;r.toneMappingExposure=.85;r.setPixelRatio(Math.min(window.devicePixelRatio||1,isTouch?1.5:2));r.setSize(VW,VH,false);if(isTouch||lost)r.capabilities.maxTextureSize=Math.min(r.capabilities.maxTextureSize,1024);
+   r.useLegacyLights=true;r.outputColorSpace=T3.SRGBColorSpace;r.toneMapping=T3.ACESFilmicToneMapping;r.toneMappingExposure=.85;r.setPixelRatio(Math.min(window.devicePixelRatio||1,isTouch?1.5:2));r.setSize(VW,VH,false);if((isTouch||lost)&&!/[?&]rec/.test(location.search))r.capabilities.maxTextureSize=Math.min(r.capabilities.maxTextureSize,1024);
   }catch(e){console.warn('WebGL off',e);return}
   const S=this.scene=new T3.Scene();S.background=new T3.Color(0x1a0b2a);S.fog=new T3.FogExp2(0x2a1238,.00045);
   {const sg=new T3.SphereGeometry(4000,24,16),sm=new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,fog:false,uniforms:{uStars:{value:null},uSt:{value:0},uTop:{value:new T3.Color(.05,.02,.12)},uMid:{value:new T3.Color(.28,.06,.32)},uHor:{value:new T3.Color(1,.32,.45)},uSun:{value:new T3.Color(1,.62,.3)}},

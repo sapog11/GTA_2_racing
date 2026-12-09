@@ -1843,7 +1843,7 @@ function updateRoam(dt){const w=G.world,p=w.player;document.body.classList.remov
   updateWorld(w,dt,ctl);if(!p.air)driftUpdate(p,w,dt,true);if(G.online){netTick(w,p,dt);coopTick()}if(G.zombie)zombieTick(w,p,dt);else if(G.vs)vsTick(w,p,dt);else{if(p.hp<p.maxhp)p.hp=Math.min(p.maxhp,p.hp+dt*3);if(p.hp<=5)p.hp=5}
   const sp=Math.hypot(p.vx,p.vy);w.cam.x=lerp(w.cam.x,p.x+p.vx*.42,Math.min(1,dt*4));w.cam.y=lerp(w.cam.y,p.y+p.vy*.42,Math.min(1,dt*4));
   w.zoom=lerp(w.zoom||baseZoom(),baseZoom()*(1-clamp(sp/p.st.max,0,1.3)*.2),Math.min(1,dt*2));shakeA=Math.max(0,shakeA-dt*30);
-  Snd.engine(p.v,!G.engineOff,p.boost);Snd.siren(0,0);
+  if(p.air){Snd.engine(0,false);if(typeof flySnd==='function')flySnd(p,dt)}else Snd.engine(p.v,!G.engineOff,p.boost);Snd.siren(0,0);
   const ptx=Math.floor(p.x/T),pty=Math.floor(p.y/T);let bi=clamp(Math.floor(ptx/8),0,BX-1),bj=clamp(Math.floor(pty/8),0,BY-1);if(bi===RIVER&&ptx%8<2)bi=RIVER-1;let d=U0?districtAt(p.x,p.y).replace(/^Ústí nad Labem-?/,'')||'Centrum':district(bi,bj);
   if(tileAt(ptx,pty)===BRIDGE)d=BRIDGES[pty>>3]||d;
   if(d!==G.roamDist&&!G.zombie&&!G.vs){G.roamDist=d;$('hMain').textContent=d.toUpperCase();const a=$('area');a.textContent=d.toUpperCase();a.classList.add('on');areaT=2.5}
@@ -2280,11 +2280,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-lvl
 });
 const pv=$('pv');
 if(!location.search.includes('rec')){const v=innerWidth<innerHeight?'vertical':'landscape';pv.poster='promo/'+v+'.jpg?v=7';pv.src='promo/'+v+'.mp4?v=7';pv.play&&pv.play().catch(()=>{})}
-$('bStart').onclick=()=>{AN.ev('game_open');Snd.unlock();pv.pause();Snd.startMusic(true);showMenu()};
+function pvFade(){if(pv.paused||pv.muted){pv.pause();return}let v=pv.volume;const iv=setInterval(()=>{v-=.06;if(v<=0||pv.paused){clearInterval(iv);pv.pause();pv.volume=1;pv.muted=true}else pv.volume=v},45)}
+$('bStart').onclick=()=>{AN.ev('game_open');Snd.unlock();pvFade();Snd.startMusic(true);showMenu()};
 $('bSound').onclick=()=>{AN.ev('promo_sound');Snd.unlock();try{navigator.vibrate&&navigator.vibrate([40,30,60])}catch(e){}pv.loop=false;pv.muted=false;pv.currentTime=0;pv.play().catch(()=>{});$('scr-start').classList.add('full')};
 pv.addEventListener('timeupdate',()=>{if(pv.muted&&pv.currentTime<4.5)pv.currentTime=4.7});
 pv.addEventListener('ended',()=>{$('scr-start').classList.remove('full');pv.muted=true;pv.loop=true;pv.play().catch(()=>{})});
-pv.addEventListener('click',()=>{if($('scr-start').classList.contains('full')){pv.pause();pv.muted=true;$('scr-start').classList.remove('full')}});preloadArt();
+pv.addEventListener('click',()=>{if($('scr-start').classList.contains('full')){pvFade();$('scr-start').classList.remove('full')}});preloadArt();
 $('skip').onclick=()=>{Snd.click();endPromo()};
 $('bMute').onclick=()=>{Snd.setMute(!SAVE.mute);$('bMute').textContent=SAVE.mute?'🔇 Zvuk':'🔊 Zvuk'};
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,()=>{if(G.mode!=='start'||Snd.ctx)Snd.unlock()},{passive:true}));
@@ -2404,8 +2405,8 @@ import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 import {DecalGeometry} from './vendor/jsm/geometries/DecalGeometry.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder,DecalGeometry};
-const s=document.createElement('script');s.src='r3.js?v=171';document.body.appendChild(s);
+const s=document.createElement('script');s.src='r3.js?v=172';document.body.appendChild(s);
 </script>
-<script src="vs.js?v=1"></script><script src="fly.js?v=27"></script><script src="dogfight.js?v=3"></script><script src="loader.js?v=1"></script><script src="kraj.js?v=1"></script><script src="world.js?v=1"></script><script src="help.js?v=25"></script><script src="modes.js?v=5"></script>
+<script src="vs.js?v=1"></script><script src="fly.js?v=28"></script><script src="dogfight.js?v=3"></script><script src="loader.js?v=1"></script><script src="kraj.js?v=1"></script><script src="world.js?v=1"></script><script src="help.js?v=26"></script><script src="modes.js?v=5"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@ const PLANES={
  sport:{name:'SPORTOVNÍ LETADLO',ic:'🛩️',min:180,cruise:360,max:640,turn:1.9,roll:3.4,pitch:1.7,len:60,wpn:['mg','rpg','gren','bomb']},
  jet:{name:'STÍHAČKA',ic:'🚀',min:320,cruise:680,max:1450,turn:1.45,roll:4,pitch:1.35,len:120,ab:1,wpn:['cannon','rocket','rpg','gren','bomb']},
  su7:{name:'СУ-7Б',ic:'⭐',min:300,cruise:640,max:1350,turn:1.25,roll:3.6,pitch:1.2,len:104,ab:1,wpn:['cannon','rpg','rocket','bomb']},
- koncept:{name:'KONCEPT Z',ic:'🔺',min:330,cruise:740,max:1600,turn:1.6,roll:4.4,pitch:1.5,len:110,ab:1,wpn:['laser','rpg','gren','bomb']},
+ koncept:{name:'KONCEPT Z',ic:'🔺',min:330,cruise:740,max:1600,turn:1.6,roll:4.4,pitch:1.5,len:110,ab:1,wpn:['laser','rocket','rpg','gren','bomb']},
  liner:{name:'DOPRAVNÍ LETADLO',ic:'✈️',min:300,cruise:520,max:850,turn:.75,roll:1.5,pitch:.75,len:320,wpn:['gren','rpg','bomb']}
 };
 const FWPN={mg:{n:'KULOMET',cd:.065},cannon:{n:'KANÓN',cd:.085},rocket:{n:'NAVÁDĚNÉ RAKETY',cd:.75},rpg:{n:'RAKETOMET',cd:.5},gren:{n:'GRANÁTY',cd:.35},laser:{n:'FIALOVÝ LASER',cd:.05},bomb:{n:'KOBEROVÉ BOMBY',cd:2.2}};
@@ -151,7 +151,7 @@ function flyPhys(w,p,ctl,dt){const P=PLANES[p.air],K=FLY.k,J=FLY.joy;
  FLY.gT-=dt;if(FLY.gT<=0||p.z<FLY.gH+60){FLY.gT=.12;const la=Math.min(.35,120/Math.max(1,p.spd));FLY.gH=Math.max(flyGround(p.x,p.y),flyGround(p.x+p.vx*la,p.y+p.vy*la))}
  const fl=FLY.gH+P.len*.12+4;if(p.z<fl){const hard=p.vz<-120||FLY.gH>12;p.z=fl;if(p.pitch<.05)p.pitch=hard?.32:.05;if(hard){shake(6);if(!FLY.bumpT||w.t-FLY.bumpT>.6){FLY.bumpT=w.t;Snd.crash&&Snd.crash(.45,'plane');sparks(w,p.x,p.y,10,'#ffd27a')}}}
  // weapons
- FLY.cd-=dt;const L=P.wpn;if(L.length){const wk=L[FLY.wi%L.length];if(wk==='rocket')flyLockScan(w,p,dt);else FLY.lock=null;
+ FLY.cd-=dt;const L=P.wpn;if(L.length){const wk=L[FLY.wi%L.length];if(wk==='rocket'||wk==='laser')flyLockScan(w,p,dt);else FLY.lock=null;
   const fire=K.Space||K.KeyF||K.KeyK||K.ControlLeft||FLY.tfire||(typeof ZG!=='undefined'&&ZG.mfire)||(typeof GP!=='undefined'&&GP.on&&G.keys.f);if(fire&&FLY.cd<=0){flyShoot(w,p,wk);if(SAVE.hero==='marek')FLY.cd*=.5}}
  flyShots(w,dt);if(typeof DF!=='undefined'&&DF.on)dfTick(w,dt)}
 function flyLockScan(w,p,dt){const f=flyFwd(p);let best=null,bs=.93;const cand=[];for(const c of w.cars)if(c!==p&&flyCanHit(c))cand.push(c);for(const q of w.peds)if(!(q.down>0))cand.push(q);if(typeof DF!=='undefined'&&DF.on)for(const b of DF.bots)if(!b.dead&&!b.fall)cand.push(b);
@@ -168,6 +168,7 @@ function flyShoot(w,p,wk){const f=flyFwd(p),P=PLANES[p.air],sa=Math.sin(p.a),ca=
  const sp=.012,ax=f.x+(Math.random()-.5)*sp,ay=f.y+(Math.random()-.5)*sp,az=f.z+(Math.random()-.5)*sp;
  FLY.shots.push({k:can?'c':'m',x:p.x+ca*P.len*.45-sa*off,y:p.y+sa*P.len*.45+ca*off,z:p.z+f.z*P.len*.45-2,vx:ax*v,vy:ay*v,vz:az*v,life:1.6});w.muzzle=.04;Snd.shot()}
 function flyLaser(w,p,f,P){const x0=p.x+f.x*P.len*.5,y0=p.y+f.y*P.len*.5,z0=p.z+f.z*P.len*.5-2;let d=0,hx=x0,hy=y0,hz=z0,hit=null;const MAX=2800;
+ if(FLY.lock&&(typeof aimOn!=='function'||aimOn())){const t=FLY.lock,tz=t.dfb?t.z:(t.zz||4),dx=t.x-x0,dy=t.y-y0,dz=tz-z0,dl=Math.hypot(dx,dy,dz);if(dl>1&&dl<MAX)f={x:dx/dl,y:dy/dl,z:dz/dl}}
  for(d=30;d<=MAX;d+=30){hx=x0+f.x*d;hy=y0+f.y*d;hz=z0+f.z*d;if(typeof DF!=='undefined'&&DF.on){const b=dfAt(hx,hy,hz);if(b){hit=b;break}}if(hz<40){for(const c of w.cars){if(c===p||!flyCanHit(c))continue;if(Math.abs(c.x-hx)<(c.L||42)*.6&&Math.abs(c.y-hy)<(c.L||42)*.6){hit=c;break}}if(hit)break}
   if(hz<130&&hz<=flyGround(hx,hy)+1)break;if(hz<-5)break}
  FLY.las={x0,y0,z0,x1:hx,y1:hy,z1:hz,t:.09};
@@ -234,7 +235,7 @@ function flyRender(w,dt){if(!FLY.on||!FLY.mesh||!w.player||!w.player.air)return;
  // HUD
  flyWIcon();
  if(FLY.tip>0){FLY.tip-=dt;const h=$('hint');if(h)h.textContent=isTouch?'':'←→ náklon • ↑↓ nahoru/dolů • W/S rychlost • SHIFT přídavné spalování • MEZERNÍK/MYŠ střelba • Q zbraň • C kokpit • T autopilot • X jiné letadlo • R rádio • B písnička • V přistát'}const hud=$('flyHud');if(hud){const P=PLANES[p.air],wk=P.wpn.length?P.wpn[FLY.wi%P.wpn.length]:null;hud.innerHTML=`<b>${P.ic} ${P.name}</b><span>${Math.round(p.spd*.42*1.6)} km/h</span><span>▲ ${Math.round(alt*flyM)} m</span>${wk?`<span class="w">${FWPN[wk].n}</span>`:'<span class="w">BEZ ZBRANÍ</span>'}${FLY.ap?'<span class="ap">AP</span>':''}`}
- const lk=$('flyLock');if(lk){const t=FLY.lock;if(t&&PLANES[p.air].wpn[FLY.wi%PLANES[p.air].wpn.length]==='rocket'){const v=FLY.vp.set(t.x,t.dfb?t.z:6,t.y).project(R3.cam);if(v.z<1){lk.style.display='block';lk.style.left=((v.x+1)/2*VW)+'px';lk.style.top=((1-v.y)/2*VH)+'px';lk.classList.toggle('ok',FLY.lockT>.35)}else lk.style.display='none'}else lk.style.display='none'}}
+ const lk=$('flyLock');if(lk){const t=FLY.lock;if(t&&/^(rocket|laser)$/.test(PLANES[p.air].wpn[FLY.wi%PLANES[p.air].wpn.length])){const v=FLY.vp.set(t.x,t.dfb?t.z:6,t.y).project(R3.cam);if(v.z<1){lk.style.display='block';lk.style.left=((v.x+1)/2*VW)+'px';lk.style.top=((1-v.y)/2*VH)+'px';lk.classList.toggle('ok',FLY.lockT>.35)}else lk.style.display='none'}else lk.style.display='none'}}
 
 /* ---------- hangar ---------- */
 const PINFO={sport:{price:0,d:'Lehké akrobatické letadlo. Obratné, hravé, s kulometem, raketometem a granáty.'},liner:{price:80000,d:'Velký dopravní stroj. Pomalý a těžký, ale z výšky uvidíš celé Ústí. Shodí granáty a vystřelí rakety.'},jet:{price:200000,d:'Stíhačka s kanónem, naváděnými raketami a přídavným spalováním. Nejrychlejší nad Labem.'},su7:{price:150000,d:'Sovětský stíhací bombardér СУ-7Б z 60. let – leštěný kov, číslo 27. Dva kanóny NR-30, bloky raket UB-16 a pumy. Na tomhle letadle létal děda.'},koncept:{price:350000,d:'Tajný trojúhelník se znakem Z. Fialový laser pálí bez přestávky, k tomu raketomet a granáty.'}};
@@ -311,3 +312,25 @@ body.flying #kL,body.flying #kR,body.flying #kU,body.flying #kD,body.flying #kA,
 `;document.head.appendChild(st)}
 /* detailed projectile meshes (vertex-coloured, normalised: length 1 along +X, body radius 1) — models/fx/projectiles.glb */
 function flyPrj(IM){if(FLY.pg||!window.TADD||!TADD.GLTFLoader)return;FLY.pg='load';new TADD.GLTFLoader().load('models/fx/projectiles.glb?v=1',g=>{const G={};g.scene.traverse(o=>{if(o.isMesh)G[o.name]=o.geometry});if(!G.rocket||!G.missile||!G.bomb||!G.grenade){FLY.pg='fail';return}const m=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.45,roughness:.45});FLY.rb.geometry=G.rocket;FLY.rb.material=m;FLY.ob.geometry=G.grenade;FLY.ob.material=m;FLY.rm=IM(G.missile,m,160);FLY.obb=IM(G.bomb,m,200);FLY.rm.count=FLY.obb.count=0;FLY.pg=G},undefined,()=>{FLY.pg='fail'})}
+
+// ---------- per-plane engine sound (synth) ----------
+const FSND={sport:{o1:'sawtooth',w2:'sine',lfoA:.8},jet:{o1:'triangle',w2:'sine',lfoA:0},su7:{o1:'square',w2:'sine',lfoA:0},koncept:{o1:'sine',w2:'triangle',lfoA:.25},liner:{o1:'triangle',w2:'sine',lfoA:0}};
+function flySndInit(){const c=Snd.ctx;if(!c)return null;if(FLY.sn)return FLY.sn;const N={},len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+ N.og=c.createGain();N.og.gain.value=0;N.og.connect(Snd.sfx||Snd.master||c.destination);
+ N.nz=c.createBufferSource();N.nz.buffer=buf;N.nz.loop=true;N.bp=c.createBiquadFilter();N.bp.type='bandpass';N.bg=c.createGain();N.nz.connect(N.bp);N.bp.connect(N.bg);N.bg.connect(N.og);
+ N.lp=c.createBiquadFilter();N.lp.type='lowpass';N.rg=c.createGain();N.nz.connect(N.lp);N.lp.connect(N.rg);N.rg.connect(N.og);
+ N.o1=c.createOscillator();N.f1=c.createBiquadFilter();N.f1.type='lowpass';N.g1=c.createGain();N.am=c.createGain();N.o1.connect(N.f1);N.f1.connect(N.am);N.am.connect(N.g1);N.g1.connect(N.og);
+ N.lfo=c.createOscillator();N.la=c.createGain();N.lfo.connect(N.la);N.la.connect(N.am.gain);
+ N.o2=c.createOscillator();N.g2=c.createGain();N.o2.connect(N.g2);N.g2.connect(N.og);
+ [N.nz,N.o1,N.lfo,N.o2].forEach(o=>o.start());N.last=0;FLY.sn=N;
+ setInterval(()=>{if(FLY.sn&&performance.now()-FLY.sn.last>250)FLY.sn.og.gain.setTargetAtTime(0,c.currentTime,.12)},200);return N}
+function flySnd(p,dt){const N=flySndInit();if(!N||!p||!p.air)return;const c=Snd.ctx,t=c.currentTime,T=p.air,P=PLANES[T],F=FSND[T]||FSND.jet,s=clamp((p.spd-P.min)/(P.max-P.min),0,1),K=FLY.k||{},ab=!!(K.ShiftLeft||K.ShiftRight||FLY.tboost),thr=ab?1:FLY.tbrake?0:.55,S=(a,v,k)=>a.setTargetAtTime(v,t,k||.08);
+ N.last=performance.now();if(N.ty!==T){N.ty=T;N.o1.type=F.o1;N.o2.type=F.w2}
+ let f1,lp1,g1,lf,la,f2,g2,bf,bq,bg,rf,rg;
+ if(T==='sport'){f1=55+70*s+20*thr;lp1=700+900*s;g1=.16;lf=28+40*s;la=.8;f2=0;g2=0;bf=900;bq=.7;bg=.03+.04*s;rf=200;rg=.02}
+ else if(T==='su7'){f1=95+30*s;lp1=420;g1=.035;lf=0;la=0;f2=1500+1800*s;g2=.009+.006*thr;bf=380+700*s;bq=.6;bg=.08+.06*s;rf=230;rg=.06+(ab?.2:0)}
+ else if(T==='koncept'){f1=160+260*s+(ab?120:0);lp1=2400;g1=.09;lf=5+6*s;la=.25;f2=f1*1.505;g2=.04;bf=1800+1500*s;bq=1.2;bg=.02;rf=180;rg=ab?.08:.015}
+ else if(T==='liner'){f1=60+20*s;lp1=300;g1=.02;lf=0;la=0;f2=1100+600*s;g2=.015;bf=600+400*s;bq=.5;bg=.09;rf=260;rg=.07}
+ else{f1=70;lp1=300;g1=.03;lf=0;la=0;f2=2200+2600*s;g2=.012+.012*thr;bf=500+900*s;bq=.6;bg=.07+.06*s;rf=250;rg=.04+(ab?.16:0)}
+ S(N.o1.frequency,f1);S(N.f1.frequency,lp1);S(N.g1.gain,g1);S(N.lfo.frequency,lf||1);S(N.la.gain,la);N.am.gain.value=la?1-la*.5:1;S(N.o2.frequency,f2||1);S(N.g2.gain,g2);S(N.bp.frequency,bf);N.bp.Q.value=bq;S(N.bg.gain,bg);S(N.lp.frequency,rf);S(N.rg.gain,rg);
+ S(N.og.gain,SAVE.mute?0:.6,.25)}
