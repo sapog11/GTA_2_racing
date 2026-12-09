@@ -41,7 +41,7 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
   this.mkTex();
   this.wallMat=new T3.MeshLambertMaterial({map:this.winTex,emissiveMap:this.winEm,emissive:0xffffff,emissiveIntensity:1.6,vertexColors:true});
   {const TL=new T3.TextureLoader(),ld=f=>{const t=TL.load('art/tex/'+f+'.jpg');t.wrapS=t.wrapT=T3.RepeatWrapping;t.colorSpace=T3.SRGBColorSpace;t.anisotropy=4;return t};this.facMats={};
-   this.facBase={value:.22};for(const k of['plaster','brick','panel','shops','shops2','shops3','modern','industrial','stone','baroque','plaster2','func','panel2','brick2']){const pf=k.startsWith('shops')?'fac_':'kit_',m=this.facMats[k]=new T3.MeshLambertMaterial({map:ld(pf+k),emissiveMap:ld(pf+k+'_em'),emissive:0xffffff,emissiveIntensity:1.2,vertexColors:true});
+   this.facBase={value:.22};for(const k of['plaster','brick','panel','shops','shops2','shops3','modern','industrial','stone','baroque','plaster2','func','panel2','brick2']){const pf=k.startsWith('shops')?'fac_':'kit_',m=this.facMats[k]=new T3.MeshLambertMaterial({map:ld(pf+k),emissiveMap:ld(pf+k+(pf==='kit_'?'_em2':'_em')),emissive:0xffffff,emissiveIntensity:1.2,vertexColors:true});
     m.onBeforeCompile=sh=>{sh.uniforms.uBase=this.facBase;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uBase;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uBase;')};m.customProgramCacheKey=()=>'fac'}
    this.facMats.plain=new T3.MeshLambertMaterial({color:0xffffff,vertexColors:true})}
   this.roofMats={};for(const k of['roof_tar','roof_tiles','roof_metal','plain','roof_pitch','roof_slate'])this.roofMats[k]=new T3.MeshLambertMaterial({vertexColors:true,map:this.imgTex(k)});
@@ -229,12 +229,12 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
       boxP(lo(p0x,p1x+qx),lo(p0z,p1z+qz),hi(p0x,p1x+qx),hi(p0z,p1z+qz),y-1.5,y+.5,bcS);
       const fx0=p0x+qx-nx*1,fz0=p0z+qz-nz*1,fx1=p1x+qx,fz1=p1z+qz;boxP(lo(fx0,fx1),lo(fz0,fz1),hi(fx0,fx1),hi(fz0,fz1),y+.5,y+fhP*.36,((f+k)%3?bcR:bcS));
       for(const[sx,sz]of[[p0x,p0z],[p1x,p1z]]){const ex=sx+qx,ez=sz+qz;boxP(lo(sx,ex)-(nx?0:.5),lo(sz,ez)-(nz?0:.5),hi(sx,ex)+(nx?0:.5),hi(sz,ez)+(nz?0:.5),y+.5,y+fhP*.36,bcS)}}}}}
-   if(!band&&H>30&&!b.pylon&&!b.chimney)boxP(X0-1.2,Z0-1.2,X1+1.2,Z1+1.2,0,5,C.clone().multiplyScalar(.55));      // plinth
+   if(!band&&H>30&&!b.pylon&&!b.chimney){const pc=wc.clone().lerp(new T3.Color(0x8a847a),.6).multiplyScalar(.78);boxP(X0-.7,Z0-.7,X1+.7,Z1+.7,0,8,pc);boxP(X0-1.1,Z0-1.1,X1+1.1,Z1+1.1,8,9.2,pc.clone().lerp(new T3.Color(0xffffff),.25))}      // plinth
    const oldF=['brick','plaster','baroque','plaster2','brick2','func','stone'].includes(fk)&&!b.chimney&&!b.pylon&&H>45;
-   if(oldF){const cc=wc.clone().lerp(new T3.Color(0xffffff),fk==='brick'||fk==='brick2'?.55:.4),hh=H-band,nfl=Math.max(1,Math.round(hh/40)),fh2=hh/nfl;
+   if(oldF){const cc=wc.clone().lerp(new T3.Color(0xe9dfcc),fk==='brick'||fk==='brick2'?.5:.22),hh=H-band,nfl=Math.max(1,Math.round(hh/40)),fh2=hh/nfl;
     if(band)boxP(X0-2,Z0-2,X1+2,Z1+2,band-1,band+3,C.clone().multiplyScalar(.45));
     for(let f=1;f<nfl;f++){const y=band+f*fh2;boxP(X0-1.3,Z0-1.3,X1+1.3,Z1+1.3,y-1,y+1.6,cc)}
-    if(fk==='plaster'||fk==='plaster2'||fk==='baroque'||fk==='stone'){const pw=5;for(const[cx2,cz2]of[[X0,Z0],[X1,Z0],[X0,Z1],[X1,Z1]])boxP(cx2-pw+(cx2===X0?pw-1:-pw+1+pw-1)*0,cz2-pw,cx2+pw,cz2+pw,band,H-2,cc)}}
+    if((fk==='plaster'||fk==='plaster2'||fk==='baroque'||fk==='stone')&&X1-X0>70&&Z1-Z0>70){const pw=2.4;for(const[cx2,cz2]of[[X0,Z0],[X1,Z0],[X0,Z1],[X1,Z1]])boxP(cx2-pw+(cx2===X0?pw-1:-pw+1+pw-1)*0,cz2-pw,cx2+pw,cz2+pw,band,H-2,cc)}}
    const pitch=!b.panel&&!b.factory&&!b.chimney&&!b.pylon&&!b.tower&&!b.hotel&&['brick','plaster','baroque','plaster2','brick2','stone'].includes(fk)&&H<420&&Math.min(X1-X0,Z1-Z0)>24;
    if(pitch){/* real pitched roof: hip (or gable), eaves overhang, dormers, chimneys, cornice */
     const e=3.5,w=X1-X0,d=Z1-Z0,ins=Math.min(Math.min(w,d)/2,72),rh=ins*(.72+((hsh>>2)%3)*.14),cx=(X0+X1)/2,cz=(Z0+Z1)/2,slate=fk==='stone'||(fk==='baroque'&&hsh%2===0)||hsh%7===0,gable=!slate&&hsh%3===1&&Math.max(w,d)<420;
@@ -244,29 +244,30 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
     const sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],crs=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],dt=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],nrm=p=>{const l=Math.hypot(...p)||1;return[p[0]/l,p[1]/l,p[2]/l]};
     const face=(o,A,B,Cc,D,col,S)=>{let n=nrm(crs(sub(B,A),sub(Cc===D?Cc:D,A)));if(Cc===D)n=nrm(crs(sub(B,A),sub(Cc,A)));const ctr=[(A[0]+B[0]+Cc[0]+D[0])/4-cx,0,(A[2]+B[2]+Cc[2]+D[2])/4-cz];if(dt(n,ctr)+n[1]*.01<0){n=n.map(v=>-v);[A,B,Cc,D]=[B,A,D,Cc]}
      const ed=nrm(sub(B,A)),up=nrm(crs(n,ed)),uvf=P=>{const r=sub(P,A);return[dt(r,ed)/S,dt(r,up)/S]},u=[...uvf(A),...uvf(B),...uvf(Cc),...uvf(D)];quad(o,A,B,Cc,D,n,u);for(let k=0;k<6;k++)o.col.push(col[0],col[1],col[2])};
+    const WP=(this.WPATCH||{})[fk]||[.004,.45,.02],wface=(A,B,Cc,D)=>{const o=acc(fk);face(o,A,B,Cc,D,[tc.r,tc.g,tc.b],60);const n=o.uv.length;for(let q=0;q<6;q++){o.uv[n-12+q*2]=WP[0]+WP[2]*((q%3)/2);o.uv[n-11+q*2]=WP[1]+WP[2]*(q>2?1:.5)}};
     const ex0=X0-e,ex1=X1+e,ez0=Z0-e,ez1=Z1+e,gc=wc.clone().lerp(new T3.Color(0xffffff),.15),G=[gc.r,gc.g,gc.b],R=tint;
-    const sl=(A,B,Cc,D,isEnd)=>{if(gable&&isEnd){const o=PB('plain');face(o,[A[0]>cx?X1:A[0]<cx?X0:A[0],H,A[2]>cz?Z1:A[2]<cz?Z0:A[2]].map((v,i)=>i===1?H:v),[B[0]>cx?X1:B[0]<cx?X0:B[0],H,B[2]>cz?Z1:B[2]<cz?Z0:B[2]],[Cc[0],yR,Cc[2]],[Cc[0],yR,Cc[2]],G,60);return}face(ro,A,B,Cc,D,R,90)};
+    const sl=(A,B,Cc,D,isEnd)=>{if(gable&&isEnd){wface([A[0]>cx?X1:A[0]<cx?X0:A[0],H,A[2]>cz?Z1:A[2]<cz?Z0:A[2]].map((v,i)=>i===1?H:v),[B[0]>cx?X1:B[0]<cx?X0:B[0],H,B[2]>cz?Z1:B[2]<cz?Z0:B[2]],[Cc[0],yR,Cc[2]],[Cc[0],yR,Cc[2]]);return}face(ro,A,B,Cc,D,R,90)};
     sl([ex0,yE,ez1],[ex1,yE,ez1],[tx1,yR,tz1],[tx0,yR,tz1],w<d);
     sl([ex1,yE,ez0],[ex0,yE,ez0],[tx0,yR,tz0],[tx1,yR,tz0],w<d);
     sl([ex1,yE,ez1],[ex1,yE,ez0],[tx1,yR,tz0],[tx1,yR,tz1],w>=d);
     sl([ex0,yE,ez0],[ex0,yE,ez1],[tx0,yR,tz1],[tx0,yR,tz0],w>=d);
     if(tx1>tx0+1&&tz1>tz0+1){const o=PB('roof_tar');quad(o,[tx0,yR,tz1],[tx1,yR,tz1],[tx1,yR,tz0],[tx0,yR,tz0],[0,1,0],[tx0/300,tz1/300,tx1/300,tz1/300,tx1/300,tz0/300,tx0/300,tz0/300]);for(let k=0;k<6;k++)o.col.push(.8,.8,.8)}
-    boxP(X0-2.4,Z0-2.4,X1+2.4,Z1+2.4,H-7,H-1,wc.clone().lerp(new T3.Color(0xffffff),.35),false);                     // cornice
+    boxP(X0-2.4,Z0-2.4,X1+2.4,Z1+2.4,H-7,H-1,wc.clone().lerp(new T3.Color(0xe9dfcc),.3),false);                     // cornice
     // chimneys
     const nc=1+(hsh%3),bc=new T3.Color(fk==='brick'||fk==='brick2'?0x7a3a2a:0x8d8379);for(let k=0;k<nc;k++){const t=(k+.5)/nc,px=w>=d?X0+ins*.6+(w-ins*1.2)*t:cx+((hsh>>k)%2?1:-1)*d*.0,pz=w>=d?cz+((hsh>>k)%2?1:-1)*Math.min(d*.15,ins*.35):Z0+ins*.6+(d-ins*1.2)*t;boxP(px-4,pz-4,px+4,pz+4,H,yR+9,bc);boxP(px-5,pz-5,px+5,pz+5,yR+9,yR+11,new T3.Color(0x3a3634))}
     // dormers on the long sides
     if(rh>22&&H>70){const long=w>=d,L=long?w:d,nd=Math.max(0,Math.floor((L-2*ins*(gable?0:1)-30)/70));for(let k=0;k<nd;k++)for(const sd of[-1,1]){if(((hsh>>(k+3))%4)===0)continue;const t=(k+.5)/nd,along=(long?X0:Z0)+(gable?30:ins)+(L-2*(gable?30:ins))*t,q=ins*.42,dw=8,yb=H+q*rh/ins*.55,yt=yb+15,f0=(long?(sd>0?Z1:Z0):(sd>0?X1:X0))-sd*q;
-      const P=(a,y,c)=>long?[a,y,c]:[c,y,a],back=f0-sd*14,wall=[G[0],G[1],G[2]],dark=[.1,.12,.16];
-      face(PB('plain'),P(along-dw,yb-6,f0),P(along+dw,yb-6,f0),P(along+dw,yt,f0),P(along-dw,yt,f0),wall,40);
+      const P=(a,y,c)=>long?[a,y,c]:[c,y,a],back=f0-sd*14,wall=[G[0],G[1],G[2]],dark=((hsh>>k)%3)?[.1,.12,.16]:[.55,.4,.2];
+      wface(P(along-dw,yb-6,f0),P(along+dw,yb-6,f0),P(along+dw,yt,f0),P(along-dw,yt,f0));
       face(PB('plain'),P(along-dw*.62,yb,f0+sd*.4),P(along+dw*.62,yb,f0+sd*.4),P(along+dw*.62,yt-3,f0+sd*.4),P(along-dw*.62,yt-3,f0+sd*.4),dark,40);
-      face(PB('plain'),P(along-dw,yb-6,f0),P(along-dw,yb-6,back),P(along-dw,yt,back),P(along-dw,yt,f0),wall,40);face(PB('plain'),P(along+dw,yb-6,back),P(along+dw,yb-6,f0),P(along+dw,yt,f0),P(along+dw,yt,back),wall,40);
+      wface(P(along-dw,yb-6,f0),P(along-dw,yb-6,back),P(along-dw,yt,back),P(along-dw,yt,f0));wface(P(along+dw,yb-6,back),P(along+dw,yb-6,f0),P(along+dw,yt,f0),P(along+dw,yt,back));
       face(ro,P(along-dw-2,yt,f0+sd*2),P(along-dw-2,yt,back),P(along,yt+8,back),P(along,yt+8,f0+sd*2),R,90);face(ro,P(along+dw+2,yt,back),P(along+dw+2,yt,f0+sd*2),P(along,yt+8,f0+sd*2),P(along,yt+8,back),R,90)}}}
    else{
    const key=rk(b),o=RF[key]||(RF[key]={pos:[],nor:[],uv:[],col:[]}),sc=key==='plain'?1:1/300;
    quad(o,[X0,H,Z1],[X1,H,Z1],[X1,H,Z0],[X0,H,Z0],[0,1,0],[X0*sc,Z1*sc,X1*sc,Z1*sc,X1*sc,Z0*sc,X0*sc,Z0*sc]);const rc=C.clone().lerp(new T3.Color(0xffffff),.82);for(let q=0;q<6;q++)o.col.push(rc.r,rc.g,rc.b);
    if(key!=='roof_tiles'&&key!=='plain'&&b.w>T*1.5&&b.h>T*1.5){const ro=RF.plain||(RF.plain={pos:[],nor:[],uv:[],col:[]}),pr=4,ph=6,pc=wc;const box=(ax,az,bx,bz,h0,h1,cc)=>{const f=(a,b2,c,d,n)=>{quad(ro,a,b2,c,d,n,[0,0,1,0,1,1,0,1]);for(let q=0;q<6;q++)ro.col.push(cc.r,cc.g,cc.b)};f([ax,h1,bz],[bx,h1,bz],[bx,h1,az],[ax,h1,az],[0,1,0]);f([ax,h0,bz],[bx,h0,bz],[bx,h1,bz],[ax,h1,bz],[0,0,1]);f([bx,h0,bz],[bx,h0,az],[bx,h1,az],[bx,h1,bz],[1,0,0]);f([bx,h0,az],[ax,h0,az],[ax,h1,az],[bx,h1,az],[0,0,-1]);f([ax,h0,az],[ax,h0,bz],[ax,h1,bz],[ax,h1,az],[-1,0,0])};
     box(X0,Z0,X1,Z0+pr,H,H+ph,pc);box(X0,Z1-pr,X1,Z1,H,H+ph,pc);box(X0,Z0,X0+pr,Z1,H,H+ph,pc);box(X1-pr,Z0,X1,Z1,H,H+ph,pc);
-    if(oldF){const cc=wc.clone().lerp(new T3.Color(0xffffff),.45);box(X0-2.6,Z0-2.6,X1+2.6,Z1+2.6,H-6,H-1,cc);box(X0-1.6,Z0-1.6,X1+1.6,Z1+1.6,H-9,H-6,cc)}
+    if(oldF){const cc=wc.clone().lerp(new T3.Color(0xe9dfcc),.3);box(X0-2.6,Z0-2.6,X1+2.6,Z1+2.6,H-6,H-1,cc);box(X0-1.6,Z0-1.6,X1+1.6,Z1+1.6,H-9,H-6,cc)}
     if(b.factory&&X1-X0>80&&Z1-Z0>60){/* sawtooth north-light roof */const so=RF.roof_metal||(RF.roof_metal={pos:[],nor:[],uv:[],col:[]}),ro2=RF.plain,P=30,Ht=12,n0=Math.floor((X1-X0-8)/P),k0=1/300,gl=new T3.Color(0x9fb4c6),mc2=C.clone().lerp(new T3.Color(0xffffff),.55);
      for(let i=0;i<n0;i++){const a0=X0+4+i*P,a1=a0+P-6,za=Z0+4,zb=Z1-4,l=Math.hypot(P-6,Ht),nx=-Ht/l,ny=(P-6)/l;
       quad(so,[a0,H,zb],[a1,H+Ht,zb],[a1,H+Ht,za],[a0,H,za],[nx,ny,0],[a0*k0,zb*k0,a1*k0,zb*k0,a1*k0,za*k0,a0*k0,za*k0]);for(let q=0;q<6;q++)so.col.push(mc2.r,mc2.g,mc2.b);
@@ -312,6 +313,7 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
   // neon signs on facades
   for(const sg of signs){if(sg.x<x0||sg.x>x1||sg.y<y0||sg.y>y1+2)continue;const m=this.signMesh(sg);if(m)grp.add(m)}
   this.scene.add(grp);return{grp,tex,gm}},
+ WPATCH:{plaster:[0.4883,0.4531,0.0195],brick:[0.1289,0.5312,0.0195],panel:[0.4023,0.4375,0.0195],modern:[0.0039,0.4375,0.0195],industrial:[0.0039,0.5156,0.0195],stone:[0.9727,0.6172,0.0195],baroque:[0.0039,0.5078,0.0195],plaster2:[0.5117,0.6016,0.0195],func:[0.0039,0.5547,0.0195],panel2:[0.6055,0.4141,0.0195],brick2:[0.5664,0.5547,0.0195]},
  signCache:{},
  grassTex(){if(this.gTx)return this.gTx;const T3=THREE,L=new T3.TextureLoader(),an=Math.min(8,this.renderer.capabilities.getMaxAnisotropy());return this.gTx=['grass','grass2','grass3'].map(n=>{const t=L.load('art/tex/'+n+'.jpg?v=5');t.colorSpace=T3.SRGBColorSpace;t.wrapS=t.wrapT=T3.RepeatWrapping;t.anisotropy=an;return t})},
  detail(nm){nm=nm||'asphalt';this.detT=this.detT||{};if(this.detT[nm])return this.detT[nm];const T3=THREE,N=(this.PX<40?512:1024),cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,N,N);
