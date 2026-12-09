@@ -2279,7 +2279,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-lvl
   if(t.dataset.buy){const c=CARS.find(x=>x.id===t.dataset.buy);if(c.soon)return;if(true){AN.ev('car_unlock',{car:c.id});SAVE.owned.push(c.id);SAVE.car=c.id;save();renderGarage()}return}
 });
 const pv=$('pv');
-if(!location.search.includes('rec')){const v=innerWidth<innerHeight?'vertical':'landscape';pv.poster='promo/'+v+'.jpg?v=7';pv.src='promo/'+v+'.mp4?v=7';pv.play&&pv.play().catch(()=>{})}
+if(!location.search.includes('rec')){const v=innerWidth<innerHeight?'vertical':'landscape';pv.poster='promo/'+v+'.jpg?v=8';pv.src='promo/'+v+'.mp4?v=8';pv.play&&pv.play().catch(()=>{})}
 function pvFade(){if(pv.paused||pv.muted){pv.pause();return}let v=pv.volume;const iv=setInterval(()=>{v-=.06;if(v<=0||pv.paused){clearInterval(iv);pv.pause();pv.volume=1;pv.muted=true}else pv.volume=v},45)}
 $('bStart').onclick=()=>{AN.ev('game_open');Snd.unlock();pvFade();Snd.startMusic(true);showMenu()};
 $('bSound').onclick=()=>{AN.ev('promo_sound');Snd.unlock();try{navigator.vibrate&&navigator.vibrate([40,30,60])}catch(e){}pv.loop=false;pv.muted=false;pv.currentTime=0;pv.play().catch(()=>{});$('scr-start').classList.add('full')};
