@@ -1075,13 +1075,13 @@ function busSpawn(w,E,p0,p1){trolMark();const near=w.cars.filter(c=>c.bus&&Math.
 function spawnCivRG(w){const C=spawnC(w),gx=(C.x/(16*T))|0,gy=(C.y/(16*T))|0;for(let tries=0;tries<20;tries++){const L=RG.grid.get((gx+((Math.random()*7)|0)-3)+','+(gy+((Math.random()*7)|0)-3));if(!L||!L.length)continue;const E=pick(L);if(E.w<1)continue;
   const dir=E.ow?1:(Math.random()<.5?1:-1),pts=lanePts(E,dir),k=pts.length>>1,p0=pts[Math.max(0,k-1)],p1=pts[k];const d=Math.hypot(p1.x-w.cam.x,p1.y-w.cam.y);if(d<420||d>1350)continue;if(w.cars.some(c=>Math.hypot(c.x-p1.x,c.y-p1.y)<100))continue;
   const bc=E.w>=2.2&&(E.trol?R()<.35:R()<.1)?busSpawn(w,E,p0,p1):null;if(bc){bc.path=pts.slice(k);bc.pi=0;bc.rgE=E;bc.rgEnd=dir>0?E.b:E.a;w.cars.push(bc);return bc}
-  const CT=pick(CIV_TYPES),c=makeCar({col:pick(CIV_COLS),max:rr(110,150)*(CT.sp||1),acc:130*(CT.sp||1),turn:2.4,grip:6,hp:40*(CT.hp||1),L:rr(CT.L[0],CT.L[1]),Wd:CT.W},p1.x,p1.y,Math.atan2(p1.y-p0.y,p1.x-p0.x),'civ');c.aiId=CT.id;c.v=60;c.vx=Math.cos(c.a)*60;c.vy=Math.sin(c.a)*60;
+  const CT=pick(CIV_TYPES),c=makeCar({tid:CT.id,col:pick(CIV_COLS),max:rr(110,150)*(CT.sp||1),acc:130*(CT.sp||1),turn:2.4,grip:6,hp:40*(CT.hp||1),L:rr(CT.L[0],CT.L[1]),Wd:CT.W},p1.x,p1.y,Math.atan2(p1.y-p0.y,p1.x-p0.x),'civ');c.aiId=CT.id;c.v=60;c.vx=Math.cos(c.a)*60;c.vy=Math.sin(c.a)*60;
   c.path=pts.slice(k);c.pi=0;c.rgE=E;c.rgEnd=dir>0?E.b:E.a;w.cars.push(c);return c}}
 function civExtend(c){for(let n=0;n<2;n++){const q=rgNext(c.rgEnd,c.rgE);if(!q)return;const pts=lanePts(q.E,q.dir);c.path=c.path.concat(pts.slice(1));c.rgE=q.E;c.rgEnd=q.dir>0?q.E.b:q.E.a}if(c.pi>40){c.path=c.path.slice(c.pi-1);c.pi=1}}
 function civTarget(c){const P=c.path[c.pi];const dx=P.i-P.pi,dy=P.j-P.pj;return{x:IX(P.i)-dy*24,y:IX(P.j)+dx*24}}
-const CIV_TYPES=[{id:'traffic_kombi',L:[40,44],W:19},{id:'traffic_taxi',L:[40,44],W:19},{id:'traffic_sedan',L:[40,44],W:19},{id:'traffic_sedan',L:[40,44],W:19},{id:'traffic_mini',L:[32,35],W:17},{id:'traffic_mini',L:[32,35],W:17},{id:'traffic_mpv',L:[41,45],W:20},{id:'traffic_jeep',L:[42,46],W:21,hp:2.4},{id:'traffic_truck',L:[60,66],W:24,sp:.8,hp:3}];
+const CIV_TYPES=[{id:'traffic_kombi',L:[40,44],W:19},{id:'traffic_taxi',L:[40,44],W:19},{id:'traffic_sedan',L:[40,44],W:19},{id:'traffic_sedan',L:[40,44],W:19},{id:'traffic_mini',L:[32,35],W:17},{id:'traffic_mini',L:[32,35],W:17},{id:'traffic_mpv',L:[41,45],W:20},{id:'traffic_jeep',L:[42,46],W:21,hp:2.4},{id:'traffic_truck',L:[60,66],W:24,sp:.8,hp:3},{id:'traffic_bus',L:[112,120],W:27,sp:.7,hp:5}];
 function spawnCiv(w){if(RG)return spawnCivRG(w);for(let tries=0;tries<12;tries++){const ci=Math.round((w.cam.x/T-1)/8),cj=Math.round((w.cam.y/T-1)/8),i=clamp(ci+Math.floor(rr(-3,4)),0,NX-1),j=clamp(cj+Math.floor(rr(-3,4)),0,NY-1);const x=IX(i),y=IX(j),d=Math.hypot(x-w.cam.x,y-w.cam.y);if(d<520||d>1300)continue;if(w.cars.some(c=>Math.hypot(c.x-x,c.y-y)<120))continue;
-  const o=pick(nbrs(i,j));const CT=pick(CIV_TYPES),c=makeCar({col:pick(CIV_COLS),max:rr(120,160)*(CT.sp||1),acc:130*(CT.sp||1),turn:2.4,grip:6,hp:40*(CT.hp||1),L:rr(CT.L[0],CT.L[1]),Wd:CT.W},x,y,0,'civ');c.aiId=CT.id;const dx=o[0]-i,dy=o[1]-j;c.a=Math.atan2(dy,dx);c.x-=dy*24;c.y+=dx*24;c.v=60;c.vx=Math.cos(c.a)*60;c.vy=Math.sin(c.a)*60;
+  const o=pick(nbrs(i,j));const CT=pick(CIV_TYPES),c=makeCar({tid:CT.id,col:pick(CIV_COLS),max:rr(120,160)*(CT.sp||1),acc:130*(CT.sp||1),turn:2.4,grip:6,hp:40*(CT.hp||1),L:rr(CT.L[0],CT.L[1]),Wd:CT.W},x,y,0,'civ');c.aiId=CT.id;const dx=o[0]-i,dy=o[1]-j;c.a=Math.atan2(dy,dx);c.x-=dy*24;c.y+=dx*24;c.v=60;c.vx=Math.cos(c.a)*60;c.vy=Math.sin(c.a)*60;
   c.path=[{i:o[0],j:o[1],pi:i,pj:j}].concat(civPath(o[0],o[1],i,j,6));c.pi=0;w.cars.push(c);return c}}
 
 /* ---- peds ---- */
@@ -2404,8 +2404,8 @@ import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 import {DecalGeometry} from './vendor/jsm/geometries/DecalGeometry.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder,DecalGeometry};
-const s=document.createElement('script');s.src='r3.js?v=160';document.body.appendChild(s);
+const s=document.createElement('script');s.src='r3.js?v=164';document.body.appendChild(s);
 </script>
-<script src="vs.js?v=1"></script><script src="fly.js?v=26"></script><script src="dogfight.js?v=3"></script><script src="loader.js?v=1"></script><script src="kraj.js?v=1"></script><script src="world.js?v=1"></script><script src="help.js?v=25"></script><script src="modes.js?v=5"></script>
+<script src="vs.js?v=1"></script><script src="fly.js?v=27"></script><script src="dogfight.js?v=3"></script><script src="loader.js?v=1"></script><script src="kraj.js?v=1"></script><script src="world.js?v=1"></script><script src="help.js?v=25"></script><script src="modes.js?v=5"></script>
 </body>
 </html>

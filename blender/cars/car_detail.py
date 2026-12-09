@@ -48,9 +48,9 @@ def flatten_paint(C, pos, nrm, cov, bb, cell=0.022):
     3-D smoothed colour field (voxel average, trilinear), keep only fine detail (seams, edges)."""
     lo, hi = bb; ext = hi - lo
     fy = (pos[..., 1] - lo[1]) / ext[1]
-    side = cov & (np.abs(nrm[..., 2]) > 0.6) & (fy > 0.25) & (fy < 0.42)
+    side = cov & (np.abs(nrm[..., 2]) > 0.6) & (fy > 0.3) & (fy < 0.55)
     if side.sum() < 500: return C, None
-    ref = np.median(C[side], 0)
+    ref = colour_mode(C, side)
     dist = np.linalg.norm(C - ref, axis=2); lref = ref.mean()
     paint = cov & (dist < 0.16 + 0.25 * lref)                 # tolerant on light paints (baked shading spans more)
     from scipy.ndimage import gaussian_filter
@@ -78,6 +78,57 @@ def flatten_paint(C, pos, nrm, cov, bb, cell=0.022):
     m = gblur((paint & (wsum > 0.3)).astype(np.float32)[..., None], 1.5)[..., 0]
     new = np.clip(sm + detail * 0.7, 0, 1)
     return C * (1 - m[..., None]) + new * m[..., None], m
+
+
+def vox_sample(pos, lo, cell, sel, vals):
+    """average `vals` of texels `sel` per voxel (3-tap blurred), trilinear sample back at every texel"""
+    g = np.floor((pos - lo) / cell).astype(int) + 1; dims = np.maximum(g.reshape(-1, 3).max(0) + 3, 3)
+    S = np.zeros(tuple(dims) + (vals.shape[-1],)); Nn = np.zeros(tuple(dims))
+    pi = g[sel]; np.add.at(S, (pi[:, 0], pi[:, 1], pi[:, 2]), vals[sel]); np.add.at(Nn, (pi[:, 0], pi[:, 1], pi[:, 2]), 1)
+    for ax in range(3):
+        S = np.roll(S, 1, ax) + S + np.roll(S, -1, ax); Nn = np.roll(Nn, 1, ax) + Nn + np.roll(Nn, -1, ax)
+    M = S / np.maximum(Nn, 1e-6)[..., None]
+    f = (pos - lo) / cell + 0.5; i0 = np.floor(f).astype(int); t = f - i0
+    out = np.zeros(pos.shape[:2] + (vals.shape[-1],)); ws = np.zeros(pos.shape[:2])
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                ix = np.clip(i0[..., 0] + dx, 0, dims[0] - 1); iy = np.clip(i0[..., 1] + dy, 0, dims[1] - 1); iz = np.clip(i0[..., 2] + dz, 0, dims[2] - 1)
+                w = (t[..., 0] if dx else 1 - t[..., 0]) * (t[..., 1] if dy else 1 - t[..., 1]) * (t[..., 2] if dz else 1 - t[..., 2]) * (Nn[ix, iy, iz] > .5)
+                out += M[ix, iy, iz] * w[..., None]; ws += w
+    return out / np.maximum(ws, 1e-6)[..., None], ws
+
+
+def colour_mode(C, sel):
+    """most common colour (12^3 histogram) of the selected texels, refined by the median of its bin"""
+    lum = C @ np.array([.3, .59, .11], np.float32); lit = sel & (lum > .13)
+    if lit.sum() > .25 * sel.sum(): sel = lit                 # black glass/tyres/trim must not win over the paint
+    q = np.clip((C[sel] * 12).astype(int), 0, 11); k = q[:, 0] * 144 + q[:, 1] * 12 + q[:, 2]
+    b = np.bincount(k, minlength=1728).argmax(); return np.median(C[sel][k == b], 0)
+
+
+def dehighlight(C, pos, nrm, cov, bb):
+    """Tripo bakes the studio key light as big whitish blotches on roofs/bonnets. Up-facing texels that are a
+    washed-out version of the car's paint (side colour) or of its roof colour are set back to that colour."""
+    lo, hi = bb; ext = hi - lo
+    fy = (pos[..., 1] - lo[1]) / ext[1]; lw = np.array([.3, .59, .11], np.float32); lum = C @ lw
+    side = cov & (np.abs(nrm[..., 2]) > 0.6) & (fy > 0.3) & (fy < 0.55)
+    top = cov & (nrm[..., 1] > .7) & (fy > .75)
+    refs = []; zone = []
+    if side.sum() > 500: refs.append(colour_mode(C, side)); zone.append(fy < .72)
+    if top.sum() > 500:
+        tl = lum[top]; refs.append(colour_mode(C, top & (lum <= np.percentile(tl, 45)))); zone.append(fy >= .72)
+    up = np.clip((nrm[..., 1] - .1) / .35, 0, 1)
+    W = np.zeros(C.shape[:2]); T = np.zeros_like(C)
+    for ref, zn in zip(refs, zone):
+        lr = float(ref @ lw); cn = C - lum[..., None]; rn = ref - lr
+        hue = np.linalg.norm(cn - rn * np.clip((1 - lum) / max(1 - lr, .05), 0, 1.2)[..., None], axis=2)
+        w = np.clip((lum - lr - .04) / .12, 0, 1) * (hue < .08 + .12 * lr + .3 * np.clip(lum - lr - .15, 0, 1)) * up * cov * zn * ((lum - lr) < .55)
+        better = w > W; W = np.where(better, w, W); T[better] = ref
+        print('  ref', np.round(ref, 2), round(float(w.mean()), 4))
+    W = gblur(W[..., None].astype(np.float32), 1.5)[..., 0]; T = gblur(T, 1.5)
+    new = np.clip(T + (C - gblur(C, 1.5)) * .35, 0, 1)
+    return C * (1 - W[..., None]) + new * W[..., None]
 
 
 # lamp boxes (fz0, fz1, fy0, fy1) measured on orthographic projections of the bodies
@@ -149,6 +200,7 @@ def process(cid):
     col = Image.open(io.BytesIO(image_bytes(j, b, ci))).convert('RGB').resize((RES, RES), Image.LANCZOS)
     col = col.filter(ImageFilter.UnsharpMask(radius=2.2, percent=90, threshold=2))
     C = np.asarray(col, np.float32) / 255
+    C = dehighlight(C, pos, nrm, cov, body_bb)
     C, PM = flatten_paint(C, pos, nrm, cov, body_bb)
     # (lamps are rebuilt as 3-D lens meshes at runtime: r3.js aiLamps)
     lum = C @ np.array([.3, .59, .11], np.float32)
