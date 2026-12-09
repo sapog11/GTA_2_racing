@@ -724,21 +724,24 @@ const T3=THREE,mods=['sedan','hatchback_sports','suv','sedan_sports','van'].filt
  AIRIM:{},
  /* garage cars always get the detailed Blender rims (disc + caliper); default style + colour per car */
  GRIM:{civka:['multi'],dzip:['te',0x3a3c40],krosik:['split'],felda:['five'],golfik:['mesh'],bavorak:['split'],imprezka:['te',0xc9a24a],supka:['five'],koncept:['turbine',0x2b2d33]},
- AILAMP:{bavorak:[{k:'e46',c:[.4543,.1505,-.1384],n:[.984,0,-.177],w:.09,h:.0534},{k:'e46',c:[.4561,.1505,.1384],n:[.984,0,.177],w:.09,h:.0534}],
+ AILAMP:{bavorak:[{k:'e46',c:[.451,.1495,-.1384],n:[.96,.22,-.17],w:.082,h:.044},{k:'e46',c:[.453,.1495,.1384],n:[.96,.22,.17],w:.082,h:.044,fx:1}],
   supka:[{k:'tlo',c:[-.4479,.1665,-.1815],n:[-.8,0,-.6],w:.046,h:.046},{k:'tli',c:[-.4932,.1665,-.1172],n:[-.97,0,-.243],w:.046,h:.046},{k:'tlo',c:[-.4424,.1665,.1814],n:[-.8,0,.6],w:.046,h:.046},{k:'tli',c:[-.4917,.1665,.1171],n:[-.97,0,.243],w:.046,h:.046}]},
  lampMat(k){this.lpM=this.lpM||{};if(this.lpM[k])return this.lpM[k];const cv=document.createElement('canvas'),W=256,H=k==='e46'?152:256;cv.width=W;cv.height=H;const x=cv.getContext('2d'),rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
   const em=document.createElement('canvas');em.width=W;em.height=H;const e=em.getContext('2d');e.fillStyle='#000';e.fillRect(0,0,W,H);
-  if(k==='e46'){rr(2,2,W-4,H-4,H*.42);const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#dfe4ea');g.addColorStop(.5,'#9aa2ab');g.addColorStop(1,'#cfd5dc');x.fillStyle=g;x.fill();x.lineWidth=5;x.strokeStyle='#202226';x.stroke();
-   for(const cx of[W*.31,W*.66]){const cy=H*.52,R=H*.36;x.fillStyle='#c9ced6';x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.lineWidth=7;x.strokeStyle='#ffffff';x.stroke();x.fillStyle='#3a3e46';x.beginPath();x.arc(cx,cy,R*.55,0,7);x.fill();x.fillStyle='#ffffff';x.beginPath();x.arc(cx-R*.15,cy-R*.15,R*.16,0,7);x.fill();
-    e.strokeStyle='#ffffff';e.lineWidth=7;e.beginPath();e.arc(cx,cy,R,0,7);e.stroke();e.fillStyle='#777';e.beginPath();e.arc(cx,cy,R*.55,0,7);e.fill()}
-   x.fillStyle='#ff9a20';rr(W*.88,H*.28,W*.09,H*.44,8);x.fill()}
+  if(k==='e46'){/* E46 headlight: smoked housing shaped like the real lamp (tall inboard, tapering outboard), two thin angel-eye rings, small projector lenses, amber strip */
+   const shp=()=>{x.beginPath();x.moveTo(W*.04,H*.18);x.quadraticCurveTo(W*.05,H*.04,W*.2,H*.05);x.lineTo(W*.86,H*.2);x.quadraticCurveTo(W*.98,H*.26,W*.96,H*.48);x.lineTo(W*.9,H*.82);x.quadraticCurveTo(W*.86,H*.95,W*.7,H*.94);x.lineTo(W*.14,H*.95);x.quadraticCurveTo(W*.03,H*.94,W*.03,H*.78);x.closePath()};
+   shp();const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3a4048');g.addColorStop(.45,'#14171c');g.addColorStop(1,'#262a31');x.fillStyle=g;x.fill();x.lineWidth=4;x.strokeStyle='#8d96a2';x.stroke();
+   x.save();shp();x.clip();x.fillStyle='rgba(255,255,255,.10)';x.beginPath();x.ellipse(W*.45,H*.12,W*.5,H*.12,0,0,7);x.fill();x.restore();
+   for(const[cx,R]of[[W*.27,H*.3],[W*.6,H*.27]]){const cy=H*.52;const lg=x.createRadialGradient(cx-R*.2,cy-R*.2,1,cx,cy,R*.55);lg.addColorStop(0,'#f4f7fb');lg.addColorStop(.5,'#9aa3ae');lg.addColorStop(1,'#2a2f36');x.fillStyle=lg;x.beginPath();x.arc(cx,cy,R*.5,0,7);x.fill();
+    x.lineWidth=3;x.strokeStyle='#c9d3de';x.beginPath();x.arc(cx,cy,R*.92,0,7);x.stroke();e.strokeStyle='#dfefff';e.lineWidth=4;e.beginPath();e.arc(cx,cy,R*.92,0,7);e.stroke();e.fillStyle='#555';e.beginPath();e.arc(cx,cy,R*.35,0,7);e.fill()}
+   x.fillStyle='#e08a1c';x.beginPath();x.moveTo(W*.82,H*.3);x.lineTo(W*.92,H*.33);x.lineTo(W*.88,H*.74);x.lineTo(W*.8,H*.74);x.closePath();x.fill()}
   else{const c=W/2,R=W*.47;x.fillStyle='#c8c8cc';x.beginPath();x.arc(c,c,R,0,7);x.fill();for(let i=0;i<5;i++){const r=R*(.9-i*.17);x.fillStyle=i%2?'#7a0608':'#d41a1a';x.beginPath();x.arc(c,c,r,0,7);x.fill()}
    if(k==='tli'){x.fillStyle='#e9e9ee';x.beginPath();x.arc(c,c,R*.3,0,7);x.fill()}x.fillStyle='rgba(255,200,190,.55)';x.beginPath();x.ellipse(c-R*.35,c-R*.45,R*.25,R*.12,-.5,0,7);x.fill();
    e.fillStyle='#ff2010';e.beginPath();e.arc(c,c,R*.88,0,7);e.fill();if(k==='tli'){e.fillStyle='#000';e.beginPath();e.arc(c,c,R*.3,0,7);e.fill()}}
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const te=new THREE.CanvasTexture(em);te.colorSpace=THREE.SRGBColorSpace;
   return this.lpM[k]=new THREE.MeshStandardMaterial({map:t,emissiveMap:te,emissive:k==='e46'?0xffffff:0xff3020,emissiveIntensity:k==='e46'?.9:.6,roughness:.15,metalness:.2,transparent:true,alphaTest:.02,side:THREE.DoubleSide})},
  aiLamps(id,m){const L=this.AILAMP[id];if(!L)return;const T3=THREE,z=new T3.Vector3(0,0,1);for(const q of L){const G=q.k==='e46'?(this.lpGe||(this.lpGe=new T3.PlaneGeometry(1,1))):(this.lpGc||(this.lpGc=new T3.CircleGeometry(.5,28)));
-  const o=new T3.Mesh(G,this.lampMat(q.k));o.scale.set(q.w,q.h,1);o.position.set(...q.c);o.quaternion.setFromUnitVectors(z,new T3.Vector3(...q.n).normalize());m.add(o);
+  const o=new T3.Mesh(G,this.lampMat(q.k));o.scale.set(q.fx?-q.w:q.w,q.h,1);o.position.set(...q.c);o.quaternion.setFromUnitVectors(z,new T3.Vector3(...q.n).normalize());m.add(o);
   if(q.k!=='e46'){const r=new T3.Mesh(this.lpRing||(this.lpRing=new T3.TorusGeometry(.5,.06,6,28)),this.chromeM||(this.chromeM=new T3.MeshStandardMaterial({color:0xdddddd,metalness:1,roughness:.15})));r.scale.set(q.w,q.w,q.w);r.position.copy(o.position);r.quaternion.copy(o.quaternion);m.add(r)}}},
  /* Czech licence plates (Ústecký kraj = U) on every AI car: white plate, blue EU strip, front + rear */
  aiPlates(id,S){this.aiPl=this.aiPl||{};if(id in this.aiPl)return this.aiPl[id];let bb=null;S.updateMatrixWorld(true);S.traverse(o=>{if(o.isMesh&&o.name==='Body'||(o.isMesh&&o.parent&&o.parent.name==='Body')){const b=new THREE.Box3().setFromObject(o);bb=bb?bb.union(b):b}});if(!bb){this.aiPl[id]=null;return null}
