@@ -1,6 +1,7 @@
 /* Nápověda / tutoriál — tlačítko ? ve hře, v menu a v pauze */
 const HELP={
  auta:{t:'🚗 AUTA',s:[
+  {ic:'🛣',h:'Širší město',p:'Celé Ústí je teď o <b>čtvrtinu větší</b> — silnice jsou širší, víc místa na předjíždění, drift a honičky. Časové limity misí jsou prodloužené stejně.'},
   {ic:'📱',h:'Jízda na telefonu',p:'Ťukni na <b>▲</b> jednou — auto se rozjede a <b>jede samo</b> (tempomat, tlačítko svítí). Dalším krátkým ťuknutím na ▲ nebo stiskem <b>▼</b> ho zastavíš; <b>▼</b> drž pro brzdu a couvání. Zatáčíš šipkami <b>◀ ▶</b>, nebo prstem po obrazovce — jak ti to víc sedí. <b>NITRO</b> = zrychlení.',k:['▲ ťuk = jede samo','▼ brzda / stop','◀ ▶ zatáčení','NITRO']},
   {ic:'🔧',h:'Výkonový tuning (Drago a další)',p:'V <b>Garáži → tuning</b> vylepšíš <b>Motor</b> (Stage 1–3), <b>Převodovku</b>, <b>Turbo</b> a <b>Aerodynamiku</b> (lepší ovládání). Drago má navíc exkluzivní <b>DRAGO Z-KIT</b> — výkon jako Koncept Z a víc zdraví. Plně vytuněné Drago předjede i Koncept Z.'},
   {ic:'🚀',h:'Nitro a jeho prokačka',p:'Tlačítko <b>NITRO</b> (klávesa <b>N</b>) zapne / vypne nitro. V <b>Garáži → tuning</b> si koupíš <b>Nitro – síla</b> (víc tahu a vyšší rychlost, až Stage 3 = raketa) a <b>Nitro – zásoba</b> (nitro vydrží místo ~5 s až ~18 s). Prokačka platí pro každé auto zvlášť.'},
