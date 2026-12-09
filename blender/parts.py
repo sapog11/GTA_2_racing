@@ -30,15 +30,24 @@ def torus(R,r,x,seg=48,ring=10):
     for i in range(seg):
         for j in range(ring):bm.faces.new((vs[i][j],vs[(i+1)%seg][j],vs[(i+1)%seg][(j+1)%ring],vs[i][(j+1)%ring]))
     return bm
-def beam(a,r0,r1,w0,w1,x0,x1,t,bm=None,twist=0):
-    """tapered spoke from radius r0 (hub, depth x0) to r1 (rim, depth x1) at angle a"""
+def beam(a,r0,r1,w0,w1,x0,x1,t,bm=None,twist=0,K=6,sag=-.06):
+    """tapered spoke from radius r0 (hub, depth x0) to r1 (rim, depth x1) at angle a; K sections along its length,
+    concave (sag = dish depth at mid-span), top face crowned so it reads as a cast, rounded spoke"""
     bm=bm or bmesh.new();ca,sa=math.cos(a),math.sin(a);pa=(-sa,ca)
-    def P(r,w,x,side,dz):
-        o=twist*(r-r0)
-        return (x+dz,r*ca+side*w*pa[0]+o*pa[0],r*sa+side*w*pa[1]+o*pa[1])
-    v=[bm.verts.new(P(r,w,x,s,d)) for (r,w,x) in((r0,w0,x0),(r1,w1,x1)) for s in(-1,1) for d in(0,-t)]
-    F=[(0,2,6,4),(1,5,7,3),(0,4,5,1),(2,3,7,6),(0,1,3,2),(4,6,7,5)]
-    for f in F:bm.faces.new([v[i] for i in f])
+    w0*=1.3;w1*=1.35
+    if r1>.9:r1=.968
+    secs=[]
+    for k in range(K+1):
+        u=k/K;r=r0+(r1-r0)*u;w=w0+(w1-w0)*u;x=x0+(x1-x0)*u+sag*math.sin(math.pi*u);o=twist*(r-r0)
+        ring=[]
+        for (sd,dz) in ((-1,0),(-.7,.08*t),(0,.11*t),(.7,.08*t),(1,0),(1,-t),(-1,-t)):
+            ring.append(bm.verts.new((x+dz,r*ca+sd*w*pa[0]+o*pa[0],r*sa+sd*w*pa[1]+o*pa[1])))
+        secs.append(ring)
+    n=len(secs[0])
+    for k in range(K):
+        A,B=secs[k],secs[k+1]
+        for q in range(n):bm.faces.new((A[q],A[(q+1)%n],B[(q+1)%n],B[q]))
+    bm.faces.new(list(reversed(secs[0])));bm.faces.new(secs[K])
     return bm
 def export(name):
     bpy.ops.object.select_all(action='SELECT');bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,name+'.glb'),export_format='GLB',use_selection=True,export_apply=True,export_yup=False)
@@ -74,7 +83,7 @@ def rim(style):
     obj('cap',cyl(.13,.06,.28,32,.11),B,.006)
     obj('capring',torus(.12,.012,.31,32,6),C)
     for i in range(5):
-        a=i/5*2*math.pi+math.pi/5;n=cyl(.034,.07,.27,6);bmesh.ops.translate(n,verts=n.verts,vec=(0,.19*math.cos(a),.19*math.sin(a)));obj('nut%d'%i,n,N,0,False)
+        a=i/5*2*math.pi+math.pi/5;n=cyl(.034,.07,.27,6,.024);bmesh.ops.translate(n,verts=n.verts,vec=(0,.19*math.cos(a),.19*math.sin(a)));obj('nut%d'%i,n,N,0,False)
     bm=bmesh.new()
     if style=='five':      # concave 5 double-spoke
         for i in range(5):
@@ -99,8 +108,12 @@ def rim(style):
             for s in(-.16,.16):beam(a+s*.4,.52,.93,.06,.045,.28,.31,.1,bm,twist=s*.9)
     elif style=='te':      # 6 straight racing spokes, very concave
         for i in range(6):beam(i/6*2*math.pi,.24,.93,.15,.09,.3,.18,.12,bm)
-        obj('flange',torus(.88,.04,.19,48,8),F)
-    obj('spokes',bm,F,.008)
+        obj('flange',torus(.94,.03,.22,48,8),F)
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces);obj('spokes',bm,F,.012)
+    # valve stem + emblem on the cap (raised 'Ú')
+    obj('valve',cyl(.022,.09,.26,8),N,0,False)
+    for o in bpy.data.objects:
+        if o.name=='valve':o.location=(0,.86*math.cos(2.2),.86*math.sin(2.2))
     export('rim_'+style)
 
 # ---------------- SLIM HEADLIGHT (game units, faces +X) ----------------
@@ -146,6 +159,7 @@ def rear():
 import sys
 only=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 for s in('five','multi','mesh','deep','turbine','split','te'):rim(s)
+if os.environ.get('PARTS_ONLY')=='rims':raise SystemExit
 if not only:slim_headlight();rear()
 print('ok',sorted(os.listdir(OUT)))
 
