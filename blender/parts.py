@@ -44,30 +44,62 @@ def export(name):
     bpy.ops.object.select_all(action='SELECT');bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,name+'.glb'),export_format='GLB',use_selection=True,export_apply=True,export_yup=False)
 
 # ---------------- RIMS (radius 1, axle along X, outer face at +X) ----------------
+# v2: concave tapered spokes, stepped lip, centre cap, 5 lug nuts, drilled brake disc + caliper behind the spokes
 def rim(style):
-    reset();F=mat('Face',(.8,.8,.82),1,.25);D=mat('Barrel',(.06,.06,.07),.6,.5);C=mat('Chrome',(.95,.95,.97),1,.08);N=mat('Nut',(.7,.7,.72),1,.2)
-    b=cyl(.97,.62,0,64,cap=False);obj('barrel',b,D)
-    obj('lip',torus(.965,.035,.3,64,10),C if style in('deep','mesh') else F)
-    obj('hub',cyl(.26,.14,.17,32,.22),F,.01)
-    obj('cap',cyl(.11,.06,.26,24,.09),C,.005)
+    reset();F=mat('Face',(.8,.8,.82),1,.25);D=mat('Barrel',(.05,.05,.06),.6,.5);C=mat('Chrome',(.95,.95,.97),1,.08);N=mat('Nut',(.75,.75,.78),1,.18)
+    K=mat('Disc',(.16,.16,.17),.85,.42);R=mat('Caliper',(.75,.06,.05),.2,.35);B=mat('Cap',(.08,.08,.09),.5,.3)
+    obj('barrel',cyl(.97,.62,0,64,cap=False),D)
+    obj('back',cyl(.95,.02,-.3,48),D)
+    lipC=style in('deep','mesh','split')
+    obj('lip',torus(.965,.035,.3,64,10),C if lipC else F)
+    obj('lip2',cyl(.975,.06,.27,64,.94,cap=False),C if lipC else F)
+    # brake: drilled-look disc (ring of dark holes = small cylinders) + caliper at 2 o'clock
+    obj('disc',cyl(.74,.06,-.02,48),K,.004)
+    obj('bell',cyl(.34,.14,.03,32,.3),K,.006)
+    hb=bmesh.new()
+    for i in range(24):
+        a=i/24*2*math.pi;h=cyl(.028,.07,-.02,8);bmesh.ops.translate(h,verts=h.verts,vec=(0,.58*math.cos(a),.58*math.sin(a)))
+        tmp=bpy.data.meshes.new('t');h.to_mesh(tmp);h.free();hb.from_mesh(tmp);bpy.data.meshes.remove(tmp)
+    obj('holes',hb,B,0,False)
+    cb=bmesh.new();n=12;A0,A1=.5,1.25;ring=[]
+    for k in range(n+1):
+        a=A0+(A1-A0)*k/n;ring.append([cb.verts.new((x,r*math.cos(a),r*math.sin(a))) for x in(.02,.14) for r in(.55,.82)])
+    for k in range(n):
+        p,q=ring[k],ring[k+1]
+        for f in((p[1],q[1],q[3],p[3]),(p[0],p[2],q[2],q[0]),(p[0],q[0],q[1],p[1]),(p[2],p[3],q[3],q[2])):cb.faces.new(f)
+    cb.faces.new((ring[0][0],ring[0][1],ring[0][3],ring[0][2]));cb.faces.new((ring[n][0],ring[n][2],ring[n][3],ring[n][1]))
+    obj('caliper',cb,R,.01,True)
+    # hub, centre cap, nuts
+    obj('hub',cyl(.27,.14,.19,32,.23),F,.01)
+    obj('cap',cyl(.13,.06,.28,32,.11),B,.006)
+    obj('capring',torus(.12,.012,.31,32,6),C)
     for i in range(5):
-        a=i/5*2*math.pi;n=cyl(.035,.06,.25,8);bmesh.ops.translate(n,verts=n.verts,vec=(0,.17*math.cos(a),.17*math.sin(a)));obj('nut%d'%i,n,N,smooth=False)
+        a=i/5*2*math.pi+math.pi/5;n=cyl(.034,.07,.27,6);bmesh.ops.translate(n,verts=n.verts,vec=(0,.19*math.cos(a),.19*math.sin(a)));obj('nut%d'%i,n,N,0,False)
     bm=bmesh.new()
-    if style=='five':
+    if style=='five':      # concave 5 double-spoke
         for i in range(5):
             a=i/5*2*math.pi
-            for s in(-.12,.12):beam(a+s,.22,.93,.15,.085,.19,.3,.13,bm)
-    elif style=='multi':
-        for i in range(10):beam(i/10*2*math.pi,.22,.93,.11,.065,.18,.3,.12,bm)
-    elif style=='mesh':
+            for s in(-1,1):beam(a+s*.06,.24,.93,.08,.06,.24,.3,.12,bm,twist=s*.12)
+    elif style=='multi':   # 10 slim concave spokes
+        for i in range(10):beam(i/10*2*math.pi,.24,.93,.1,.055,.25,.31,.11,bm)
+    elif style=='mesh':    # BBS-style cross lace + ring
         for i in range(10):
-            a=i/10*2*math.pi;beam(a,.22,.93,.07,.05,.2,.28,.1,bm,twist=.35);beam(a,.22,.93,.07,.05,.2,.28,.1,bm,twist=-.35)
-        obj('ring',torus(.55,.03,.24,48,8),F)
-    elif style=='deep':
-        dish=cyl(.97,.2,.2,64,.6,cap=False);obj('dish',dish,C)
-        for i in range(6):a=i/6*2*math.pi;beam(a,.22,.62,.13,.1,.18,.12,.11,bm)
+            a=i/10*2*math.pi;beam(a,.24,.93,.06,.045,.24,.28,.09,bm,twist=.35);beam(a,.24,.93,.06,.045,.24,.28,.09,bm,twist=-.35)
+        obj('ring',torus(.56,.03,.25,48,8),F)
+        for i in range(20):
+            a=i/20*2*math.pi;n=cyl(.016,.03,.31,6);bmesh.ops.translate(n,verts=n.verts,vec=(0,.9*math.cos(a),.9*math.sin(a)));obj('rv%d'%i,n,C,0,False)
+    elif style=='deep':    # deep chrome dish, 6 short spokes
+        obj('dish',cyl(.97,.2,.2,64,.6,cap=False),C)
+        for i in range(6):a=i/6*2*math.pi;beam(a,.24,.62,.13,.1,.2,.14,.11,bm)
     elif style=='turbine':
-        for i in range(16):beam(i/16*2*math.pi,.24,.93,.1,.08,.2,.29,.09,bm,twist=.5)
+        for i in range(16):beam(i/16*2*math.pi,.25,.93,.09,.075,.22,.29,.09,bm,twist=.5)
+    elif style=='split':   # 6 Y-split spokes
+        for i in range(6):
+            a=i/6*2*math.pi;beam(a,.24,.55,.12,.09,.24,.28,.12,bm)
+            for s in(-.16,.16):beam(a+s*.4,.52,.93,.06,.045,.28,.31,.1,bm,twist=s*.9)
+    elif style=='te':      # 6 straight racing spokes, very concave
+        for i in range(6):beam(i/6*2*math.pi,.24,.93,.15,.09,.3,.18,.12,bm)
+        obj('flange',torus(.88,.04,.19,48,8),F)
     obj('spokes',bm,F,.008)
     export('rim_'+style)
 
@@ -111,8 +143,10 @@ def rear():
     rb=bmesh.new();box(-.7,-.62,1.7,1.85,-6.8,-2.2,rb);box(-.7,-.62,1.7,1.85,2.2,6.8,rb);obj('refl',rb,R,0,False)
     export('rear_diffuser')
 
-for s in('five','multi','mesh','deep','turbine'):rim(s)
-slim_headlight();rear()
+import sys
+only=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+for s in('five','multi','mesh','deep','turbine','split','te'):rim(s)
+if not only:slim_headlight();rear()
 print('ok',sorted(os.listdir(OUT)))
 
 # ---------------- ALMOND "EYE" HEADLIGHT (game units, faces +X, inner end at z=0, outer at z=+4.6) ----------------
