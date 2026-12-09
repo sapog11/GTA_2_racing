@@ -74,10 +74,40 @@ def flatten_paint(C, pos, nrm, cov, bb, cell=0.022):
                 w = w * (Nn[ix, iy, iz] > 0.5)
                 out += M[ix, iy, iz] * w[..., None]; wsum += w
     sm = out / np.maximum(wsum, 1e-6)[..., None]
+    # blemishes: small non-paint islands on the upper body (dark blotches on light paint, grey scratches on
+    # black paint) that are surrounded by paint -> repaint from the smoothed paint field. Glass/vents are big.
+    from scipy import ndimage
+    cand = cov & ~paint & (nrm[..., 1] > .3) & (fy > .45)
+    cand = ndimage.binary_dilation(cand, iterations=2) & cov & ~core
+    lab, n = ndimage.label(cand)
+    if n:
+        idx = np.arange(1, n + 1)
+        sizes = ndimage.sum(np.ones(lab.shape, np.float32), lab, idx)
+        nearP = gaussian_filter(paint.astype(np.float32), 10)
+        around = ndimage.mean(nearP, lab, idx)
+        ok = (sizes < C.shape[0] * C.shape[1] * .0016) & (around > .5)
+        blem = ok[np.maximum(lab - 1, 0)] & (lab > 0) & (wsum > 0.3)
+        print('  blemishes', int(ok.sum()), 'px', int(blem.sum()))
+        paint = paint | blem
     detail = C - gblur(C, 2.0); detail[paint & ~core] = 0      # specks: no detail carried over
     m = gblur((paint & (wsum > 0.3)).astype(np.float32)[..., None], 1.5)[..., 0]
     new = np.clip(sm + detail * 0.7, 0, 1)
-    return C * (1 - m[..., None]) + new * m[..., None], m
+    R = C * (1 - m[..., None]) + new * m[..., None]
+    # 2-D hole fill: small non-paint specks inside paint islands (incl. texels the rasteriser missed) take the
+    # normalised-blur colour of the surrounding paint
+    holes = ~paint; lab, n = ndimage.label(holes)
+    if n:
+        idx = np.arange(1, n + 1); sizes = ndimage.sum(np.ones(lab.shape, np.float32), lab, idx)
+        around = ndimage.mean(gaussian_filter(paint.astype(np.float32), 6), lab, idx)
+        ok = (sizes < C.shape[0] * C.shape[1] * .0012) & (around > .55)
+        hm = ok[np.maximum(lab - 1, 0)] & (lab > 0)
+        hm = ndimage.binary_dilation(hm, iterations=1)
+        pw = paint & ~hm
+        num = np.dstack([gaussian_filter(R[..., k] * pw, 5) for k in range(3)]); den = gaussian_filter(pw.astype(np.float32), 5)
+        fill = num / np.maximum(den, 1e-4)[..., None]
+        R[hm] = fill[hm]; m = np.maximum(m, hm.astype(np.float32))
+        print('  holes', int(ok.sum()), 'px', int(hm.sum()))
+    return R, m
 
 
 def vox_sample(pos, lo, cell, sel, vals):
