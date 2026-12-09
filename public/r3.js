@@ -954,11 +954,19 @@ const T3=THREE,mods=['sedan','hatchback_sports','suv','sedan_sports','van'].filt
  garageSet(def,tune){if(!this.concept)return false;if(!this.gRoom)this.garageBuild();if(this.gCar){this.gDisc.remove(this.gCar);this.gCar=null}
   const c={L:def.L,Wd:def.Wd,col:(tune&&tune.p1)||def.col,st:{id:def.id},kind:'player'};let g;const AC=!def.soon&&!def.kenney&&this.aiCar(def.id);if(!AC&&this.AICARS.includes(def.id)&&this.aiCars[def.id]!==false&&performance.now()-((this.aiT0||{})[def.id]||0)<9000)return false;if(AC){c.noAdd=1;g=AC(c)}else if(def.soon){g=this.soonMesh(def);if(!g)return false}else if(def.kenney){if(!this.kReady||!this.km[def.kenney])return false;g=this.kenneyMesh(c,def.kenney);g.userData.beam.visible=false}else g=this.zMesh(c,this.zSpec(def.id,tune),true);if(tune&&tune.graf&&!def.soon)this.grafApply(g,tune.graf,'car');g.position.y=2.45;if(g.userData.beam)g.userData.beam.visible=false;g.traverse(o=>{if(o.isMesh&&(o.geometry===this.shGeo||o.geometry===this.beamGeo))o.visible=false});this.gDisc.add(g);this.gCar=g;this.gSeat(g);return true},
  gSeat(g){try{const T3=THREE;g.updateMatrixWorld(true);let mn=1e9;g.traverse(o=>{if(!o.isMesh||!o.visible||!o.geometry)return;const m=o.material;if(!m||m.transparent||m.blending===T3.AdditiveBlending)return;const b=new T3.Box3().setFromObject(o);if(b.min.y<mn)mn=b.min.y});if(mn>1e8)return;const dp=new T3.Vector3();this.gDisc.getWorldPosition(dp);const top=dp.y+1.2,d=mn-top;if(Math.abs(d)>.05&&Math.abs(d)<12)g.position.y-=d}catch(e){}},
+ GINSP:[['PŘEDEK',0,.06],['PŘEDNÍ 3/4',.7,.3],['LEVÝ BOK',Math.PI/2,.06],['ZADNÍ 3/4',2.45,.3],['ZÁD',Math.PI,.06],['PRAVÝ BOK',-Math.PI/2,.06],['SHORA',Math.PI/2,1.5],['ZEPŘEDU ZESPODA',.35,-.02]],
+ gInspCam(C){const T3=THREE,g=this.gCar,V=this.GINSP[this.gInsp%this.GINSP.length];this.gVel=0;this.gDisc.rotation.y=0;this.gDisc.updateMatrixWorld(true);
+  if(!this.gIB||this.gIB.g!==g){const b=new T3.Box3();g.traverse(o=>{if(!o.isMesh||!o.visible||!o.geometry)return;const m=o.material;if(m&&m.blending===T3.AdditiveBlending)return;b.union(new T3.Box3().setFromObject(o))});const sz=new T3.Vector3(),c=new T3.Vector3();b.getSize(sz);b.getCenter(c);this.gIB={g,c,sz}}
+  const B=this.gIB,az=V[1]+(this.gYaw-(this.gIY0||0)),el=V[2]+(this.gIEl||0),fov=30,asp=VW/VH,hv=Math.tan(fov*Math.PI/360),hh=hv*asp;
+  const ca=Math.abs(Math.cos(az)),sa=Math.abs(Math.sin(az)),ce=Math.abs(Math.cos(el)),se=Math.abs(Math.sin(el));
+  const w=B.sz.x*sa+B.sz.z*ca,dep=B.sz.x*ca+B.sz.z*sa,h=B.sz.y*ce+dep*se,d=(Math.max(w/2/hh,h/2/hv)*1.12+dep/2)/(this.gIZ||1);
+  C.clearViewOffset();C.near=1;C.fov=fov;const c=B.c;C.position.set(c.x+d*Math.cos(el)*Math.cos(az),c.y+d*Math.sin(el),c.z+d*Math.cos(el)*Math.sin(az)*-1);C.lookAt(c.x,c.y,c.z);C.updateProjectionMatrix()},
  garageRender(dt){if(!this.gRoom)return false;const C=this.cam;this.gRoom.visible=true;this.sky.visible=false;const fogD=this.scene.fog.density;this.scene.fog.density=0;
+  if(this.gInsp!=null&&this.gCar){this.gInspCam(C)}else{
   if(!this.gDrag)this.gYaw+=this.gVel*dt;this.gVel=lerp(this.gVel,.25,Math.min(1,dt*1.5));this.gDisc.rotation.y=this.gYaw;
   const V=this.gView||{x:VW/2,y:VH/2,w:VW,h:VH},fov=40,tn=Math.tan(fov*Math.PI/360),av=Math.max(120,Math.min(V.w*.92,V.h*1.75)),d=clamp((this.gZoom||55)*VH/(2*tn*av),60,330),el=.14;
   C.near=2;C.fov=fov;C.setViewOffset(VW,VH,VW/2-V.x,VH/2-V.y,VW,VH);
-  const cx=this.GX,cz=this.GZ;C.position.set(cx+d*Math.cos(el)*.45,d*Math.sin(el)+8,cz+d*Math.cos(el)*.9);C.lookAt(cx,4,cz);
+  const cx=this.GX,cz=this.GZ;C.position.set(cx+d*Math.cos(el)*.45,d*Math.sin(el)+8,cz+d*Math.cos(el)*.9);C.lookAt(cx,4,cz);}
   const bs=this.bloom?this.bloom.strength:0;if(this.bloom)this.bloom.strength=.28;const env=this.scene.environment;this.scene.environment=this.studioEnv()||this.env;
   if(this.comp)this.comp.render();else this.renderer.render(this.scene,C);
   if(this.bloom)this.bloom.strength=bs;this.scene.environment=env;this.scene.fog.density=fogD;this.gRoom.visible=false;this.sky.visible=true;C.clearViewOffset();C.near=8;C.updateProjectionMatrix();return true},
