@@ -98,8 +98,8 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
  setPR(pr){const r=this.renderer;if(Math.abs(r.getPixelRatio()-pr)<.01)return;r.setPixelRatio(pr);r.setSize(VW,VH,false);if(this.comp){this.comp.setPixelRatio(pr);this.comp.setSize(VW,VH)}},
  perf(dt){const now=performance.now();if(!this.pt||now-this.pt>8000){this.pt=now;this.fs=0;return}this.fs=(this.fs||0)+1;if(now-this.pt<2500)return;const fps=this.fs*1000/(now-this.pt);this.fs=0;this.pt=now;this.lastFps=fps;
   if(!/[?&]rec/.test(location.search)&&!document.hidden&&this.ft0!==undefined){const mx=Math.min(window.devicePixelRatio||1,this.q==='low'?1:this.q==='ultra'&&!isTouch?1.75:1.5),pr=this.renderer.getPixelRatio();
-   if(fps<45&&pr>.75)this.setPR(Math.max(.75,+(pr-.2).toFixed(2)));else if(fps>57&&pr<mx-.01)this.setPR(Math.min(mx,+(pr+.1).toFixed(2)));else if(pr>mx+.01)this.setPR(mx)}
-  this.ft0=1;if(this.renderer.getPixelRatio()>.8)return;
+   if(fps<45&&pr>(isTouch?1:.75))this.setPR(Math.max(isTouch?1:.75,+(pr-.2).toFixed(2)));else if(fps>57&&pr<mx-.01)this.setPR(Math.min(mx,+(pr+.1).toFixed(2)));else if(pr>mx+.01)this.setPR(mx)}
+  this.ft0=1;if(this.renderer.getPixelRatio()>(isTouch?1.05:.8))return;
   if(fps<32&&(this.q==='high')&&!SAVE.gfx){this.q='low';if(this.bloom)this.bloom.enabled=false;console.info('R3: low quality',fps.toFixed(1))}},
  imgTex(k){const T3=THREE;const im=window.TEXIMG&&TEXIMG[k];const t=new T3.Texture();t.wrapS=t.wrapT=T3.RepeatWrapping;t.colorSpace=T3.SRGBColorSpace;
   if(im&&im.complete){t.image=im;t.needsUpdate=true}else if(k!=='plain'){const i2=new Image();i2.onload=()=>{t.image=i2;t.needsUpdate=true};i2.src='art/tex/'+k+'.jpg'}else{const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');g.fillStyle='#bbb';g.fillRect(0,0,8,8);t.image=c;t.needsUpdate=true}return t},
@@ -1023,7 +1023,7 @@ const T3=THREE,mods=['sedan','hatchback_sports','suv','sedan_sports','van'].filt
   const ca=Math.abs(Math.cos(az)),sa=Math.abs(Math.sin(az)),ce=Math.abs(Math.cos(el)),se=Math.abs(Math.sin(el));
   const w=B.sz.x*sa+B.sz.z*ca,dep=B.sz.x*ca+B.sz.z*sa,h=B.sz.y*ce+dep*se,d=(Math.max(w/2/hh,h/2/hv)*1.12+dep/2)/(this.gIZ||1);
   C.clearViewOffset();C.near=1;C.fov=fov;const c=B.c;C.position.set(c.x+d*Math.cos(el)*Math.cos(az),c.y+d*Math.sin(el),c.z+d*Math.cos(el)*Math.sin(az)*-1);C.lookAt(c.x,c.y,c.z);C.updateProjectionMatrix()},
- garageRender(dt){if(!this.gRoom)return false;const C=this.cam;this.gRoom.visible=true;this.sky.visible=false;const fogD=this.scene.fog.density;this.scene.fog.density=0;
+ garageRender(dt){if(!this.gRoom)return false;if(!this.gPR){this.gPR=this.renderer.getPixelRatio();this.setPR(Math.min(devicePixelRatio||1,2))}const C=this.cam;this.gRoom.visible=true;this.sky.visible=false;const fogD=this.scene.fog.density;this.scene.fog.density=0;
   if(this.gInsp!=null&&this.gCar){this.gInspCam(C)}else{
   if(!this.gDrag)this.gYaw+=this.gVel*dt;this.gVel=lerp(this.gVel,.25,Math.min(1,dt*1.5));this.gDisc.rotation.y=this.gYaw;
   const V=this.gView||{x:VW/2,y:VH/2,w:VW,h:VH},fov=40,tn=Math.tan(fov*Math.PI/360),av=Math.max(120,Math.min(V.w*.92,V.h*1.75)),d=clamp((this.gZoom||55)*VH/(2*tn*av),60,330),el=.14;
@@ -1174,7 +1174,7 @@ const T3=THREE,mods=['sedan','hatchback_sports','suv','sedan_sports','van'].filt
   this.lampL.forEach((L,i)=>{const n=near[i];if(n){L.position.set(n[1].x,44,n[1].y);L.intensity=this.lampOn?1:0}else L.intensity=0});this.lampPools(near,lamps);if(this.lampGlow)for(const m of this.lampGlow)m.emissiveIntensity=this.lampOn?1.4:.04;if(this.signHalo)for(const m of this.signHalo)m.opacity=this.lampOn?.55:0;
   let pol=null,pd=1e12;for(const c of w.cars)if(c.st&&c.st.police&&!c.wreck){const d=(c.x-cx)**2+(c.y-cy)**2;if(d<pd){pd=d;pol=c}}
   const ph=Math.floor(t*8)%2;if(pol&&pd<700*700){this.polL[0].position.set(pol.x,30,pol.y);this.polL[1].position.set(pol.x,30,pol.y);this.polL[0].intensity=ph?2.2:0;this.polL[1].intensity=ph?0:2.6}else{this.polL[0].intensity=this.polL[1].intensity=0}
-  this.sky.position.copy(this.cam.position);if(this.skyline){const c=this.cam.position;this.skyline.position.set(c.x,Math.min(c.y,120)-this.skyline.userData.H*.16,c.z)}this.perf(dt);if(this.comp)this.comp.render();else this.renderer.render(this.scene,this.cam);this.mirror(w);if(typeof flyMirror==='function')flyMirror(this);this.shadowsTick(w)},
+  this.sky.position.copy(this.cam.position);if(this.skyline){const c=this.cam.position;this.skyline.position.set(c.x,Math.min(c.y,120)-this.skyline.userData.H*.16,c.z)}if(this.gPR){this.setPR(this.gPR);this.gPR=0;this.pt=0}this.perf(dt);if(this.comp)this.comp.render();else this.renderer.render(this.scene,this.cam);this.mirror(w);if(typeof flyMirror==='function')flyMirror(this);this.shadowsTick(w)},
  carRefl(w){const p=w&&w.player,g=p&&this.cars.get(p),T3=THREE;if(!g)return;if(isTouch)return;this.crF=(this.crF||0)+1;if(this.crF%30)return;
   if(!this.cubeRT){this.cubeRT=new T3.WebGLCubeRenderTarget(128,{type:T3.HalfFloatType,generateMipmaps:true,minFilter:T3.LinearMipmapLinearFilter});this.cubeCam=new T3.CubeCamera(4,1200,this.cubeRT)}
   const R=this.renderer,au=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;const vis=g.visible;g.visible=false;this.cubeCam.position.set(g.position.x,g.position.y+14,g.position.z);this.cubeCam.update(R,this.scene);g.visible=vis;R.shadowMap.autoUpdate=au;
