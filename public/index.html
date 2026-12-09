@@ -427,7 +427,7 @@ const isTouch=('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches
 if(SAVE.autoGas===null)SAVE.autoGas=isTouch;
 
 /* ---------------- CITY ---------------- */
-const DU=window.USTI?.2:1,U0=(()=>{const u=window.USTI;if(u&&!u._nw){u._nw=1;for(const e of u.edges)e[3]*=.78}return u})(),T=48, NX=12, NY=31, BX=NX-1, BY=NY-1, MAPW=U0?U0.W:(NX-1)*8+2, MAPH=U0?U0.H:(NY-1)*8+2, RIVER=U0?-99:5, MAPPX=MAPW*T, MAPPY=MAPH*T;
+const DU=window.USTI?.2:1,U0=(()=>{const u=window.USTI;if(u&&!u._nw){u._nw=1;for(const e of u.edges)e[3]*=.78}return u})(),T=60, NX=12, NY=31, BX=NX-1, BY=NY-1, MAPW=U0?U0.W:(NX-1)*8+2, MAPH=U0?U0.H:(NY-1)*8+2, RIVER=U0?-99:5, MAPPX=MAPW*T, MAPPY=MAPH*T;
 const BRIDGES=U0?{}:{4:'Tyršův most',8:'Nový most',14:'Most v Povrlech',19:'Most v Neštěmicích',23:'Benešův most',25:'Mariánský most'};
 const ROAD=0,WALK=1,BUILD=2,GRASS=3,WATER=4,BRIDGE=5,PLAZA=6,LOT=7,FOREST=8,ROCK=9;
 const tiles=new Uint8Array(MAPW*MAPH);
