@@ -230,6 +230,11 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
       const fx0=p0x+qx-nx*1,fz0=p0z+qz-nz*1,fx1=p1x+qx,fz1=p1z+qz;boxP(lo(fx0,fx1),lo(fz0,fz1),hi(fx0,fx1),hi(fz0,fz1),y+.5,y+fhP*.36,((f+k)%3?bcR:bcS));
       for(const[sx,sz]of[[p0x,p0z],[p1x,p1z]]){const ex=sx+qx,ez=sz+qz;boxP(lo(sx,ex)-(nx?0:.5),lo(sz,ez)-(nz?0:.5),hi(sx,ex)+(nx?0:.5),hi(sz,ez)+(nz?0:.5),y+.5,y+fhP*.36,bcS)}}}}}
    if(!band&&H>30&&!b.pylon&&!b.chimney)boxP(X0-1.2,Z0-1.2,X1+1.2,Z1+1.2,0,5,C.clone().multiplyScalar(.55));      // plinth
+   const oldF=['brick','plaster','baroque','plaster2','brick2','func','stone'].includes(fk)&&!b.chimney&&!b.pylon&&H>45;
+   if(oldF){const cc=wc.clone().lerp(new T3.Color(0xffffff),fk==='brick'||fk==='brick2'?.55:.4),hh=H-band,nfl=Math.max(1,Math.round(hh/40)),fh2=hh/nfl;
+    if(band)boxP(X0-2,Z0-2,X1+2,Z1+2,band-1,band+3,C.clone().multiplyScalar(.45));
+    for(let f=1;f<nfl;f++){const y=band+f*fh2;boxP(X0-1.3,Z0-1.3,X1+1.3,Z1+1.3,y-1,y+1.6,cc)}
+    if(fk==='plaster'||fk==='plaster2'||fk==='baroque'||fk==='stone'){const pw=5;for(const[cx2,cz2]of[[X0,Z0],[X1,Z0],[X0,Z1],[X1,Z1]])boxP(cx2-pw+(cx2===X0?pw-1:-pw+1+pw-1)*0,cz2-pw,cx2+pw,cz2+pw,band,H-2,cc)}}
    const pitch=!b.panel&&!b.factory&&!b.chimney&&!b.pylon&&!b.tower&&!b.hotel&&['brick','plaster','baroque','plaster2','brick2','stone'].includes(fk)&&H<420&&Math.min(X1-X0,Z1-Z0)>24;
    if(pitch){/* real pitched roof: hip (or gable), eaves overhang, dormers, chimneys, cornice */
     const e=3.5,w=X1-X0,d=Z1-Z0,ins=Math.min(Math.min(w,d)/2,72),rh=ins*(.72+((hsh>>2)%3)*.14),cx=(X0+X1)/2,cz=(Z0+Z1)/2,slate=fk==='stone'||(fk==='baroque'&&hsh%2===0)||hsh%7===0,gable=!slate&&hsh%3===1&&Math.max(w,d)<420;
@@ -261,9 +266,16 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
    quad(o,[X0,H,Z1],[X1,H,Z1],[X1,H,Z0],[X0,H,Z0],[0,1,0],[X0*sc,Z1*sc,X1*sc,Z1*sc,X1*sc,Z0*sc,X0*sc,Z0*sc]);const rc=C.clone().lerp(new T3.Color(0xffffff),.82);for(let q=0;q<6;q++)o.col.push(rc.r,rc.g,rc.b);
    if(key!=='roof_tiles'&&key!=='plain'&&b.w>T*1.5&&b.h>T*1.5){const ro=RF.plain||(RF.plain={pos:[],nor:[],uv:[],col:[]}),pr=4,ph=6,pc=wc;const box=(ax,az,bx,bz,h0,h1,cc)=>{const f=(a,b2,c,d,n)=>{quad(ro,a,b2,c,d,n,[0,0,1,0,1,1,0,1]);for(let q=0;q<6;q++)ro.col.push(cc.r,cc.g,cc.b)};f([ax,h1,bz],[bx,h1,bz],[bx,h1,az],[ax,h1,az],[0,1,0]);f([ax,h0,bz],[bx,h0,bz],[bx,h1,bz],[ax,h1,bz],[0,0,1]);f([bx,h0,bz],[bx,h0,az],[bx,h1,az],[bx,h1,bz],[1,0,0]);f([bx,h0,az],[ax,h0,az],[ax,h1,az],[bx,h1,az],[0,0,-1]);f([ax,h0,az],[ax,h0,bz],[ax,h1,bz],[ax,h1,az],[-1,0,0])};
     box(X0,Z0,X1,Z0+pr,H,H+ph,pc);box(X0,Z1-pr,X1,Z1,H,H+ph,pc);box(X0,Z0,X0+pr,Z1,H,H+ph,pc);box(X1-pr,Z0,X1,Z1,H,H+ph,pc);
+    if(oldF){const cc=wc.clone().lerp(new T3.Color(0xffffff),.45);box(X0-2.6,Z0-2.6,X1+2.6,Z1+2.6,H-6,H-1,cc);box(X0-1.6,Z0-1.6,X1+1.6,Z1+1.6,H-9,H-6,cc)}
+    if(b.factory&&X1-X0>80&&Z1-Z0>60){/* sawtooth north-light roof */const so=RF.roof_metal||(RF.roof_metal={pos:[],nor:[],uv:[],col:[]}),ro2=RF.plain,P=30,Ht=12,n0=Math.floor((X1-X0-8)/P),k0=1/300,gl=new T3.Color(0x9fb4c6),mc2=C.clone().lerp(new T3.Color(0xffffff),.55);
+     for(let i=0;i<n0;i++){const a0=X0+4+i*P,a1=a0+P-6,za=Z0+4,zb=Z1-4,l=Math.hypot(P-6,Ht),nx=-Ht/l,ny=(P-6)/l;
+      quad(so,[a0,H,zb],[a1,H+Ht,zb],[a1,H+Ht,za],[a0,H,za],[nx,ny,0],[a0*k0,zb*k0,a1*k0,zb*k0,a1*k0,za*k0,a0*k0,za*k0]);for(let q=0;q<6;q++)so.col.push(mc2.r,mc2.g,mc2.b);
+      quad(ro2,[a1,H,za],[a1,H+Ht,za],[a1,H+Ht,zb],[a1,H,zb],[1,0,0],[0,0,1,0,1,1,0,1]);for(let q=0;q<6;q++)ro2.col.push(gl.r,gl.g,gl.b);
+      for(const[z,nz]of[[za,-1],[zb,1]]){quad(ro2,[a0,H,z],[a1,H,z],[a1,H+Ht,z],[a1,H+Ht,z],[0,0,nz],[0,0,1,0,1,1,1,1]);for(let q=0;q<6;q++)ro2.col.push(mc2.r*.8,mc2.g*.8,mc2.b*.8)}}}
     if(b.panel){/* lift machine rooms, stair heads, aerials */const mc=wc.clone().multiplyScalar(.85),nm=Math.max(1,Math.round(Math.max(X1-X0,Z1-Z0)/160)),lx=(X1-X0)>=(Z1-Z0);for(let k=0;k<nm;k++){const t=(k+.5)/nm,sx=lx?X0+(X1-X0)*t:(X0+X1)/2,sz=lx?(Z0+Z1)/2:Z0+(Z1-Z0)*t;box(sx-16,sz-11,sx+16,sz+11,H,H+18,mc);box(sx-17,sz-12,sx+17,sz+12,H+18,H+20,new T3.Color(0x55575c));box(sx+6,sz-2,sx+7.2,sz-.8,H+20,H+48,new T3.Color(0x9aa0a8));box(sx-4,sz+3,sx+14,sz+3.6,H+38,H+39,new T3.Color(0x9aa0a8))}}
     const n=1+(hsh%3),gc=new T3.Color(0x8a8a90);for(let k=0;k<n;k++){const u=((hsh*37+k*53)%70)/100+.12,v=((hsh*19+k*71)%70)/100+.12,sx=X0+(X1-X0)*u,sz=Z0+(Z1-Z0)*v,w=k===0?14:9;box(sx-w,sz-w*.7,sx+w,sz+w*.7,H,H+(k===0?12:8),gc)}}
    }
+   if(!pitch&&(b.tower||b.hotel||fk==='modern')&&X1-X0>50&&Z1-Z0>50){const ix=(X1-X0)*.22,iz=(Z1-Z0)*.22,gc2=new T3.Color(0x2a3440),rc2=new T3.Color(0xd8dde2);boxP(X0+ix,Z0+iz,X1-ix,Z1-iz,H,H+16,gc2);boxP(X0+ix-2,Z0+iz-2,X1-ix+2,Z1-iz+2,H+16,H+18.5,rc2);boxP((X0+X1)/2-1,(Z0+Z1)/2-1,(X0+X1)/2+1,(Z0+Z1)/2+1,H+18,H+40,new T3.Color(0x9aa0a8));boxP((X0+X1)/2-2,(Z0+Z1)/2-2,(X0+X1)/2+2,(Z0+Z1)/2+2,H+40,H+43,new T3.Color(0xff2a2a))}
    if(b.chimney){const sm=new T3.Mesh(new T3.CylinderGeometry(b.w*.3,b.w*.3,4,8),new T3.MeshBasicMaterial({color:0x1a1010}));sm.position.set(mx,H+2,my);grp.add(sm)}}
   const mk=(o,mat)=>{if(!o.pos.length)return;const bg=new T3.BufferGeometry();bg.setAttribute('position',new T3.Float32BufferAttribute(o.pos,3));bg.setAttribute('normal',new T3.Float32BufferAttribute(o.nor,3));bg.setAttribute('uv',new T3.Float32BufferAttribute(o.uv,2));bg.setAttribute('color',new T3.Float32BufferAttribute(o.col,3));grp.add(new T3.Mesh(bg,mat))};
   mk(W,this.wallMat);for(const k in WF)mk(WF[k],this.facMats[k]);for(const k in RF)mk(RF[k],this.roofMats[k]);
@@ -320,7 +332,8 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
    const halo=new T3.MeshBasicMaterial({map:ht,transparent:true,blending:T3.AdditiveBlending,depthWrite:false,opacity:.5});(this.signHalo=this.signHalo||[]).push(halo);
    e=this.signCache[key]={mat:new T3.MeshBasicMaterial({map:t}),halo,w:c.width,h:c.height}}
   if(!this.signBoxM){this.signBoxM=new T3.MeshStandardMaterial({color:0x22252b,metalness:.7,roughness:.4});this.signIronM=new T3.MeshStandardMaterial({color:0x15171a,metalness:.6,roughness:.5})}
-  const sc=(sg.big?.9:.55),W=e.w*sc,Hh=e.h*sc,m=new T3.Group(),D=sg.big?5:3,z0=2;
+  let sc=(sg.big?.9:.55);{const hb=!sg.big&&buildings.find(q=>sg.x>q.x&&sg.x<q.x+q.w&&Math.abs(sg.y-(sg.top?q.y:q.y+q.h))<10);if(hb&&e.w*sc>hb.w-12)sc=Math.max(.25,(hb.w-12)/e.w)}
+  const W=e.w*sc,Hh=e.h*sc,m=new T3.Group(),D=sg.big?5:3,z0=2;
   const bx=new T3.Mesh(new T3.BoxGeometry(W+1.6,Hh+1.6,D),this.signBoxM);bx.position.z=z0+D/2;m.add(bx);
   const pf=new T3.Mesh(new T3.PlaneGeometry(W,Hh),e.mat);pf.position.z=z0+D+.06;m.add(pf);
   const hl=new T3.Mesh(new T3.PlaneGeometry(W*1.9,Hh*3.2),e.halo);hl.position.z=.3;m.add(hl);
