@@ -69,7 +69,7 @@ function dfStart(n,min,mis){dfUI();dfClear();const w=G.world,p=w.player;Object.a
  document.body.classList.add('df');floatMsg(mis?mis.ic+' '+mis.n.toUpperCase():'⚔ VZDUŠNÝ BOJ! SESTŘEL JE!',2.4);if(mis)dfFeed(mis.boss?'Doktor Rap startuje svůj koncert!':'Sestřel všechny ('+n+')');Snd.pb&&Snd.pb('blowoff',.4,.6);AN&&AN.ev&&AN.ev('dogfight_start',{bots:n,min})}
 
 function dfSpawn(b,p,i){const P=PLANES[b.type],a=Math.random()*6.28,d=rr(1800,3600);
- b.x=clamp(p.x+Math.cos(a)*d,600,MAPPX-600);b.y=clamp(p.y+Math.sin(a)*d,600,MAPPY-600);b.z=rr(600,1200);b.a=Math.atan2(p.y-b.y,p.x-b.x)+rr(-1,1);b.pitch=0;b.roll=0;b.spd=P.cruise;
+ b.x=p.x+Math.cos(a)*d;b.y=p.y+Math.sin(a)*d;b.z=rr(600,1200);b.a=Math.atan2(p.y-b.y,p.x-b.x)+rr(-1,1);b.pitch=0;b.roll=0;b.spd=P.cruise;
  b.maxhp=b.hp=b.boss?700:(DFHP[b.type]||90)*(DF.mis?1.2:1);if(b.boss){b.rc=3}b.dead=false;b.fall=0;b.inv=2;b.tg=null;b.rt=0;b.zz=b.z;if(b.mesh)b.mesh.visible=true}
 
 function dfClear(){for(const b of DF.bots){if(b.mesh)R3.scene.remove(b.mesh);if(b.tag)b.tag.remove()}DF.bots.length=0}
@@ -98,10 +98,10 @@ function dfBot(w,b,dt){const P=PLANES[b.type],p=w.player;
  // target
  b.rt-=dt;if(b.rt<=0||!dfAlive(b.tg,w)){b.rt=rr(2,4);let best=null,bd=1e18;const C=DF.mis?[]:DF.bots.filter(o=>o!==b&&dfAlive(o,w));if(dfAlive(p,w))C.push(p);for(const o of C){let d=Math.hypot(o.x-b.x,o.y-b.y,o.z-b.z);if(o===p)d*=.8;d*=rr(.7,1.3);if(d<bd){bd=d;best=o}}b.tg=best}
  const t=b.tg;let tx,ty,tz;
- if(t){const d=Math.hypot(t.x-b.x,t.y-b.y,t.z-b.z),lt=Math.min(1.2,d/2900);tx=t.x+(t.vx||0)*lt;ty=t.y+(t.vy||0)*lt;tz=t.z+(t.vz||0)*lt}else{tx=MAPPX/2;ty=MAPPY/2;tz=800}
+ if(t){const d=Math.hypot(t.x-b.x,t.y-b.y,t.z-b.z),lt=Math.min(1.2,d/2900);tx=t.x+(t.vx||0)*lt;ty=t.y+(t.vy||0)*lt;tz=t.z+(t.vz||0)*lt}else{tx=p.x+Math.cos(b.a)*3000;ty=p.y+Math.sin(b.a)*3000;tz=800}
  b.gT-=dt;if(b.gT<=0){b.gT=.25;const la=1.2;b.gh=Math.max(flyGround(b.x,b.y),flyGround(b.x+b.vx*la,b.y+b.vy*la))}
  const floor=b.gh+220;if(b.z<floor+150)tz=Math.max(tz,floor+500);tz=clamp(tz,b.gh+180,2600);
- const m=900;if(b.x<m||b.x>MAPPX-m||b.y<m||b.y>MAPPY-m){tx=MAPPX/2;ty=MAPPY/2}
+ if(typeof inKraj==='function'&&!inKraj(b.x,b.y)){tx=p.x;ty=p.y}
  const da=wrapA(Math.atan2(ty-b.y,tx-b.x)-b.a),dh=Math.hypot(tx-b.x,ty-b.y);
  b.roll+=(clamp(da*2.2,-1.1,1.1)-b.roll)*Math.min(1,dt*P.roll*.6);
  b.a+=P.turn*.92*Math.sin(b.roll)*dt*(.55+.45*Math.cos(b.pitch));
@@ -136,7 +136,7 @@ function dfKill(v,by){const w=G.world,p=w.player,kn=by==='P'?'TY':by&&by.name?by
  else if(by&&by.dfb)by.kills++;
  dfFeed(kn?`${kn} 💥 ${v===p?'TY':v.name}`:`${v===p?'TY':v.name} havaroval`);
  if(v===p){DF.deaths++;DF.streak=0;dfBoom(p.x,p.y,p.z,1.5);if(DF.mis&&DF.deaths>=DF.lives){floatMsg('☠ MISE NESPLNĚNA',2);setTimeout(()=>dfEnd(0),50);return}floatMsg('☠ SESTŘELIL TĚ '+(kn||'NĚKDO')+'!'+(DF.mis?' ŽIVOTY: '+(DF.lives-DF.deaths):' NOVÉ LETADLO…'),2);
-  const a=Math.random()*6.28;p.x=clamp(MAPPX/2+Math.cos(a)*rr(0,2500),800,MAPPX-800);p.y=clamp(MAPPY/2+Math.sin(a)*rr(0,2500),800,MAPPY-800);p.z=1000;p.pitch=0;p.roll=0;p.spd=PLANES[p.air].cruise;DF.hp=DF.maxhp;DF.inv=3;FLY.cam=null;return}
+  const a=Math.random()*6.28;p.x+=Math.cos(a)*rr(1500,3000);p.y+=Math.sin(a)*rr(1500,3000);p.z=1000;p.pitch=0;p.roll=0;p.spd=PLANES[p.air].cruise;DF.hp=DF.maxhp;DF.inv=3;FLY.cam=null;return}
  v.deaths++;v.fall=2.2;v.tg=null;if(v.boss)floatMsg('🎤💥 DOKTOR RAP PADÁ! MIKROFON MÁ V PŮLCE!',2.5);if(DF.mis&&DF.bots.every(b=>b.dead||b.fall)){DF.won=1;setTimeout(()=>dfEnd(0),2400)}}
 
 function dfFeed(t){DF.feed.unshift({t,ti:5});if(DF.feed.length>5)DF.feed.pop()}

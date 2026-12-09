@@ -436,7 +436,7 @@ const CAFES=['KAVÁRNA','CUKRÁRNA','BISTRO','ČAJOVNA','ZMRZLINA','PALAČINKY',
 const SHOPS=['POTRAVINY','VEČERKA','TABÁK','LÉKÁRNA','PEKÁRNA','SMÍŠENÉ ZBOŽÍ','KADEŘNICTVÍ','SECOND HAND','TETOVÁNÍ','ELEKTRO','ŘEZNICTVÍ','KVĚTINY','KNIHKUPECTVÍ','PAPÍRNICTVÍ','OPTIKA','HRAČKY','OBUV','MÓDA','DROGERIE','ŽELEZÁŘSTVÍ','MOBILY','ZELENINA','SPORT','CYKLO','FOTO','KOSMETIKA','ZLATNICTVÍ','ANTIKVARIÁT','VINOTÉKA','BAZAR','ZVERIMEX','MASÁŽE','PRÁDELNA','OPRAVNA OBUVI',...CAFES,...CAFES];
 const BARS=['HOSPODA U LABE','BAR NONSTOP','PIVNICE','HERNA BAR','KLUB ATOM','HOSPODA NA RAŽÁKU','PIVO 29,-'];
 const IX=i=>(8*i+1)*T;
-function tileAt(tx,ty){return(tx<0||ty<0||tx>=MAPW||ty>=MAPH)?FOREST:tiles[ty*MAPW+tx]}
+function tileAt(tx,ty){return(tx<0||ty<0||tx>=MAPW||ty>=MAPH)?GRASS:tiles[ty*MAPW+tx]}
 const isSolid=t=>t===BUILD||t===WATER||t===FOREST||t===ROCK;
 const isWalk=t=>t===WALK||t===PLAZA||t===LOT;
 const ROOF=['#6b5a4e','#5a5f6b','#7a6a55','#4f5a52','#6e4f4a','#585058','#7b7466','#5c6470','#8a6f52'];
@@ -1136,7 +1136,7 @@ function explode(w,x,y){Snd.boom();(w.booms||(w.booms=[])).push({x,y,t:0});if(w.
 function carPhysics(w,c,ctl,dt){
   const st=c.st,SPK=c.kind==='civ'?1.15:.95,PL=c===w.player;let maxV=st.max*SPK*(c.speedMul||1);let acc=(25+st.acc*(st.drv||1)*.17)*(PL?1.25:1.12),turn=st.turn*(PL?.92:1),grip=st.grip;
   {const VM=PL||c.kind==='rival'?1.86:c.kind==='police'?1.45:1;maxV*=VM;if(VM>1)acc*=1.18}if(c.handMul){turn*=c.handMul;grip*=c.handMul}if(PL&&st.id){const F=perf(st.id);maxV*=F.m;acc*=F.a;turn*=Math.min(1.25,F.h);grip*=F.h}
-  const tl=tileAt(Math.floor(c.x/T),Math.floor(c.y/T));if(tl===GRASS){maxV*=.6;grip*=.6}
+  const tl=tileAt(Math.floor(c.x/T),Math.floor(c.y/T));if(tl===GRASS){const oc=c.x<0||c.y<0||c.x>MAPPX||c.y>MAPPY;maxV*=oc?.88:.6;grip*=oc?.9:.6}
   if(c.boost){const N=NOS[PL?nosLvl(st.id,'nos'):0]||NOS[0];{const KL=PL&&SAVE.hero==='lucie';maxV*=1+(N[0]-1)*(KL?1.2:.6);acc*=KL?1+(N[1]-1)*2:N[1]}}
   let thr=ctl.thr||0;c.brake=false;const sp0=Math.abs(c.v);
   const f=clamp(Math.abs(c.v)/maxV,0,1.05),GM=[0,.2,.37,.55,.76,1.03],rpmOf=g=>clamp(.13+.87*f/GM[g],0,1.06);let gear=c.gear||1;c.shiftT=(c.shiftT||0)-dt;
@@ -1209,7 +1209,7 @@ function ai(w,c,dt){
 /* ---------------- UPDATE ---------------- */
 let shakeA=0;function shake(a){shakeA=Math.min(14,Math.max(shakeA,a))}
 function updateWorld(w,dt,pctl){
-  w.t+=dt;
+  w.t+=dt;if(typeof wldTick==='function')wldTick(w,dt);
   for(const c of w.cars){if(c.kind==='net')continue;if(c.air&&typeof flyPhys==='function'){flyPhys(w,c,pctl,dt);continue}const ctl=c===w.player?pctl:ai(w,c,dt);if(c.frozen){c.vx=c.vy=0;c.v=0;continue}
     if(!c.wreck)carPhysics(w,c,ctl,dt);else{c.vx*=1-2*dt;c.vy*=1-2*dt;c.x+=c.vx*dt;c.y+=c.vy*dt}
     if(c.hp<=0&&!c.wreck&&c!==w.player){c.wreck=1;c.hp=0;explode(w,c.x,c.y);if(w.player&&Math.hypot(c.x-w.player.x,c.y-w.player.y)<700){if(c.boss){quipCD=0;quip(w,'boss')}else if(R()<.6)quip(w,'boom')}if(c.gang||(c.st&&c.st.gang)){setTimeout(()=>explode(w,c.x+rr(-12,12),c.y+rr(-12,12)),180);if(w.player&&Math.hypot(c.x-w.player.x,c.y-w.player.y)<500)shakeA=Math.max(shakeA,9)}if((c.kind==='police'||c.gang)&&w.onKill)w.onKill(c)}
@@ -2160,7 +2160,7 @@ function drawMinimap(){const g=$('mm').getContext('2d'),w=G.world,p=w.player||w.
   if(w.route){g.strokeStyle='#ffcc1a';g.lineWidth=3/k*2;g.beginPath();w.route.forEach((q,i)=>i?g.lineTo(q.x*MS,q.y*MS):g.moveTo(q.x*MS,q.y*MS));g.stroke();const f=w.route[w.route.length-1];g.fillStyle='#fff';g.fillRect(f.x*MS-4/k*2,f.y*MS-4/k*2,8/k*2,8/k*2)}
   if(G.mode==='roam')for(const m of MARKERS()){g.fillStyle=m.main||m.sel?'#ffcc1a':m.L.rap?'#c04dff':'#4dd8ff';g.strokeStyle='#000';g.lineWidth=1.2;g.beginPath();g.arc(m.x*MS,m.y*MS,(m.main?8:6.5)/k*2,0,7);g.fill();g.stroke()}
   for(const c of w.cars){if(c.kind==='civ'||c===w.player)continue;g.fillStyle=c.kind==='police'?(Math.floor(w.t*6)%2?'#ff2a3a':'#3a7dff'):c.col;g.beginPath();g.arc(c.x*MS,c.y*MS,4/k*2,0,7);g.fill()}
-  g.restore();if(typeof DF!=='undefined'&&DF.on)dfMini(g,p,k,W);
+  g.restore();if(typeof DF!=='undefined'&&DF.on)dfMini(g,p,k,W);if(typeof wldMini==='function')wldMini(g,p,k,W);
   if(G.mode==='roam'){const L=MARKERS().map(m=>({m,d:Math.hypot(m.x-p.x,m.y-p.y)})).sort((a,b)=>a.d-b.d).filter((o,i)=>o.m.main||i<4);for(const{m}of L){if(RS&&RS.arrowTo===m)continue;const dx=(m.x-p.x)*MS*k,dy=(m.y-p.y)*MS*k;if(Math.abs(dx)>W/2-8||Math.abs(dy)>W/2-8){const sc=(W/2-9)/Math.max(Math.abs(dx),Math.abs(dy));g.fillStyle=m.main?'#ffcc1a':'#4dd8ff';g.strokeStyle='#000';g.lineWidth=1.5;g.beginPath();g.arc(W/2+dx*sc,W/2+dy*sc,m.main?6:5,0,7);g.fill();g.stroke()}}}
   if(G.mode==='roam'&&RS&&RS.arrowTo){const m=RS.arrowTo,dx=(m.x-p.x)*MS*k,dy=(m.y-p.y)*MS*k;if(Math.abs(dx)>W/2-8||Math.abs(dy)>W/2-8){const sc=(W/2-10)/Math.max(Math.abs(dx),Math.abs(dy));g.fillStyle='#ffcc1a';g.beginPath();g.arc(W/2+dx*sc,W/2+dy*sc,7,0,7);g.fill()}}
   if(w.player){g.save();g.translate(W/2,W/2);g.rotate(w.player.a);g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.moveTo(10,0);g.lineTo(-7,-7);g.lineTo(-4,0);g.lineTo(-7,7);g.closePath();g.fill();g.stroke();g.restore()}}
@@ -2202,13 +2202,13 @@ function bmMarks(){return LEVELS.filter(L=>!L.soon&&L.pos).map(L=>({L,x:L.pos.x,
 function openBigMap(){if(!G.world)return;drawMinimapBg();const p=G.world.player||G.world.cam;BM.cx=p.x*MS;BM.cy=p.y*MS;if(!BM.z0){BM.z0=1;BM.z=.12}BM.sel=null;$('bmCard').classList.remove('on');$('bmap').classList.add('on');if(G.mode==='roam'||G.mode==='race'){G.prevMode=G.mode;G.mode='paused';Snd.engine(0,false);$('ctrl').classList.remove('on')}drawBigMap()}
 function closeBigMap(){$('bmap').classList.remove('on');if(!$('scr-pause').classList.contains('on')&&G.mode==='paused'){G.mode=G.prevMode;G.keys={};if(isTouch)$('ctrl').classList.add('on')}}
 const TOWNS=[['Teplice',50.640,13.825],['Litoměřice',50.534,14.132],['Lovosice',50.515,14.051],['Bílina',50.548,13.776],['Most',50.503,13.636],['Chomutov',50.460,13.417],['Česká Kamenice',50.798,14.418],['Benešov n. Pl.',50.741,14.312],['Krupka',50.684,13.858],['Chlumec',50.700,13.940]];
-let REG=null;function regionCv(){if(REG)return REG;const S=1/12,cv=document.createElement('canvas');cv.width=Math.ceil(mmBg.width*S);cv.height=Math.ceil(mmBg.height*S);const g=cv.getContext('2d');g.fillStyle='rgba(7,9,14,.95)';g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='destination-out';
+let REG=null;function regionCv(){if(REG)return REG;const S=1/12,cv=document.createElement('canvas');cv.width=Math.ceil(mmBg.width*S);cv.height=Math.ceil(mmBg.height*S);const g=cv.getContext('2d');g.fillStyle='rgba(34,48,28,.93)';g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='destination-out';
   const pts=[];for(const L of LEVELS){if(L.route)for(let i=0;i<L.route.length;i+=3)pts.push(L.route[i]);if(L.pos)pts.push(L.pos)}const keep=['Předlice','Trmice','Klíše','Bukov','Severní Terasa','Střekov','Krásné Březno','Neštěmice','Vaňov','Brná','Ústí nad Labem-centrum','Podmokly','Děčín','Staré Město','Letná','Boletice nad Labem','Nebočady','Povrly','Valtířov','Olešnice','Svádov','Chuderov','Žežice','Všebořice','Skorotice','Božtěšice','Dobětice','Kojetice','Nová Ves','Hostovice','Přípeř','Loubí','Nové Město','Želenice','Chrochvice','Horní Žleb','Jalůvčí','Těchlovice','Roztoky','Malé Březno','Velké Březno','Neštědice'];for(const q of U0.places)if(keep.includes(q[0]))pts.push({x:q[2]*T,y:q[3]*T});
   const r=110*T*MS*S;for(const q of pts){const x=q.x*MS*S,y=q.y*MS*S,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.6,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}REG=cv;return cv}
 function drawBigMap(){const cv=$('bmc'),dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#07090e';g.fillRect(0,0,W,H);
-  g.save();g.translate(W/2,H/2);g.scale(BM.z,BM.z);g.translate(-BM.cx,-BM.cy);g.imageSmoothingEnabled=BM.z<1;g.drawImage(mmBg,0,0);g.imageSmoothingEnabled=true;g.drawImage(regionCv(),0,0,mmBg.width,mmBg.height);g.restore();const S=(x,y)=>[W/2+(x*MS-BM.cx)*BM.z,H/2+(y*MS-BM.cy)*BM.z];
+  g.save();g.translate(W/2,H/2);g.scale(BM.z,BM.z);g.translate(-BM.cx,-BM.cy);{const KP=typeof wldKP==='function'&&wldKP();if(KP){g.beginPath();KP.forEach((q,i)=>i?g.lineTo(q.x*MS,q.y*MS):g.moveTo(q.x*MS,q.y*MS));g.closePath();g.fillStyle='#22301c';g.fill();g.save();g.clip();g.globalAlpha=.25;g.strokeStyle='#3c5030';g.lineWidth=1/BM.z;const s=2000*MS;for(let x=Math.floor(WLD.bb[0]*MS/s)*s;x<WLD.bb[2]*MS;x+=s){g.beginPath();g.moveTo(x,WLD.bb[1]*MS);g.lineTo(x,WLD.bb[3]*MS);g.stroke()}for(let y=Math.floor(WLD.bb[1]*MS/s)*s;y<WLD.bb[3]*MS;y+=s){g.beginPath();g.moveTo(WLD.bb[0]*MS,y);g.lineTo(WLD.bb[2]*MS,y);g.stroke()}g.restore()}}g.imageSmoothingEnabled=BM.z<1;g.drawImage(mmBg,0,0);g.imageSmoothingEnabled=true;g.drawImage(regionCv(),0,0,mmBg.width,mmBg.height);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2/BM.z;g.strokeRect(0,0,mmBg.width,mmBg.height);{const KP=typeof wldKP==='function'&&wldKP();if(KP){g.beginPath();KP.forEach((q,i)=>i?g.lineTo(q.x*MS,q.y*MS):g.moveTo(q.x*MS,q.y*MS));g.closePath();g.setLineDash([10/BM.z,6/BM.z]);g.strokeStyle='#ffcc1a';g.lineWidth=3/BM.z;g.stroke();g.setLineDash([])}}g.restore();const S=(x,y)=>[W/2+(x*MS-BM.cx)*BM.z,H/2+(y*MS-BM.cy)*BM.z];
   g.font='700 12px Oswald, sans-serif';g.textAlign='center';
-  g.font='700 13px Oswald, sans-serif';g.textAlign='center';for(const[n,la,lo]of TOWNS){const q=GEO(la,lo),[x,y]=S(q.x,q.y);if(x<-80||y<-40||x>W+80||y>H+40)continue;g.fillStyle='#2a2d38';g.strokeStyle='#555a6a';g.lineWidth=2;g.beginPath();g.arc(x,y,9,0,7);g.fill();g.stroke();g.fillStyle='#8a8fa0';g.fillText('🔒 '+n,x,y-14);g.font='600 10px Oswald, sans-serif';g.fillText('brzy',x,y+22);g.font='700 13px Oswald, sans-serif'}
+  g.font='700 13px Oswald, sans-serif';g.textAlign='center';for(const tw of (typeof WLD!=='undefined'&&WLD.towns)||[]){if(tw.city&&tw.s>=3)continue;const[x,y]=S(tw.x,tw.y);if(x<-80||y<-40||x>W+80||y>H+40)continue;if(BM.z<.03&&tw.s<2&&BM.z<.015)continue;const r=tw.s>=2?8:5;g.fillStyle='#ffcc1a';g.strokeStyle='#000';g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.85)';g.fillStyle=tw.s>=2?'#fff':'#ddd';g.strokeText(tw.n,x,y-r-5);g.fillText(tw.n,x,y-r-5)}if(BM.z<.06&&typeof wldKP==='function'&&wldKP()){g.font='400 16px Bangers, sans-serif';g.fillStyle='#ffcc1a';const[x,y]=S((WLD.bb[0]+WLD.bb[2])/2,WLD.bb[1]);g.fillText('ÚSTECKÝ KRAJ',x,y+22);g.font='700 13px Oswald, sans-serif'}
   g.font='700 12px Oswald, sans-serif';
   for(const m of bmMarks()){const[x,y]=S(m.x,m.y);if(x<-40||y<-40||x>W+40||y>H+40)continue;const r=m.main?11:8.5;g.globalAlpha=m.done?.55:1;g.fillStyle=m.lock?'#777':m.main?'#ffcc1a':m.L.rap?'#c04dff':'#4dd8ff';g.strokeStyle=BM.sel===m.L?'#fff':'#000';g.lineWidth=BM.sel===m.L?3:2;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.fillStyle='#111';g.fillText(m.lock?'🔒':m.done?'✔':m.main?'★':'',x,y+4);
    if(BM.z>.25||m.main){g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.85)';g.fillStyle='#fff';g.strokeText(m.L.name,x,y-r-5);g.fillText(m.L.name,x,y-r-5)}g.globalAlpha=1}
@@ -2217,11 +2217,11 @@ function bmCard(L){BM.sel=L;const c=$('bmCard'),lk=L.req&&!SAVE.done[L.req];c.cl
   $('bmGo').onclick=()=>{Snd.click();takeMission(L)};if($('bmNav'))$('bmNav').onclick=()=>{Snd.click();SAVE.sel=L.id;save();if(RS)RS.target=L.id;NAV.to={id:'m:'+L.id,x:L.pos.x,y:L.pos.y,name:L.name};NAV.key='';$('scr-pause').classList.remove('on');closeBigMap()};drawBigMap()}
 {const cv=$('bmc');let pts=new Map(),moved=0,pd=0;
  cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;if(pts.size===2){const[a,b]=[...pts.values()];pd=Math.hypot(a.x-b.x,a.y-b.y)}try{cv.setPointerCapture(e.pointerId)}catch(_){}});
- cv.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;if(pts.size===1){BM.cx-=(e.clientX-o.x)/BM.z;BM.cy-=(e.clientY-o.y)/BM.z;moved+=Math.abs(e.clientX-o.x)+Math.abs(e.clientY-o.y)}o.x=e.clientX;o.y=e.clientY;if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd)BM.z=clamp(BM.z*d/pd,.08,3);pd=d;moved=99}drawBigMap()});
+ cv.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;if(pts.size===1){BM.cx-=(e.clientX-o.x)/BM.z;BM.cy-=(e.clientY-o.y)/BM.z;moved+=Math.abs(e.clientX-o.x)+Math.abs(e.clientY-o.y)}o.x=e.clientX;o.y=e.clientY;if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd)BM.z=clamp(BM.z*d/pd,.004,3);pd=d;moved=99}drawBigMap()});
  const up=e=>{if(pts.size===1&&moved<8){const r=cv.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;let best=null,bd=26;for(const m of bmMarks()){const x=r.width/2+(m.x*MS-BM.cx)*BM.z,y=r.height/2+(m.y*MS-BM.cy)*BM.z,d=Math.hypot(x-X,y-Y);if(d<bd){bd=d;best=m}}if(best)bmCard(best.L);else{BM.sel=null;$('bmCard').classList.remove('on');drawBigMap()}}pts.delete(e.pointerId)};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>pts.delete(e.pointerId));
- cv.addEventListener('wheel',e=>{e.preventDefault();BM.z=clamp(BM.z*(e.deltaY<0?1.2:.83),.08,3);drawBigMap()},{passive:false});
- document.querySelectorAll('[data-bz]').forEach(b=>b.onclick=()=>{BM.z=clamp(BM.z*Number(b.dataset.bz),.08,3);drawBigMap()});
+ cv.addEventListener('wheel',e=>{e.preventDefault();BM.z=clamp(BM.z*(e.deltaY<0?1.2:.83),.004,3);drawBigMap()},{passive:false});
+ document.querySelectorAll('[data-bz]').forEach(b=>b.onclick=()=>{BM.z=clamp(BM.z*Number(b.dataset.bz),.004,3);drawBigMap()});
  $('bmMe').onclick=()=>{const p=G.world&&(G.world.player||G.world.cam);if(p){BM.cx=p.x*MS;BM.cy=p.y*MS;drawBigMap()}};$('bmX').onclick=()=>{Snd.click();closeBigMap()};
  $('mm').addEventListener('click',()=>{if(G.mode==='roam'||G.mode==='race'){Snd.click();openBigMap()}});addEventListener('keydown',e=>{if(e.code==='KeyM'&&(G.mode==='roam'||G.mode==='race'))openBigMap()})}
 function radioList(){const md=G.mode==='paused'?G.prevMode:G.mode;const L=md==='race'&&G.level?[G.level.type==='chase'?'chase':'race']:[];return L.concat(RADIO)}
@@ -2400,6 +2400,6 @@ import {DecalGeometry} from './vendor/jsm/geometries/DecalGeometry.js';
 window.THREE=THREE;window.TADD={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder,DecalGeometry};
 const s=document.createElement('script');s.src='r3.js?v=159';document.body.appendChild(s);
 </script>
-<script src="vs.js?v=1"></script><script src="fly.js?v=24"></script><script src="dogfight.js?v=2"></script><script src="help.js?v=23"></script><script src="modes.js?v=5"></script>
+<script src="vs.js?v=1"></script><script src="fly.js?v=25"></script><script src="dogfight.js?v=3"></script><script src="loader.js?v=1"></script><script src="kraj.js?v=1"></script><script src="world.js?v=1"></script><script src="help.js?v=24"></script><script src="modes.js?v=5"></script>
 </body>
 </html>

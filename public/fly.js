@@ -136,7 +136,7 @@ function flyPhys(w,p,ctl,dt){const P=PLANES[p.air],K=FLY.k,J=FLY.joy;
  p.a+=P.turn*Math.sin(p.roll)*dt*(.55+.45*Math.cos(p.pitch));
  const tgt=thr>0?(boost&&P.ab?P.max:P.cruise+(P.max-P.cruise)*.55):thr<0?P.min:P.cruise;p.spd+=(tgt-p.spd)*Math.min(1,dt*.7);p.spd-=Math.sin(p.pitch)*180*dt;p.spd=clamp(p.spd,P.min*.85,P.max*1.05);
  const h=p.spd*Math.cos(p.pitch);p.vx=Math.cos(p.a)*h;p.vy=Math.sin(p.a)*h;p.vz=p.spd*Math.sin(p.pitch);
- p.x=clamp(p.x+p.vx*dt,200,MAPPX-200);p.y=clamp(p.y+p.vy*dt,200,MAPPY-200);if(p.x<=200||p.x>=MAPPX-200||p.y<=200||p.y>=MAPPY-200){p.a+=Math.PI*dt*1.5}
+ if(typeof WLD!=='undefined'&&WLD.bb){const B=WLD.bb;p.x=clamp(p.x+p.vx*dt,B[0]-3000,B[2]+3000);p.y=clamp(p.y+p.vy*dt,B[1]-3000,B[3]+3000)}else{p.x=clamp(p.x+p.vx*dt,200,MAPPX-200);p.y=clamp(p.y+p.vy*dt,200,MAPPY-200);if(p.x<=200||p.x>=MAPPX-200||p.y<=200||p.y>=MAPPY-200){p.a+=Math.PI*dt*1.5}}
  p.z+=p.vz*dt;p.z=Math.min(p.z,3400);p.v=Math.min(260,p.spd*.32);p.boost=!!(boost&&P.ab);p.hp=p.maxhp;p.steer=roll;
  // indestructible: ground & roofs push the plane up (sampled ahead of the nose)
  FLY.gT-=dt;if(FLY.gT<=0||p.z<FLY.gH+60){FLY.gT=.12;const la=Math.min(.35,120/Math.max(1,p.spd));FLY.gH=Math.max(flyGround(p.x,p.y),flyGround(p.x+p.vx*la,p.y+p.vy*la))}

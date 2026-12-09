@@ -1,0 +1,47 @@
+/* ---------- Načítací obrazovka se slajdy (módy, ovládání, tuning…) ---------- */
+const LDR={on:false,i:0,t:0,since:0,shown:0};
+const LDRS=[
+ {img:'art/keyart.jpg',h:'ÚSTÍ – MĚSTO ANDĚLŮ',p:'Otevřený svět celého <b>Ústeckého kraje</b>. Ve městě jezdíš autem, nad krajem létáš letadlem — kam chceš, až k hranici kraje.',k:['🗺 MAPA v pauze','? nápověda kdykoliv']},
+ {img:'art/racestart.jpg',h:'PŘÍBĚH A MISE',p:'Žluté kruhy = <b>hlavní příběh</b>, modré = vedlejší mise, fialové = <b>Doktor Rap</b>. Najeď do kruhu a vyber, čím pojedeš — auto, nebo letadlo.',k:['E / ▶ začít misi','🧭 navigace v mapě']},
+ {img:'art/car_koncept.jpg',h:'GARÁŽ A TUNING',p:'Motor Stage 1–3, převodovka, turbo, <b>nitro</b>, spoilery, kola, pancíř a <b>graffiti</b>. Teď jsou všechna auta zdarma — sleva 100 %.',k:['🔑 GARÁŽ v menu','N nitro']},
+ {img:'art/street.jpg',h:'OVLÁDÁNÍ AUTA',p:'<b>Telefon:</b> ▲ plyn (jednou ťukni = tempomat), ▼ brzda, joystick zatáčení. <b>Počítač:</b> šipky / WASD, SHIFT smyk, C kamera, T autopilot.',k:['MEZERNÍK nitro','MYŠ střelba','R rádio','B písnička']},
+ {img:'art/plane_koncept.jpg',h:'LETADLA',p:'Sportovní, dopravní, stíhačka, <b>СУ-7Б</b> a <b>Koncept Z</b> s fialovým laserem. Každé má vlastní 3D kokpit. Letadlo zatáčí náklonem — nakloň se a přitáhni.',k:['V vzlétnout / přistát','C kokpit','T autopilot','Q zbraň']},
+ {img:'art/plane_jet.jpg',h:'VZDUŠNÝ BOJ S BOTY',p:'Vyber <b>2–10 soupeřů</b> a čas. Každý je sám za sebe, na mapě je vidíš jako barevné šipky. Za každý sestřel <b>peníze</b>, série = ×2.',k:['⚔ BOJ / MISE','MEZERNÍK / PAL palba']},
+ {img:'art/rap.jpg',h:'DOKTOR RAP',p:'Černý plášť, zlatý mikrofon a plán, aby celé Ústí poslouchalo jen jeho rap. Porazíš ho v ulicích i ve vzduchu — <b>Vzdušný koncert</b> je finální letecká mise.',k:['💀 kapitoly Doktor Rap','🎤 letecká mise']},
+ {img:'art/lucie.jpg',h:'KOČKA A ŠROT',p:'<b>Kočka</b> — řidička: nitro 2× silnější a 2× delší. <b>Šrot</b> — střelec: střílí 2× rychleji v autě i v letadle. Vybereš si na začátku hry.',k:['🦸 výběr hrdiny']},
+ {img:'art/zombie.jpg',h:'ZOMBIE PŘEŽITÍ',p:'Noc, mlha a hordy zombie. Ve dvou: jeden řídí, druhý střílí. Sbírej bonusy a vydrž co nejdéle.',k:['🧟 MÓDY v menu','🎮 gamepad']},
+ {img:'art/shootout.jpg',h:'ONLINE VERSUS',p:'1 na 1 nebo 2 na 2 — řidič a střelec v jednom autě. Narážení bolí jen ve vysoké rychlosti.',k:['🌐 ONLINE v menu']},
+ {img:'art/usti_radio_cover.jpg',h:'RÁDIO ÚSTÍ',p:'Rock, rap, DnB, synth i country. Když stanice dohraje, přepne se sama. Hudbu ovládáš i z hlavního menu a z pauzy.',k:['R další stanice','B další písnička']},
+ {img:'art/bridge.jpg',h:'ŠIRŠÍ MĚSTO',p:'Ústí je o čtvrtinu větší — širší silnice na honičky a drift. A za městem začíná kraj: Teplice, Děčín, Most, Litoměřice…',k:['🛣 drift SHIFT']}
+];
+function ldrCss(){if($('ldrCss'))return;const s=document.createElement('style');s.id='ldrCss';s.textContent=`
+#ldr{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#2a1238,#07060c 75%);color:#fff;font-family:Oswald,sans-serif;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));opacity:0;transition:opacity .5s}
+#ldr.on{display:flex}#ldr.vis{opacity:1}
+#ldr .card{width:min(94vw,720px);background:rgba(10,8,18,.85);border:2px solid rgba(255,204,26,.6);border-radius:16px;overflow:hidden;box-shadow:0 10px 50px rgba(0,0,0,.6);cursor:pointer}
+#ldr .im{position:relative;width:100%;aspect-ratio:16/8;background:#111 center/cover no-repeat;transition:background-image .3s}
+#ldr .im:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(10,8,18,.95))}
+#ldr .im b{position:absolute;left:16px;bottom:8px;z-index:1;font:400 34px Bangers,sans-serif;letter-spacing:2px;color:#ffcc1a;text-shadow:3px 3px 0 #000}
+#ldr .tx{padding:8px 16px 14px;font-size:15px;line-height:1.4;color:#e6e2f0}#ldr .tx b{color:#ffcc1a}
+#ldr .ks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#ldr .ks span{font-size:12px;padding:3px 8px;border-radius:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+#ldr .dots{display:flex;gap:6px;margin:12px 0 8px}#ldr .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25)}#ldr .dots i.on{background:#ffcc1a}
+#ldr .bar{width:min(94vw,720px);height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid rgba(255,255,255,.2)}#ldr .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c04dff,#ffcc1a);transition:width .4s}
+#ldr .st{margin-top:6px;font:400 20px Bangers,sans-serif;letter-spacing:2px;color:#ffcc1a}
+#ldr .hint{font-size:11px;color:#998;margin-top:2px}
+@media (max-height:520px){#ldr .hint{display:none}#ldr .dots{margin:6px 0 4px}#ldr .im{aspect-ratio:16/3.6}#ldr .im b{font-size:26px}#ldr .tx{font-size:13px;padding:6px 12px 10px}}
+@media (max-width:520px){#ldr .im{aspect-ratio:16/10}#ldr .im b{font-size:28px}}`;document.head.appendChild(s)}
+function ldrEl(){let e=$('ldr');if(e)return e;ldrCss();e=document.createElement('div');e.id='ldr';e.innerHTML='<div class="card"><div class="im"><b></b></div><div class="tx"><div class="p"></div><div class="ks"></div></div></div><div class="dots">'+LDRS.map(()=>'<i></i>').join('')+'</div><div class="bar"><i></i></div><div class="st">NAČÍTÁM ÚSTECKÝ KRAJ…</div><div class="hint">ťukni na kartu = další tip</div>';
+ e.querySelector('.card').onclick=ev=>{ev.stopPropagation();ldrSlide(LDR.i+1)};document.body.appendChild(e);for(const s of LDRS){const im=new Image();im.src=s.img}return e}
+function ldrSlide(i){const e=ldrEl();LDR.i=(i+LDRS.length)%LDRS.length;LDR.t=0;const s=LDRS[LDR.i];e.querySelector('.im').style.backgroundImage=`url(${s.img})`;e.querySelector('.im b').textContent=s.h;e.querySelector('.p').innerHTML=s.p;e.querySelector('.ks').innerHTML=s.k.map(k=>`<span>${k}</span>`).join('');e.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j===LDR.i))}
+/* progress 0..1 */
+function ldrProg(){if(typeof R3==='undefined')return 0;let p=0;if(R3.ok)p+=.25;if(R3.pkDone)p+=.2;p+=.2*Math.min(1,((R3.aiPeople&&R3.aiPeople.length)||0)/6);
+ const w=typeof G!=='undefined'&&G.world,q=w&&(w.player||w.cam);if(q&&R3.chunks&&R3.CH){const S=R3.CH*T,cx=Math.floor(q.x/S),cy=Math.floor(q.y/S),nx=Math.ceil(MAPPX/S),ny=Math.ceil(MAPPY/S);let want=0,have=0;for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++){if(x<0||y<0||x>=nx||y>=ny)continue;want++;if(R3.chunks.has(R3.chunkKey(x,y)))have++}p+=.35*(want?have/want:1)}
+ return Math.min(1,p)}
+function ldrShow(){if(typeof R3!=='undefined'&&R3.off)return;const e=ldrEl();if(LDR.on)return;LDR.on=true;LDR.since=performance.now();if(!LDR.shown)ldrSlide(Math.random()*LDRS.length|0);else ldrSlide(LDR.i+1);LDR.shown++;e.classList.add('on');requestAnimationFrame(()=>e.classList.add('vis'))}
+function ldrHide(){const e=$('ldr');if(!e||!LDR.on)return;LDR.on=false;e.classList.remove('vis');setTimeout(()=>{if(!LDR.on)e.classList.remove('on')},500)}
+setInterval(()=>{const w=typeof G!=='undefined'&&G.world,inGame=w&&(G.mode==='roam'||G.mode==='race'||G.mode==='entering'),pr=ldrProg(),q=w&&w.player,air=q&&q.air||'',now=performance.now();
+ if(w!==LDR.w||air!==LDR.air){LDR.w=w;LDR.air=air;LDR.arm=now}const armed=now-(LDR.arm||0)<2500,dead=typeof R3==='undefined'||R3.off||(!R3.ok&&now>30000);
+ if(!LDR.on){if(inGame&&!dead&&(pr<.6||armed&&pr<.999)){LDR.miss=(LDR.miss||0)+1;if(LDR.miss>=2)ldrShow()}else LDR.miss=0;return}
+ if(dead){ldrHide();return}
+ const e=$('ldr');e.querySelector('.bar i').style.width=Math.round(pr*100)+'%';e.querySelector('.st').textContent=pr<.45?'NAČÍTÁM ÚSTECKÝ KRAJ… '+Math.round(pr*100)+' %':pr<.999?'STAVÍM ULICE KOLEM TEBE… '+Math.round(pr*100)+' %':'HOTOVO!';
+ LDR.t+=.25;if(LDR.t>=5.5)ldrSlide(LDR.i+1);
+ const el=performance.now()-LDR.since;if((pr>=.999&&el>1200)||!inGame&&el>400||el>90000){LDR.miss=0;ldrHide()}},250);
