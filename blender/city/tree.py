@@ -57,13 +57,13 @@ new_obj('bark', bark, vmat('Bark', .95))
 # ---------------- canopy: many noisy leaf clumps forming a dome, ambient-occluded vertex colours
 leaf = bmesh.new()
 centres = [Vector((0, 0, .72))] + [t + Vector((0, 0, .08)) for t in tips]
-for i in range(24):
+for i in range(14):   # mobile budget: ~21 clumps x 80 tris (was 31 x 320)
     a = random.uniform(0, 6.283); r = random.uniform(.05, .3); z = random.uniform(.5, .92) - (r * .45)
     centres.append(Vector((math.cos(a) * r, math.sin(a) * r, z)))
 CEN = Vector((0, 0, .66))
 for c in centres:
-    s = random.uniform(.1, .16) * (1.25 if c.z > .75 else 1)
-    tmp = bmesh.new(); bmesh.ops.create_icosphere(tmp, subdivisions=3, radius=s)
+    s = random.uniform(.11, .175) * (1.25 if c.z > .75 else 1)
+    tmp = bmesh.new(); bmesh.ops.create_icosphere(tmp, subdivisions=2, radius=s)
     for v in tmp.verts:
         d = v.co.normalized(); v.co = d * s * (1 + .3 * noise.noise(d * 3 + c * 9) + .18 * noise.noise(d * 11 + c * 5))
         v.co.z *= .85; v.co += c
