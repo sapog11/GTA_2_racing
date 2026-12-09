@@ -179,6 +179,36 @@ def tree_lo():
     finish('tree_lo')
 
 
+# ---------------- factory chimney, 30 m, brick with steel rings + red/white top ----------------
+def chimney():
+    reset(); BR = mat('Brick', (.42, .2, .13), .9); RW = mat('Red', (.75, .1, .08), .6); WH = mat('White', (.9, .9, .88), .6); ST = mat('Steel', (.3, .3, .32), .5, .6)
+    bm = B(BR); seg = 16; rings = []
+    for (r, z) in ((1.9, 0), (1.5, 24)):
+        rings.append([bm.verts.new((r * math.cos(i / seg * 6.283), r * math.sin(i / seg * 6.283), z)) for i in range(seg)])
+    for i in range(seg): j = (i + 1) % seg; bm.faces.new((rings[0][i], rings[0][j], rings[1][j], rings[1][i]))
+    for k, z in enumerate((24, 26, 28)):
+        cyl(RW if k % 2 == 0 else WH, (0, 0, z), (0, 0, z + 2), 1.5 - k * .05, seg)
+    bm = B(BR); top = [bm.verts.new((1.35 * math.cos(i / seg * 6.283), 1.35 * math.sin(i / seg * 6.283), 30.01)) for i in range(seg)]; bm.faces.new(top)
+    for z in (6, 12, 18): cyl(ST, (0, 0, z), (0, 0, z + .25), 1.9 - z / 24 * .4 + .06, seg)
+    box(BR, -2.6, 2.6, -2.6, 2.6, 0, 1.5)
+    for k in range(12): box(ST, 1.85 - k * .016 * 0, 1.95, -.25, .25, 1.5 + k * 2, 1.6 + k * 2)  # ladder rungs
+    finish('chimney')
+
+
+# ---------------- industrial fence section 3 m (concrete posts, mesh, barbed wire) along X ----------------
+def fence():
+    reset(); CO = mat('Concrete', (.6, .6, .57), .9); MS = mat('Mesh', (.35, .37, .38), .5, .6); WI = mat('Wire', (.2, .2, .2), .5, .7)
+    box(CO, -1.6, -1.4, -.1, .1, 0, 2.2); box(CO, -1.5, 1.5, -.08, .08, 0, .25)
+    for i in range(14): x = -1.4 + i * .2; box(MS, x - .01, x + .01, -.01, .01, .25, 2.0)
+    for z in (.25, .9, 1.5, 2.0): box(MS, -1.5, 1.5, -.015, .015, z, z + .03)
+    box(CO, -1.6, -1.4, -.1, .45, 2.1, 2.2)
+    for k, z in enumerate((2.15, 2.3)):
+        box(WI, -1.5, 1.5, .15 + k * .12 - .01, .15 + k * .12 + .01, z, z + .015)
+    finish('fence')
+
+
+chimney()
+fence()
 tree_lo()
 playground()
 container('container_a', 'cont_a.png', (.55, .17, .1))
