@@ -38,6 +38,94 @@ def sample(layer, u, v):
     out[ok] = layer[y[ok], x[ok]]; return out
 
 
+def gblur(A, r):
+    from scipy.ndimage import gaussian_filter
+    return np.dstack([gaussian_filter(A[..., k].astype(np.float32), r) for k in range(A.shape[2])])
+
+
+def flatten_paint(C, pos, nrm, cov, bb, cell=0.022):
+    """Tripo bakes blotchy lighting and 'dents' into the albedo. Replace the paint's low/mid frequencies by a
+    3-D smoothed colour field (voxel average, trilinear), keep only fine detail (seams, edges)."""
+    lo, hi = bb; ext = hi - lo
+    fy = (pos[..., 1] - lo[1]) / ext[1]
+    side = cov & (np.abs(nrm[..., 2]) > 0.6) & (fy > 0.25) & (fy < 0.42)
+    if side.sum() < 500: return C, None
+    ref = np.median(C[side], 0)
+    dist = np.linalg.norm(C - ref, axis=2); lref = ref.mean()
+    paint = cov & (dist < 0.16 + 0.25 * lref)                 # tolerant on light paints (baked shading spans more)
+    from scipy.ndimage import gaussian_filter
+    lum_ = C @ np.array([.3, .59, .11], np.float32); near = gaussian_filter(paint.astype(np.float32), 4) > .35
+    core = paint.copy()                                       # colour statistics from clean paint only
+    paint = paint | (cov & near & (lum_ > ref @ np.array([.3, .59, .11])) & (dist < .55))  # + baked highlights / chips
+    if paint.sum() < 2000: return C, None
+    g = np.floor((pos - lo) / cell).astype(int) + 1; dims = g[cov].max(0) + 3
+    S = np.zeros(tuple(dims) + (3,)); Nn = np.zeros(tuple(dims))
+    pi = g[core]; np.add.at(S, (pi[:, 0], pi[:, 1], pi[:, 2]), C[core]); np.add.at(Nn, (pi[:, 0], pi[:, 1], pi[:, 2]), 1)
+    for ax in range(3):                                       # 3-tap box blur on the grid (x3 axes)
+        S = (np.roll(S, 1, ax) + S + np.roll(S, -1, ax)); Nn = (np.roll(Nn, 1, ax) + Nn + np.roll(Nn, -1, ax))
+    M = S / np.maximum(Nn, 1e-6)[..., None]
+    f = (pos - lo) / cell + 0.5; i0 = np.floor(f).astype(int); t = f - i0
+    out = np.zeros_like(C); wsum = np.zeros(C.shape[:2])
+    for dx in (0, 1):
+        for dy in (0, 1):
+            for dz in (0, 1):
+                ix = np.clip(i0[..., 0] + dx, 0, dims[0] - 1); iy = np.clip(i0[..., 1] + dy, 0, dims[1] - 1); iz = np.clip(i0[..., 2] + dz, 0, dims[2] - 1)
+                w = (t[..., 0] if dx else 1 - t[..., 0]) * (t[..., 1] if dy else 1 - t[..., 1]) * (t[..., 2] if dz else 1 - t[..., 2])
+                w = w * (Nn[ix, iy, iz] > 0.5)
+                out += M[ix, iy, iz] * w[..., None]; wsum += w
+    sm = out / np.maximum(wsum, 1e-6)[..., None]
+    detail = C - gblur(C, 2.0); detail[paint & ~core] = 0      # specks: no detail carried over
+    m = gblur((paint & (wsum > 0.3)).astype(np.float32)[..., None], 1.5)[..., 0]
+    new = np.clip(sm + detail * 0.7, 0, 1)
+    return C * (1 - m[..., None]) + new * m[..., None], m
+
+
+# lamp boxes (fz0, fz1, fy0, fy1) measured on orthographic projections of the bodies
+LAMPS = {'bavorak': ('front', 'e46', [(.1, .285, .41, .575), (.715, .9, .41, .575)]),
+         'supka': ('rear', 'supra', [(.035, .31, .44, .665), (.69, .965, .44, .665)])}
+
+
+def lamp_img(kind, w, h):
+    """RGBA lamp drawn for a w x h box (u right = outer side, v down)."""
+    S = 4; W_, H_ = w * S, h * S; im = Image.new('RGBA', (W_, H_), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    if kind == 'e46':      # clear lens, chrome bowl, twin projectors with white 'angel eye' rings, amber strip outside
+        d.rounded_rectangle((0, 0, W_ - 1, H_ - 1), radius=int(H_ * .45), fill=(170, 176, 184, 255), outline=(40, 42, 46, 255), width=S * 2)
+        for k in range(H_ // 2):
+            c = int(150 + 70 * (1 - k / (H_ / 2))); d.line((S * 3, H_ / 2 - k, W_ - S * 3, H_ / 2 - k), fill=(c, c + 4, c + 10, 70))
+        R = H_ * .36
+        for cx in (W_ * .3, W_ * .66):
+            cy = H_ * .52
+            d.ellipse((cx - R, cy - R, cx + R, cy + R), fill=(205, 210, 218, 255), outline=(250, 252, 255, 255), width=int(S * 3))
+            r2 = R * .55; d.ellipse((cx - r2, cy - r2, cx + r2, cy + r2), fill=(70, 74, 82, 255), outline=(150, 154, 160, 255), width=S)
+            r3 = R * .18; d.ellipse((cx - r3 - R * .12, cy - r3 - R * .12, cx + r3 - R * .12, cy + r3 - R * .12), fill=(255, 255, 255, 230))
+        d.rounded_rectangle((W_ * .88, H_ * .25, W_ * .98, H_ * .75), radius=S * 3, fill=(255, 150, 30, 255))
+    else:                  # supra: smoked housing, big round red lamp + inner ring lamp, chrome bezels
+        d.rounded_rectangle((0, 0, W_ - 1, H_ - 1), radius=int(H_ * .48), fill=(40, 12, 14, 255), outline=(20, 20, 22, 255), width=S * 2)
+        for cx, R, inner in ((W_ * .7, H_ * .42, False), (W_ * .28, H_ * .42, True)):
+            cy = H_ * .5
+            d.ellipse((cx - R, cy - R, cx + R, cy + R), fill=(185, 20, 22, 255), outline=(190, 190, 195, 255), width=S * 2)
+            for k in range(1, 5):
+                r = R * (1 - k * .18); d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(235, 60, 50, 255) if k % 2 else (120, 8, 10, 255), width=S * 2)
+            if inner: d.ellipse((cx - R * .3, cy - R * .3, cx + R * .3, cy + R * .3), fill=(230, 230, 235, 255))
+            d.ellipse((cx - R * .55, cy - R * .75, cx - R * .1, cy - R * .45), fill=(255, 190, 180, 140))
+    return np.asarray(im.resize((w, h), Image.LANCZOS), np.float32) / 255
+
+
+def lamp_fix(cid, C, pos, nrm, cov, bb):
+    if cid not in LAMPS: return C
+    face, kind, boxes = LAMPS[cid]; lo, hi = bb; ext = hi - lo
+    fx = (pos[..., 0] - lo[0]) / ext[0]; fy = (pos[..., 1] - lo[1]) / ext[1]; fz = (pos[..., 2] - lo[2]) / ext[2]
+    sgn = 1 if face == 'front' else -1
+    facing = cov & (sgn * nrm[..., 0] > .3) & ((fx > .75) if face == 'front' else (fx < .25))
+    for side, (z0, z1, y0, y1) in enumerate(boxes):
+        img = lamp_img(kind, 400, max(60, int(400 * (y1 - y0) * ext[1] / max((z1 - z0) * ext[2], 1e-6))))
+        u = (fz - z0) / (z1 - z0); u = 1 - u if side == 0 else u          # outer side = u 1
+        v = 1 - (fy - y0) / (y1 - y0); ok = facing & (u >= 0) & (u < 1) & (v >= 0) & (v < 1)
+        H_, W_ = img.shape[:2]; px = np.clip((u[ok] * W_).astype(int), 0, W_ - 1); py_ = np.clip((v[ok] * H_).astype(int), 0, H_ - 1)
+        s = img[py_, px]; a = s[:, 3:4]; C[ok] = C[ok] * (1 - a) + s[:, :3] * a
+    return C
+
+
 def process(cid):
     j, b = read_glb(f'{SRC}/{cid}.glb')
     mat = j['materials'][0]; ci = j['textures'][mat['pbrMetallicRoughness']['baseColorTexture']['index']]['source']
@@ -61,9 +149,11 @@ def process(cid):
     col = Image.open(io.BytesIO(image_bytes(j, b, ci))).convert('RGB').resize((RES, RES), Image.LANCZOS)
     col = col.filter(ImageFilter.UnsharpMask(radius=2.2, percent=90, threshold=2))
     C = np.asarray(col, np.float32) / 255
+    C, PM = flatten_paint(C, pos, nrm, cov, body_bb)
+    # (lamps are rebuilt as 3-D lens meshes at runtime: r3.js aiLamps)
     lum = C @ np.array([.3, .59, .11], np.float32)
     blur = np.asarray(Image.fromarray((lum * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(10)), np.float32) / 255
-    C = np.clip(C + (lum - blur)[..., None] * 0.35, 0, 1)
+    C = np.clip(C + (lum - blur)[..., None] * 0.12, 0, 1)
     # ---------------- seams: thin dark lines relative to their surroundings
     b3 = np.asarray(Image.fromarray((lum * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3)), np.float32) / 255
     seam = np.clip(((b3 - lum) / np.maximum(b3, 0.05) - 0.2) * 6, 0, 1) * cov * (b3 > 0.12)
@@ -128,6 +218,20 @@ def process(cid):
         Nn = Nn + np.dstack([dx, -dy, np.zeros_like(h)])               # groove = negative height
         Nn /= np.maximum(np.linalg.norm(Nn, axis=2, keepdims=True), 1e-6)
         bio = io.BytesIO(); Image.fromarray(((Nn * .5 + .5) * 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS).save(bio, 'JPEG', quality=90); new[ni] = bio.getvalue()
+    # ---------------- metallic-roughness: Tripo's is noisy (glitter = 'dents'); calm paint, smooth the rest
+    pbr = mat['pbrMetallicRoughness']
+    if 'metallicRoughnessTexture' in pbr:
+        mi = j['textures'][pbr['metallicRoughnessTexture']['index']]['source']
+        if mi not in new:
+            from scipy.ndimage import gaussian_filter
+            MR = np.asarray(Image.open(io.BytesIO(image_bytes(j, b, mi))).convert('RGB').resize((RES, RES), Image.LANCZOS), np.float32) / 255
+            MR = np.dstack([gaussian_filter(MR[..., k], 3) for k in range(3)])
+            if PM is not None:
+                tgt = np.array([1, .42, .12], np.float32)          # (occlusion, roughness, metal) for paint
+                MR = MR * (1 - PM[..., None]) + tgt * PM[..., None]
+            sat_ = C.max(2) - C.min(2); gl = cov & ((C @ np.array([.3, .59, .11])) < .25) & (sat_ < .1)
+            MR[gl, 1] = np.minimum(MR[gl, 1], .15)                 # glass: smooth, not lumpy
+            bio = io.BytesIO(); Image.fromarray((np.clip(MR, 0, 1) * 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS).save(bio, 'JPEG', quality=90); new[mi] = bio.getvalue()
     for k in new: j['images'][k]['mimeType'] = 'image/jpeg'
     write_glb(f'{DST}/{cid}.glb', j, b, new)
     out.resize((1024, 1024)).save(f'{DST}/../{cid}_col_preview.jpg', quality=80) if os.path.isdir(f'{DST}/..') else None
