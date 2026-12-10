@@ -135,9 +135,10 @@ function flyEnd(){if(typeof DF!=='undefined'&&DF.on)dfEnd(1);const w=G.world,p=w
 
 /* ---------- physics + weapons (called from updateWorld for the player) ---------- */
 function flyPhys(w,p,ctl,dt){const P=PLANES[p.air],K=FLY.k,J=FLY.joy;
- let roll=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0),pit=(K.ArrowUp?1:0)-(K.ArrowDown?1:0),thr=(K.KeyW?1:0)-(K.KeyS?1:0);
- if(J.id!==null){roll=J.x;pit=-J.y}if(typeof GP!=='undefined'&&GP.on){if(Math.abs(GP.steer)>.05)roll=GP.steer;if(Math.abs(GP.thr)>.05)pit=GP.thr}FLY.inR=roll;FLY.inP=pit;
- const boost=K.ShiftLeft||K.ShiftRight||FLY.tboost,brake=FLY.tbrake;if(boost)thr=1;if(brake)thr=-1;
+ let roll=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0),pit=(K.ArrowDown?1:0)-(K.ArrowUp?1:0),thr=(K.KeyW?1:0)-(K.KeyS?1:0);const gp=typeof GP!=='undefined'&&GP.on;
+ // stick forward = nose down, pull back = nose up, sideways = roll (touch, gamepad, arrows)
+ if(J.id!==null){roll=J.x;pit=J.y}if(gp){if(Math.abs(GP.steer)>.05)roll=GP.steer;if(Math.abs(GP.ly||0)>.05)pit=GP.ly}FLY.inR=roll;FLY.inP=pit;
+ const boost=K.ShiftLeft||K.ShiftRight||FLY.tboost||(gp&&GP.ba),brake=FLY.tbrake||(gp&&GP.bb);if(boost)thr=1;if(brake)thr=-1;
  p.roll+=((roll*1.15)-p.roll)*Math.min(1,dt*P.roll*.8);
  const free=!pit&&Math.abs(roll)<.05;FLY.apAct=FLY.ap&&free;
  if(pit)p.pitch+=pit*P.pitch*dt;else if(FLY.ap){const alt=p.z-(FLY.gH||0),tp=alt<160?clamp((160-alt)/300,0,.35):alt>900?-.12:0;p.pitch+=(tp-p.pitch)*Math.min(1,dt*1.8)}else p.pitch*=1-dt*.6;
@@ -151,8 +152,10 @@ function flyPhys(w,p,ctl,dt){const P=PLANES[p.air],K=FLY.k,J=FLY.joy;
  FLY.gT-=dt;if(FLY.gT<=0||p.z<FLY.gH+60){FLY.gT=.12;const la=Math.min(.35,120/Math.max(1,p.spd));FLY.gH=Math.max(flyGround(p.x,p.y),flyGround(p.x+p.vx*la,p.y+p.vy*la))}
  const fl=FLY.gH+P.len*.12+4;if(p.z<fl){const hard=p.vz<-120||FLY.gH>12;p.z=fl;if(p.pitch<.05)p.pitch=hard?.32:.05;if(hard){shake(6);if(!FLY.bumpT||w.t-FLY.bumpT>.6){FLY.bumpT=w.t;Snd.crash&&Snd.crash(.45,'plane');sparks(w,p.x,p.y,10,'#ffd27a')}}}
  // weapons
- FLY.cd-=dt;const L=P.wpn;if(L.length){const wk=L[FLY.wi%L.length];if(wk==='rocket'||wk==='laser')flyLockScan(w,p,dt);else FLY.lock=null;
-  const fire=K.Space||K.KeyF||K.KeyK||K.ControlLeft||FLY.tfire||(typeof ZG!=='undefined'&&ZG.mfire)||(typeof GP!=='undefined'&&GP.on&&G.keys.f);if(fire&&FLY.cd<=0){flyShoot(w,p,wk);if(SAVE.hero==='marek')FLY.cd*=.5}}
+ FLY.cd-=dt;const L=P.wpn;if(L.length){const wk=L[FLY.wi%L.length];if(wk==='rocket'||wk==='laser'||gp&&(L.includes('rocket')||L.includes('laser')))flyLockScan(w,p,dt);else FLY.lock=null;
+  const fire=K.Space||K.KeyF||K.KeyK||K.ControlLeft||FLY.tfire||(typeof ZG!=='undefined'&&ZG.mfire);if(fire&&FLY.cd<=0){flyShoot(w,p,wk);if(SAVE.hero==='marek')FLY.cd*=.5}
+  // gamepad: R1 gun/laser, R2 rockets, L2 bombs (own cooldowns, can combine)
+  if(gp){const pk=a=>a.find(k=>L.includes(k)),G2=FLY.gcd=FLY.gcd||{};for(const[on,k]of[[GP.r1,pk(['laser','cannon','mg'])],[GP.r2,pk(['rocket','rpg'])],[GP.l2,pk(['bomb'])]]){if(!k)continue;G2[k]=(G2[k]||0)-dt;if(on&&G2[k]<=0){const c=FLY.cd;flyShoot(w,p,k);if(SAVE.hero==='marek')FLY.cd*=.5;G2[k]=FLY.cd;FLY.cd=c}}}}
  flyShots(w,dt);if(typeof DF!=='undefined'&&DF.on)dfTick(w,dt)}
 function flyLockScan(w,p,dt){const f=flyFwd(p);let best=null,bs=.93;const cand=[];for(const c of w.cars)if(c!==p&&flyCanHit(c))cand.push(c);for(const q of w.peds)if(!(q.down>0))cand.push(q);if(typeof DF!=='undefined'&&DF.on)for(const b of DF.bots)if(!b.dead&&!b.fall)cand.push(b);
  for(const c of cand){const dx=c.x-p.x,dy=c.y-p.y,dz=(c.zz||4)-p.z,d=Math.hypot(dx,dy,dz);if(d>3200||d<80)continue;const s=(dx*f.x+dy*f.y+dz*f.z)/d;if(s>bs){bs=s;best=c}}
