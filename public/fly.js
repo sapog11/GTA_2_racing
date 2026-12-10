@@ -136,8 +136,8 @@ function flyEnd(){if(typeof DF!=='undefined'&&DF.on)dfEnd(1);const w=G.world,p=w
 /* ---------- physics + weapons (called from updateWorld for the player) ---------- */
 function flyPhys(w,p,ctl,dt){const P=PLANES[p.air],K=FLY.k,J=FLY.joy;
  let roll=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0),pit=(K.ArrowDown?1:0)-(K.ArrowUp?1:0),thr=(K.KeyW?1:0)-(K.KeyS?1:0);const gp=typeof GP!=='undefined'&&GP.on;
- // stick forward = nose down, pull back = nose up, sideways = roll (touch, gamepad, arrows)
- if(J.id!==null){roll=J.x;pit=J.y}if(gp){if(Math.abs(GP.steer)>.05)roll=GP.steer;if(Math.abs(GP.ly||0)>.05)pit=GP.ly}FLY.inR=roll;FLY.inP=pit;
+ // gamepad/arrows: stick forward = nose down, back = nose up; touch: finger down = nose down, up = nose up
+ if(J.id!==null){roll=J.x;pit=-J.y}if(gp){if(Math.abs(GP.steer)>.05)roll=GP.steer;if(Math.abs(GP.ly||0)>.05)pit=GP.ly}FLY.inR=roll;FLY.inP=pit;
  const boost=K.ShiftLeft||K.ShiftRight||FLY.tboost||(gp&&GP.ba),brake=FLY.tbrake||(gp&&GP.bb);if(boost)thr=1;if(brake)thr=-1;
  p.roll+=((roll*1.15)-p.roll)*Math.min(1,dt*P.roll*.8);
  const free=!pit&&Math.abs(roll)<.05;FLY.apAct=FLY.ap&&free;

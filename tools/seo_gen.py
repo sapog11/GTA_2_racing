@@ -25,7 +25,7 @@ T = {
         '🌐 Online souboje 1v1 a 2v2',
         '📻 Rádio s vlastní hudbou a den/noc ve městě'],
   h_ctl='Ovládání', ctl_rows=[
-   ('📱 Mobil', 'Auto: ▲ ▼ ◀ ▶ a NITRO. Letadlo: joystick dopředu = nos dolů, k sobě = nos nahoru, do boku = náklon.'),
+   ('📱 Mobil', 'Auto: ▲ ▼ ◀ ▶ a NITRO. Letadlo: prst nahoru = nos nahoru, dolů = nos dolů, do boku = náklon.'),
    ('💻 PC', 'Auto: šipky / WASD, mezerník = nitro. Letadlo: ↑ nos dolů, ↓ nos nahoru, ← → náklon, W/S rychlost, mezerník střelba.'),
    ('🎮 Gamepad', 'Letadlo: levá páčka jako knipl. R1 = kulomet nebo laser, R2 = rakety, L1 = bomby, L2 = klamné cíle, A = rychleji.')],
   h_faq='Časté otázky', faq=[
@@ -52,7 +52,7 @@ T = {
         '🌐 Online 1v1 and 2v2 battles',
         '📻 In-game radio and a day/night cycle'],
   h_ctl='Controls', ctl_rows=[
-   ('📱 Mobile', 'Car: ▲ ▼ ◀ ▶ and NITRO. Plane: joystick forward = nose down, pull back = nose up, sideways = roll.'),
+   ('📱 Mobile', 'Car: ▲ ▼ ◀ ▶ and NITRO. Plane: finger up = nose up, finger down = nose down, sideways = roll.'),
    ('💻 PC', 'Car: arrows / WASD, Space = nitro. Plane: ↑ nose down, ↓ nose up, ← → roll, W/S throttle, Space fire.'),
    ('🎮 Gamepad', 'Plane: left stick works like a flight stick. R1 = machine gun or laser, R2 = rockets, L1 = bombs, L2 = flares, A = boost.')],
   h_faq='FAQ', faq=[
@@ -79,7 +79,7 @@ T = {
         '🌐 Онлайн-бои 1 на 1 и 2 на 2',
         '📻 Радио в игре, день и ночь в городе'],
   h_ctl='Управление', ctl_rows=[
-   ('📱 Телефон', 'Машина: ▲ ▼ ◀ ▶ и NITRO. Самолёт: джойстик вперёд = нос вниз, на себя = нос вверх, вбок = крен.'),
+   ('📱 Телефон', 'Машина: ▲ ▼ ◀ ▶ и NITRO. Самолёт: палец вверх = нос вверх, вниз = нос вниз, вбок = крен.'),
    ('💻 ПК', 'Машина: стрелки / WASD, пробел = нитро. Самолёт: ↑ нос вниз, ↓ нос вверх, ← → крен, W/S скорость, пробел – огонь.'),
    ('🎮 Джойстик', 'Самолёт: левый стик как штурвал. R1 = пулемёт или лазер, R2 = ракеты, L1 = бомбы, L2 = тепловые ловушки, A = ускорение.')],
   h_faq='Частые вопросы', faq=[
@@ -106,7 +106,7 @@ T = {
         '🌐 Онлайн-бої 1 на 1 і 2 на 2',
         '📻 Радіо у грі, день і ніч у місті'],
   h_ctl='Керування', ctl_rows=[
-   ('📱 Телефон', 'Машина: ▲ ▼ ◀ ▶ і NITRO. Літак: джойстик уперед = ніс униз, на себе = ніс угору, убік = крен.'),
+   ('📱 Телефон', 'Машина: ▲ ▼ ◀ ▶ і NITRO. Літак: палець угору = ніс угору, униз = ніс униз, убік = крен.'),
    ('💻 ПК', 'Машина: стрілки / WASD, пробіл = нітро. Літак: ↑ ніс униз, ↓ ніс угору, ← → крен, W/S швидкість, пробіл – вогонь.'),
    ('🎮 Джойстик', 'Літак: лівий стік як штурвал. R1 = кулемет або лазер, R2 = ракети, L1 = бомби, L2 = теплові пастки, A = прискорення.')],
   h_faq='Часті запитання', faq=[
