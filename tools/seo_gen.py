@@ -14,7 +14,7 @@ T = {
   kw='hra ve stylu GTA, GTA Ústí, GTA zdarma, GTA online v prohlížeči, hra jako GTA, GTA 6, open world hra zdarma, hra bez stahování, hra na mobil, hra na PC, hra s gamepadem, Ústí nad Labem hra, česká hra',
   h1='ÚSTÍ – Město andělů',
   sub='Česká akční hra ve stylu GTA. <b>Zdarma</b>, <b>bez stahování</b>, na <b>PC</b>, <b>mobilu</b> i s <b>gamepadem</b>.',
-  play='▶ HRÁT ZDARMA', note='Spustí se hned v prohlížeči – nic se neinstaluje.',
+  play='▶ HRÁT ZDARMA', note='Spustí se hned v prohlížeči – nic se neinstaluje.', dl='💻 Verze pro Windows (.exe) – nejvyšší grafika',
   h_what='Co je ÚSTÍ – Město andělů?',
   what='Otevřený svět podle skutečného <b>Ústí nad Labem</b> a okolí – Děčín, Teplice, Most, Litoměřice a celý Ústecký kraj. Jezdíš autem, létáš letadly nad městem, plníš mise, závodíš a utíkáš policii. Hra běží přímo v prohlížeči, takže ji spustíš za pár vteřin na počítači, telefonu i tabletu. Zatímco celý svět čeká na <b>GTA 6</b>, tady můžeš hrát hned a zadarmo.',
   h_feat='Co tě čeká',
@@ -41,7 +41,7 @@ T = {
   kw='GTA style game, free GTA-like game, GTA browser game, game like GTA, GTA 6, free open world game, no download game, mobile browser game, PC browser game, gamepad browser game, Czech game',
   h1='ÚSTÍ – City of Angels',
   sub='A Czech action game in the style of GTA. <b>Free</b>, <b>no download</b>, on <b>PC</b>, <b>mobile</b> and with a <b>gamepad</b>.',
-  play='▶ PLAY FREE', note='Starts instantly in your browser – nothing to install.',
+  play='▶ PLAY FREE', note='Starts instantly in your browser – nothing to install.', dl='💻 Windows version (.exe) – max graphics',
   h_what='What is ÚSTÍ – City of Angels?',
   what='An open world based on the real city of <b>Ústí nad Labem</b> and the surrounding region – Děčín, Teplice, Most, Litoměřice and more. Drive cars, fly planes over the city, take on missions, race and escape the police. The game runs right in your browser, so it starts in seconds on a computer, phone or tablet. While the world waits for <b>GTA 6</b>, you can play this one now, for free. (The in-game text is in Czech.)',
   h_feat='What you get',
@@ -68,7 +68,7 @@ T = {
   kw='игра в стиле GTA, игра как GTA, GTA бесплатно, GTA в браузере, GTA онлайн без скачивания, GTA 6, открытый мир бесплатно, игра без скачивания, игра на телефон, игра на ПК, игра с джойстиком, Чехия игра',
   h1='ÚSTÍ – Город ангелов',
   sub='Чешский экшен в стиле GTA. <b>Бесплатно</b>, <b>без скачивания</b>, на <b>ПК</b>, <b>телефоне</b> и с <b>джойстиком</b>.',
-  play='▶ ИГРАТЬ БЕСПЛАТНО', note='Запускается сразу в браузере – ничего не нужно устанавливать.',
+  play='▶ ИГРАТЬ БЕСПЛАТНО', note='Запускается сразу в браузере – ничего не нужно устанавливать.', dl='💻 Версия для Windows (.exe) – максимальная графика',
   h_what='Что такое ÚSTÍ – Город ангелов?',
   what='Открытый мир по мотивам настоящего города <b>Усти-над-Лабем</b> и всего края – Дечин, Теплице, Мост, Литомержице. Гоняй на машинах, летай на самолётах над городом, проходи миссии, участвуй в гонках и уходи от полиции. Игра работает прямо в браузере и запускается за секунды на компьютере, телефоне или планшете. Пока весь мир ждёт <b>GTA 6</b>, в это можно играть уже сейчас и бесплатно. (Текст в игре на чешском.)',
   h_feat='Что тебя ждёт',
@@ -95,7 +95,7 @@ T = {
   kw='гра в стилі GTA, гра як GTA, GTA безкоштовно, GTA у браузері, GTA онлайн без завантаження, GTA 6, відкритий світ безкоштовно, гра без завантаження, гра на телефон, гра на ПК, гра з джойстиком, Чехія гра',
   h1='ÚSTÍ – Місто янголів',
   sub='Чеський екшн у стилі GTA. <b>Безкоштовно</b>, <b>без завантаження</b>, на <b>ПК</b>, <b>телефоні</b> та з <b>джойстиком</b>.',
-  play='▶ ГРАТИ БЕЗКОШТОВНО', note='Запускається одразу в браузері – нічого не треба встановлювати.',
+  play='▶ ГРАТИ БЕЗКОШТОВНО', note='Запускається одразу в браузері – нічого не треба встановлювати.', dl='💻 Версія для Windows (.exe) – максимальна графіка',
   h_what='Що таке ÚSTÍ – Місто янголів?',
   what='Відкритий світ за мотивами справжнього міста <b>Усті-над-Лабем</b> та всього краю – Дечин, Теплице, Мост, Літомержице. Ганяй на машинах, літай на літаках над містом, проходь місії, бери участь у перегонах і тікай від поліції. Гра працює просто в браузері й запускається за секунди на комп’ютері, телефоні чи планшеті. Поки весь світ чекає на <b>GTA 6</b>, у цю гру можна грати вже зараз і безкоштовно. (Текст у грі чеською.)',
   h_feat='Що на тебе чекає',
@@ -176,7 +176,7 @@ ul{{padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(aut
 details{{background:var(--card);border-radius:12px;padding:10px 14px;margin:8px 0}}summary{{cursor:pointer;font-weight:600}}
 footer{{max-width:960px;margin:0 auto;padding:16px;color:var(--mut);font-size:13px;border-top:1px solid #222}}nav{{margin-bottom:8px}}nav a[aria-current]{{color:var(--fg);text-decoration:none}}
 {cyr}</style></head><body>
-<header><div class="in"><nav aria-label="{t['langs']}">{nav}</nav><h1>{t['h1']}</h1><p class="sub">{t['sub']}</p><a class="play" href="/">{t['play']}</a><p class="note">{t['note']}</p></div></header>
+<header><div class="in"><nav aria-label="{t['langs']}">{nav}</nav><h1>{t['h1']}</h1><p class="sub">{t['sub']}</p><a class="play" href="/">{t['play']}</a><p class="note">{t['note']}<br><a href="https://github.com/sapog11/GTA_2_racing/releases/download/desktop/USTI-Mesto-andelu.exe" rel="nofollow">{t['dl']}</a></p></div></header>
 <main>
 <h2>{t['h_what']}</h2><p>{t['what']}</p>
 <div class="shots">{shots}</div>

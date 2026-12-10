@@ -1,0 +1,38 @@
+{
+  "name": "usti-mesto-andelu",
+  "productName": "USTI Mesto andelu",
+  "version": "1.0.0",
+  "description": "ÚSTÍ – Město andělů (desktop)",
+  "main": "main.js",
+  "author": "ZORYX Team s.r.o.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dist": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "38.2.0",
+    "electron-builder": "26.0.12",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "cz.zoryx.usti",
+    "productName": "USTI Mesto andelu",
+    "artifactName": "USTI-Mesto-andelu.exe",
+    "files": [
+      "main.js",
+      "offline.html",
+      "icon.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "icon.ico",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "unpackDirName": "usti-mesto-andelu"
+    },
+    "afterPack": "./afterPack.mjs"
+  }
+}

@@ -1,0 +1,27 @@
+name: Desktop build (Windows exe)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run dist
+      - name: Publish to release "desktop"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view desktop >/dev/null 2>&1 || gh release create desktop --title "ÚSTÍ – Město andělů pro Windows" --notes "Stáhni USTI-Mesto-andelu.exe a spusť (bez instalace). Hra se vždy načte v nejnovější verzi z internetu."
+          gh release upload desktop dist/USTI-Mesto-andelu.exe --clobber
