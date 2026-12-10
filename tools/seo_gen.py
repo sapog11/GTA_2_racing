@@ -27,7 +27,7 @@ T = {
   h_ctl='Ovládání', ctl_rows=[
    ('📱 Mobil', 'Auto: ▲ ▼ ◀ ▶ a NITRO. Letadlo: joystick dopředu = nos dolů, k sobě = nos nahoru, do boku = náklon.'),
    ('💻 PC', 'Auto: šipky / WASD, mezerník = nitro. Letadlo: ↑ nos dolů, ↓ nos nahoru, ← → náklon, W/S rychlost, mezerník střelba.'),
-   ('🎮 Gamepad', 'Letadlo: levá páčka jako knipl. R1 = kulomet nebo laser, R2 = rakety, L2 = bomby, A = rychleji, X = klamné cíle.')],
+   ('🎮 Gamepad', 'Letadlo: levá páčka jako knipl. R1 = kulomet nebo laser, R2 = rakety, L1 = bomby, L2 = klamné cíle, A = rychleji.')],
   h_faq='Časté otázky', faq=[
    ('Je hra opravdu zdarma?', 'Ano. Hra je zdarma a nemusíš nic stahovat ani instalovat.'),
    ('Funguje na mobilu?', 'Ano, na Androidu i iPhonu přímo v prohlížeči. Grafiku si přizpůsobíš v nastavení.'),
@@ -54,7 +54,7 @@ T = {
   h_ctl='Controls', ctl_rows=[
    ('📱 Mobile', 'Car: ▲ ▼ ◀ ▶ and NITRO. Plane: joystick forward = nose down, pull back = nose up, sideways = roll.'),
    ('💻 PC', 'Car: arrows / WASD, Space = nitro. Plane: ↑ nose down, ↓ nose up, ← → roll, W/S throttle, Space fire.'),
-   ('🎮 Gamepad', 'Plane: left stick works like a flight stick. R1 = machine gun or laser, R2 = rockets, L2 = bombs, A = boost, X = flares.')],
+   ('🎮 Gamepad', 'Plane: left stick works like a flight stick. R1 = machine gun or laser, R2 = rockets, L1 = bombs, L2 = flares, A = boost.')],
   h_faq='FAQ', faq=[
    ('Is it really free?', 'Yes. The game is free and there is nothing to download or install.'),
    ('Does it work on mobile?', 'Yes, on Android and iPhone, right in the browser. You can adjust graphics quality in the settings.'),
@@ -81,7 +81,7 @@ T = {
   h_ctl='Управление', ctl_rows=[
    ('📱 Телефон', 'Машина: ▲ ▼ ◀ ▶ и NITRO. Самолёт: джойстик вперёд = нос вниз, на себя = нос вверх, вбок = крен.'),
    ('💻 ПК', 'Машина: стрелки / WASD, пробел = нитро. Самолёт: ↑ нос вниз, ↓ нос вверх, ← → крен, W/S скорость, пробел – огонь.'),
-   ('🎮 Джойстик', 'Самолёт: левый стик как штурвал. R1 = пулемёт или лазер, R2 = ракеты, L2 = бомбы, A = ускорение, X = ловушки.')],
+   ('🎮 Джойстик', 'Самолёт: левый стик как штурвал. R1 = пулемёт или лазер, R2 = ракеты, L1 = бомбы, L2 = тепловые ловушки, A = ускорение.')],
   h_faq='Частые вопросы', faq=[
    ('Игра правда бесплатная?', 'Да. Игра бесплатная, ничего не нужно скачивать и устанавливать.'),
    ('Работает на телефоне?', 'Да, на Android и iPhone прямо в браузере. Качество графики настраивается.'),
@@ -108,7 +108,7 @@ T = {
   h_ctl='Керування', ctl_rows=[
    ('📱 Телефон', 'Машина: ▲ ▼ ◀ ▶ і NITRO. Літак: джойстик уперед = ніс униз, на себе = ніс угору, убік = крен.'),
    ('💻 ПК', 'Машина: стрілки / WASD, пробіл = нітро. Літак: ↑ ніс униз, ↓ ніс угору, ← → крен, W/S швидкість, пробіл – вогонь.'),
-   ('🎮 Джойстик', 'Літак: лівий стік як штурвал. R1 = кулемет або лазер, R2 = ракети, L2 = бомби, A = прискорення, X = пастки.')],
+   ('🎮 Джойстик', 'Літак: лівий стік як штурвал. R1 = кулемет або лазер, R2 = ракети, L1 = бомби, L2 = теплові пастки, A = прискорення.')],
   h_faq='Часті запитання', faq=[
    ('Гра справді безкоштовна?', 'Так. Гра безкоштовна, нічого не треба завантажувати чи встановлювати.'),
    ('Працює на телефоні?', 'Так, на Android та iPhone просто в браузері. Якість графіки налаштовується.'),
