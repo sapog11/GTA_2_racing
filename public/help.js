@@ -52,6 +52,8 @@ const HELP={
   {ic:'🎧',h:'Soundtrack ke stažení',p:'Všech 75 skladeb si pustíš i mimo hru a stáhneš zdarma (i jako ZIP) na <a href="/radio" target="_blank" style="color:#ffcc00"><b>gta-2-racing.web.app/radio</b></a>. Pošli odkaz kamarádům!'},
   {ic:'🚗',h:'Rádio v autě a se zhasnutým displejem',p:'Rádio hraje dál, i když zhasne displej nebo přepneš aplikaci (hra se pauzne, hudba ne). V autě přes Bluetooth / CarPlay / Android Auto: <b>⏭</b> = další písnička (po poslední písničce skočí na další stanici), <b>⏮</b> = další stanice, ▶/⏸ = pauza. Stejně fungují tlačítka na zamčené obrazovce a sluchátkách.'}]}
 };
+// native app: store rules forbid pointing to other platforms, so the Windows .exe tip stays web-only
+if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())HELP.auta.s=HELP.auta.s.filter(x=>x.ic!=='💻');
 const HT=['auta','letadla','zbrane','hudba'],HS={tab:'auta',i:0,prev:null};
 function helpOpen(tab){let el=$('helpOv');if(!el){el=document.createElement('div');el.id='helpOv';document.body.appendChild(el);
   el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-ht],[data-hn],[data-hx],[data-hd]');if(!b)return;Snd.click&&Snd.click();
