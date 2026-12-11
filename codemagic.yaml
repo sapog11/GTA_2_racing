@@ -1,0 +1,100 @@
+# Store builds of the game (Capacitor app in mobile/).
+# Web (gta-2-racing.web.app) still deploys from GitHub Actions on every push;
+# store builds run only when a tag like v1.0.3 is pushed, or by hand in Codemagic.
+#
+# Set up once in the Codemagic UI (personal account), never in this file:
+#   - Integrations → Developer Portal: App Store Connect API key "ZORYX team"
+#   - Code signing identities → iOS: certificate "zoryx-distribution" +
+#     App Store profile for app.zoryx.usti ("USTI App Store")
+#   - Code signing identities → Android keystores: "zoryx-upload"
+#     (same upload key as the ZORYX app; Play App Signing holds the real key)
+
+definitions:
+  triggering: &release_tags
+    events:
+      - tag
+    tag_patterns:
+      - pattern: 'v*'
+        include: true
+
+workflows:
+  ios-testflight:
+    name: iOS · TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    triggering: *release_tags
+    integrations:
+      app_store_connect: ZORYX team
+    environment:
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: app.zoryx.usti
+      vars:
+        APP_STORE_APPLE_ID: 6846228543
+        XCODE_PROJECT: mobile/ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+    scripts:
+      - name: Web bundle + Capacitor sync
+        script: |
+          cd mobile
+          npm ci
+          node build-www.mjs
+          npx cap sync ios
+      - name: Build number
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          echo "BUILD_NUMBER=$((LATEST + 1))" >> $CM_ENV
+      - name: Signing profiles
+        script: xcode-project use-profiles --project "$XCODE_PROJECT"
+      - name: Build ipa
+        script: |
+          VERSION="${CM_TAG#v}"; [ -z "$VERSION" ] || [ "$VERSION" = "$CM_TAG" ] && VERSION=1.0.0
+          sed -i '' -e "s/CURRENT_PROJECT_VERSION = [0-9.]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/" \
+                    -e "s/MARKETING_VERSION = [0-9.]*;/MARKETING_VERSION = $VERSION;/" \
+                    "$XCODE_PROJECT/project.pbxproj"
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
+
+  android-play:
+    name: Android · AAB
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    triggering: *release_tags
+    environment:
+      node: 22
+      java: 21
+      android_signing:
+        - zoryx-upload
+    scripts:
+      - name: Web bundle + Capacitor sync
+        script: |
+          cd mobile
+          npm ci
+          node build-www.mjs
+          npx cap sync android
+      - name: Build AAB + APK
+        script: |
+          VERSION="${CM_TAG#v}"; [ -z "$VERSION" ] || [ "$VERSION" = "$CM_TAG" ] && VERSION=1.0.0
+          export VERSION_NAME="$VERSION"
+          export VERSION_CODE=$((100 + PROJECT_BUILD_NUMBER))
+          export ANDROID_KEYSTORE_PATH="$CM_KEYSTORE_PATH"
+          export ANDROID_KEYSTORE_PASSWORD="$CM_KEYSTORE_PASSWORD"
+          export ANDROID_KEY_ALIAS="$CM_KEY_ALIAS"
+          export ANDROID_KEY_PASSWORD="$CM_KEY_PASSWORD"
+          cd mobile/android
+          chmod +x gradlew
+          ./gradlew --no-daemon bundleRelease assembleRelease
+    artifacts:
+      - mobile/android/app/build/outputs/bundle/release/*.aab
+      - mobile/android/app/build/outputs/apk/release/*.apk
