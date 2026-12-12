@@ -15,6 +15,8 @@ SPEC={
  'tank':      ('pub_guy',   dict(bulk=1.25,tank=1,eyes=(1,.1,.02),spikes=1,head=1.2,hand=2.8)),
  'boomer':    ('pub_guy',   dict(bulk=.5,belly=.24,eyes=(.8,1,.1),pustules=16,head=1.6,hand=2.0)),
  'hunter':    ('street_guy',dict(bulk=.55,eyes=(.3,.7,1),claws=1,head=1.6,hand=2.2)),
+ 'blade':     ('street_guy',dict(bulk=.6,eyes=(1,.85,.2),head=1.3,hand=.55,blades=1,spikes=1)),
+ 'boss':      ('pub_guy',   dict(bulk=1.6,tank=1,eyes=(1,.05,.0),spikes=1,head=1.3,hand=3.0,pustules=24,belly=.08)),
  'spitter':   ('office',    dict(bulk=.55,eyes=(.5,1,.1),head=1.7,hand=2.0,throat=.1,sacs=10)),
 }
 src,C=SPEC[VAR];random.seed(hash(VAR)%999)
@@ -88,9 +90,10 @@ if C.get('throat'):
         q=((p-c).length/.06)**2
         if q<6 and (W[i].get('NeckTwist01',0)+W[i].get('NeckTwist02',0)+W[i].get('Spine02',0)+W[i].get('Head',0))>.3:new[i]+=N[i]*C['throat']*math.exp(-q)
 if C.get('bulk'):
-    b_=C['bulk'];radial(lambda k:1+1.0*b_ if 'Upperarm' in k else (1+1.3*b_ if 'Forearm' in k else (1+.25*b_ if ('Thigh' in k or 'Calf' in k) else 1)))
+    b_=C['bulk'];radial(lambda k:1+1.0*b_ if 'Upperarm' in k else (1+1.3*b_ if 'Forearm' in k else (1+.55*b_ if 'Thigh' in k else (1+.6*b_ if 'Calf' in k else 1))))
     for s_ in (1,-1):
-        sh=B[('L' if s_>0 else 'R')+'_Upperarm'].head_local;blob(sh+Vector((0,0,.03)),.08,.05*b_)
+        sh=B[('L' if s_>0 else 'R')+'_Upperarm'].head_local;blob(sh+Vector((0,0,.03)),.1,.07*b_)
+        pc=Vector((B['Spine02'].head_local.x+.06,sh.y*.5,sh.z-.09));blob(pc,.09,.05*b_,Vector((1,0,0)))
         hd=B[('L' if s_>0 else 'R')+'_Hand'].head_local;blob(hd+Vector((0,0,-.04)),.06,.03*b_)
     sp=B['Spine02'].head_local;blob(sp+Vector((-.06,0,.04)),.12,.06*b_);blob(sp+Vector((.05,0,0)),.1,.035*b_)
 if C.get('tank'):
@@ -163,6 +166,15 @@ if C.get('claws'):
         for k in range(4):
             base=tip+Vector((.011*(k-1.5),0,0))
             cone('zclaw%s%d'%(L,k),base,base+d*.07+Vector((.015,0,0)),.006,cm,L+'_Hand')
+if C.get('blades'):
+    bl=mat('zbone',(.86,.8,.62),rough=.3)
+    for s,L in ((1,'L'),(-1,'R')):
+        f=B[L+'_Forearm'];d=(f.tail_local-f.head_local).normalized()
+        w0=f.tail_local
+        cone('zblade%s'%L,w0-d*.03,w0+d*.42+Vector((.06,0,-.02)),.03,bl,L+'_Forearm',seg=4)
+        cone('zbladeb%s'%L,f.head_local+d*.02,f.head_local-d*.14+Vector((-.03,0,.03)),.018,bl,L+'_Forearm',seg=4)
+    hd=B['Head'].head_local
+    for s in (1,-1):cone('zjaw%d'%s,hd+Vector((.05,s*.035,-.0)),hd+Vector((.11,s*.07,-.07)),.009,bl,'Head',seg=4)
 if C.get('spikes'):
     bm_=mat('zbone',(.82,.76,.62),rough=.4)
     sp=B['Spine02'];
