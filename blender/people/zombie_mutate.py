@@ -6,16 +6,16 @@ from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
 args=sys.argv[sys.argv.index('--')+1:];SRC,DST,VAR=args[0],args[1],args[2]
 SPEC={
- 'girl':      ('girl',      dict(gaunt=.86,eyes=(1,.25,.05),head=1.96,hand=1.9)),
- 'office':    ('office',    dict(gaunt=.88,eyes=(1,.25,.05),head=2.05,hand=1.9)),
- 'pub_guy':   ('pub_guy',   dict(gaunt=.95,eyes=(1,.25,.05),belly=.03,head=1.88,hand=2.0)),
- 'street_guy':('street_guy',dict(gaunt=.86,eyes=(1,.25,.05),head=2.05,hand=1.9)),
- 'worker':    ('worker',    dict(gaunt=.9, eyes=(1,.25,.05),head=1.88,hand=2.0)),
- 'babicka':   ('babicka',   dict(gaunt=.9, eyes=(1,.25,.05),head=1.96,hand=1.8)),
- 'tank':      ('pub_guy',   dict(tank=1,eyes=(1,.1,.02),spikes=1,head=1.2,hand=2.6)),
- 'boomer':    ('pub_guy',   dict(belly=.22,eyes=(.8,1,.1),pustules=16,head=1.79,hand=1.6)),
- 'hunter':    ('street_guy',dict(gaunt=.78,eyes=(.3,.7,1),claws=1,head=1.70,hand=1.9)),
- 'spitter':   ('office',    dict(gaunt=.85,eyes=(.5,1,.1),head=1.88,hand=1.7,throat=.1,sacs=10)),
+ 'girl':      ('girl',      dict(bulk=.7,eyes=(1,.25,.05),head=1.75,hand=2.2)),
+ 'office':    ('office',    dict(bulk=.75,eyes=(1,.25,.05),head=1.75,hand=2.2)),
+ 'pub_guy':   ('pub_guy',   dict(bulk=.8,eyes=(1,.25,.05),belly=.03,head=1.7,hand=2.3)),
+ 'street_guy':('street_guy',dict(bulk=.75,eyes=(1,.25,.05),head=1.75,hand=2.2)),
+ 'worker':    ('worker',    dict(bulk=.75,eyes=(1,.25,.05),head=1.7,hand=2.3)),
+ 'babicka':   ('babicka',   dict(bulk=.7,eyes=(1,.25,.05),head=1.75,hand=2.1)),
+ 'tank':      ('pub_guy',   dict(bulk=1.25,tank=1,eyes=(1,.1,.02),spikes=1,head=1.2,hand=2.8)),
+ 'boomer':    ('pub_guy',   dict(bulk=.5,belly=.24,eyes=(.8,1,.1),pustules=16,head=1.6,hand=2.0)),
+ 'hunter':    ('street_guy',dict(bulk=.55,eyes=(.3,.7,1),claws=1,head=1.6,hand=2.2)),
+ 'spitter':   ('office',    dict(bulk=.55,eyes=(.5,1,.1),head=1.7,hand=2.0,throat=.1,sacs=10)),
 }
 src,C=SPEC[VAR];random.seed(hash(VAR)%999)
 bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=os.path.join(SRC,src+'.glb'))
@@ -87,14 +87,14 @@ if C.get('throat'):
     for i,p in enumerate(P):
         q=((p-c).length/.06)**2
         if q<6 and (W[i].get('NeckTwist01',0)+W[i].get('NeckTwist02',0)+W[i].get('Spine02',0)+W[i].get('Head',0))>.3:new[i]+=N[i]*C['throat']*math.exp(-q)
+if C.get('bulk'):
+    b_=C['bulk'];radial(lambda k:1+1.0*b_ if 'Upperarm' in k else (1+1.3*b_ if 'Forearm' in k else (1+.25*b_ if ('Thigh' in k or 'Calf' in k) else 1)))
+    for s_ in (1,-1):
+        sh=B[('L' if s_>0 else 'R')+'_Upperarm'].head_local;blob(sh+Vector((0,0,.03)),.08,.05*b_)
+        hd=B[('L' if s_>0 else 'R')+'_Hand'].head_local;blob(hd+Vector((0,0,-.04)),.06,.03*b_)
+    sp=B['Spine02'].head_local;blob(sp+Vector((-.06,0,.04)),.12,.06*b_);blob(sp+Vector((.05,0,0)),.1,.035*b_)
 if C.get('tank'):
     # massive shoulders, arms and fists, small head sunk into hulking back
-    radial(lambda k:2.0 if 'Upperarm' in k else (2.3 if 'Forearm' in k else (1.25 if ('Thigh' in k or 'Calf' in k) else 1)))
-    for s in (1,-1):
-        sh=B[('L' if s>0 else 'R')+'_Upperarm'].head_local
-        blob(sh+Vector((0,0,.03)),.08,.05)
-        hd=B[('L' if s>0 else 'R')+'_Hand'].head_local;blob(hd+Vector((0,0,-.04)),.06,.035)
-    sp=B['Spine02'].head_local;blob(sp+Vector((-.06,0,.04)),.12,.06);blob(sp+Vector((.05,0,0)),.1,.04)
     for i,p in enumerate(P):
         w=wsum(i,['Head','Neck']);
         if w>.2:new[i]=new[i].lerp(head+(p-head)*.82+Vector((.01,0,-.035)),w)
