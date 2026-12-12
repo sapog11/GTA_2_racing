@@ -17,7 +17,7 @@ SECTIONS = [  # x, half-width, top, bottom, z-centre
     (-4.00, 1.30, 0.29, 0.27, 0.05),
 ]
 SUPER_N = 3.4                   # chined stealth section
-WING = dict(rle=(5.2, 0.9, 0.04), rte=(-3.75, 0.9, 0.04), tle=(-3.05, 7.9, -0.06), tte=(-4.45, 7.9, -0.06), tr=0.07, tt=0.035)
+WING = dict(rle=(5.2, 0.9, 0.04), rte=(-3.75, 0.9, 0.04), tle=(-3.05, 7.9, -0.06), tte=(-4.45, 7.9, -0.06), tr=0.15, tt=0.085)
 VT_CANT = math.radians(22); VT_H = 2.6
 def _tip(y0, x, z0=0.25): return (x, y0 + VT_H * math.sin(VT_CANT), z0 + VT_H * math.cos(VT_CANT))
 VTAIL = dict(rle=(-1.3, 2.5, 0.25), rte=(-4.05, 2.5, 0.25), tle=_tip(2.5, -3.65), tte=_tip(2.5, -4.75), tr=0.06, tt=0.04)
