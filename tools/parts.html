@@ -2,6 +2,7 @@
 // Golf IV – díly po jednom. Souřadnice v mm (odečteno z modelu golfik.glb, ±20 mm). Čáry: jednolité, každá smyčka má začátek a konec.
 const S=a=>a.map(([x,y])=>[(x-298)/.4088,(1100-y)/.4088]);          // bokorys px -> mm (zadek vlevo)
 const F=a=>a.map(([x,y])=>[(x-420)/.738,(1338-y)/.738]);            // pohled zepředu/zezadu px -> mm
+const CX=984,mir=p=>p.map(([x,y])=>[2*CX-x,y]).reverse(),full=h=>h.concat(mir(h));
 const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
 const rr=(x,y,w,h,r,n=6)=>{const o=[];const c=[[x+w-r,y+h-r,0],[x+r,y+h-r,90],[x+r,y+r,180],[x+w-r,y+r,270]];for(const [cx,cy,a] of c)for(let i=0;i<=n;i++){const t=(a+i*90/n)*Math.PI/180;o.push([cx+r*Math.cos(t),cy+r*Math.sin(t)])}return o};
 const arc=(cx,cy,r,a0,a1,n=40)=>{const o=[];for(let i=0;i<=n;i++){const t=(a0+(a1-a0)*i/n)*Math.PI/180;o.push([cx+r*Math.cos(t),cy+r*Math.sin(t)])}return o};
@@ -14,13 +15,13 @@ const PARTS=[
 {id:'06_strecha',t:'Střecha',n:'1×',loops:[[[0,0],[1070,0],[1180,1700],[-110,1700]].map(([x,y])=>[x-0,y]).map(([x,y])=>[x+110,y])],note:'délka 1700 mm (zadní hrana → čelní příčník); vzepětí ≈ 30 mm'},
 {id:'07_kapota',t:'Kapota',n:'1×',loops:[rr(0,0,1450,1090,70)],note:'pohled shora; sklon v profilu: výška 1015 → 720 mm (pokles 295 mm)'},
 {id:'08_vicko_hatch',t:'Víko kufru (hatchback)',n:'1×',loops:[[[290,0],[1360,0],[1650,655],[0,655]],[[355,120],[1295,120],[1255,553],[395,553]]],note:'vnitřní obrys = zadní sklo (díl 05)'},
-{id:'09_naraznik_predni',t:'Přední nárazník',n:'1×',loops:[F([[500,930],[560,930],[1740,930],[1793,930],[1780,1100],[1700,1222],[1000,1225],[600,1222],[540,1160],[505,1000]]),F([[868,1040],[1420,1040],[1420,1128],[890,1128]]),F([[908,1147],[1380,1147],[1370,1182],[930,1185]]),F([[638,1040],[852,1040],[852,1125],[660,1125]]),F([[1443,1040],[1655,1040],[1650,1120],[1443,1125]])],note:'otvory: mřížka, spodní mřížka, 2× mlhovky'},
-{id:'10_naraznik_zadni',t:'Zadní nárazník',n:'1×',loops:[F([[500,880],[1793,880],[1785,1000],[1710,1155],[595,1155],[510,1000]])],note:'výřez výfuku Ø≈90 mm vpravo (x≈1355–1525 mm)'},
-{id:'11_svetlo_predni',t:'Přední světlo',n:'2×',loops:[F([[630,800],[850,800],[850,895],[630,895]])]},
-{id:'12_mlhovka',t:'Mlhovka',n:'2×',loops:[F([[638,1040],[868,1040],[868,1125],[660,1125]])]},
-{id:'13_maska',t:'Maska chladiče',n:'1×',loops:[F([[860,812],[1435,812],[1425,890],[875,890]])]},
-{id:'14_spodni_mrizka',t:'Spodní mřížka',n:'1×',loops:[F([[908,1147],[1380,1147],[1370,1182],[930,1185]])]},
-{id:'15_zrcatko',t:'Zrcátko',n:'2×',loops:[F([[420,585],[440,575],[545,562],[555,590],[558,660],[430,655]])]},
+{id:'09_naraznik_predni',t:'Přední nárazník (souměrný)',n:'1×',sym:1,loops:[full([[984,553],[108,553],[115,458],[163,241],[244,157],[984,153]]),[[610,404],[1358,404],[1326,285],[642,285]],[[664,259],[1304,259],[1290,207],[678,207]],[[295,404],[585,404],[585,289],[325,289]],mir([[295,404],[585,404],[585,289],[325,289]])],note:'souměrné podle osy auta (čerchovaná); otvory: mřížka, spodní mřížka, 2× mlhovky'},
+{id:'10_naraznik_zadni',t:'Zadní nárazník (souměrný)',n:'1×',sym:1,loops:[full([[984,620],[108,620],[122,458],[237,248],[984,248]])],note:'obrys souměrný; výřez výfuku (Ø≈90 mm) je jen vpravo, x≈1355–1525 mm'},
+{id:'11_svetlo_predni',t:'Přední světlo (pár L + P)',n:'2×',sym:1,loops:[[[285,600],[583,600],[583,729],[285,729]],mir([[285,600],[583,600],[583,729],[285,729]])],note:'jedno světlo 298 × 129 mm; levé a pravé zrcadlově podle osy auta'},
+{id:'12_mlhovka',t:'Mlhovka (pár L + P)',n:'2×',sym:1,loops:[[[295,404],[585,404],[585,289],[325,289]],mir([[295,404],[585,404],[585,289],[325,289]])],note:'jedna mlhovka 290 × 115 mm; levá a pravá zrcadlově podle osy auta'},
+{id:'13_maska',t:'Maska chladiče (souměrná)',n:'1×',sym:1,loops:[[[595,713],[1373,713],[1363,607],[605,607]]]},
+{id:'14_spodni_mrizka',t:'Spodní mřížka (souměrná)',n:'1×',sym:1,loops:[[[664,259],[1304,259],[1290,207],[678,207]]]},
+{id:'15_zrcatko',t:'Zrcátko (levé; pravé zrcadlově)',n:'2×',loops:[F([[420,585],[440,575],[545,562],[555,590],[558,660],[430,655]])]},
 {id:'16_kolo',t:'Kolo (disk + pneu)',n:'4×',circles:[343,255,70],note:'pneu r 343 mm, šířka ≈ 258 mm; disk r 255 mm, náboj r 70 mm (rozměry modelu – prototyp 205/55 R16)'},
 {id:'17_bok_karoserie',t:'Bok karoserie (obrys s oblouky)',n:'1×',loops:[(()=>{const up=S([[330,1003],[305,950],[305,870],[330,825],[335,740],[360,685],[475,550],[455,528],[870,505],[1150,515],[1500,683],[1620,705],[1750,722],[1900,775],[1945,805],[1960,830],[1993,870],[1995,930],[1985,1015],[1965,1028]]);const bot=S([[1965,1028],[1775,1035],[1480,1022],[760,1017],[475,1015],[367,1012],[367,1003],[330,1003]]);
  const wr=(cx,y0)=>{const dx=Math.sqrt(360*360-(y0-342)**2);return [cx-dx,cx+dx]};
@@ -52,6 +53,7 @@ function draw(P){
  loops.forEach((l,i)=>{g.beginPath();l.forEach(([x,y],j)=>j?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.closePath();g.stroke()});
  arcs.forEach(a=>{g.beginPath();a.c&&arc(a.c[0],-a.c[1],a.r,a.a[0],a.a[1]).forEach(([x,y],j)=>j?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke()});
  if(P.circles){P.circles.forEach(r=>{g.beginPath();g.arc(800,560,r*k,0,7);g.stroke()});}
+ if(P.sym){g.strokeStyle='rgba(60,60,60,.6)';g.lineWidth=1.6;g.setLineDash([26,8,5,8]);g.beginPath();g.moveTo(X(CX),Y(mny)-40);g.lineTo(X(CX),Y(mxy)+40);g.stroke();g.setLineDash([])}
  // hlavní rozměry
  dimH(X(mnx),X(mxx),Y(mxy)+70,Math.round(w)+' mm');dimV(X(mnx)-70,Y(mny),Y(mxy),Math.round(h)+' mm');
  if(P.note){g.fillStyle='#444';g.font='26px sans-serif';g.textAlign='left';g.fillText(P.note,60,1040)}
