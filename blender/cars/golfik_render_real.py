@@ -36,8 +36,10 @@ def kind(n):
     if n == 'Lamp_RearInner': return 'redinner'
     if n.startswith('Lamp_Rear'): return 'redlamp'
     if n == 'Plate_Rear': return 'plate'
-    if n == 'Plate_FrontWhite': return 'platew'
-    if n == 'Plate_FrontBlue': return 'plateb'
+    if n in ('Plate_FrontWhite', 'Plate_RearWhite'): return 'platew'
+    if n == 'Lamp_SideRepeater': return 'amber'
+    if n == 'Lamp_RearRefl': return 'refl'
+    if n in ('Plate_FrontBlue', 'Plate_RearBlue'): return 'plateb'
     if n.startswith('Grille') or n in ('Trim_Honeycomb', 'Trim_GrilleSlats'): return 'grille'
     if n == 'Dark_Silencer': return 'steel'
     if n in ('Trim_Gap', 'Dark_WellLiner', 'Dark_ExhaustHole', 'Trim_FuelGap'): return 'void'
@@ -56,6 +58,8 @@ SPEC = {'paint': dict(base=PAINT, rough=.32, metal=.55, coat=1.),
         'steel': dict(base=(.12, .12, .12), rough=.55, metal=.8),
         'housing': dict(base=(.55, .56, .58), rough=.4, metal=1.),
         'bulb': dict(base=(.95, .95, .9), rough=.1, emis=(.6, .6, .55)),
+        'amber': dict(base=(.95, .42, .02), rough=.06, coat=1., emis=(.9, .35, 0)),
+        'refl': dict(base=(.25, .01, .01), rough=.15, coat=1.),
         'plate': dict(base=(.03, .03, .035), rough=.6),
         'grille': dict(base=(.025, .025, .028), rough=.55),
         'void': dict(base=(.004, .004, .004), rough=.9),
@@ -111,7 +115,7 @@ V = {'fl': ((8.4, -4.6, 1.55), (2.0, 0, .6), 50), 'rl': ((-3.9, -4.6, 1.6), (2.1
      'side': ((2.07, -10.5, .8), (2.07, 0, .7), 50), 'front': ((11, 0, .95), (2.07, 0, .65), 50),
      'rear': ((-7, 0, 1.0), (2.07, 0, .7), 50), 'cfl': ((5.6, -2.0, 1.0), (3.75, -0.5, .62), 40),
      'hood': ((5.2, -1.3, 1.35), (2.6, 0.2, .9), 35), 'crr': ((-1.6, -2.2, 1.1), (0.35, -0.5, .7), 35),
-     'mirb': ((1.3, -1.75, 1.15), (2.42, -0.98, .95), 45), 'wheel': ((3.25, -2.2, .4), (3.25, -0.75, .36), 50), 'win': ((2.4, -3.6, 1.2), (2.3, -0.8, 1.1), 40), 'hlamp': ((5.0, -1.25, .85), (4.1, -0.55, .67), 40), 'cabin': ((2.45, -1.6, 1.25), (1.9, 0.3, .85), 30), 'mirf': ((4.1, -2.3, 1.25), (2.45, -0.95, .97), 50), 'mirt': ((2.45, -1.0, 2.6), (2.45, -1.0, .97), 50), 'mir': ((2.2, -2.3, 1.25), (2.45, -0.9, .95), 40), 'nside': ((3.4, -3.3, .95), (3.75, -0.2, .72), 45), 'top': ((2.07, 0, 11), (2.07, 0.001, 0), 50), 'rhigh': ((-3.2, -3.0, 2.6), (1.6, 0, .7), 45),
+     'mirb': ((1.3, -1.75, 1.15), (2.42, -0.98, .95), 45), 'wheel': ((3.25, -2.2, .4), (3.25, -0.75, .36), 50), 'win': ((2.4, -3.6, 1.2), (2.3, -0.8, 1.1), 40), 'hlamp': ((5.0, -1.25, .85), (4.1, -0.55, .67), 40), 'rep': ((2.6, -2.2, .95), (2.85, -0.85, .72), 35), 'rplate': ((-1.8, -0.9, .75), (0.05, -0.1, .42), 35), 'cabin': ((2.45, -1.6, 1.25), (1.9, 0.3, .85), 30), 'mirf': ((4.1, -2.3, 1.25), (2.45, -0.95, .97), 50), 'mirt': ((2.45, -1.0, 2.6), (2.45, -1.0, .97), 50), 'mir': ((2.2, -2.3, 1.25), (2.45, -0.9, .95), 40), 'nside': ((3.4, -3.3, .95), (3.75, -0.2, .72), 45), 'top': ((2.07, 0, 11), (2.07, 0.001, 0), 50), 'rhigh': ((-3.2, -3.0, 2.6), (1.6, 0, .7), 45),
      'tyre': ((3.3, -2.0, .45), (3.25, -0.75, .36), 45), 'exh': ((-1.3, -1.7, .35), (0.2, -0.45, .3), 35)}
 for k in (sys.argv[sys.argv.index('--') + 1].split(',') if '--' in sys.argv else V):
     p, t, lens = V[k]; cam.location = p; cam.data.lens = lens

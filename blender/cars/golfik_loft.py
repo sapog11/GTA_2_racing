@@ -719,6 +719,11 @@ LENS = dict(y0=404, y1=722, z0=606, z1=730, r=46)
 PLATEF = dict(w=530, h=124, z=468, r=10, eu=42)                             # front plate holder on the bumper (EU 520x110 plate)
 TLRING = [(650, 735, 44, 'Chrome_TailRing'), (515, 812, 22, 'Lamp_RearRevLens')]   # tail-lamp round elements (y, z, r)
 SPOILER = dict(f0=3560, f1=3790, drop=20, under=58, fu=3690, edge=18)    # roof spoiler lip over the rear glass (measured: roof ends f 3765 at z 1400)
+PLATER = dict(w=520, h=110, z=444, eu=42)                               # rear EU plate in the bumper recess (recess y +-326, z 408..481)
+RREFL = dict(y0=560, y1=700, z=372, h=26)                               # red reflectors at the rear bumper corners
+REPEAT = dict(f0=1290, f1=1360, z=735, h=22)                            # side indicator repeater on the front fender
+GFRAME = dict(y=392, z0=604, z1=732, r=16)                              # chrome surround of the upper grille
+FLOOR = dict(f0=260, f1=3950, y=600, z=176)                             # dark underbody so nothing shows through from below
 ARCHLIP = dict(gap=10, w=26, h=6, a0=8, a1=172)                            # arch flare lip just outside the arch edge
 
 def build_details():
@@ -1009,7 +1014,50 @@ def build_details():
     addon_obj('Trim_GlassCorner', (.015, .015, .015, 1), windows(False))
 
     addon_obj('Chrome_LampRim', (.85, .87, .9, 1), rims)
-    for n in ('Chrome_LampRim', 'Trim_GlassSeal', 'Trim_GlassCorner', 'Dark_Silencer', 'Body_Spoiler', 'Int_Seats', 'Int_Dash', 'Int_Wheel', 'Chrome_TailRing', 'Lamp_RearInner', 'Trim_PlateHolder', 'Plate_FrontWhite', 'Plate_FrontBlue', 'Body_ArchLip', 'Fog', 'Dark_WellLiner', 'Trim_Wipers', 'Trim_Antenna', 'Lamp_RearBrake3', 'Trim_RearWiper', 'Chrome_Exhaust', 'Dark_ExhaustHole',
+
+    # ---- realism pass 3: rear plate, bumper reflectors, side repeaters, grille frame, floor ----
+    def plate_rear(part, y0, y1, z0, z1, out, thick):
+        def f(bm):
+            ny, nz = 24, 6
+            def V(y, z, o): return bm.verts.new(Vector((tail_x(0, z) - o, y, z)))
+            G = [[V(y0 + (y1 - y0) * i / ny, z0 + (z1 - z0) * k / nz, out) for k in range(nz + 1)] for i in range(ny + 1)]
+            for i in range(ny):
+                for k in range(nz): bm.faces.new((G[i][k], G[i][k + 1], G[i + 1][k + 1], G[i + 1][k]))
+            rim = [G[i][0] for i in range(ny + 1)] + [G[ny][k] for k in range(1, nz + 1)] + [G[i][nz] for i in range(ny - 1, -1, -1)] + [G[0][k] for k in range(nz - 1, 0, -1)]
+            back = [bm.verts.new(v.co + Vector((thick, 0, 0))) for v in rim]
+            for i in range(len(rim)): bm.faces.new((rim[(i + 1) % len(rim)], back[(i + 1) % len(rim)], back[i], rim[i]))
+        addon_obj(part, (.02, .02, .02, 1), f)
+    PR = PLATER; hw = PR['w'] / 2; hh = PR['h'] / 2
+    # seen from behind the viewer's left is the car's +y: the EU blue band goes there
+    plate_rear('Plate_RearWhite', -hw, hw - PR['eu'], PR['z'] - hh, PR['z'] + hh, 4, 6)
+    plate_rear('Plate_RearBlue', hw - PR['eu'], hw, PR['z'] - hh, PR['z'] + hh, 4, 6)
+
+    def reflectors_rear(bm):
+        r = RREFL
+        for sy in (1, -1):
+            P, N = rays(bvh, [(-800, sy * y, r['z']) for y in lin(r['y0'], r['y1'], 10)], (1, 0, 0))
+            if len(P) > 3: strip(bm, P, N, r['h'], 1.5, off=-.3, taper=1)
+    addon_obj('Lamp_RearRefl', (.6, .02, .02, 1), reflectors_rear)
+
+    def repeaters(bm):
+        r = REPEAT
+        for sy in (1, -1):
+            P, N = rays(bvh, [(L - f, sy * 2500, r['z']) for f in lin(r['f0'], r['f1'], 8)], (0, -sy, 0))
+            if len(P) > 3: strip(bm, P, N, r['h'], 2.5, off=-.3, taper=2)
+    addon_obj('Lamp_SideRepeater', (.9, .45, .05, 1), repeaters)
+
+    def grille_frame(bm):
+        g = GFRAME; pts = rrect(-g['y'], g['y'], g['z0'], g['z1'], g['r'], n=6)
+        P, N = rays(bvh, [(L + 800, y, z) for y, z in pts], (-1, 0, 0))
+        if len(P) == len(pts): strip(bm, P, N, 9, 4, off=-.5, closed=True)
+    addon_obj('Chrome_GrilleFrame', (.85, .87, .9, 1), grille_frame)
+
+    def floor(bm):
+        fl = FLOOR
+        vs = [bm.verts.new((L - f, y, fl['z'])) for f, y in ((fl['f0'], -fl['y']), (fl['f1'], -fl['y']), (fl['f1'], fl['y']), (fl['f0'], fl['y']))]
+        bm.faces.new(vs[::-1])
+    addon_obj('Dark_Floor', (.02, .02, .02, 1), floor)
+    for n in ('Plate_RearWhite', 'Plate_RearBlue', 'Lamp_RearRefl', 'Lamp_SideRepeater', 'Chrome_GrilleFrame', 'Dark_Floor', 'Chrome_LampRim', 'Trim_GlassSeal', 'Trim_GlassCorner', 'Dark_Silencer', 'Body_Spoiler', 'Int_Seats', 'Int_Dash', 'Int_Wheel', 'Chrome_TailRing', 'Lamp_RearInner', 'Trim_PlateHolder', 'Plate_FrontWhite', 'Plate_FrontBlue', 'Body_ArchLip', 'Fog', 'Dark_WellLiner', 'Trim_Wipers', 'Trim_Antenna', 'Lamp_RearBrake3', 'Trim_RearWiper', 'Chrome_Exhaust', 'Dark_ExhaustHole',
               'Trim_FuelGap', 'Trim_SideStrip', 'Glass_HeadLens', 'Trim_Sail'):
         o = bpy.data.objects[n]
         bmo = bmesh.new(); bmo.from_mesh(o.data); bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces); bmo.to_mesh(o.data); bmo.free()
