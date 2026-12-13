@@ -156,8 +156,6 @@ def cap_part(front, j, k):
     if j < JB:
         if 2 <= j <= 3 and 5 <= k: return 'Plate_Rear'
         return 'Body_BumperR'
-    if 7 <= j <= 9 and k <= 3: return 'Lamp_Rear'
-    if j == 6 and k <= 3: return 'Lamp_RearRev'
     return 'Body_Quarter' if k < 1 else 'Body_Hatch'
 
 def cap(bm, sec_verts, sec, front, tags):
@@ -239,6 +237,7 @@ def wheels():
             bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=.343, depth=.22, location=((L-wf)/1000, sy*.745, wz/1000), rotation=(math.pi/2,0,0))
             o=bpy.context.object; o.name='RefWheel'; o.color=(.05,.05,.05,1)
             m=bpy.data.materials.get('g_Tyre') or bpy.data.materials.new('g_Tyre'); m.diffuse_color=(.04,.04,.04,1); o.data.materials.append(m)
+
 def finish(ob, gap=4.0):
     """apply mirror+subsurf, then open panel gaps: every part inset along its border, rim -> Trim_Gap"""
     bpy.context.view_layer.objects.active = ob
@@ -338,3 +337,145 @@ def wheels():
         ob.scale = (sc, sc, sc)
         ob.rotation_euler = (0, 0, 0)
 wheels()
+
+# ---------------- add-ons 2: rear lamps (conformed rounded plates), mirrors, door handles ----------------
+SEC_FB = None
+def tail_x(y, z):
+    global SEC_FB
+    if SEC_FB is None: SEC_FB = section(FB)
+    ym = max(p[0] for p in SEC_FB)
+    return L - FB - tail_depth(abs(y), z, ym)
+
+def side_y(f, z):
+    """body half-width at station f, height z (on the side, below the roof edge)"""
+    sec = section(f)
+    pts = sec[:JD + 1]
+    for (y0, z0), (y1, z1) in zip(pts, pts[1:]):
+        if min(z0, z1) <= z <= max(z0, z1) and z1 != z0:
+            return y0 + (y1 - y0) * (z - z0) / (z1 - z0)
+    return pts[-1][0] if z > pts[-1][1] else pts[0][0]
+
+def rrect(y0, y1, z0, z1, r, n=6):
+    pts = []
+    for cy, cz, a0 in ((y1 - r, z1 - r, 0), (y0 + r, z1 - r, 90), (y0 + r, z0 + r, 180), (y1 - r, z0 + r, 270)):
+        for i in range(n + 1):
+            a = math.radians(a0 + 90 * i / n); pts.append((cy + r * math.cos(a), cz + r * math.sin(a)))
+    return pts
+def circle(cy, cz, r, n=28): return [(cy + r * math.cos(2 * math.pi * i / n), cz + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+def plate(bm, outline, surf, out, thick, rings=4, hole=None):
+    """plate conformed to a surface: surf(y,z)->point, out(y,z)->outward unit offset vector; front at +out mm, back at out-thick"""
+    cy = sum(p[0] for p in outline) / len(outline); cz = sum(p[1] for p in outline) / len(outline)
+    def P(y, z, o):
+        b = surf(y, z); n = outv(y, z); return bm.verts.new(b + n * o)
+    layers = []
+    ts = [1 - i / rings for i in range(rings)] if hole is None else None
+    if hole is None:
+        loops = [[(cy + (y - cy) * t, cz + (z - cz) * t) for y, z in outline] for t in ts]
+    else:
+        loops = [outline, hole]
+    front = [[P(y, z, out) for y, z in lp] for lp in loops]
+    back = [P(y, z, out - thick) for y, z in loops[0]]
+    for a, b in zip(front, front[1:]):
+        for i in range(len(a)):
+            bm.faces.new((a[i], a[(i + 1) % len(a)], b[(i + 1) % len(b)], b[i]))
+    if hole is None:
+        c = P(cy, cz, out); last = front[-1]
+        for i in range(len(last)): bm.faces.new((last[i], last[(i + 1) % len(last)], c))
+    a = front[0]
+    for i in range(len(a)):
+        bm.faces.new((back[i], back[(i + 1) % len(a)], a[(i + 1) % len(a)], a[i]))
+    if hole is not None:
+        hb = [P(y, z, out - thick) for y, z in loops[1]]; h = front[1]
+        for i in range(len(h)): bm.faces.new((h[i], h[(i + 1) % len(h)], hb[(i + 1) % len(h)], hb[i]))
+
+import mathutils
+def tail_surf(y, z): return mathutils.Vector((tail_x(y, z), y, z))
+outv = lambda y, z: mathutils.Vector((-1, 0, 0))
+
+RLAMP = dict(y0=410, y1=705, z0=720, z1=900, r=46)                      # rear lamp, rounded rectangle (mm)
+RCIRC = [(625, 818, 52), (495, 818, 46)]                                # inner circles (y, z, r)
+RREV = dict(y0=432, y1=683, z0=732, z1=764, r=14)                       # reverse-light strip
+def rear_lamps(kind):
+    def fill(bm):
+        for sy in (1, -1):
+            if kind == 'red':
+                pts = [(sy * y, z) for y, z in rrect(RLAMP['y0'], RLAMP['y1'], RLAMP['z0'], RLAMP['z1'], RLAMP['r'])]
+                plate(bm, pts, tail_surf, 7, 9)
+            elif kind == 'dark':
+                for cy, cz, r in RCIRC: plate(bm, [(sy * y, z) for y, z in circle(cy, cz, r)], tail_surf, 8.5, 2)
+            elif kind == 'ring':
+                for cy, cz, r in RCIRC:
+                    plate(bm, [(sy * y, z) for y, z in circle(cy, cz, r + 7)], tail_surf, 9, 2.5,
+                          hole=[(sy * y, z) for y, z in circle(cy, cz, r)])
+            elif kind == 'rev':
+                plate(bm, [(sy * y, z) for y, z in rrect(RREV['y0'], RREV['y1'], RREV['z0'], RREV['z1'], RREV['r'])], tail_surf, 8.5, 2)
+    return fill
+addon_obj('Lamp_Rear', (.75, .03, .03, 1), rear_lamps('red'))
+addon_obj('Lamp_RearDark', (.25, .01, .015, 1), rear_lamps('dark'))
+addon_obj('Trim_RearRing', (.8, .8, .82, 1), rear_lamps('ring'))
+addon_obj('Lamp_RearRev', (.95, .95, .95, 1), rear_lamps('rev'))
+
+HANDLE = dict(f0=2425, f1=2595, z=855, h=30, out=9, r=12)              # door pull handle (mm)
+def handles(bm):
+    for sy in (1, -1):
+        def surf(f, z): return mathutils.Vector((L - f, sy * side_y(f, z), z))
+        ov = lambda f, z: mathutils.Vector((0, sy, 0))
+        global outv
+        old = outv; outv = ov
+        pts = rrect(HANDLE['f0'], HANDLE['f1'], HANDLE['z'] - HANDLE['h'] / 2, HANDLE['z'] + HANDLE['h'] / 2, HANDLE['r'])
+        plate(bm, pts, surf, HANDLE['out'], HANDLE['out'] + 2)
+        outv = old
+addon_obj('Trim_Handle', (.1, .1, .11, 1), handles)
+
+MIRROR = dict(f=1665, depth=92, reach=190, h=168, z0=905, rise=18)      # door mirror housing (mm)
+def mirrors(part):
+    def fill(bm):
+        m = MIRROR
+        for sy in (1, -1):
+            yb = side_y(m['f'], m['z0'] + 40) - 10
+            # housing: lofted rounded sections along y (body -> tip), front bulged, back flat
+            secs = []
+            N = 7
+            for i in range(N + 1):
+                t = i / N
+                y = yb + m['reach'] * t
+                zc = m['z0'] + m['h'] / 2 + m['rise'] * t
+                hh = m['h'] / 2 * (0.62 + 0.38 * math.sin(math.pi * min(1, .2 + t * .9)))
+                fb = m['depth'] * (0.75 + 0.25 * math.sin(math.pi * min(1, .15 + t)))
+                ring = []
+                for k in range(16):
+                    a = 2 * math.pi * k / 16
+                    ca, sa = math.cos(a), math.sin(a)
+                    dx = (fb * 0.67 * ca ** 0.6 if ca >= 0 else -fb * 0.33 * (-ca) ** 2.5) if part == 'body' else 0
+                    zz = zc + hh * sa
+                    ring.append(bm.verts.new((L - m['f'] + dx, sy * y, zz)))
+                secs.append(ring)
+            if part == 'body':
+                for a, b in zip(secs, secs[1:]):
+                    for k in range(16): bm.faces.new((a[k], a[(k + 1) % 16], b[(k + 1) % 16], b[k]))
+                bm.faces.new(secs[-1])
+                # sail: triangle to the window corner
+                xs = L - 1610
+                v = [bm.verts.new((xs + 40, sy * (side_y(1610, 930) - 2), 905)), bm.verts.new((xs - 55, sy * (side_y(1700, 930) - 2), 905)),
+                     bm.verts.new((xs - 60, sy * (side_y(1690, 1040) - 2), 1040))]
+                bm.faces.new(v)
+            else:   # mirror glass on the flat back face (x slightly behind the housing back)
+                for a, b in zip(secs[1:-2], secs[2:-1]):
+                    pass
+                gl = []
+                for i, t in enumerate((0.12, 0.92)):
+                    pass
+                y0 = yb + m['reach'] * .12; y1 = yb + m['reach'] * .93
+                zc0 = m['z0'] + m['h'] / 2
+                pts = rrect(y0, y1, zc0 - m['h'] * .33, zc0 + m['h'] * .33, 22)
+                ring = [bm.verts.new((L - m['f'] - m['depth'] * 0.25 - 2, sy * y, z + m['rise'] * (y - yb) / m['reach'])) for y, z in pts]
+                bm.faces.new(ring if sy < 0 else ring[::-1])
+    return fill
+mb = addon_obj('Body_Mirror', (.95, .55, .75, 1), mirrors('body'))
+addon_obj('Glass_Mirror', (.7, .8, .9, 1), mirrors('glass'))
+for n in ('Body_Mirror', 'Trim_Handle', 'Lamp_Rear', 'Lamp_RearDark', 'Trim_RearRing', 'Lamp_RearRev'):
+    o = bpy.data.objects[n]; bpy.context.view_layer.objects.active = o
+    for p in o.data.polygons: p.use_smooth = n in ('Body_Mirror',)
+    bmo = bmesh.new(); bmo.from_mesh(o.data); bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces); bmo.to_mesh(o.data); bmo.free()
+
