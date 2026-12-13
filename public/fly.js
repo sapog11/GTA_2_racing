@@ -129,7 +129,7 @@ function flyStart(type){const w=G.world,p=w&&w.player;if(!p||!(G.mode==='roam'||
  Object.assign(p,{air:type,z:Math.max(260,(p.z||0)+260),pitch:.08,roll:0,spd:P.cruise,vz:0});p.v=P.cruise*.3;FLY.on=true;FLY.wi=0;FLY.shots.length=0;FLY.lock=null;FLY.mesh&&R3.scene.remove(FLY.mesh)&&R3.scene.remove(FLY.mesh.userData.sh);
  flyLoadGlb(type);FLY.mesh=flyModel(type);R3.scene.add(FLY.mesh);R3.scene.add(FLY.mesh.userData.sh);R3.cp=null;FLY.cam=null;document.body.classList.add('flying');FLY.open=false;flyDraw();$('flyTouch').classList.toggle('on',!!isTouch);
  const a=$('area');a.textContent=P.ic+' '+P.name;a.classList.add('on');areaT=2.5;FLY.tip=8;if(!SAVE.helpFly&&typeof helpOpen==='function'){SAVE.helpFly=1;save();setTimeout(()=>helpOpen('letadla'),500)}}
-function flyEnd(){if(typeof DF!=='undefined'&&DF.on)dfEnd(1);const w=G.world,p=w&&w.player;FLY.on=false;if(FLY.ck)for(const k in FLY.ck){const o=FLY.ck[k];if(o&&o.isObject3D)o.visible=false}FLY.las=null;if(FLY.lz)FLY.lz.visible=FLY.lzH.visible=false;document.body.classList.remove('flying');if(FLY.mesh){R3.scene.remove(FLY.mesh);R3.scene.remove(FLY.mesh.userData.sh);FLY.mesh=null}
+function flyEnd(){if(typeof DF!=='undefined'&&DF.on)dfEnd(1);if(typeof AM!=='undefined'&&AM.on)airEnd(1);const w=G.world,p=w&&w.player;FLY.on=false;if(FLY.ck)for(const k in FLY.ck){const o=FLY.ck[k];if(o&&o.isObject3D)o.visible=false}FLY.las=null;if(FLY.lz)FLY.lz.visible=FLY.lzH.visible=false;document.body.classList.remove('flying');if(FLY.mesh){R3.scene.remove(FLY.mesh);R3.scene.remove(FLY.mesh.userData.sh);FLY.mesh=null}
  if(FLY.tr)FLY.tr.count=0;for(const k of['rb','rn','rf','ob','of','ol'])if(FLY[k])FLY[k].count=0;if(FLY.sm)FLY.sm.count=0;FLY.shots.length=0;FLY.trail.length=0;if(R3.cam.far!==5200){R3.cam.far=5200;R3.cam.updateProjectionMatrix()}R3.fogMul=1;
  if(p&&p.air){const r=flyRoad(p.x,p.y);if(r){p.x=r.x;p.y=r.y;p.a=r.a}p.air=null;p.z=0;p.pitch=p.roll=0;p.v=0;p.vx=p.vy=0;R3.cp=null}flyDraw()}
 
@@ -156,7 +156,7 @@ function flyPhys(w,p,ctl,dt){const P=PLANES[p.air],K=FLY.k,J=FLY.joy;
   const fire=K.Space||K.KeyF||K.KeyK||K.ControlLeft||FLY.tfire||(typeof ZG!=='undefined'&&ZG.mfire);if(fire&&FLY.cd<=0){flyShoot(w,p,wk);if(SAVE.hero==='marek')FLY.cd*=.5}
   // gamepad: R1 gun/laser, R2 rockets, L2 bombs (own cooldowns, can combine)
   if(gp){if(GP.l2&&!FLY.gl2)flyFlare();FLY.gl2=GP.l2;const pk=a=>a.find(k=>L.includes(k)),G2=FLY.gcd=FLY.gcd||{};for(const[on,k]of[[GP.r1,pk(['laser','cannon','mg'])],[GP.r2,pk(['rocket','rpg'])],[GP.l1,pk(['bomb'])]]){if(!k)continue;G2[k]=(G2[k]||0)-dt;if(on&&G2[k]<=0){const c=FLY.cd;flyShoot(w,p,k);if(SAVE.hero==='marek')FLY.cd*=.5;G2[k]=FLY.cd;FLY.cd=c}}}}
- flyShots(w,dt);if(typeof DF!=='undefined'&&DF.on)dfTick(w,dt)}
+ flyShots(w,dt);if(typeof DF!=='undefined'&&DF.on)dfTick(w,dt);if(typeof airTick==='function')airTick(w,dt)}
 function flyLockScan(w,p,dt){const f=flyFwd(p);let best=null,bs=.93;const cand=[];for(const c of w.cars)if(c!==p&&flyCanHit(c))cand.push(c);for(const q of w.peds)if(!(q.down>0))cand.push(q);if(typeof DF!=='undefined'&&DF.on)for(const b of DF.bots)if(!b.dead&&!b.fall)cand.push(b);
  for(const c of cand){const dx=c.x-p.x,dy=c.y-p.y,dz=(c.zz||4)-p.z,d=Math.hypot(dx,dy,dz);if(d>3200||d<80)continue;const s=(dx*f.x+dy*f.y+dz*f.z)/d;if(s>bs){bs=s;best=c}}
  if(best!==FLY.lock){FLY.lock=best;FLY.lockT=0}else if(best)FLY.lockT+=dt}

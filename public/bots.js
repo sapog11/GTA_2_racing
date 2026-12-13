@@ -45,10 +45,10 @@ function botDead(w,c){const p=w.player,k=c.lastBy;
   if(k==='P'||(!k&&p&&p.air&&Math.hypot(c.x-p.x,c.y-p.y)<1600)){BW.kills++;BW.streak=w.t-BW.lastK<10?BW.streak+1:1;BW.lastK=w.t;const m=250*Math.min(BW.streak,4);SAVE.cash+=m;save();
     floatMsg(`💀 ${c.name.toUpperCase()} ZNIČEN! +${m} Kč`+(BW.streak>1?` • SÉRIE ×${Math.min(BW.streak,4)}`:''),1.6);botFeed('TY ✖ '+c.name)}
   else if(k&&k.bot){k.kills++;botFeed(k.name+' ✖ '+c.name)}}
-function botClear(w){for(let i=w.cars.length-1;i>=0;i--)if(w.cars[i].bot)w.cars.splice(i,1);const h=document.getElementById('botHud');if(h)h.style.display='none'}
+function botClear(w){for(let i=w.cars.length-1;i>=0;i--)if(w.cars[i].bot&&!w.cars[i].airM)w.cars.splice(i,1);const h=document.getElementById('botHud');if(h)h.style.display='none'}
 function botTick(w,p,dt){
   if(!botOn()){if(BW.had){BW.had=0;botClear(w)}return}BW.had=1;
-  let n=0;for(let i=w.cars.length-1;i>=0;i--){const c=w.cars[i];if(!c.bot)continue;const d=Math.hypot(c.x-p.x,c.y-p.y);if(d>2300||(c.wreck&&(c.wreck>9||(c.wreck>4&&d>450)))){w.cars.splice(i,1);continue}if(!c.wreck)n++}
+  let n=0;for(let i=w.cars.length-1;i>=0;i--){const c=w.cars[i];if(!c.bot||c.airM)continue;const d=Math.hypot(c.x-p.x,c.y-p.y);if(d>2300||(c.wreck&&(c.wreck>9||(c.wreck>4&&d>450)))){w.cars.splice(i,1);continue}if(!c.wreck)n++}
   BW.spawnT-=dt;if(n<botMax()&&BW.spawnT<=0){BW.spawnT=n<2?1.5:5;botSpawnGroup(w,Math.min(botMax()-n,Math.random()<.5?2:3))}
   if(BW.grace>0)BW.grace-=dt;
   // player wrecked by bots: boom, free repair, 4 s of peace
@@ -58,4 +58,5 @@ function botTick(w,p,dt){
     h.style.display='block';h.innerHTML=`<b>⚔ BOTI</b> • zničeno <b>${BW.kills}</b>`+(BW.deaths?` • tvoje ztráty ${BW.deaths}`:'')+BW.feed.map(f=>`<div style="opacity:${Math.min(1,f.l)}">${f.t}</div>`).join('')}}
 {const st=document.createElement('style');st.textContent=`#botHud{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 66px);z-index:20;pointer-events:none;text-align:center;font:600 13px Oswald,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;letter-spacing:.3px;display:none}
 @media (orientation:portrait){#botHud{left:12px;transform:none;text-align:left;top:calc(max(8px,env(safe-area-inset-top)) + 182px)}}
+body.flying #botHud{display:none!important}
 #botHud b{color:#ffcc1a}#botHud div{font-size:12px;color:#ffd6de}body:not(.gun) #botHud{display:none!important}`;document.head.appendChild(st)}

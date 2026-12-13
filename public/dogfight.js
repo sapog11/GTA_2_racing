@@ -43,7 +43,8 @@ function dfSel(){dfUI();if(G.mode!=='roam'||G.zombie||G.vs){toast('⚔ Vzdušný
 <div>KOLIK SOUPEŘŮ?</div><div class="row">${[2,4,6,8,10].map(n=>`<button data-n="${n}" class="${DF.selN===n?'on':''}">${n}</button>`).join('')}</div>
 <div>JAK DLOUHO?</div><div class="row">${[2,3,5,8].map(n=>`<button data-t="${n}" class="${DF.selT===n?'on':''}">${n} min</button>`).join('')}</div>
 <small>Odměna: ${dfRew(DF.selN).toLocaleString('cs-CZ')} Kč za sestřel • série = ×2 • vítěz +${(DF.selN*1500).toLocaleString('cs-CZ')} Kč</small>
-<button class="go" data-go="1">▶ DO BOJE</button><button class="go x" data-x="1">ZAVŘÍT</button><h3 style="margin-top:12px;font-size:24px">✈ LETECKÉ MISE</h3>${DFMIS.map(m=>`<button class="mis${m.boss?' boss':''}" data-mis="${m.id}"><b>${m.ic} ${m.n}${SAVE.dfMis&&SAVE.dfMis[m.id]?' ✅':''}</b><small>${m.d} • ${m.bots.length} nepřátel • ${m.t} min • ${m.lives} životy • odměna ${m.rew.toLocaleString('cs-CZ')} Kč</small></button>`).join('')}`;
+<button class="go" data-go="1">▶ DO BOJE</button><button class="go x" data-x="1">ZAVŘÍT</button><h3 style="margin-top:12px;font-size:24px">✈ LETECKÉ MISE</h3>${DFMIS.filter(m=>!m.hide).map(m=>`<button class="mis${m.boss?' boss':''}" data-mis="${m.id}"><b>${m.ic} ${m.n}${SAVE.dfMis&&SAVE.dfMis[m.id]?' ✅':''}</b><small>${m.d} • ${m.bots.length} nepřátel • ${m.t} min • ${m.lives} životy • odměna ${m.rew.toLocaleString('cs-CZ')} Kč</small></button>`).join('')}`;
+  if(typeof airMenu==='function')airMenu(el);
   el.querySelectorAll('[data-n]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();DF.selN=+e.dataset.n;r()});
   el.querySelectorAll('[data-t]').forEach(e=>e.onclick=ev=>{ev.stopPropagation();DF.selT=+e.dataset.t;r()});
   el.querySelector('[data-x]').onclick=ev=>{ev.stopPropagation();el.classList.remove('on')};

@@ -1207,6 +1207,7 @@ function carCollide(w){const C=w.cars;for(let i=0;i<C.length;i++)for(let j=i+1;j
 
 /* ---------------- AI ---------------- */
 function ai(w,c,dt){
+  if(c.airT)return{thr:0,steer:0};
   if(c.bot)return botAI(w,c,dt);
   if(c.wreck)return{thr:0,steer:0};
   if(c.rev>0){c.rev-=dt;return{thr:-1,steer:-(c.revSteer||1)}}
@@ -2478,6 +2479,6 @@ import {DecalGeometry} from './vendor/jsm/geometries/DecalGeometry.js';
 window.THREE=THREE;window.TADD={mergeGeometries,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder,DecalGeometry};
 {const w=document.createElement('script');w.src='winrects.js?v=1';document.body.appendChild(w)}const s=document.createElement('script');s.src='r3.js?v=205';document.body.appendChild(s);
 </script>
-<script src="bots.js?v=3"></script><script src="vs.js?v=1"></script><script src="fly.js?v=35"></script><script src="dogfight.js?v=3"></script><script src="loader.js?v=4"></script><script src="kraj.js?v=1"></script><script src="world.js?v=1"></script><script src="help.js?v=39"></script><script src="modes.js?v=6"></script>
+<script src="bots.js?v=5"></script><script src="vs.js?v=1"></script><script src="fly.js?v=36"></script><script src="dogfight.js?v=4"></script><script src="airmis.js?v=2"></script><script src="loader.js?v=4"></script><script src="kraj.js?v=1"></script><script src="world.js?v=1"></script><script src="help.js?v=40"></script><script src="modes.js?v=6"></script>
 </body>
 </html>
