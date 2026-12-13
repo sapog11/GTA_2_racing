@@ -1081,11 +1081,11 @@ function makeCar(spec,x,y,a,kind){return{x,y,a,v:0,vx:0,vy:0,kind,st:spec,col:sp
 function setRoute(w,pts){w.route=pts.map(p=>p.x!==undefined?{x:p.x,y:p.y}:{x:IX(p[0]),y:IX(p[1]),i:p[0],j:p[1]});w.cum=[0];for(let i=1;i<w.route.length;i++)w.cum[i]=w.cum[i-1]+Math.hypot(w.route[i].x-w.route[i-1].x,w.route[i].y-w.route[i-1].y);w.total=w.cum[w.cum.length-1]}
 function routeAt(w,s){s=clamp(s,0,w.total);let i=0;while(i<w.route.length-2&&w.cum[i+1]<s)i++;const A=w.route[i],B=w.route[i+1],L=w.cum[i+1]-w.cum[i],t=L?(s-w.cum[i])/L:0;return{x:lerp(A.x,B.x,t),y:lerp(A.y,B.y,t),a:Math.atan2(B.y-A.y,B.x-A.x),i}}
 function progress(w,c){const r=w.route,n=r.length;let best=null;
-  for(let i=c.seg;i<=Math.min(c.seg+3,n-2);i++){const A=r[i],B=r[i+1],dx=B.x-A.x,dy=B.y-A.y,L2=dx*dx+dy*dy;const t=((c.x-A.x)*dx+(c.y-A.y)*dy)/L2,tc=clamp(t,0,1);const d=Math.hypot(c.x-(A.x+dx*tc),c.y-(A.y+dy*tc))+(i-c.seg)*20;
+  for(let i=c.seg;i<=Math.min(c.seg+3,n-2);i++){const A=r[i],B=r[i+1],dx=B.x-A.x,dy=B.y-A.y,L2=dx*dx+dy*dy;const t=L2>1e-6?((c.x-A.x)*dx+(c.y-A.y)*dy)/L2:1,tc=clamp(t,0,1);const d=Math.hypot(c.x-(A.x+dx*tc),c.y-(A.y+dy*tc))+(i-c.seg)*20;
     if(!best||d<best.d)best={i,t,d,L:Math.sqrt(L2)}}
-  if(best.i===c.seg&&best.t>1&&c.seg<n-2){const i=c.seg+1,A=r[i],B=r[i+1],dx=B.x-A.x,dy=B.y-A.y,L2=dx*dx+dy*dy;best={i,t:((c.x-A.x)*dx+(c.y-A.y)*dy)/L2,L:Math.sqrt(L2)}}
-  c.seg=best.i;c.s=w.cum[best.i]+clamp(best.t,0,1)*best.L;c.segT=best.t;
-  const F=r[n-1];c.atFinish=c.seg>=n-3&&Math.hypot(c.x-F.x,c.y-F.y)<120}
+  if(best.i===c.seg&&best.t>1&&c.seg<n-2){const i=c.seg+1,A=r[i],B=r[i+1],dx=B.x-A.x,dy=B.y-A.y,L2=dx*dx+dy*dy;best={i,t:L2>1e-6?((c.x-A.x)*dx+(c.y-A.y)*dy)/L2:1,L:Math.sqrt(L2)}}
+  if(!isFinite(best.t))best.t=1;c.seg=best.i;c.s=w.cum[best.i]+clamp(best.t,0,1)*best.L;c.segT=best.t;
+  const F=r[n-1];c.atFinish=(c.seg>=n-3||!(c.s<w.total*.4))&&Math.hypot(c.x-F.x,c.y-F.y)<120}
 function routePath(w,lane){const r=w.route,out=[];for(let k=1;k<r.length;k++){const A=r[k-1],B=r[k],L=Math.hypot(B.x-A.x,B.y-A.y),nx=-(B.y-A.y)/L,ny=(B.x-A.x)/L;out.push({x:B.x+nx*lane,y:B.y+ny*lane})}return out}
 function canGo(i,j,ni,nj){if(nj===j&&Math.min(i,ni)===RIVER&&!BRIDGES[j])return false;return true}
 function nbrs(i,j){const o=[];if(i>0&&canGo(i,j,i-1,j))o.push([i-1,j]);if(i<NX-1&&canGo(i,j,i+1,j))o.push([i+1,j]);if(j>0)o.push([i,j-1]);if(j<NY-1)o.push([i,j+1]);return o}
