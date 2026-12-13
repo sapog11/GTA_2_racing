@@ -566,7 +566,7 @@ def handles(bm):
         outv = old
 addon_obj('Trim_Handle', (.1, .1, .11, 1), handles)
 
-MIRROR = dict(f=1665, back=1712, depth=100, gap=48, reach=205, h=148, zc=952, rise=14, cup=14, p=3.2, arm=dict(f=1690, z=925, w=70, h=34))
+MIRROR = dict(f=1665, back=1712, depth=105, gap=-6, reach=225, h=150, zc=972, rise=10, cup=14, p=2.6, neck=.32, arm=dict(f=1690, z=925, w=70, h=34))
 def mirrors(part):
     """Golf-IV style mirror: superellipse housing lofted outward, aero front, flat back with glass in a black frame, short arm to the sail"""
     def sup(c, p): return math.copysign(abs(c) ** (2 / p), c)
@@ -578,10 +578,11 @@ def mirrors(part):
             for i in range(N + 1):
                 t = i / N
                 y = yb + m['gap'] + m['reach'] * t
-                e = 1.0 if t < .78 else math.sqrt(max(.06, 1 - ((t - .78) / .22) ** 2))      # round outer end
-                hh = m['h'] / 2 * (.86 + .14 * t) * e
-                dep = m['depth'] * (1 - .25 * t) * e                                         # thinner toward the tip
-                zc = m['zc'] + m['rise'] * t
+                e = 1.0 if t < .8 else math.sqrt(max(.06, 1 - ((t - .8) / .2) ** 2))        # round outer end
+                u = min(1, t / m['neck']); nk = .42 + .58 * (u * u * (3 - 2 * u))           # neck: narrow at the door, swells outward
+                hh = m['h'] / 2 * nk * e * (.9 + .1 * t)
+                dep = m['depth'] * (1 - .22 * t) * (.55 + .45 * nk) * e                      # teardrop from the top: deep at the root
+                zc = m['zc'] + m['rise'] * t + (1 - nk) * 18                                 # root sits on the sail, housing hangs a bit lower
                 xb = L - m['back'] + 0 * t
                 ring = []
                 for k in range(K):
@@ -595,12 +596,6 @@ def mirrors(part):
                 c = bm.verts.new(sum((v.co for v in secs[-1]), Vector()) / K)
                 for k in range(K): bm.faces.new((secs[-1][k], secs[-1][(k + 1) % K], c))
                 bm.faces.new(secs[0])
-                ar = m['arm']                                                                # short arm: body -> housing inner end
-                p0 = Vector((L - ar['f'], sy * (side_y(ar['f'], ar['z']) - 6), ar['z'])); p1 = Vector((L - ar['f'] + 10, sy * (yb + m['gap'] + 10), ar['z'] + 12))
-                d = (p1 - p0).normalized(); u = Vector((1, 0, 0)); v = d.cross(u).normalized(); u = v.cross(d).normalized()
-                R0 = [bm.verts.new(p0 + u * ar['w'] / 2 * math.cos(2 * math.pi * k / 12) + v * ar['h'] / 2 * math.sin(2 * math.pi * k / 12)) for k in range(12)]
-                R1 = [bm.verts.new(p1 + u * ar['w'] * .4 * math.cos(2 * math.pi * k / 12) + v * ar['h'] * .45 * math.sin(2 * math.pi * k / 12)) for k in range(12)]
-                for k in range(12): bm.faces.new((R0[k], R0[(k + 1) % 12], R1[(k + 1) % 12], R1[k]))
             elif part == 'sail':
                 xs = L - 1610
                 v = [bm.verts.new((xs + 40, sy * (side_y(1610, 930) + 1), 905)), bm.verts.new((xs - 55, sy * (side_y(1700, 930) + 1), 905)),
