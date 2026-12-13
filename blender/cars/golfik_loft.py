@@ -24,7 +24,7 @@ BELT = {0: 600, 250: 790, 1150: 935, 1600: 895, 2650: 905, 3520: 925, 4050: 960,
 TOPW = {250: 690, 1150: 714, 1950: 600, 2700: 556, 3700: 516, 4050: 640, 4149: 600}
 TOPZ = {250: 805, 1150: 982, 1950: 1388, 2700: 1404, 3700: 1360, 4050: 990, 4149: 940}
 WHEELS = [(895, 362), (3400, 362)]; RARCH = 395
-TUMBLE = {300: .955, 400: .945, 500: .973, 600: 1.0, 700: .986, 800: .969, 900: .919, 1000: .867}
+TUMBLE = {300: .93, 400: .955, 500: .985, 600: 1.0, 700: .99, 800: .962, 900: .922, 1000: .875}
 
 def zs(f):
     z = interp(ZS_BASE, f)
@@ -98,7 +98,17 @@ def build(name='GolfBody'):
     me = bpy.data.meshes.new(name); bm = bmesh.new()
     rows = []
     for f in ST:
-        rows.append([bm.verts.new((L - f, y, z)) for y, z in section(f)])
+        row = []
+        for y, z in section(f):
+            x = L - f
+            if f < 320:   # nose: bumper most forward at z~450, grille/hood lip set back
+                k = (1 - f / 320) ** 1.5
+                x -= k * (max(0, z - 480) * .28 + max(0, 330 - z) * .35)
+            if f > 3990:  # tail: hatch leans forward above the bumper
+                k = ((f - 3990) / 159) ** 1.5
+                x += k * (max(0, z - 620) * .12 + max(0, 330 - z) * .3)
+            row.append(bm.verts.new((x, y, z)))
+        rows.append(row)
     for a, b in zip(rows, rows[1:]):
         for j in range(len(a) - 1):
             bm.faces.new((a[j], b[j], b[j + 1], a[j + 1]))
