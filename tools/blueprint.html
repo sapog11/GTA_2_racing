@@ -70,6 +70,10 @@ function view(name,rect){const [x,y,w,h]=rect;
 // paper background + subtle grain
 c2.fillStyle='#f3efe4';c2.fillRect(0,0,W,H);for(let i=0;i<9000;i++){c2.fillStyle=`rgba(120,110,90,${rnd()*.05})`;c2.fillRect(rnd()*W,rnd()*H,1+rnd()*2,1+rnd()*2)}
 c2.strokeStyle='rgba(60,60,60,.7)';c2.lineWidth=3;c2.strokeRect(24,24,W-48,H-48);
+const COL=q.get('col');
+if(COL){const S3=new THREE.Scene();sc.traverse(o=>{if(o.isMesh){const mt=o.material;const m=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({map:mt.map||null,color:mt.map?0xffffff:(mt.color||0xffffff),side:THREE.DoubleSide,vertexColors:!!mt.vertexColors}));m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);S3.add(m)}});
+ const k=Math.min(W/({side:sz.z,top:sz.x,front:sz.x,rear:sz.x}[COL]),H/({side:sz.y,top:sz.z,front:sz.y,rear:sz.y}[COL]))*0.9;const cam=mkCam(COL,W,H,k);R.setViewport(0,0,W,H);R.setScissorTest(false);R.setClearColor(0xffffff,1);R.clear();R.render(S3,cam);
+ const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;tmp.getContext('2d').drawImage(GL,0,0);window.__png=tmp.toDataURL('image/png');window.__info={k,mm,cxp:W/2,cyp:H/2,sz:[sz.x,sz.y,sz.z]};window.__done=1;throw new Error('col-done')}
 const AN=q.get('an');
 if(AN){const out={mm,minY:b.min.y,sz:[sz.x,sz.y,sz.z],min:[b.min.x,b.min.y,b.min.z]};const v=new THREE.Vector3();
  const grab=(name,k)=>{const cam=mkCam(name,W,H,k);R.setViewport(0,0,W,H);R.setScissorTest(false);R.setClearColor(0xffffff,1);R.clear();R.render(S,cam);const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;const tc=tmp.getContext('2d');tc.drawImage(GL,0,0);const dat=tc.getImageData(0,0,W,H).data;
@@ -83,7 +87,7 @@ if(AN){const out={mm,minY:b.min.y,sz:[sz.x,sz.y,sz.z],min:[b.min.x,b.min.y,b.min
  const gs=grab('side',Math.min(W/sz.z,H/sz.y)*0.95);out.side={zs:out.top.zs,ys:rowsNum(b.min.y,b.max.y,stepY)};out.side.x=out.side.zs.map(z=>out.side.ys.map(y=>{const d=gs(c.x,y,z);return d==null?null:+((c.x+D-d-c.x)*mm).toFixed(1)}));
  // FRONT/REAR: camera at -z (front) / +z (rear): z map[y][x]
  for(const nm of ['front','rear']){const gf=grab(nm,Math.min(W/sz.x,H/sz.y)*0.95);const o={ys:rowsNum(b.min.y,b.max.y,stepY),xs:out.top.xs};o.z=o.ys.map(y=>o.xs.map(x=>{const d=gf(x,y,c.z);if(d==null)return null;const zz=nm==='front'?(c.z-D+d):(c.z+D-d);return +((zz-b.min.z)*mm).toFixed(1)}));out[nm]=o}
- out.ctr=[c.x,c.y,c.z];window.__an=out;window.__done=1;throw new Error('an-done')}
+ out.ctr=[c.x,c.y,c.z];out.wheels=[];sc.traverse(o=>{if(/wheel|tire|tyre/i.test(o.name)&&o.isMesh){const bb=new THREE.Box3().setFromObject(o),cc=bb.getCenter(new THREE.Vector3()),ss=bb.getSize(new THREE.Vector3());out.wheels.push({n:o.name,x:(cc.x-c.x)*mm,y:(cc.y-b.min.y)*mm,z:(cc.z-b.min.z)*mm,dy:ss.y*mm,dx:ss.x*mm,dz:ss.z*mm})}});window.__an=out;window.__done=1;throw new Error('an-done')}
 const SOLO=q.get('solo');
 if(SOLO){c2.fillStyle='#f3efe4';c2.fillRect(0,0,W,H);const r=view(SOLO,[0,0,W,H]);const x0=r.cxp-r.hw,y0=r.cyp+r.hh;c2.font='20px sans-serif';c2.textAlign='left';
  const stepPx=100/mm*r.k;for(let i=0;i*stepPx<=2*r.hw+1;i++){const X=x0+i*stepPx;c2.strokeStyle=i%5?'rgba(0,120,200,.25)':'rgba(0,120,200,.6)';c2.lineWidth=1;c2.beginPath();c2.moveTo(X,0);c2.lineTo(X,H);c2.stroke();if(i%5==0){c2.fillStyle='#06c';c2.fillText(i*100,X+3,y0+22)}}
