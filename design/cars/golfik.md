@@ -122,6 +122,7 @@ volant Ø 370; palubní deska 1400 × 380; sedák 480 × 110 × hloubka; opěrad
 - stěrače 580 / 470 (orientační)
 
 ## Открытые вопросы
+- [x] Интерьер: стиль приборки **old** (Figma-арт `public/art/cockpit/old.webp`) – чертёж `design/cars/interior/palubka_old.png`, зоны в мм в `design/cars/interior/README.md`; 3D-узлы салона – `koncept_z_platform.md`.
 Закрыто 2026-12-13:
 - [x] Фонари: измерены по текстуре модели (раздел A), а не по прототипу.
 - [x] Границы окон: берутся из текстуры (чёрные зоны); двери выведены из окна + нижняя кромка 330 мм (швы в текстуре отсутствуют).
