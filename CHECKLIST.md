@@ -33,6 +33,7 @@
 - [ ] **P3** Меню крупнее и контрастнее для проектора (если после настройки фокуса всё ещё плохо читается)
 
 ## ✅ Сделано недавно
+- ✅ Bavorak: ПРОБА чистого чертежа (контуры из GLB + замкнутые детали, 3D-таблица) — design/blueprints/bavorak_clean.png, design/cars/bavorak_parts.json, tools/clean/
 - ✅ Krosik: ручные замеры решётки/фар/зеркал/ручек/спойлера, листы 80–87 (design/cars/krosik.md, OPEN_ISSUES)
 - ✅ Dzip: ручные замеры решётки/фар/бампера/зеркал/запаски, листы 80–87 (design/cars/dzip.md, OPEN_ISSUES)
 - ✅ Civka: ручные замеры решёток/фар/зеркал/ручек, листы 80–87 (design/cars/civka.md, OPEN_ISSUES)
