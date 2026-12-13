@@ -18,4 +18,9 @@ CARS={
   side=[R('Klika přední',2035,2307,892,973,r=14),R('Klika zadní',3009,3257,999,1049,r=10),R('Zrcátko',1407,1660,1054,1214,r=16),R('Boční nasávání',241,297,461,715,r=6),R('Přední světlo',89,621,842,981,r=20),R('Střešní spoiler',373,1019,1394,1477,rear=True,r=14)],bpillar=None),
 'koncept':dict(L=4656.04,title='Koncept Z (auto)',wr=395,disc=300,front=['80_predni_mrizka','81_svetla_predni','82_bocni_nasavani_pred'],rear=['83_zadni_svetla','84_zadni_vetrani','85_difuzor_pruh'],
   side=[R('Boční čepel (nasávání)',2686,3056,359,811,r=40),R('Boční lamely',1946,2650,290,310,r=4),R('Přední světlo (bok)',123,452,565,660,r=14),R('Zadní světlo (bok)',55,274,729,893,rear=True,r=14)],bpillar=None,nowin=True),
+'traffic_jeep':None,
 }
+J=dict(CARS['dzip']);J['title']='Traffic Jeep (shodná geometrie s Džípem)';CARS['traffic_jeep']=J
+def _t(cid,L,wr,title):CARS[cid]=dict(L=L,title=title,wr=wr,disc=int(wr*.6),front=[],rear=[],side=[],bpillar=None,auto=True)
+_t('traffic_kombi',4631.84,342,'Traffic Kombi');_t('traffic_taxi',4799.56,421,'Traffic Taxi');_t('traffic_police',4799.89,350,'Traffic Police')
+_t('traffic_sedan',4595.51,335,'Traffic Sedan');_t('traffic_mini',3600.0,285,'Traffic Mini');_t('traffic_mpv',4500.0,330,'Traffic MPV')

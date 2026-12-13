@@ -33,6 +33,7 @@
 - [ ] **P3** Меню крупнее и контрастнее для проектора (если после настройки фокуса всё ещё плохо читается)
 
 ## ✅ Сделано недавно
+- ✅ Чистые чертежи traffic_* (kombi, taxi, police, jeep, sedan, mini, mpv): design/blueprints/traffic_*_clean.png + design/cars/traffic_*_parts.json; мелкие детали low-poly — см. OPEN_ISSUES
 - ✅ Koncept: ручные замеры (решётка, фары, воздухозаборники, фонари) + чистый чертёж; листы 80–86
 - ✅ Чистые чертежи (контуры GLB + замкнутые детали + 3D-таблица) для bavorak, imprezka, felda, supka, civka, dzip, krosik: design/blueprints/<id>_clean.png, design/cars/<id>_parts.json, tools/clean/
 - ✅ Bavorak: ПРОБА чистого чертежа (контуры из GLB + замкнутые детали, 3D-таблица) — design/blueprints/bavorak_clean.png, design/cars/bavorak_parts.json, tools/clean/

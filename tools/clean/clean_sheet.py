@@ -50,8 +50,10 @@ class Sheet:
 def run(cid):
     cfg=CARS[cid];L=cfg['L'];sp=os.path.join(ROOT,'design','blueprints',cid+'_parts','spec.json')
     spec={e['id']:e for e in json.load(open(sp))}
-    ns=runpy.run_path(os.path.join(ROOT,'tools','pipeline','man_%s.py'%cid),run_name='x')
-    man={e['id']:e for e in (ns.get('P_') or ns.get('P'))};rr=ns['rr']
+    mp=os.path.join(ROOT,'tools','pipeline','man_%s.py'%cid)
+    if os.path.exists(mp):ns=runpy.run_path(mp,run_name='x');man={e['id']:e for e in (ns.get('P_') or ns.get('P'))};rr=ns['rr']
+    else:
+        import manlib;man={};rr=manlib.rr
     for f in('%s_manual.json'%cid,):
         if os.path.exists(f):os.remove(f)
     glb=os.path.join(ROOT,'public','models','cars','ai',cid+'.glb')
@@ -114,6 +116,11 @@ def run(cid):
     if '30_celni_sklo' in spec:part('30_celni_sklo','Čelní sklo (symetrizováno)','front',[sym_loop([(x,-yy) for x,yy in spec['30_celni_sklo']['loops'][0]])],*P_front,fuv)
     for pid in cfg['rear']:part(pid+'_r',man[pid]['t'],'rear',man[pid]['loops'],*P_rear,fuv)
     if '31_zadni_sklo' in spec:part('31_zadni_sklo','Zadní sklo (symetrizováno)','rear',[sym_loop([(x,-yy) for x,yy in spec['31_zadni_sklo']['loops'][0]])],*P_rear,fuv)
+    if cfg.get('auto') or '40_svetlo_predni' in spec:
+        for k,nm in(('40_svetlo_predni','Přední světla (z textury, nejisté)'),('41_mlhovka','Mlhovky (z textury, nejisté)')):
+            if k in spec and not cfg['front']:part(k,nm,'front',[[(x,-yy) for x,yy in l] for l in spec[k]['loops']],*P_front,fuv,conf=False)
+    if '43_zrcatko' in spec and not cfg['front']:
+        part('43_zrcatko','Zrcátka (z textury, nejisté)','front',[[(x,-yy) for x,yy in l] for l in spec['43_zrcatko']['loops']],*P_front,fuv,conf=False)
     if '42_svetlo_zadni' in spec:part('42_svetlo_zadni','Zadní světla (z textury, nejisté)','rear',[[(x,-yy) for x,yy in l] for l in spec['42_svetlo_zadni']['loops']],*P_rear,fuv,conf=False)
     # side windows + doors
     wins=[k for k in spec if k.split('_')[0] in('71','72','73')] if not cfg.get('nowin') else [];doors=[k for k in spec if k.split('_')[0] in('74','75')] if not cfg.get('nowin') else []
