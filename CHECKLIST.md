@@ -33,7 +33,7 @@
 - [ ] **P3** Меню крупнее и контрастнее для проектора (если после настройки фокуса всё ещё плохо читается)
 
 ## ✅ Сделано недавно
-- ✏️ Golfík: 28 dílů (+ zadní světla, výfuk, SPZ, interiér), změřené úhly/vypouklosti/rozestupy: design/golfik_spec.md
+- ✏️ Golfík: 28 dílů (+ zadní světla, výfuk, SPZ, interiér), změřené úhly/vypouklosti/rozestupy: design/cars/golfik.md
 - ✏️ Golfík: 17 dílů po jednom (design/blueprints/golfik_parts, tools/parts.html) s rozměry; opraven popisek PŘEDEK/ZADEK na listech. Koncept v Blender-session má 22 objektů (Hood, Cowl, Glass_*, Roof, Trunk, Door, Bumper*, Mirror, Wheel*, Lamp*, Trim_*).
 - ✏️ Чертежи авто (design/blueprints/*.png, tools/blueprint.html): 4 вида + размеры, чёткие контуры. Модель по ширине шире прототипа (зеркала/арки) – размеры на листах = модель, не прототип.
 - [x] **5 пилотных миссий (меню ⚔ BOJ / MISE → PILOTNÍ MISE)** — Prstence nad Labem (9 колец), Pod mosty (низкий пролёт, 8 колец), Kájovy sklady (уничтожить 6 машин с воздуха), Uprchlík (догнать и разбить быстрое авто), Noční přepad (8 дронов, 3 жизни). Стрелка-компас к цели, таймер, награда 22–42 тыс. Kč (повтор 30%). Файл `public/airmis.js`. Следующее: ещё машины в гараж.

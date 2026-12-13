@@ -1,4 +1,10 @@
-# Golfík IV GTI – seznam dílů a všechna čísla
+# ТЗ: Golfík IV GTI (`golfik`)
+
+> Живой документ. Любое новое число или изменение — дописывать сюда и добавлять строку в «История» внизу. Листы деталей: `design/blueprints/golfik_parts/`.
+
+**Статус:** модель `public/models/cars/ai/golfik.glb` = один объект `Body` + 4 колеса. Целевое: разбить на детали из раздела 1 (как у Koncept: ~22 объекта), стекло/дверь/капот — отдельными объектами.
+
+# Seznam dílů a všechna čísla
 
 Zdroj: model `public/models/cars/ai/golfik.glb` (měřeno z hloubkových map, ±10–20 mm) + prototyp VW Golf IV 3dv. (u dílů označených „orientační“).
 Čísla = mm, úhly ve stupních. Počátek: **z = 0 u předního nárazníku**, výška od země, osa auta = x 0 (u dílů v pohledu zepředu x = 984 mm od boku).
@@ -118,3 +124,14 @@ volant Ø 370; palubní deska 1400 × 380; sedák 480 × 110 × hloubka; opěrad
 
 ## 9. Co nejde z modelu změřit (doladit v Blenderu)
 Okna a dveře jsou v modelu jen **textura na jednom povrchu** (`Body`) – hranice skla/dveří/kapoty tu geometrie nemá; obrysy v listech 01–05, 08 jsou ručně obtažené z bokorysu. Zadní světla a interiér jsou z prototypu, ne z modelu.
+
+## 10. Открытые вопросы / что дописать
+- [ ] Сверить размеры фонарей, интерьера и дворников с реальным прототипом (сейчас «orientační»).
+- [ ] Границы дверей/капота/багажника уточнить после разбиения в Blender.
+- [ ] Радиус шины 343 мм против 316 у прототипа: решить, оставлять ли «большие» колёса.
+- [ ] Ширина модели 1969 (с зеркалами) — проверить, что кузов без зеркал = 1735–1752.
+
+## История
+| дата | что изменено |
+|---|---|
+| 2026-12-13 | Первая версия: 28 деталей, углы, выпуклости, расстояния (замер по golfik.glb) |
