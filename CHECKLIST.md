@@ -33,6 +33,7 @@
 - [ ] **P3** Меню крупнее и контрастнее для проектора (если после настройки фокуса всё ещё плохо читается)
 
 ## ✅ Сделано недавно
+- ✅ Реализм-замеры + аннотированные листы (design/blueprints/<id>_realism.png, design/cars/realism/<id>.json, tools/clean/realism_sheet.py): bavorak, imprezka; далее felda, supka, civka, dzip, krosik, koncept, traffic
 - ✅ Материалы, панцирь и фишки: design/materials/MATERIALS.md (PBR-библиотека), design/upgrades/ARMOR.md (панцирь, щитки, замеры для 16 авто), design/upgrades/SIGNATURES.md (фишка на каждую машину)
 - [ ] **P1** Задние фонари: листы-увеличения с размерами для bavorak, imprezka, felda, dzip, traffic_* (в GLB фонарей нет, только текстура) — см. OPEN_ISSUES
 - ✅ Чистые чертежи traffic_* (kombi, taxi, police, jeep, sedan, mini, mpv): design/blueprints/traffic_*_clean.png + design/cars/traffic_*_parts.json; мелкие детали low-poly — см. OPEN_ISSUES
