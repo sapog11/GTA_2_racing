@@ -328,7 +328,7 @@ def wheels():
         co = [ob.matrix_world @ v.co for v in me.vertices]
         zmin, zmax = min(c.z for c in co), max(c.z for c in co)
         sc = 686.0 / (zmax - zmin) / 1000                       # tyre diameter 686 mm -> metres
-        cen = sum(co, mathutils.Vector()) / len(co)
+        cen = mathutils.Vector([(min(c[i] for c in co) + max(c[i] for c in co)) / 2 for i in range(3)])   # bbox centre, not mean (rim is asymmetric)
         front = ob.name[-2] == 'F'; left = ob.name[-1] == 'L'
         wf = WHEELS[0][0] if front else WHEELS[1][0]
         # bake: centre at origin, scale, then place
@@ -399,7 +399,10 @@ RREV = dict(y0=432, y1=683, z0=732, z1=764, r=14)                       # revers
 def rear_lamps(kind):
     def fill(bm):
         for sy in (1, -1):
-            if kind == 'red':
+            if kind == 'frame':
+                pts = [(sy * y, z) for y, z in rrect(RLAMP['y0'] - 14, RLAMP['y1'] + 14, RLAMP['z0'] - 14, RLAMP['z1'] + 14, RLAMP['r'] + 12)]
+                plate(bm, pts, tail_surf, 5.5, 8)
+            elif kind == 'red':
                 pts = [(sy * y, z) for y, z in rrect(RLAMP['y0'], RLAMP['y1'], RLAMP['z0'], RLAMP['z1'], RLAMP['r'])]
                 plate(bm, pts, tail_surf, 7, 9)
             elif kind == 'dark':
@@ -411,6 +414,7 @@ def rear_lamps(kind):
             elif kind == 'rev':
                 plate(bm, [(sy * y, z) for y, z in rrect(RREV['y0'], RREV['y1'], RREV['z0'], RREV['z1'], RREV['r'])], tail_surf, 8.5, 2)
     return fill
+addon_obj('Trim_RearLampFrame', (.03, .03, .03, 1), rear_lamps('frame'))
 addon_obj('Lamp_Rear', (.75, .03, .03, 1), rear_lamps('red'))
 addon_obj('Lamp_RearDark', (.25, .01, .015, 1), rear_lamps('dark'))
 addon_obj('Trim_RearRing', (.8, .8, .82, 1), rear_lamps('ring'))
@@ -428,7 +432,7 @@ def handles(bm):
         outv = old
 addon_obj('Trim_Handle', (.1, .1, .11, 1), handles)
 
-MIRROR = dict(f=1665, depth=92, reach=190, h=168, z0=905, rise=18)      # door mirror housing (mm)
+MIRROR = dict(f=1665, depth=92, reach=190, h=168, z0=870, rise=18)      # door mirror housing (mm)
 def mirrors(part):
     def fill(bm):
         m = MIRROR
@@ -479,3 +483,18 @@ for n in ('Body_Mirror', 'Trim_Handle', 'Lamp_Rear', 'Lamp_RearDark', 'Trim_Rear
     for p in o.data.polygons: p.use_smooth = n in ('Body_Mirror',)
     bmo = bmesh.new(); bmo.from_mesh(o.data); bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces); bmo.to_mesh(o.data); bmo.free()
 
+
+# headlamp reflectors: two discs per lamp, sitting in the 5 mm lamp recess
+def nose_surf(y, z): return mathutils.Vector((nose_x(y, z), y, z))
+HREF = [(625, 690, 52), (490, 690, 44)]
+def reflectors(bm):
+    global outv
+    old = outv; outv = lambda y, z: mathutils.Vector((1, 0, 0))
+    for sy in (1, -1):
+        for cy, cz, r in HREF:
+            plate(bm, [(sy * y, z) for y, z in circle(cy, cz, r)], nose_surf, -2.5, 2)
+    outv = old
+addon_obj('Chrome_Reflector', (.85, .87, .9, 1), reflectors)
+for n in ('Trim_RearLampFrame', 'Chrome_Reflector'):
+    o = bpy.data.objects[n]
+    bmo = bmesh.new(); bmo.from_mesh(o.data); bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces); bmo.to_mesh(o.data); bmo.free()
