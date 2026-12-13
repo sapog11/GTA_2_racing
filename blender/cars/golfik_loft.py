@@ -140,7 +140,7 @@ def panel(fa, fb, j):
     fm = (fa + fb) / 2
     if JC <= j < JD - 1 and (1600 <= fm <= 2610 or 2690 <= fm <= 3520): return 'Glass'
     if j == JD - 1 and 1600 <= fm <= 3520: return 'Body_Roof'          # roof rail above the side glass
-    if fm > 3800 and JB + 1 <= j <= JB + 3: return 'Lamp_Rear'          # tail lamp wraps round the corner
+    if fm > 3760 and JB + 1 <= j <= JB + 3: return 'Lamp_Rear'          # tail lamp wraps round the corner
     if JC <= j < JD and 2610 < fm < 2690: return 'Trim_Pillar'
     if JC <= j < JD and 1300 <= fm < 1600: return 'Trim_Pillar'     # black mirror triangle ahead of the door glass
     if JD <= j and (1160 <= fm <= 1940 or 3720 <= fm <= 4040): return 'Glass'
@@ -627,14 +627,34 @@ for n in ('Body_Mirror', 'Trim_Handle'):
 def nose_surf(y, z): return mathutils.Vector((nose_x(y, z), y, z))
 HREF = [(632, 668, 46), (488, 668, 40)]
 def reflectors(bm):
-    global outv
-    old = outv; outv = lambda y, z: mathutils.Vector((1, 0, 0))
+    """parabolic reflector bowls (30 mm deep) set into the lamp recess, each with a bulb; rim ring is a separate add-on"""
     for sy in (1, -1):
         for cy, cz, r in HREF:
-            plate(bm, [(sy * y, z) for y, z in circle(cy, cz, r)], nose_surf, -13, 2)
-    outv = old
+            base = nose_surf(sy * cy, cz) - Vector((14, 0, 0)); N = 28; prof = []
+            for i in range(7):
+                rho = r * (1 - i / 6) + 8 * (i / 6); dep = 30 * (1 - (rho / r) ** 2)
+                prof.append((rho, -dep))
+            rings = [[bm.verts.new(base + Vector((d, sy * 0 + rho * math.cos(2 * math.pi * k / N) * sy, rho * math.sin(2 * math.pi * k / N))) ) for rho, d in prof] for k in range(N)]
+            for k in range(N):
+                A, B = rings[k], rings[(k + 1) % N]
+                for j in range(len(prof) - 1): bm.faces.new((A[j], A[j + 1], B[j + 1], B[j]))
+            for k in range(N): pass
+            c = bm.verts.new(base + Vector((-30, 0, 0)))
+            for k in range(N): bm.faces.new((rings[k][-1], rings[(k + 1) % N][-1], c))
+def bulbs(bm):
+    for sy in (1, -1):
+        for cy, cz, r in HREF:
+            c = nose_surf(sy * cy, cz) - Vector((14 + 16, 0, 0))
+            bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=9, matrix=mathutils.Matrix.Translation(c))
+def rims(bm):
+    for sy in (1, -1):
+        for cy, cz, r in HREF:
+            base = nose_surf(sy * cy, cz) - Vector((13, 0, 0)); N = 32
+            P = [base + Vector((0, sy * (r + 2) * math.cos(2 * math.pi * k / N), (r + 2) * math.sin(2 * math.pi * k / N))) for k in range(N)]
+            strip(bm, P, [Vector((1, 0, 0))] * N, 5, 3, closed=True)
 addon_obj('Chrome_Reflector', (.85, .87, .9, 1), reflectors)
-for n in ('Chrome_Reflector',):
+addon_obj('Lamp_Bulb', (.95, .95, .9, 1), bulbs)
+for n in ('Chrome_Reflector', 'Lamp_Bulb'):
     o = bpy.data.objects[n]
     bmo = bmesh.new(); bmo.from_mesh(o.data); bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces); bmo.to_mesh(o.data); bmo.free()
 
@@ -774,7 +794,17 @@ def build_details():
         old = outv; outv = nn
         for sy in (1, -1):
             pts = [(sy * y, z) for y, z in rrect(LENS['y0'], LENS['y1'], LENS['z0'], LENS['z1'], LENS['r'])]
-            plate(bm, pts, nose_surf, 0.6, 1.2)
+            cy = sum(p[0] for p in pts) / len(pts); cz = sum(p[1] for p in pts) / len(pts); R = 7
+            rings = []
+            for i in range(R + 1):                          # domed lens: 0.6 mm at the edge, +7 mm in the middle
+                t = 1 - i / R
+                rings.append([bm.verts.new(nose_surf(cy + (y - cy) * t, cz + (z - cz) * t) + nn(cy + (y - cy) * t, cz + (z - cz) * t) * (0.6 + 7 * (1 - t * t))) for y, z in pts])
+            n_ = len(pts)
+            for A, B in zip(rings, rings[1:-1]):
+                Bn = rings[rings.index(B)]
+                for k in range(n_): bm.faces.new((A[k], A[(k + 1) % n_], Bn[(k + 1) % n_], Bn[k]))
+            c = bm.verts.new(nose_surf(cy, cz) + nn(cy, cz) * 7.6); last = rings[-2]
+            for k in range(n_): bm.faces.new((last[k], last[(k + 1) % n_], c))
         outv = old
     addon_obj('Glass_HeadLens', (.85, .9, .95, 1), lens)
 
@@ -873,7 +903,7 @@ def build_details():
         box(bm, (L - 1700, 0, 470), (500, 200, 240), 0, 25)       # centre console
     addon_obj('Int_Dash', (.03, .03, .03, 1), dash)
     def steer(bm):
-        c = Vector((L - 1760, 370, 880)); ax = Vector((-math.cos(math.radians(62)), 0, math.sin(math.radians(62))))
+        c = Vector((L - 1790, 370, 905)); ax = Vector((-math.cos(math.radians(24)), 0, math.sin(math.radians(24))))   # face toward the driver, column 24 deg up from horizontal (car), not a bus
         u = Vector((0, 1, 0)); v = ax.cross(u).normalized(); n = 28
         P = [c + (u * math.cos(2 * math.pi * k / n) + v * math.sin(2 * math.pi * k / n)) * 185 for k in range(n)]
         N = [ax] * n
@@ -978,8 +1008,9 @@ def build_details():
     addon_obj('Trim_GlassSeal', (.015, .015, .015, 1), windows(True))
     addon_obj('Trim_GlassCorner', (.015, .015, .015, 1), windows(False))
 
-    for n in ('Trim_GlassSeal', 'Trim_GlassCorner', 'Dark_Silencer', 'Body_Spoiler', 'Int_Seats', 'Int_Dash', 'Int_Wheel', 'Chrome_TailRing', 'Lamp_RearInner', 'Trim_PlateHolder', 'Plate_FrontWhite', 'Plate_FrontBlue', 'Body_ArchLip', 'Fog', 'Dark_WellLiner', 'Trim_Wipers', 'Trim_Antenna', 'Lamp_RearBrake3', 'Trim_RearWiper', 'Chrome_Exhaust', 'Dark_ExhaustHole',
+    addon_obj('Chrome_LampRim', (.85, .87, .9, 1), rims)
+    for n in ('Chrome_LampRim', 'Trim_GlassSeal', 'Trim_GlassCorner', 'Dark_Silencer', 'Body_Spoiler', 'Int_Seats', 'Int_Dash', 'Int_Wheel', 'Chrome_TailRing', 'Lamp_RearInner', 'Trim_PlateHolder', 'Plate_FrontWhite', 'Plate_FrontBlue', 'Body_ArchLip', 'Fog', 'Dark_WellLiner', 'Trim_Wipers', 'Trim_Antenna', 'Lamp_RearBrake3', 'Trim_RearWiper', 'Chrome_Exhaust', 'Dark_ExhaustHole',
               'Trim_FuelGap', 'Trim_SideStrip', 'Glass_HeadLens', 'Trim_Sail'):
         o = bpy.data.objects[n]
         bmo = bmesh.new(); bmo.from_mesh(o.data); bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces); bmo.to_mesh(o.data); bmo.free()
-        for p in o.data.polygons: p.use_smooth = n in ('Dark_Silencer', 'Body_Spoiler', 'Trim_Antenna', 'Chrome_Exhaust', 'Trim_SideStrip', 'Body_ArchLip')
+        for p in o.data.polygons: p.use_smooth = n in ('Glass_HeadLens', 'Chrome_LampRim', 'Dark_Silencer', 'Body_Spoiler', 'Trim_Antenna', 'Chrome_Exhaust', 'Trim_SideStrip', 'Body_ArchLip')
