@@ -1,0 +1,79 @@
+<!doctype html><meta charset="utf-8"><title>blueprint</title>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
+<body style="margin:0;background:#0b2a52"><canvas id="c" width="2400" height="1700"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from '/vendor/jsm/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from '/vendor/jsm/libs/meshopt_decoder.module.js';
+import {DRACOLoader} from '/vendor/jsm/loaders/DRACOLoader.js';
+const q=new URLSearchParams(location.search),id=q.get('id'),LEN=+q.get('len')||4200,WID=+q.get('wid')||1750,HGT=+q.get('hgt')||1450,WB=+q.get('wb')||2500,title=q.get('t')||id;
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);const dr=new DRACOLoader();dr.setDecoderPath('/vendor/jsm/libs/draco/gltf/');L.setDRACOLoader(dr);
+const g=await new Promise((r,e)=>L.load('/models/cars/ai/'+id+'.glb',r,undefined,e));const sc=g.scene;sc.updateMatrixWorld(true);
+// orient: find longest horizontal axis -> Z (length)
+let b=new THREE.Box3().setFromObject(sc),sz=b.getSize(new THREE.Vector3());
+if(sz.x>sz.z){sc.rotation.y=Math.PI/2;sc.updateMatrixWorld(true);b=new THREE.Box3().setFromObject(sc);sz=b.getSize(new THREE.Vector3())}
+const ctr=b.getCenter(new THREE.Vector3());sc.position.sub(new THREE.Vector3(ctr.x,b.min.y,ctr.z));sc.updateMatrixWorld(true);b=new THREE.Box3().setFromObject(sc);sz=b.getSize(new THREE.Vector3());
+const mm=LEN/sz.z; // mm per model unit (scaled by real length)
+// wheels: nodes with 'wheel' in name -> wheelbase/diameter
+const wh=[];sc.traverse(o=>{if(/wheel|tire|tyre|rim/i.test(o.name)&&o.isObject3D){const bb=new THREE.Box3().setFromObject(o);if(!bb.isEmpty())wh.push({n:o.name,bb})}});
+// edges lines
+
+// collect edge segments (world coords, model units) – 20° threshold keeps curved contours
+const segs=[];sc.traverse(o=>{if(o.isMesh&&o.geometry){const eg=new THREE.EdgesGeometry(o.geometry,48),p=eg.attributes.position,v=new THREE.Vector3(),w=new THREE.Vector3();for(let i=0;i<p.count;i+=2){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);w.fromBufferAttribute(p,i+1).applyMatrix4(o.matrixWorld);segs.push([v.x,v.y,v.z,w.x,w.y,w.z])}}});
+const W=2400,H=1700,cv=document.getElementById('c');cv.width=W;cv.height=H;const c2=cv.getContext('2d');
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const ink='#2b2b2b',dim='#b3261e';
+function pencil(x0,y0,x1,y1,wd){ // one clean solid graphite stroke per edge
+ const len=Math.hypot(x1-x0,y1-y0);if(len<3)return;c2.beginPath();c2.moveTo(x0,y0);c2.lineTo(x1,y1);c2.strokeStyle='rgba(30,30,30,.92)';c2.lineWidth=wd;c2.lineCap='round';c2.stroke()}
+const dimLine=(x0,y0,x1,y1)=>{c2.strokeStyle=dim;c2.fillStyle=dim;c2.lineWidth=2;c2.beginPath();c2.moveTo(x0,y0);c2.lineTo(x1,y1);c2.stroke()};
+function tick(x,y,dx,dy){c2.beginPath();c2.moveTo(x-dy*12-dx*0,y+dx*12);c2.lineTo(x+dy*12,y-dx*12);c2.stroke()}
+const ext={x:sz.x,y:sz.y,z:sz.z};
+// depth pass for hidden-line removal
+const GL=document.createElement('canvas');GL.width=W;GL.height=H;const R=new THREE.WebGLRenderer({canvas:GL,antialias:false,preserveDrawingBuffer:true,alpha:false});R.setSize(W,H,false);R.setClearColor(0xffffff,1);R.outputColorSpace=THREE.LinearSRGBColorSpace;
+const dmat=new THREE.ShaderMaterial({side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'void main(){float v=gl_FragCoord.z*16777215.;float r=floor(v/65536.);float g=floor(mod(v,65536.)/256.);float b=mod(floor(v),256.);gl_FragColor=vec4(r/255.,g/255.,b/255.,1.);}'});
+const S=new THREE.Scene();sc.traverse(o=>{if(o.isMesh){const m=new THREE.Mesh(o.geometry,dmat);m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);S.add(m)}});
+const S2=new THREE.Scene();const nmat=new THREE.MeshNormalMaterial({side:THREE.DoubleSide});sc.traverse(o=>{if(o.isMesh){const m=new THREE.Mesh(o.geometry,nmat);m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);S2.add(m)}});
+const cams={};const ctr3=new THREE.Vector3((b.min.x+b.max.x)/2,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2);
+function mkCam(name,w,h,k){const c=new THREE.OrthographicCamera(-w/2/k,w/2/k,h/2/k,-h/2/k,40,60);const D=50;
+ if(name==='side'){c.position.set(ctr3.x+D,ctr3.y,ctr3.z);c.up.set(0,1,0)}
+ if(name==='front'){c.position.set(ctr3.x,ctr3.y,ctr3.z+D);c.up.set(0,1,0)}
+ if(name==='rear'){c.position.set(ctr3.x,ctr3.y,ctr3.z-D);c.up.set(0,1,0)}
+ if(name==='top'){c.position.set(ctr3.x,ctr3.y+D,ctr3.z);c.up.set(0,0,-1)}
+ c.lookAt(ctr3);c.updateMatrixWorld(true);c.updateProjectionMatrix();return c}
+function view(name,rect){const [x,y,w,h]=rect;
+ const aw={side:'z',front:'x',rear:'x',top:'x'}[name],ah={side:'y',front:'y',rear:'y',top:'z'}[name];
+ const sw=ext[aw],sh=ext[ah],k=Math.min(w*.74/sw,h*.66/sh),cxp=x+w/2,cyp=y+h/2-10;
+ // camera: view rect is centred at (cxp,cyp); shift so model centre lands there
+ const cam=mkCam(name,w,h,k);cam.left=-(cxp-x)/k;cam.right=(x+w-cxp)/k;cam.top=(cyp-y)/k;cam.bottom=-(y+h-cyp)/k;cam.updateProjectionMatrix();
+ R.setViewport(x,H-y-h,w,h);R.setScissor(x,H-y-h,w,h);R.setScissorTest(true);R.clear();R.render(S,cam);
+ const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;const tc=tmp.getContext('2d');tc.drawImage(GL,0,0);const dat=tc.getImageData(x,y,w,h).data;
+ const depthAt=(px,py)=>{px=Math.round(px-x);py=Math.round(py-y);if(px<0||py<0||px>=w||py>=h)return 1;const i=(py*w+px)*4;return(dat[i]*65536+dat[i+1]*256+dat[i+2])/16777215};
+ const v=new THREE.Vector3(),toS=(X,Y,Z)=>{v.set(X,Y,Z).project(cam);return[x+(cam.left*0+(v.x+1)/2*w),y+(1-v.y)/2*h,(v.z+1)/2]};
+ R.clear();R.render(S2,cam);tc.clearRect(0,0,W,H);tc.drawImage(GL,0,0);const nd=tc.getImageData(x,y,w,h).data;
+ const dep=new Float32Array(w*h);for(let i=0;i<w*h;i++){dep[i]=(dat[i*4]*65536+dat[i*4+1]*256+dat[i*4+2])/16777215}
+ const mask=new Uint8Array(w*h);
+ for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const p=j*w+i;if(dep[p]>=1&&dep[p+1]>=1&&dep[p+w]>=1&&dep[p-1]>=1&&dep[p-w]>=1)continue;
+  let e=0;const dz=Math.max(Math.abs(dep[p]-dep[p+1]),Math.abs(dep[p]-dep[p+w]));
+  if(dz>0.0035)e=1;else{for(const q of [p+1,p+w]){const d=((nd[p*4]-nd[q*4])**2+(nd[p*4+1]-nd[q*4+1])**2+(nd[p*4+2]-nd[q*4+2])**2)**.5;if(d>46)e=1}}
+  mask[p]=e}
+ // drop isolated specks (need >=3 neighbours in 5x5)
+ c2.fillStyle='rgba(30,30,30,.95)';
+ for(let j=2;j<h-2;j++)for(let i=2;i<w-2;i++){const p=j*w+i;if(!mask[p])continue;let n=0;for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++)n+=mask[p+dj*w+di];if(n>=5)c2.fillRect(x+i-.5,y+j-.5,2,2)}
+ // dimensions (red pencil)
+ const hw=sw*k/2,hh=sh*k/2;dimLine(cxp-hw,cyp+hh+55,cxp+hw,cyp+hh+55);tick(cxp-hw,cyp+hh+55,1,0);tick(cxp+hw,cyp+hh+55,1,0);
+ dimLine(cxp-hw-55,cyp-hh,cxp-hw-55,cyp+hh);tick(cxp-hw-55,cyp-hh,0,1);tick(cxp-hw-55,cyp+hh,0,1);
+ c2.fillStyle=dim;c2.font='italic 30px "Segoe Print","Comic Sans MS",sans-serif';c2.textAlign='center';c2.fillText(Math.round(sw*mm)+' mm',cxp,cyp+hh+45);c2.save();c2.translate(cxp-hw-68,cyp);c2.rotate(-Math.PI/2);c2.fillText(Math.round(sh*mm)+' mm',0,0);c2.restore();
+ c2.fillStyle='#444';c2.textAlign='left';c2.font='bold 34px "Segoe Print","Comic Sans MS",sans-serif';c2.fillText({side:'BOK',front:'PŘEDEK',rear:'ZADEK',top:'SHORA'}[name],x+24,y+50);
+ // centre lines (dash-dot)
+ c2.strokeStyle='rgba(60,60,60,.4)';c2.lineWidth=1.2;c2.setLineDash([22,7,4,7]);c2.beginPath();c2.moveTo(x+30,cyp);c2.lineTo(x+w-30,cyp);c2.moveTo(cxp,y+70);c2.lineTo(cxp,y+h-20);c2.stroke();c2.setLineDash([]);
+ return {k,cxp,cyp,hw,hh}}
+// paper background + subtle grain
+c2.fillStyle='#f3efe4';c2.fillRect(0,0,W,H);for(let i=0;i<9000;i++){c2.fillStyle=`rgba(120,110,90,${rnd()*.05})`;c2.fillRect(rnd()*W,rnd()*H,1+rnd()*2,1+rnd()*2)}
+c2.strokeStyle='rgba(60,60,60,.7)';c2.lineWidth=3;c2.strokeRect(24,24,W-48,H-48);
+const vs=view('side',[40,110,1500,730]);view('top',[40,870,1500,740]);view('front',[1560,110,800,730]);view('rear',[1560,870,800,740]);
+// wheelbase (from spec) under side view
+c2.fillStyle=dim;c2.strokeStyle=dim;c2.font='italic 28px "Segoe Print","Comic Sans MS",sans-serif';c2.textAlign='center';const wbpx=WB/mm*vs.k;dimLine(vs.cxp-wbpx/2,vs.cyp+vs.hh+105,vs.cxp+wbpx/2,vs.cyp+vs.hh+105);tick(vs.cxp-wbpx/2,vs.cyp+vs.hh+105,1,0);tick(vs.cxp+wbpx/2,vs.cyp+vs.hh+105,1,0);c2.fillText('rozvor '+WB+' mm',vs.cxp,vs.cyp+vs.hh+95);
+// title block
+c2.fillStyle='#222';c2.textAlign='left';c2.font='bold 46px "Segoe Print","Comic Sans MS",sans-serif';c2.fillText(title,60,70);c2.font='26px "Segoe Print","Comic Sans MS",sans-serif';c2.fillStyle='#555';c2.fillText(`Délka ${LEN} • šířka ${WID} • výška ${HGT} mm (cíl dle předlohy) • ruční kresba tužkou`,60,100);
+window.__png=cv.toDataURL('image/png');window.__info={sz:[sz.x*mm,sz.y*mm,sz.z*mm],segs:segs.length};window.__done=1;
+</script>
