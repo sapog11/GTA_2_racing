@@ -38,12 +38,12 @@ WPLAN = {0: 0, 5: 349, 25: 459, 50: 579, 75: 645, 100: 691, 125: 725, 150: 744, 
          3600: 866, 3800: 817, 4000: 747, 4062: 700, 4133: 500, 4138: 300, 4149: 0}
 ZT = {0: 790, 60: 800, 150: 815, 250: 826, 700: 925, 1150: 1004, 1550: 1215, 1950: 1392,
       2300: 1440, 2700: 1454, 3200: 1440, 3600: 1408, 3700: 1365, 3880: 1205, 4050: 1021, 4100: 975, 4149: 950}
-ZS_BASE = {0: 230, 60: 190, 120: 172, 200: 165, 480: 152, 1300: 190, 3000: 197, 3700: 217, 3800: 250, 3900: 260, 4000: 285, 4100: 300, 4149: 330}
+ZS_BASE = {0: 230, 60: 190, 120: 172, 200: 165, 480: 152, 1300: 152, 3000: 158, 3700: 217, 3800: 250, 3900: 260, 4000: 285, 4100: 300, 4149: 330}
 BELT = {0: 600, 250: 735, 1150: 935, 1600: 900, 2650: 905, 3520: 960, 4050: 960, 4149: 940}
 # top edge (roof edge / hood edge): (half width, height)
 TOPW = {250: 690, 1150: 714, 1950: 545, 2300: 552, 2700: 552, 3200: 540, 3700: 505, 4050: 640, 4149: 600}   # roof edge measured at z~1420
 TOPZ = {250: 805, 1150: 982, 1950: 1388, 2700: 1404, 3700: 1335, 4050: 990, 4149: 940}
-WHEELS = [(895, 362), (3400, 362)]; RARCH = 368
+WHEELS = [(895, 362), (3400, 362)]; RARCH = 360          # tyre R 343: arch 17 mm off the tread
 TUMBLE = {300: .93, 400: .955, 500: .985, 600: 1.0, 700: .99, 800: .962, 900: .922, 1000: .875}
 
 def zs(f):
@@ -554,17 +554,47 @@ def rear_lamps(kind):
                 plate(bm, [(sy * y, z) for y, z in rrect(RREV['y0'], RREV['y1'], RREV['z0'], RREV['z1'], RREV['r'])], tail_surf, 8.5, 2)
     return fill
 
-HANDLE = dict(f0=2425, f1=2595, z=855, h=30, out=9, r=12)              # door pull handle (mm)
-def handles(bm):
+HANDLE = dict(f0=2415, f1=2600, z=858, h=36, out=14, r=12)               # door pull handle: bar 185 x 36, 14 mm proud              # door pull handle (mm)
+def handle_bar(bm):
+    """Golf-IV pull handle: body-coloured bar standing 14 mm proud, pill section, lock cylinder at the front end"""
+    H = HANDLE; N = 16; M = 20
+    for sy in (1, -1):
+        rings = []
+        for i in range(M + 1):
+            t = i / M; f = H['f0'] + (H['f1'] - H['f0']) * t
+            e = math.sqrt(max(0.0, 1 - (2 * t - 1) ** 8))                     # rounded ends
+            hh = H['h'] / 2 * max(.25, e); dd = H['out'] * max(.15, e)
+            ring = []
+            for k in range(N):
+                a_ = 2 * math.pi * k / N; c, s_ = math.cos(a_), math.sin(a_)
+                z = H['z'] + hh * math.copysign(abs(s_) ** .6, s_)
+                o = 1 + dd * (.5 + .5 * math.copysign(abs(c) ** .6, c))      # 1 mm (back) .. out (front face)
+                ring.append(bm.verts.new((L - f, sy * (side_y(f, z) + o), z)))
+            rings.append(ring)
+        for i in range(M):
+            for k in range(N):
+                q = (rings[i][k], rings[i][(k + 1) % N], rings[i + 1][(k + 1) % N], rings[i + 1][k])
+                bm.faces.new(q if sy > 0 else q[::-1])
+        for r_, rev in ((rings[0], True), (rings[-1], False)):
+            c = bm.verts.new(sum((v.co for v in r_), Vector()) / N)
+            for k in range(N):
+                q = (r_[k], r_[(k + 1) % N], c); bm.faces.new(q[::-1] if rev == (sy > 0) else q)
+def handle_pocket(bm):
+    """dark finger recess behind the bar (slightly bigger, flush with the door)"""
+    H = HANDLE
     for sy in (1, -1):
         def surf(f, z): return mathutils.Vector((L - f, sy * side_y(f, z), z))
-        ov = lambda f, z: mathutils.Vector((0, sy, 0))
         global outv
-        old = outv; outv = ov
-        pts = rrect(HANDLE['f0'], HANDLE['f1'], HANDLE['z'] - HANDLE['h'] / 2, HANDLE['z'] + HANDLE['h'] / 2, HANDLE['r'])
-        plate(bm, pts, surf, HANDLE['out'], HANDLE['out'] + 2)
+        old = outv; outv = lambda f, z: mathutils.Vector((0, sy, 0))
+        plate(bm, rrect(H['f0'] + 10, H['f1'] - 10, H['z'] - H['h'] / 2 - 6, H['z'] + H['h'] / 2 + 4, 16), surf, .4, 1)
         outv = old
-addon_obj('Trim_Handle', (.1, .1, .11, 1), handles)
+def handle_lock(bm):
+    H = HANDLE
+    for sy in (1, -1):
+        f = H['f0'] + 16; p = Vector((L - f, sy * (side_y(f, H['z']) + H['out'] + 1), H['z']))
+        cyl(bm, p - Vector((0, sy * 3, 0)), p + Vector((0, sy * 2, 0)), 10, seg=16)
+addon_obj('Body_Handle', (.95, .55, .75, 1), handle_bar)
+addon_obj('Dark_HandlePocket', (.01, .01, .01, 1), handle_pocket)
 
 MIRROR = dict(f=1665, back=1712, depth=105, gap=-6, reach=225, h=150, zc=972, rise=10, cup=14, p=2.6, neck=.32, arm=dict(f=1690, z=925, w=70, h=34))
 def mirrors(part):
@@ -628,7 +658,7 @@ mb = addon_obj('Body_Mirror', (.95, .55, .75, 1), mirrors('body'))
 addon_obj('Glass_Mirror', (.7, .8, .9, 1), mirrors('glass'))
 addon_obj('Trim_MirrorFrame', (.02, .02, .02, 1), mirrors('frame'))
 addon_obj('Trim_Sail', (.03, .03, .03, 1), mirrors('sail'))
-for n in ('Body_Mirror', 'Trim_Handle'):
+for n in ('Body_Mirror', 'Body_Handle'):
     o = bpy.data.objects[n]; bpy.context.view_layer.objects.active = o
     for p in o.data.polygons: p.use_smooth = n in ('Body_Mirror',)
     bmo = bmesh.new(); bmo.from_mesh(o.data); bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces); bmo.to_mesh(o.data); bmo.free()
@@ -746,6 +776,8 @@ def build_details():
             strip(bm, P, N, 16, 13, off=9, taper=2)                       # blade
             P2, N2 = rays(bvh, [(L - w['f'] + 22, y, 2500) for y in lin(w['y0'] - 25, w['y1'] - 70, 14)], (0, 0, -1))
             strip(bm, P2, N2, 9, 7, off=24)                                 # arm
+            P3, N3 = rays(bvh, [(L - w['f'] + 40, w['y1'] - 40, 2500)], (0, 0, -1))
+            if P3: cyl(bm, P3[0], P3[0] + N3[0] * 30, 17, seg=16)            # pivot cap
     addon_obj('Trim_Wipers', (.02, .02, .02, 1), wipers)
 
     def antenna(bm):
@@ -1025,6 +1057,7 @@ def build_details():
     addon_obj('Trim_GlassCorner', (.015, .015, .015, 1), windows(False))
 
     addon_obj('Chrome_LampRim', (.85, .87, .9, 1), rims)
+    addon_obj('Chrome_HandleLock', (.85, .87, .9, 1), handle_lock)
 
     # ---- realism pass 3: rear plate, bumper reflectors, side repeaters, grille frame, floor ----
     def plate_rear(part, y0, y1, z0, z1, out, thick):
@@ -1068,7 +1101,7 @@ def build_details():
         vs = [bm.verts.new((L - f, y, fl['z'])) for f, y in ((fl['f0'], -fl['y']), (fl['f1'], -fl['y']), (fl['f1'], fl['y']), (fl['f0'], fl['y']))]
         bm.faces.new(vs[::-1])
     addon_obj('Dark_Floor', (.02, .02, .02, 1), floor)
-    for n in ('Plate_RearWhite', 'Plate_RearBlue', 'Lamp_RearRefl', 'Lamp_SideRepeater', 'Chrome_GrilleFrame', 'Dark_Floor', 'Chrome_LampRim', 'Trim_GlassSeal', 'Trim_GlassCorner', 'Dark_Silencer', 'Body_Spoiler', 'Int_Seats', 'Int_Dash', 'Int_Wheel', 'Chrome_TailRing', 'Lamp_RearInner', 'Trim_PlateHolder', 'Plate_FrontWhite', 'Plate_FrontBlue', 'Body_ArchLip', 'Fog', 'Dark_WellLiner', 'Trim_Wipers', 'Trim_Antenna', 'Lamp_RearBrake3', 'Trim_RearWiper', 'Chrome_Exhaust', 'Dark_ExhaustHole',
+    for n in ('Chrome_HandleLock', 'Plate_RearWhite', 'Plate_RearBlue', 'Lamp_RearRefl', 'Lamp_SideRepeater', 'Chrome_GrilleFrame', 'Dark_Floor', 'Chrome_LampRim', 'Trim_GlassSeal', 'Trim_GlassCorner', 'Dark_Silencer', 'Body_Spoiler', 'Int_Seats', 'Int_Dash', 'Int_Wheel', 'Chrome_TailRing', 'Lamp_RearInner', 'Trim_PlateHolder', 'Plate_FrontWhite', 'Plate_FrontBlue', 'Body_ArchLip', 'Fog', 'Dark_WellLiner', 'Trim_Wipers', 'Trim_Antenna', 'Lamp_RearBrake3', 'Trim_RearWiper', 'Chrome_Exhaust', 'Dark_ExhaustHole',
               'Trim_FuelGap', 'Trim_SideStrip', 'Glass_HeadLens', 'Trim_Sail'):
         o = bpy.data.objects[n]
         bmo = bmesh.new(); bmo.from_mesh(o.data); bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces); bmo.to_mesh(o.data); bmo.free()
