@@ -36,8 +36,8 @@ const S2=new THREE.Scene();const nmat=new THREE.MeshNormalMaterial({side:THREE.D
 const cams={};const ctr3=new THREE.Vector3((b.min.x+b.max.x)/2,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2);
 function mkCam(name,w,h,k){const c=new THREE.OrthographicCamera(-w/2/k,w/2/k,h/2/k,-h/2/k,40,60);const D=50;
  if(name==='side'){c.position.set(ctr3.x+D,ctr3.y,ctr3.z);c.up.set(0,1,0)}
- if(name==='front'){c.position.set(ctr3.x,ctr3.y,ctr3.z+D);c.up.set(0,1,0)}
- if(name==='rear'){c.position.set(ctr3.x,ctr3.y,ctr3.z-D);c.up.set(0,1,0)}
+ if(name==='rear'){c.position.set(ctr3.x,ctr3.y,ctr3.z+D);c.up.set(0,1,0)}
+ if(name==='front'){c.position.set(ctr3.x,ctr3.y,ctr3.z-D);c.up.set(0,1,0)}
  if(name==='top'){c.position.set(ctr3.x,ctr3.y+D,ctr3.z);c.up.set(0,0,-1)}
  c.lookAt(ctr3);c.updateMatrixWorld(true);c.updateProjectionMatrix();return c}
 function view(name,rect){const [x,y,w,h]=rect;
@@ -70,10 +70,15 @@ function view(name,rect){const [x,y,w,h]=rect;
 // paper background + subtle grain
 c2.fillStyle='#f3efe4';c2.fillRect(0,0,W,H);for(let i=0;i<9000;i++){c2.fillStyle=`rgba(120,110,90,${rnd()*.05})`;c2.fillRect(rnd()*W,rnd()*H,1+rnd()*2,1+rnd()*2)}
 c2.strokeStyle='rgba(60,60,60,.7)';c2.lineWidth=3;c2.strokeRect(24,24,W-48,H-48);
+const SOLO=q.get('solo');
+if(SOLO){c2.fillStyle='#f3efe4';c2.fillRect(0,0,W,H);const r=view(SOLO,[0,0,W,H]);const x0=r.cxp-r.hw,y0=r.cyp+r.hh;c2.font='20px sans-serif';c2.textAlign='left';
+ const stepPx=100/mm*r.k;for(let i=0;i*stepPx<=2*r.hw+1;i++){const X=x0+i*stepPx;c2.strokeStyle=i%5?'rgba(0,120,200,.25)':'rgba(0,120,200,.6)';c2.lineWidth=1;c2.beginPath();c2.moveTo(X,0);c2.lineTo(X,H);c2.stroke();if(i%5==0){c2.fillStyle='#06c';c2.fillText(i*100,X+3,y0+22)}}
+ for(let i=0;i*stepPx<=2*r.hh+1;i++){const Y=y0-i*stepPx;c2.strokeStyle=i%5?'rgba(0,120,200,.25)':'rgba(0,120,200,.6)';c2.beginPath();c2.moveTo(0,Y);c2.lineTo(W,Y);c2.stroke();if(i%5==0){c2.fillStyle='#06c';c2.fillText(i*100,x0-50,Y-3)}}
+ window.__png=cv.toDataURL('image/png');window.__info={k:r.k,x0,y0,mm};window.__done=1}else{
 const vs=view('side',[40,110,1500,730]);view('top',[40,870,1500,740]);view('front',[1560,110,800,730]);view('rear',[1560,870,800,740]);
 // wheelbase (from spec) under side view
 c2.fillStyle=dim;c2.strokeStyle=dim;c2.font='italic 28px "Segoe Print","Comic Sans MS",sans-serif';c2.textAlign='center';const wbpx=WB/mm*vs.k;dimLine(vs.cxp-wbpx/2,vs.cyp+vs.hh+105,vs.cxp+wbpx/2,vs.cyp+vs.hh+105);tick(vs.cxp-wbpx/2,vs.cyp+vs.hh+105,1,0);tick(vs.cxp+wbpx/2,vs.cyp+vs.hh+105,1,0);c2.fillText('rozvor '+WB+' mm',vs.cxp,vs.cyp+vs.hh+95);
 // title block
 c2.fillStyle='#222';c2.textAlign='left';c2.font='bold 46px "Segoe Print","Comic Sans MS",sans-serif';c2.fillText(title,60,70);c2.font='26px "Segoe Print","Comic Sans MS",sans-serif';c2.fillStyle='#555';c2.fillText(`Délka ${LEN} • šířka ${WID} • výška ${HGT} mm (cíl dle předlohy) • ruční kresba tužkou`,60,100);
-window.__png=cv.toDataURL('image/png');window.__info={sz:[sz.x*mm,sz.y*mm,sz.z*mm],segs:segs.length};window.__done=1;
+window.__png=cv.toDataURL('image/png');window.__info={sz:[sz.x*mm,sz.y*mm,sz.z*mm],segs:segs.length};window.__done=1}
 </script>
