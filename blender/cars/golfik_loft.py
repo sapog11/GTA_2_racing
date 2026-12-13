@@ -15,9 +15,8 @@ def interp(tab, t):
 WPLAN = {0: 0, 13: 300, 50: 500, 126: 700, 200: 756, 400: 801, 600: 840, 800: 866, 1000: 866, 1200: 860,
          1400: 854, 1600: 858, 1800: 862, 2000: 866, 2400: 866, 2800: 862, 3000: 858, 3200: 874, 3400: 874,
          3600: 866, 3800: 817, 4000: 747, 4062: 700, 4133: 500, 4138: 300, 4149: 0}
-ZT = {0: 520, 40: 640, 90: 745, 160: 795, 250: 826, 700: 925, 1150: 1004, 1550: 1215, 1950: 1392,
-      2300: 1440, 2700: 1454, 3200: 1440, 3700: 1395, 3880: 1225, 4050: 1021, 4100: 940, 4130: 820,
-      4145: 680, 4149: 600}
+ZT = {0: 790, 60: 800, 150: 815, 250: 826, 700: 925, 1150: 1004, 1550: 1215, 1950: 1392,
+      2300: 1440, 2700: 1454, 3200: 1440, 3700: 1395, 3880: 1225, 4050: 1021, 4100: 975, 4149: 950}
 ZS_BASE = {0: 200, 30: 195, 80: 195, 480: 200, 1300: 290, 3000: 290, 3010: 290, 3800: 260, 4100: 260, 4149: 265}
 BELT = {0: 600, 250: 790, 1150: 935, 1600: 895, 2650: 905, 3520: 925, 4050: 960, 4149: 940}
 # top edge (roof edge / hood edge): (half width, height)
@@ -85,34 +84,107 @@ def section(f):
             p = interp(WPLAN, f) / interp(WPLAN, 250); zt2 = interp(ZT, f); zb2 = interp(ZS_BASE, f)
         else:
             p = interp(WPLAN, f) / interp(WPLAN, 4050); zt2 = interp(ZT, f); zb2 = interp(ZS_BASE, f)
-        z0, z1 = out[0][1], out[-1][1]
-        out = [(y * p, zb2 + (z - z0) * (zt2 - zb2) / (z1 - z0)) for y, z in out]
+        jb, jd = NSEG[0], NSEG[0] + NSEG[1] + NSEG[2]
+        z0, zB, zD, zE = out[0][1], out[jb][1], out[jd][1], out[-1][1]
+        zDt = zt2 - (21 if f < 250 else 0.3 * (zt2 - 600))
+        def mz(j, z):
+            if j <= jb: return zb2 + (z - z0) / (zB - z0) * (600 - zb2)
+            if j <= jd: return 600 + (z - zB) / (zD - zB) * (zDt - 600)
+            return zDt + (z - zD) / (zE - zD) * (zt2 - zDt)
+        out = [(y * p, mz(j, z)) for j, (y, z) in enumerate(out)]
     return out
 
-ST = sorted(set([0, 6, 13, 25, 40, 60, 85, 115, 150, 200, 250, 330, 420, 480, 500, 520, 560, 620, 700, 800, 895,
+FA, FB = 250, 4050                 # loft range; nose and tail are separate grid caps
+ST = [f for f in sorted(set([250, 330, 420, 480, 500, 520, 560, 620, 700, 800, 895,
                  990, 1070, 1150, 1230, 1270, 1290, 1310, 1360, 1440, 1520, 1577, 1650, 1800, 1950, 2100, 2300,
                  2500, 2610, 2643, 2690, 2750, 2900, 2990, 3005, 3025, 3060, 3120, 3200, 3300, 3400, 3520, 3600, 3680, 3770,
-                 3790, 3810, 3880, 3960, 4050, 4090, 4115, 4133, 4143, 4149]))
+                 3790, 3810, 3880, 3960, 4050])) if FA <= f <= FB]
+JC = NSEG[0] + NSEG[1]; JD = JC + NSEG[2]; JE = JD + NSEG[3]; JB = NSEG[0]
+COLORS = {'Body': (.55, .56, .58, 1), 'Glass': (.55, .75, .9, 1), 'Body_Door': (.95, .6, .1, 1),
+          'Body_Fender': (.2, .7, .25, 1), 'Body_Quarter': (.2, .45, .85, 1), 'Body_Roof': (.95, .85, .2, 1),
+          'Body_Hood': (.6, .25, .8, 1), 'Body_Hatch': (.2, .8, .8, 1), 'Body_BumperF': (.85, .15, .15, 1),
+          'Body_BumperR': (.85, .2, .65, 1), 'Body_Front': (.55, .35, .2, 1), 'Trim_Sill': (.15, .15, .15, 1)}
+PN = list(COLORS)
+
+def panel(fa, fb, j):
+    fm = (fa + fb) / 2
+    if JC <= j < JD and (1600 <= fm <= 2610 or 2690 <= fm <= 3520): return 'Glass'
+    if JD <= j and (1160 <= fm <= 1940 or 3720 <= fm <= 4040): return 'Glass'
+    if fm < 480 and j < JB: return 'Body_BumperF'
+    if fm > 3790 and j < JB: return 'Body_BumperR'
+    if j >= JD:
+        if fm < 1160: return 'Body_Hood'
+        if fm < 3720: return 'Body_Roof'
+        return 'Body_Hatch'
+    if fm < 1577:
+        if fm >= 1160 and j >= JC: return 'Body'          # A-pillar
+        return 'Body_Fender'
+    if fm < 2643: return 'Trim_Sill' if j < 1 else 'Body_Door'
+    return 'Trim_Sill' if (j < 1 and fm < 3010) else 'Body_Quarter'
+
+FINV = sorted((v, k) for k, v in WPLAN.items() if k <= 250)       # half width -> distance from nose
+def nose_depth(y, z, ymax):
+    """how far (mm) the nose surface sits ahead of station FA at half-width y, height z"""
+    yy = y / ymax * interp(WPLAN, FA)
+    f = interp({v: k for v, k in FINV}, yy)
+    d = FA - f
+    k = (d / FA) ** 1.5
+    return d - k * (max(0, z - 480) * .28 + max(0, 330 - z) * .35)
+def tail_depth(y, z, ymax):
+    u = min(1, y / ymax)
+    dmax = 99 if z <= 620 else max(8, 99 - (z - 620) * .24)
+    if z < 330: dmax -= (330 - z) * .3
+    return dmax * (1 - u ** 2.5)
+
+NCOL = NSEG[3]                     # cap columns per half = crown segments, so the crown edge matches
+def cap(bm, sec_verts, sec, front, tags):
+    """grid cap: rows 0..JD as horizontal spans (outer point -> centre), then a strip up to the crown edge"""
+    rows = []
+    ymax = max(y for y, z in sec)
+    for j in range(JD + 1):
+        y0, z0 = sec[j]
+        r = [sec_verts[j]]
+        for k in range(1, NCOL + 1):
+            y = y0 * (1 - k / NCOL)
+            d = nose_depth(y, z0, ymax) if front else tail_depth(y, z0, ymax)
+            x = (L - FA + d) if front else (L - FB - d)
+            r.append(bm.verts.new((x, y, z0)))
+        rows.append(r)
+    crown = sec_verts[JD:]          # D ... E, NCOL+1 verts, already in the loft
+    for j in range(JD):
+        a, b = rows[j], rows[j + 1]
+        for k in range(NCOL):
+            q = (a[k], a[k + 1], b[k + 1], b[k]) if front else (a[k], b[k], b[k + 1], a[k + 1])
+            f = bm.faces.new(q)
+            if j < JB: t = 'Body_BumperF' if front else 'Body_BumperR'
+            else: t = 'Body_Front' if front else ('Body_Quarter' if k < 2 else 'Body_Hatch')
+            tags.append((f, t))
+    a, b = rows[JD], crown            # top strip: hood front / hatch top
+    for k in range(NCOL):
+        q = (a[k], a[k + 1], b[k + 1], b[k]) if not front else (a[k], b[k], b[k + 1], a[k + 1])
+        if a[k] is b[k] or a[k + 1] is b[k + 1]:
+            vs = [v for v in dict.fromkeys(q)]
+            if len(vs) < 3: continue
+            f = bm.faces.new(vs)
+        else: f = bm.faces.new(q)
+        tags.append((f, 'Body_Hood' if front else 'Body_Hatch'))
 
 def build(name='GolfBody'):
     me = bpy.data.meshes.new(name); bm = bmesh.new()
-    rows = []
+    lay = bm.faces.layers.int.new('pn')   # layer first: adding it later invalidates face refs
+    rows, secs, tags = [], [], []
     for f in ST:
-        row = []
-        for y, z in section(f):
-            x = L - f
-            if f < 320:   # nose: bumper most forward at z~450, grille/hood lip set back
-                k = (1 - f / 320) ** 1.5
-                x -= k * (max(0, z - 480) * .28 + max(0, 330 - z) * .35)
-            if f > 3990:  # tail: hatch leans forward above the bumper
-                k = ((f - 3990) / 159) ** 1.5
-                x += k * (max(0, z - 620) * .12 + max(0, 330 - z) * .3)
-            row.append(bm.verts.new((x, y, z)))
-        rows.append(row)
-    for a, b in zip(rows, rows[1:]):
+        sec = section(f); secs.append(sec)
+        rows.append([bm.verts.new((L - f, y, z)) for y, z in sec])
+    for i, (a, b) in enumerate(zip(rows, rows[1:])):
         for j in range(len(a) - 1):
-            bm.faces.new((a[j], b[j], b[j + 1], a[j + 1]))
+            tags.append((bm.faces.new((a[j], b[j], b[j + 1], a[j + 1])), panel(ST[i], ST[i + 1], j)))
+    cap(bm, rows[0], secs[0], True, tags)
+    cap(bm, rows[-1], secs[-1], False, tags)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for v in bm.verts:
+        if abs(v.co.y) < .5: v.co.y = 0
+    for f, t in tags: f[lay] = PN.index(t)
     bm.to_mesh(me); bm.free()
     ob = bpy.data.objects.get(name)
     if ob: bpy.data.objects.remove(ob, do_unlink=True)
@@ -123,36 +195,20 @@ def build(name='GolfBody'):
     for p in me.polygons: p.use_smooth = True
     return ob
 
-if __name__ == '__main__' or True:
-    for n in ('Cube',):
-        o = bpy.data.objects.get(n)
-        if o: bpy.data.objects.remove(o, do_unlink=True)
-    build()
-
-# ---- panels by grid cells (station f-range x section segment) ----
-JC = NSEG[0] + NSEG[1]; JD = JC + NSEG[2]; JE = JD + NSEG[3]
-COLORS = {'Body': (.62, .63, .65, 1), 'Glass': (.05, .07, .09, 1), 'Pillar': (.62, .63, .65, 1)}
-def panel(fa, fb, j):
-    """fa,fb: station range of the cell (from front), j: segment index from bottom"""
-    fm = (fa + fb) / 2
-    if JC <= j < JD and (1600 <= fm <= 2610 or 2690 <= fm <= 3520): return 'Glass'   # side windows
-    if JD <= j and 1160 <= fm <= 1940: return 'Glass'      # windshield
-    if JD <= j and 3720 <= fm <= 4040: return 'Glass'      # rear glass
-    return 'Body'
-
 def paint(ob):
     me = ob.data
-    names = list(COLORS)
-    for n in names:
+    for n in PN:
         mat = bpy.data.materials.get('g_' + n) or bpy.data.materials.new('g_' + n)
         mat.diffuse_color = COLORS[n]
         if mat.name not in [m.name for m in me.materials if m]: me.materials.append(mat)
     idx = {m.name: i for i, m in enumerate(me.materials)}
-    nj = JE
-    for p in me.polygons:
-        i, j = divmod(p.index, nj)
-        p.material_index = idx['g_' + panel(ST[i], ST[i + 1], j)]
-paint(bpy.data.objects['GolfBody'])
+    pn = me.attributes['pn'].data
+    for p in me.polygons: p.material_index = idx['g_' + PN[pn[p.index].value]]
+
+for n in ('Cube',):
+    o = bpy.data.objects.get(n)
+    if o: bpy.data.objects.remove(o, do_unlink=True)
+paint(build())
 
 def wheels():
     for n in [o.name for o in bpy.data.objects if o.name.startswith('RefWheel')]: bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)
@@ -162,3 +218,26 @@ def wheels():
             o=bpy.context.object; o.name='RefWheel'; o.color=(.05,.05,.05,1)
             m=bpy.data.materials.get('g_Tyre') or bpy.data.materials.new('g_Tyre'); m.diffuse_color=(.04,.04,.04,1); o.data.materials.append(m)
 wheels()
+
+def finish(ob, gap=4.0):
+    """apply mirror+subsurf, then open panel gaps: every part inset along its border, rim -> Trim_Gap"""
+    bpy.context.view_layer.objects.active = ob
+    for m in list(ob.modifiers):
+        if m.type == 'SUBSURF': m.levels = 1
+        bpy.ops.object.modifier_apply(modifier=m.name)
+    me = ob.data
+    gm = bpy.data.materials.get('g_Trim_Gap') or bpy.data.materials.new('g_Trim_Gap'); gm.diffuse_color = (.02, .02, .02, 1)
+    if 'g_Trim_Gap' not in [m.name for m in me.materials]: me.materials.append(gm)
+    gi = [m.name for m in me.materials].index('g_Trim_Gap')
+    bm = bmesh.new(); bm.from_mesh(me)
+    mats = sorted(set(f.material_index for f in bm.faces))
+    for mi in mats:
+        name = me.materials[mi].name
+        if name in ('g_Trim_Gap', 'g_Tyre'): continue
+        reg = [f for f in bm.faces if f.material_index == mi]
+        glass = name == 'g_Glass'
+        r = bmesh.ops.inset_region(bm, faces=reg, thickness=(10 if glass else gap), depth=(-9 if glass else -3),
+                                   use_boundary=False, use_even_offset=False)  # even offset explodes at triangle/pole corners
+        for f in r['faces']: f.material_index = gi
+    bm.to_mesh(me); bm.free()
+    for p in me.polygons: p.use_smooth = True
