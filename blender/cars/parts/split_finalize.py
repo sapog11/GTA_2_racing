@@ -5,6 +5,18 @@ glb,pjson,carid,lenmm=args[0],args[1],args[2],float(args[3])
 # rename intake: dark trim, not paint
 for o in bpy.data.objects:
     if o.name=='Body_IntakeF':o.name='Trim_IntakeF';o.data.name='Trim_IntakeF'
+import bmesh as _bm
+# per-part 'sanding': smooth each panel on its own, cut edges stay fixed so panels still meet
+SAND=[('Glass_',14,.6),('Body_Hood',10,.6),('Body_Roof',10,.6),('Body_Trunk',8,.6),('Body_Door',8,.6),('Body_Mirror',3,.5),('Body_Bumper',4,.5),('Trim_Cowl',4,.5),('Body',3,.5)]
+for o in bpy.data.objects:
+    if o.type!='MESH' or o.name.startswith(('Wheel','Lamp','Trim_Engine','Trim_Intake','Body_Intake')):continue
+    it,fa=next(((i,f) for p_,i,f in SAND if o.name.startswith(p_)),(0,0))
+    if not it:continue
+    b=_bm.new();b.from_mesh(o.data)
+    inner=[v for v in b.verts if not v.is_boundary]
+    for k in range(it):_bm.ops.smooth_vert(b,verts=inner,factor=fa,use_axis_x=True,use_axis_y=True,use_axis_z=True)
+    b.to_mesh(o.data);b.free();o.data.update()
+    print('sanded',o.name,it)
 base=bpy.data.objects['Body'].data.materials[0]
 gm=bpy.data.materials.new('Glass');gm.use_nodes=True;bs=gm.node_tree.nodes['Principled BSDF']
 bs.inputs['Base Color'].default_value=(.015,.02,.028,1);bs.inputs['Metallic'].default_value=0;bs.inputs['Roughness'].default_value=.05;bs.inputs['Alpha'].default_value=1.0

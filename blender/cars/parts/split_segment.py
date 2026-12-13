@@ -12,9 +12,89 @@ _co=_np.array([v.co[:] for v in me.vertices]);_mn,_mx=_co.min(0),_co.max(0)
 def XP(t):return _mn[0]+t*(_mx[0]-_mn[0])
 def ZP(t):return _mn[2]+t*(_mx[2]-_mn[2])
 def YP(t):return t*(_mx[1]-_mn[1])/2
+# --- mesh repair: weld UV/normal splits and cracks, fill small holes, consistent normals
+bm=bmesh.new();bm.from_mesh(me)
+bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=g('weld',2.5e-4))
+nf0=len(bm.faces)
+bmesh.ops.holes_fill(bm,edges=[e for e in bm.edges if e.is_boundary],sides=g('holeSides',40))
+def bloops(bm):
+    seen=set();out=[]
+    for e in bm.edges:
+        if not e.is_boundary or e in seen:continue
+        st=[e];grp=set()
+        while st:
+            x=st.pop()
+            if x in seen:continue
+            seen.add(x);grp.add(x)
+            for v in x.verts:
+                for y in v.link_edges:
+                    if y.is_boundary and y not in seen:st.append(y)
+        out.append(grp)
+    return out
+for rnd in range(3):
+    zap=0
+    for grp in bloops(bm):
+        if len(grp)>g('tearMax',16):continue
+        vs=list({v for e in grp for v in e.verts})
+        if any(not v.is_valid for v in vs):continue
+        c=sum((v.co for v in vs),vs[0].co*0)/len(vs)
+        bmesh.ops.pointmerge(bm,verts=vs,merge_co=c);zap+=1
+    bmesh.ops.dissolve_degenerate(bm,edges=bm.edges,dist=1e-6)
+    print('tears closed',zap)
+    if not zap:break
+uvl=bm.loops.layers.uv.active
+new=[f for f in bm.faces][nf0:]
+for f in new:
+    for l in f.loops:
+        for l2 in l.vert.link_loops:
+            if l2.face not in new:l[uvl].uv=l2[uvl].uv;break
+bmesh.ops.triangulate(bm,faces=new)
+bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+inner=[v for v in bm.verts if not v.is_boundary]
+for it in range(g('smoothAll',1)):bmesh.ops.smooth_vert(bm,verts=inner,factor=.5,use_axis_x=True,use_axis_y=True,use_axis_z=True)
+# crumples: verts whose faces disagree strongly
+for it in range(g('crumpleIt',1)):
+    bm.normal_update()
+    bad=[]
+    for v in inner:
+        fs=v.link_faces
+        if len(fs)<2:continue
+        n0=v.normal
+        if min(f.normal.dot(n0) for f in fs)<.35:bad.append(v)
+    grow=set(bad)
+    for v in bad:
+        for e in v.link_edges:
+            o=e.other_vert(v)
+            if not o.is_boundary:grow.add(o)
+    if not grow:break
+    print('crumple verts',len(grow))
+    for k in range(6):bmesh.ops.smooth_vert(bm,verts=list(grow),factor=.7,use_axis_x=True,use_axis_y=True,use_axis_z=True)
+bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+_b=[e for e in bm.edges if e.is_boundary];_seen=set();_L=[]
+for e in _b:
+    if e in _seen:continue
+    st=[e];grp=[]
+    while st:
+        x=st.pop()
+        if x in _seen:continue
+        _seen.add(x);grp.append(x)
+        for v in x.verts:
+            for y in v.link_edges:
+                if y.is_boundary and y not in _seen:st.append(y)
+    zs=[v.co.z for x in grp for v in x.verts];xs=[v.co.x for x in grp for v in x.verts];ys=[v.co.y for x in grp for v in x.verts]
+    _L.append((len(grp),round(sum(xs)/len(xs),3),round(sum(ys)/len(ys),3),round(max(zs),3)))
+_L.sort(key=lambda t:-t[3]);print('LOOPS top by z',_L[:25])
+print('REPAIR filled faces',len(bm.faces)-nf0,'boundary left',sum(1 for e in bm.edges if e.is_boundary))
+bm.to_mesh(me);bm.free()
+bpy.ops.object.select_all(action='DESELECT');body.select_set(True);bpy.context.view_layer.objects.active=body
+print('custom normals before',me.has_custom_normals)
+try:bpy.ops.mesh.customdata_custom_splitnormals_clear()
+except Exception as ex:print('clear fail',ex)
+print('custom normals after',me.has_custom_normals)
+for pl in me.polygons:pl.use_smooth=True
 bpy.ops.object.select_all(action='DESELECT');body.select_set(True);bpy.context.view_layer.objects.active=body
 bpy.ops.object.mode_set(mode='EDIT')
-planes=[((XP(t),0,0),(1,0,0)) for t in g('cutsX',[.07,.15,.36,.40,.53,.88])]+[((0,0,ZP(t)),(0,0,1)) for t in g('cutsZ',[.15,.58,.60,.68,.90,.92])]+[((0,s_*YP(t),0),(0,1,0)) for t in g('cutsY',[.62,.78]) for s_ in(1,-1)]
+planes=[((XP(t),0,0),(1,0,0)) for t in g('cutsX',[.07,.15,.36,.40,.53,.88])]+[((0,0,ZP(t)),(0,0,1)) for t in g('cutsZ',[.15,.58,.60,.68,.90,.92])]+[((0,s_*YP(t),0),(0,1,0)) for t in g('cutsY',[.5,.62,.78]) for s_ in(1,-1)]
 GB=g('glassEnd',[.745,.722]);HB=g('hoodStart',[.775,.742])
 def vplanes(a,b):
     r=[]
@@ -85,15 +165,25 @@ part=winds(part)
 def lin(p1,p2,Xv):return p1[1]+(p2[1]-p1[1])*(Xv-p1[0])/(p2[0]-p1[0])
 e=1e-4
 xc=CP[0][0]+(Z-CP[0][1])*(CP[1][0]-CP[0][0])/(CP[1][1]-CP[0][1])
-win=(Z>.68+e)&(Z<.92-e)&(X>xc+e)&(Z<lin(AP[0],AP[1],X)-e)&(np.abs(ny)>.3)&(np.abs(Yn)>.4)
+win=(Z>.68+e)&(Z<.92-e)&(X>xc+e)&(Z<lin(AP[0],AP[1],X)-e)&(np.abs(Yn)>=.5)&(np.abs(ny)>.15)&(part!='Glass_Front')
 part[win&(y>0)]='Glass_SideL';part[win&(y<0)]='Glass_SideR'
 part[(X>.15)&(X<.36)&(nz>.3)&(np.abs(Yn)<.62)&(Z>.6)]='Trim_EngineCover'
 mir=(np.abs(Yn)>g('mirY',.86))&(Z>belt-.04)&(Z<belt+.22)&(X>.56)&(X<.70)
 part[mir&(y>0)]='Body_MirrorL';part[mir&(y<0)]='Body_MirrorR'
-lamp=(V>g('lampV',.55))&((X>.86)|(X<.08))&(Z>.3)
+lamp=(V>g('lampV',.55))&(((X>.86)&(nx>.3)&(Z>.35)&(Z<.72))|((X<.08)&(nx<-.3)&(Z>.45)&(Z<.78)))
 part[lamp&(X>.5)]='Lamp_Front';part[lamp&(X<=.5)]='Lamp_Rear'
-intk=(V<.06)&(part=='Body_BumperF')&(Z<.5)
+intk=(V<.06)&(part=='Body_BumperF')&(Z<.5)&((nx>.3)|(nz<-.2))&(np.abs(Yn)<.93)
 part[intk]='Body_IntakeF'
+# intake: remove shards - majority vote between bumper and intake, isolated bits go to bumper
+for it in range(g('intakeSmooth',4)):
+    newp=part.copy()
+    for i in np.nonzero((part=='Body_IntakeF')|(part=='Body_BumperF'))[0]:
+        if not nb[i]:continue
+        c=Counter([part[j] for j in nb[i] if part[j] in('Body_IntakeF','Body_BumperF')])
+        if not c:continue
+        lab,cnt=c.most_common(1)[0]
+        if lab!=part[i] and cnt*2>len(nb[i]):newp[i]=lab
+    part=newp
 names=sorted(set(part))
 print('COUNTS',{n:int((part==n).sum()) for n in names})
 # separate
