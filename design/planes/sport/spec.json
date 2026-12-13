@@ -1,0 +1,154 @@
+{
+ "id": "sport",
+ "title": "Sportovní letoun ANDĚL",
+ "length_m": 6.65,
+ "surfaces": {
+  "WING": {
+   "span_m": 3.4,
+   "root_chord_m": 1.75,
+   "tip_chord_m": 1.1,
+   "taper": 0.629,
+   "le_sweep_deg": 5.5,
+   "te_sweep_deg": -5.4,
+   "dihedral_deg": 0.5,
+   "t_root": 0.16,
+   "t_tip": 0.12,
+   "thick_root_mm": 280,
+   "thick_tip_mm": 132,
+   "area_m2": 4.85,
+   "root": [
+    1.55,
+    0.45,
+    -0.3
+   ],
+   "tip": [
+    1.22,
+    3.85,
+    -0.27
+   ]
+  },
+  "HSTAB": {
+   "span_m": 1.43,
+   "root_chord_m": 0.85,
+   "tip_chord_m": 0.5,
+   "taper": 0.588,
+   "le_sweep_deg": 16.4,
+   "te_sweep_deg": 2.8,
+   "dihedral_deg": 0.0,
+   "t_root": 0.08,
+   "t_tip": 0.07,
+   "thick_root_mm": 68,
+   "thick_tip_mm": 35,
+   "area_m2": 0.97,
+   "root": [
+    -2.5,
+    0.15,
+    0.12
+   ],
+   "tip": [
+    -2.92,
+    1.58,
+    0.12
+   ]
+  },
+  "VTAIL": {
+   "span_m": 1.24,
+   "root_chord_m": 1.33,
+   "tip_chord_m": 0.56,
+   "taper": 0.421,
+   "le_sweep_deg": 35.1,
+   "te_sweep_deg": 4.6,
+   "dihedral_deg": 90.0,
+   "t_root": 0.08,
+   "t_tip": 0.06,
+   "thick_root_mm": 106,
+   "thick_tip_mm": 34,
+   "area_m2": 1.17,
+   "root": [
+    -2.15,
+    0.0,
+    0.38
+   ],
+   "tip": [
+    -3.02,
+    0.0,
+    1.62
+   ]
+  }
+ },
+ "span_m": 7.7,
+ "canopy": {
+  "x0": 1.3,
+  "x1": -1.05,
+  "width": 0.43,
+  "height": 0.5,
+  "z": 0.4
+ },
+ "height_m": 2.21,
+ "stations": [
+  {
+   "x_mm": 3200,
+   "width_mm": 1000,
+   "height_mm": 930,
+   "top_mm": 470,
+   "bottom_mm": -460,
+   "zc_mm": 0
+  },
+  {
+   "x_mm": 2600,
+   "width_mm": 1120,
+   "height_mm": 1060,
+   "top_mm": 540,
+   "bottom_mm": -520,
+   "zc_mm": 0
+  },
+  {
+   "x_mm": 1600,
+   "width_mm": 1120,
+   "height_mm": 1130,
+   "top_mm": 600,
+   "bottom_mm": -530,
+   "zc_mm": 20
+  },
+  {
+   "x_mm": 600,
+   "width_mm": 1060,
+   "height_mm": 1140,
+   "top_mm": 560,
+   "bottom_mm": -580,
+   "zc_mm": 0
+  },
+  {
+   "x_mm": -600,
+   "width_mm": 940,
+   "height_mm": 1060,
+   "top_mm": 490,
+   "bottom_mm": -570,
+   "zc_mm": -20
+  },
+  {
+   "x_mm": -1800,
+   "width_mm": 700,
+   "height_mm": 880,
+   "top_mm": 450,
+   "bottom_mm": -430,
+   "zc_mm": 20
+  },
+  {
+   "x_mm": -2800,
+   "width_mm": 420,
+   "height_mm": 660,
+   "top_mm": 430,
+   "bottom_mm": -230,
+   "zc_mm": 80
+  },
+  {
+   "x_mm": -3450,
+   "width_mm": 160,
+   "height_mm": 420,
+   "top_mm": 380,
+   "bottom_mm": -40,
+   "zc_mm": 120
+  }
+ ]
+}

@@ -1,0 +1,153 @@
+{
+ "id": "koncept",
+ "title": "Koncept Z (letoun)",
+ "length_m": 12.3,
+ "surfaces": {
+  "WING": {
+   "span_m": 7.001,
+   "root_chord_m": 8.95,
+   "tip_chord_m": 1.4,
+   "taper": 0.156,
+   "le_sweep_deg": 49.7,
+   "te_sweep_deg": 5.7,
+   "dihedral_deg": -0.8,
+   "t_root": 0.15,
+   "t_tip": 0.085,
+   "thick_root_mm": 1342,
+   "thick_tip_mm": 119,
+   "area_m2": 36.23,
+   "root": [
+    5.2,
+    0.9,
+    0.04
+   ],
+   "tip": [
+    -3.05,
+    7.9,
+    -0.06
+   ]
+  },
+  "VTAIL": {
+   "span_m": 2.6,
+   "root_chord_m": 2.75,
+   "tip_chord_m": 1.1,
+   "taper": 0.4,
+   "le_sweep_deg": 42.1,
+   "te_sweep_deg": 15.1,
+   "dihedral_deg": 68.0,
+   "t_root": 0.06,
+   "t_tip": 0.04,
+   "thick_root_mm": 165,
+   "thick_tip_mm": 44,
+   "area_m2": 5.0,
+   "root": [
+    -1.3,
+    2.5,
+    0.25
+   ],
+   "tip": [
+    -3.65,
+    3.4739771428813713,
+    2.660678021873647
+   ]
+  }
+ },
+ "span_m": 15.8,
+ "canopy": {
+  "x0": 4.95,
+  "x1": 1.75,
+  "width": 0.62,
+  "height": 0.58
+ },
+ "height_m": 3.01,
+ "stations": [
+  {
+   "x_mm": 8300,
+   "width_mm": 40,
+   "height_mm": 40,
+   "top_mm": 20,
+   "bottom_mm": -20,
+   "zc_mm": 0
+  },
+  {
+   "x_mm": 7700,
+   "width_mm": 520,
+   "height_mm": 260,
+   "top_mm": 170,
+   "bottom_mm": -90,
+   "zc_mm": 20
+  },
+  {
+   "x_mm": 6800,
+   "width_mm": 1160,
+   "height_mm": 490,
+   "top_mm": 330,
+   "bottom_mm": -160,
+   "zc_mm": 50
+  },
+  {
+   "x_mm": 5600,
+   "width_mm": 1800,
+   "height_mm": 710,
+   "top_mm": 500,
+   "bottom_mm": -210,
+   "zc_mm": 80
+  },
+  {
+   "x_mm": 4400,
+   "width_mm": 2240,
+   "height_mm": 900,
+   "top_mm": 650,
+   "bottom_mm": -250,
+   "zc_mm": 100
+  },
+  {
+   "x_mm": 3200,
+   "width_mm": 2640,
+   "height_mm": 990,
+   "top_mm": 700,
+   "bottom_mm": -290,
+   "zc_mm": 100
+  },
+  {
+   "x_mm": 1800,
+   "width_mm": 3040,
+   "height_mm": 970,
+   "top_mm": 640,
+   "bottom_mm": -330,
+   "zc_mm": 80
+  },
+  {
+   "x_mm": 200,
+   "width_mm": 3320,
+   "height_mm": 890,
+   "top_mm": 540,
+   "bottom_mm": -350,
+   "zc_mm": 60
+  },
+  {
+   "x_mm": -1600,
+   "width_mm": 3320,
+   "height_mm": 810,
+   "top_mm": 470,
+   "bottom_mm": -340,
+   "zc_mm": 50
+  },
+  {
+   "x_mm": -3000,
+   "width_mm": 3040,
+   "height_mm": 690,
+   "top_mm": 410,
+   "bottom_mm": -280,
+   "zc_mm": 50
+  },
+  {
+   "x_mm": -4000,
+   "width_mm": 2600,
+   "height_mm": 560,
+   "top_mm": 340,
+   "bottom_mm": -220,
+   "zc_mm": 50
+  }
+ ]
+}

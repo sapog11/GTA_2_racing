@@ -33,6 +33,7 @@
 - [ ] **P3** Меню крупнее и контрастнее для проектора (если после настройки фокуса всё ещё плохо читается)
 
 ## ✅ Сделано недавно
+- ✅ Чертежи: все машины (civka, dzip, krosik, koncept, 7 traffic_*), городские GLB, платформа Koncept Z + салон, самолёты (5, из *_def.py + кабины), модернизации (20 китов, размеры на каждую машину) — design/cars, design/planes, design/upgrades
 - ✏️ ТЗ по всем 5 машинам (design/cars/*.md): авто-замер модели + окна/фонари из текстуры + листы деталей design/blueprints/<id>_parts
 - ✏️ Golfík: 28 dílů (+ zadní světla, výfuk, SPZ, interiér), změřené úhly/vypouklosti/rozestupy: design/cars/golfik.md
 - ✏️ Golfík: 17 dílů po jednom (design/blueprints/golfik_parts, tools/parts.html) s rozměry; opraven popisek PŘEDEK/ZADEK na listech. Koncept v Blender-session má 22 objektů (Hood, Cowl, Glass_*, Roof, Trunk, Door, Bumper*, Mirror, Wheel*, Lamp*, Trim_*).

@@ -1,0 +1,171 @@
+{
+ "id": "liner",
+ "title": "Dopravní letoun LABE AIR",
+ "length_m": 37.5,
+ "surfaces": {
+  "WING": {
+   "span_m": 15.358,
+   "root_chord_m": 6.6,
+   "tip_chord_m": 1.6,
+   "taper": 0.242,
+   "le_sweep_deg": 26.9,
+   "te_sweep_deg": 10.3,
+   "dihedral_deg": 5.0,
+   "t_root": 0.14,
+   "t_tip": 0.1,
+   "thick_root_mm": 924,
+   "thick_tip_mm": 160,
+   "area_m2": 62.97,
+   "root": [
+    4.0,
+    1.9,
+    -1.3
+   ],
+   "tip": [
+    -3.795739377264761,
+    17.2,
+    0.03857655194663723
+   ]
+  },
+  "HSTAB": {
+   "span_m": 5.315,
+   "root_chord_m": 3.8,
+   "tip_chord_m": 1.4,
+   "taper": 0.368,
+   "le_sweep_deg": 31.9,
+   "te_sweep_deg": 9.7,
+   "dihedral_deg": 4.3,
+   "t_root": 0.1,
+   "t_tip": 0.09,
+   "thick_root_mm": 380,
+   "thick_tip_mm": 126,
+   "area_m2": 13.82,
+   "root": [
+    -13.4,
+    1.0,
+    0.9
+   ],
+   "tip": [
+    -16.711807565119436,
+    6.3,
+    1.3
+   ]
+  },
+  "FIN": {
+   "span_m": 6.2,
+   "root_chord_m": 6.0,
+   "tip_chord_m": 1.9,
+   "taper": 0.317,
+   "le_sweep_deg": 35.1,
+   "te_sweep_deg": 2.4,
+   "dihedral_deg": 90.0,
+   "t_root": 0.11,
+   "t_tip": 0.09,
+   "thick_root_mm": 660,
+   "thick_tip_mm": 171,
+   "area_m2": 24.49,
+   "root": [
+    -11.6,
+    0.0,
+    1.7
+   ],
+   "tip": [
+    -15.959255168032165,
+    0.0,
+    7.9
+   ]
+  }
+ },
+ "span_m": 34.4,
+ "height_m": 9.94,
+ "stations": [
+  {
+   "x_mm": 18750,
+   "width_mm": 100,
+   "height_mm": 100,
+   "top_mm": -250,
+   "bottom_mm": -350,
+   "zc_mm": -300
+  },
+  {
+   "x_mm": 18350,
+   "width_mm": 1440,
+   "height_mm": 1400,
+   "top_mm": 520,
+   "bottom_mm": -880,
+   "zc_mm": -260
+  },
+  {
+   "x_mm": 17400,
+   "width_mm": 2560,
+   "height_mm": 2420,
+   "top_mm": 1180,
+   "bottom_mm": -1240,
+   "zc_mm": -160
+  },
+  {
+   "x_mm": 16000,
+   "width_mm": 3440,
+   "height_mm": 3360,
+   "top_mm": 1720,
+   "bottom_mm": -1640,
+   "zc_mm": -60
+  },
+  {
+   "x_mm": 14000,
+   "width_mm": 3900,
+   "height_mm": 3890,
+   "top_mm": 1970,
+   "bottom_mm": -1920,
+   "zc_mm": 0
+  },
+  {
+   "x_mm": 10000,
+   "width_mm": 3960,
+   "height_mm": 3960,
+   "top_mm": 1980,
+   "bottom_mm": -1980,
+   "zc_mm": 0
+  },
+  {
+   "x_mm": -6000,
+   "width_mm": 3960,
+   "height_mm": 3960,
+   "top_mm": 1980,
+   "bottom_mm": -1980,
+   "zc_mm": 0
+  },
+  {
+   "x_mm": -10000,
+   "width_mm": 3520,
+   "height_mm": 3320,
+   "top_mm": 2100,
+   "bottom_mm": -1220,
+   "zc_mm": 240
+  },
+  {
+   "x_mm": -14000,
+   "width_mm": 2520,
+   "height_mm": 2280,
+   "top_mm": 2060,
+   "bottom_mm": -220,
+   "zc_mm": 600
+  },
+  {
+   "x_mm": -17000,
+   "width_mm": 1400,
+   "height_mm": 1260,
+   "top_mm": 1850,
+   "bottom_mm": 590,
+   "zc_mm": 950
+  },
+  {
+   "x_mm": -18750,
+   "width_mm": 520,
+   "height_mm": 520,
+   "top_mm": 1560,
+   "bottom_mm": 1040,
+   "zc_mm": 1200
+  }
+ ]
+}

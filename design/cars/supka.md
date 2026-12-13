@@ -80,6 +80,24 @@ z200:737, z400:853, z600:915, z800:935, z1000:939, z1200:939, z1400:928, z1600:9
 | 71_okno_boc | Boční okno 1 (z textury) | 2× | 1379 × 358 | poloha od předku: z 1948–3327 mm, výška 917–1275 mm; obrys z textury modelu |
 | 74_dvere | Dveře 1 (odvozeno z okna) | 2× | 1379 × 945 | obrys okna + spodní hrana 330 mm (práh); hrany dveří odvozené, švy v textuře nejsou |
 
+## G. План детализации решёток и мелких деталей (заранее, как у Golfík)
+
+Golfík: решётки/габариты вносит другая сессия (не дублировать). Для этой машины заранее подготовлен список; **числа вписать в таблицу ниже по мере замера** (по тому же методу: `tools/blueprint.html?id=supka&solo=front|rear|side` + `&col=` для текстуры, `tools/parts.html` для листа).
+
+| деталь | что замерить | значение |
+|---|---|---|
+| верхняя решётка (радиатор) | ширина × высота, высота от земли, число/шаг ламелей, наклон, заглубление от носа бампера | ☐ |
+| нижняя решётка / воздухозаборник бампера | ширина × высота, форма (трапеция: верх/низ), перегородки, шаг сот | ☐ |
+| расстояние между решётками | зазор по вертикали, по оси x | ☐ |
+| фары (пара) | ширина × высота, база между фарами, наклон верхней/нижней кромки, выпуклость по z | ☐ |
+| противотуманки / вставки | размер, отступ от края бампера | ☐ |
+| зеркало | размер, высота, вылет от борта | ☐ |
+| ручки дверей, стыки капота/багажника/дверей | положение z/высота, длина, зазор (мм) | ☐ |
+| выхлоп | число, диаметр, положение x/высота | ☐ |
+| номерной знак (посадочное место) | 520×110 мм (ЧР), высота от земли, наклон | ☐ |
+| задние фонари (форма в 3 видах) | ширина × высота, выпуклость, граница стёкол | ☐ |
+| симметрия | ось x=0; левые/правые детали задавать одной половиной + зеркало (`mir()`/`full()` в parts.html) | ☐ |
+
 ## Открытые вопросы
 - [ ] Швы дверей/капота/багажника – из текстуры не видны (после разбиения в Blender).
 - [ ] Интерьер и задняя часть – не измерены (только прототип по таблице).
@@ -89,3 +107,36 @@ z200:737, z400:853, z600:915, z800:935, z1000:939, z1200:939, z1400:928, z1600:9
 | дата | что изменено |
 |---|---|
 | 2026-12-13 | Полный автозамер: размеры, углы, выпуклости, окна/фонари из текстуры, листы деталей |
+
+<!-- UPGRADES -->
+## F. Modernizace / tuning (design/upgrades/*.png, katalog `design/upgrades/kits.json`)
+
+Platforma Koncept Z: hra staví toto auto na modelu Koncept Z a škáluje ho (`R3.ZB.supka`): **w = 1.02**, **sx = 1**, **sy = 1.1**, třída `sport`. Přepočet: 1 u (jednotka kitu) = **98.3 mm** podélně, **108.1 mm** svisle, **100.2 mm** příčně (délka auta 4520 mm / 46; výška × sy/sx; šířka × w/sx).
+
+Základní výbava (stock): kit = ['wing', 'skirts'], přední světla `popup`, zadní světla `round`.
+
+| modernizace | list | rozměr na tomto autě (d × v × š, mm) | poznámka |
+|---|---|---|---|
+| Křídlo GT (wing) (stock) | `design/upgrades/wing.png` | 519 × 423 × 1459 | profil: Bézier, tětiva 4.6 u (×0.85 skupina), rozpětí 19.6 u (×0.72·w), úhel -0.1 rad, druhý prvek -0.32 rad;  |
+| Ducktail (zadní lipa) | `design/upgrades/duck.png` | 200 × 86 × 1604 | plochý box 2×0.45×16 u, sklon -0.18 rad |
+| Prahy (boční lišty) (stock) | `design/upgrades/skirts.png` | 1769 × 65 × 2345 | 2× carbon 18×0.6×0.5 u |
+| Sání na kapotě (scoop) | `design/upgrades/scoop.png` | 514 × 151 × 601 | lakovaný box 5×1.1×6 u, sklon -0.06; carbon čelo 0.4×0.8×5 |
+| Zástěrky (blatníky) | `design/upgrades/flaps.png` | 39 × 389 × 2345 | 2× 0.4×3.6×3.4 u za zadními koly |
+| Kompresor na kapotě (blower) | `design/upgrades/blower.png` | 639 × 627 × 541 | základna 6.5×1.4×5.4, blok 5.6×2.4×4.2, 5 žeber, chrom. sání r1.3/1.5 u v. 2.2, víčko r1.55 v. 0.4 |
+| Boční výfuky (pipes) | `design/upgrades/pipes.png` | 1179 × 108 × 2425 | 2× válec r0.5 u, délka 12 u, chrom |
+| Rally lišta se světly | `design/upgrades/rally.png` | 246 × 270 × 1303 | lišta 2×1×13 u + 4 světla 0.6×1.8×2.2 u (x .2, y 15.4, z ±1.5/±4.5), emisivní |
+| Střešní nosiče (rails) | `design/upgrades/rails.png` | 1572 × 48 × 1173 | 2× 16×0.45×0.5 u |
+| Žebřík na střeše | `design/upgrades/ladder.png` | 1444 × 32 × 1102 | 5 příček 0.3×0.3×11 u, rozteč 3.6 u |
+| Pancíř (armor) | `design/upgrades/armor.png` | 4618 × 476 × 2470 | boční pláty 3× 7.4×3.4×0.45 u (x -9,-1,7; y 6.2; z ±12.1), nýty r0.18 u po 2.2 u, čelní/zadní pláty 0.5×2.6×20 |
+| Přední rám / bull bar (grill=front) | `design/upgrades/grill_front.png` | 69 × 605 × 2005 | 2 vodorovné trubky r0.35 u délka 20 u (y 6.8 a 4, x 23.6), 4 svislé délka 5.6 u (z ±3, ±9.5, y 5.4), 2 šikmé d |
+| Zadní mřížka (grill=both) | `design/upgrades/grill_rear.png` | 90 × 212 × 1503 | 6 lamel 0.25×0.25×15 u (y 12.9+0.3i, sklon 0.35 rad) + 4 svislé 0.25×2×0.25 u |
+| Zadní světelná lišta (tl=bar) | `design/upgrades/tail_bar.png` | 20 × 19 × 1754 | emisivní 0.2×0.18×17.5 u, y 12.4 |
+| Zadní světla split | `design/upgrades/tail_split.png` | 34 × 119 × 1664 | pouzdro 0.35×1.1×4.2 + svítivá část 0.4×0.35×3.8 u (y 11.6/11.75, z ±6.2 ·w), sklon ±0.08; brzdový bod 0.4×0.7 |
+| Zadní světla kulatá (stock) | `design/upgrades/tail_round.png` | 29 × 205 × 1794 | 4× válec r0.95 u, délka 0.3, y 11.4, z ±5.4 a ±8 (·w) |
+| Zadní světla svislá | `design/upgrades/tail_vertical.png` | 34 × 367 × 1874 | pouzdro 0.35×3.4×1.5 u + svítivá 0.4×3×0.9 u (y 10.8, z ±8.6·w) |
+| Koncovky výfuku + difuzor | `design/upgrades/exhaust.png` | 88 × 91 × 1058 | koncovky r0.42 u délka 0.9 u (měřítko 0.7) y 4.35, x -22.6, z ±5.4 (nebo ±4.6/±6.2 s křídlem); difuzor = parts |
+| SPZ (přední/zadní) | `design/upgrades/plate.png` | 4558 × 373 × 521 | deska 5.2×1.15 u; zadní x -23.15 y 5.6, přední x 23.2 y 3.3 |
+| Sání plástve (intake_honeycomb) | `design/upgrades/intake.png` | 20 × 168 × 1944 | 3 sací otvory: střed (z 0, š 8, v 1.3, y 3.7), boky (z ±8.2, š 3, v 1.2, y 4, otočení 0.35 rad); parts/intake_ |
+
+Další volby tuning-menu (`SAVE.tune[id]`): `wing`, `low` (snížení 0.8·zs), `tint`, `armor` (pancíř, šířka ×1.04), `nos`, `eng`, `gbx`, `turbo`, `aero`, `zkit`, `grill` (none/front/both), `rims` (stock/five/mesh/deep/turbine/split/te/multi – `public/models/parts/rim_*.glb`, jednotkový poloměr 0.95 u), `hl` (stock/led/angel/eye/slim), `tl`, `cal` (barva třmenů), `roof`/`hood`/`mir` (barva dílu), `pat`/`graf` (polepy), `spz` (SPZ text), `sw` (volant).
+
