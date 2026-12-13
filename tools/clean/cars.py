@@ -16,4 +16,6 @@ CARS={
   side=[R('Klika přední',1978,2144,1114,1174,r=10),R('Klika zadní',2805,2968,1114,1174,r=10),R('Zrcátko',1425,1542,1269,1439,r=10),R('Boční směrovka',1101,1210,1024,1070,r=8),R('Zadní rohové světlo',399,523,860,1120,rear=True,r=12),R('Přední rohové světlo',117,277,842,1114,r=12),R('Střešní nosič',1931,3688,1893,1929,r=6),R('Rezerva',0,376,795,1627,rear=True,r=40)],bpillar=None),
 'krosik':dict(L=4300,title='Krosik',wr=364,disc=230,front=['80_spodni_mrizka','81_svetla_predni','82_svisle_svetlo','83_zrcatka'],rear=['84_zadni_SPZ_svetla','85_zadni_svetla','86_strecha','83_zrcatka'],
   side=[R('Klika přední',2035,2307,892,973,r=14),R('Klika zadní',3009,3257,999,1049,r=10),R('Zrcátko',1407,1660,1054,1214,r=16),R('Boční nasávání',241,297,461,715,r=6),R('Přední světlo',89,621,842,981,r=20),R('Střešní spoiler',373,1019,1394,1477,rear=True,r=14)],bpillar=None),
+'koncept':dict(L=4656.04,title='Koncept Z (auto)',wr=395,disc=300,front=['80_predni_mrizka','81_svetla_predni','82_bocni_nasavani_pred'],rear=['83_zadni_svetla','84_zadni_vetrani','85_difuzor_pruh'],
+  side=[R('Boční čepel (nasávání)',2686,3056,359,811,r=40),R('Boční lamely',1946,2650,290,310,r=4),R('Přední světlo (bok)',123,452,565,660,r=14),R('Zadní světlo (bok)',55,274,729,893,rear=True,r=14)],bpillar=None,nowin=True),
 }

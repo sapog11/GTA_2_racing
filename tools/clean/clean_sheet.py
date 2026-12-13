@@ -116,7 +116,7 @@ def run(cid):
     if '31_zadni_sklo' in spec:part('31_zadni_sklo','Zadní sklo (symetrizováno)','rear',[sym_loop([(x,-yy) for x,yy in spec['31_zadni_sklo']['loops'][0]])],*P_rear,fuv)
     if '42_svetlo_zadni' in spec:part('42_svetlo_zadni','Zadní světla (z textury, nejisté)','rear',[[(x,-yy) for x,yy in l] for l in spec['42_svetlo_zadni']['loops']],*P_rear,fuv,conf=False)
     # side windows + doors
-    wins=[k for k in spec if k.split('_')[0] in('71','72','73')];doors=[k for k in spec if k.split('_')[0] in('74','75')]
+    wins=[k for k in spec if k.split('_')[0] in('71','72','73')] if not cfg.get('nowin') else [];doors=[k for k in spec if k.split('_')[0] in('74','75')] if not cfg.get('nowin') else []
     for k in wins:part(k,spec[k]['t'],'side',[[(x,-yy) for x,yy in spec[k]['loops'][0]]],*P_side,suv)
     if len(doors)>=2:
         for k in doors:part(k,spec[k]['t'],'side',[[(x,-yy) for x,yy in spec[k]['loops'][0]]],*P_side,suv,conf=False,door=True)
