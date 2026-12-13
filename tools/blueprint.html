@@ -70,6 +70,20 @@ function view(name,rect){const [x,y,w,h]=rect;
 // paper background + subtle grain
 c2.fillStyle='#f3efe4';c2.fillRect(0,0,W,H);for(let i=0;i<9000;i++){c2.fillStyle=`rgba(120,110,90,${rnd()*.05})`;c2.fillRect(rnd()*W,rnd()*H,1+rnd()*2,1+rnd()*2)}
 c2.strokeStyle='rgba(60,60,60,.7)';c2.lineWidth=3;c2.strokeRect(24,24,W-48,H-48);
+const AN=q.get('an');
+if(AN){const out={mm,minY:b.min.y,sz:[sz.x,sz.y,sz.z],min:[b.min.x,b.min.y,b.min.z]};const v=new THREE.Vector3();
+ const grab=(name,k)=>{const cam=mkCam(name,W,H,k);R.setViewport(0,0,W,H);R.setScissorTest(false);R.setClearColor(0xffffff,1);R.clear();R.render(S,cam);const tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;const tc=tmp.getContext('2d');tc.drawImage(GL,0,0);const dat=tc.getImageData(0,0,W,H).data;
+  return (X,Y,Z)=>{v.set(X,Y,Z).project(cam);const px=Math.round((v.x+1)/2*W),py=Math.round((1-v.y)/2*H);if(px<0||py<0||px>=W||py>=H)return null;const i=(py*W+px)*4;const d=(dat[i]*65536+dat[i+1]*256+dat[i+2])/16777215;if(d>=0.99999)return null;return 40+d*20}};
+ const D=50,c=ctr3;const rowsNum=(a,b,s)=>{const r=[];for(let x=a;x<=b+1e-9;x+=s)r.push(+x.toFixed(4));return r};
+ const stepZ=50/mm,stepX=25/mm,stepY=25/mm;
+ // TOP: height map[z][x]
+ const gt=grab('top',1700/sz.z*1.0>0?Math.min(W/sz.x,H/sz.z)*0.95:1);
+ out.top={zs:rowsNum(b.min.z,b.max.z,stepZ),xs:rowsNum(b.min.x,b.max.x,stepX)};out.top.h=out.top.zs.map(z=>out.top.xs.map(x=>{const d=gt(x,c.y,z);return d==null?null:+((c.y+D-d-b.min.y)*mm).toFixed(1)}));
+ // SIDE (camera +x): surface x map[z][y] -> half-width
+ const gs=grab('side',Math.min(W/sz.z,H/sz.y)*0.95);out.side={zs:out.top.zs,ys:rowsNum(b.min.y,b.max.y,stepY)};out.side.x=out.side.zs.map(z=>out.side.ys.map(y=>{const d=gs(c.x,y,z);return d==null?null:+((c.x+D-d-c.x)*mm).toFixed(1)}));
+ // FRONT/REAR: camera at -z (front) / +z (rear): z map[y][x]
+ for(const nm of ['front','rear']){const gf=grab(nm,Math.min(W/sz.x,H/sz.y)*0.95);const o={ys:rowsNum(b.min.y,b.max.y,stepY),xs:out.top.xs};o.z=o.ys.map(y=>o.xs.map(x=>{const d=gf(x,y,c.z);if(d==null)return null;const zz=nm==='front'?(c.z-D+d):(c.z+D-d);return +((zz-b.min.z)*mm).toFixed(1)}));out[nm]=o}
+ out.ctr=[c.x,c.y,c.z];window.__an=out;window.__done=1;throw new Error('an-done')}
 const SOLO=q.get('solo');
 if(SOLO){c2.fillStyle='#f3efe4';c2.fillRect(0,0,W,H);const r=view(SOLO,[0,0,W,H]);const x0=r.cxp-r.hw,y0=r.cyp+r.hh;c2.font='20px sans-serif';c2.textAlign='left';
  const stepPx=100/mm*r.k;for(let i=0;i*stepPx<=2*r.hw+1;i++){const X=x0+i*stepPx;c2.strokeStyle=i%5?'rgba(0,120,200,.25)':'rgba(0,120,200,.6)';c2.lineWidth=1;c2.beginPath();c2.moveTo(X,0);c2.lineTo(X,H);c2.stroke();if(i%5==0){c2.fillStyle='#06c';c2.fillText(i*100,X+3,y0+22)}}
