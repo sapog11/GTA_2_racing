@@ -1,0 +1,181 @@
+{
+ "id": "golfik",
+ "units": "mm",
+ "axes": "z_front = from front bumper, y = from centre (+left), h = from ground",
+ "source": "Blender split build 2026-12-13 (session Dela)",
+ "seam": {
+  "gap": 3,
+  "depth": 5
+ },
+ "hinges_proposed": {
+  "Body_Hood": "rear edge",
+  "Body_Hatch": "top edge",
+  "Body_Door": "front edge"
+ },
+ "seams": {
+  "hood_rear_z": 1150,
+  "hood_side_y": 707,
+  "hood_low_h": 735,
+  "door_front_z": 1577,
+  "door_rear_z": 2643,
+  "door_bottom_h": 330,
+  "bumperF_top_h": 600,
+  "bumperF_rear_z": 549,
+  "bumperR_top_h": 575,
+  "bumperR_front_z": 3589,
+  "hatch_side_y": 700
+ },
+ "a_pillar": {
+  "from": {
+   "y": 714,
+   "h": 982,
+   "z_front": 1159
+  },
+  "to": {
+   "y": 522,
+   "h": 1411,
+   "z_front": 1919
+  },
+  "width": 80
+ },
+ "parts": {
+  "Body_Hood": {
+   "z_front": [
+    168,
+    1153
+   ],
+   "y": 703,
+   "h": [
+    732,
+    979
+   ]
+  },
+  "Body_Door": {
+   "z_front": [
+    1573,
+    2646
+   ],
+   "y": 853,
+   "h": [
+    331,
+    1109
+   ]
+  },
+  "Body_BumperF": {
+   "z_front": [
+    8,
+    573
+   ],
+   "y": 788,
+   "h": [
+    172,
+    597
+   ]
+  },
+  "Body_BumperR": {
+   "z_front": [
+    3580,
+    4128
+   ],
+   "y": 810,
+   "h": [
+    267,
+    574
+   ]
+  },
+  "Body_Hatch": {
+   "z_front": [
+    3627,
+    4132
+   ],
+   "y": 695,
+   "h": [
+    575,
+    1389
+   ]
+  },
+  "Body_Roof": {
+   "z_front": [
+    1945,
+    3664
+   ],
+   "y": 560,
+   "h": [
+    1290,
+    1443
+   ]
+  },
+  "Body_Spoiler": {
+   "z_front": [
+    3671,
+    3786
+   ],
+   "y": 500,
+   "h": [
+    1363,
+    1412
+   ]
+  },
+  "Body_Mirror": {
+   "z_front": [
+    1506,
+    1603
+   ],
+   "y": [
+    752,
+    942
+   ],
+   "h": [
+    887,
+    1063
+   ]
+  },
+  "Glass_Front": {
+   "z_front": [
+    1165,
+    1988
+   ],
+   "y": 571,
+   "h": [
+    984,
+    1341
+   ]
+  },
+  "Glass_Side1": {
+   "z_front": [
+    1608,
+    2613
+   ],
+   "h": [
+    903,
+    1406
+   ]
+  },
+  "Glass_Side2": {
+   "z_front": [
+    2680,
+    3490
+   ],
+   "h": [
+    928,
+    1399
+   ]
+  },
+  "Glass_Rear": {
+   "z_front": [
+    3682,
+    4013
+   ],
+   "y": 583,
+   "h": [
+    981,
+    1319
+   ]
+  }
+ },
+ "tyre": {
+  "diameter": 686,
+  "rim_r": 262,
+  "width": 220
+ }
+}
