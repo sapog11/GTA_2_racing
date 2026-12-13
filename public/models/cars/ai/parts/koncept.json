@@ -25,13 +25,13 @@
    ],
    "hinge": null,
    "normal": [
-    -0.058,
-    0.001,
+    -0.06,
+    -0.002,
     -0.998
    ],
-   "pitch_deg": -86.7,
-   "yaw_deg": 179.5,
-   "tris": 9645,
+   "pitch_deg": -86.6,
+   "yaw_deg": -177.7,
+   "tris": 9911,
    "fit": {
     "offset_mm": [
      0,
@@ -144,29 +144,29 @@
   "Body_DoorFL": {
    "kind": "paint",
    "size_mm": [
-    1209,
+    1260,
     139,
     487
    ],
    "center_mm": [
-    140,
+    165,
     929,
     413
    ],
    "pivot_mm": [
-    744,
+    795,
     999,
     413
    ],
    "hinge": "front",
    "normal": [
-    -0.055,
+    -0.056,
     0.995,
-    0.088
+    0.085
    ],
-   "pitch_deg": 5.1,
+   "pitch_deg": 4.9,
    "yaw_deg": 93.2,
-   "tris": 362,
+   "tris": 351,
    "fit": {
     "offset_mm": [
      0,
@@ -189,29 +189,29 @@
   "Body_DoorFR": {
    "kind": "paint",
    "size_mm": [
-    1209,
+    1254,
     140,
     487
    ],
    "center_mm": [
-    140,
+    162,
     -929,
     413
    ],
    "pivot_mm": [
-    744,
+    789,
     -999,
     413
    ],
    "hinge": "front",
    "normal": [
     -0.055,
-    -0.995,
+    -0.994,
     0.089
    ],
    "pitch_deg": 5.1,
    "yaw_deg": -93.2,
-   "tris": 360,
+   "tris": 351,
    "fit": {
     "offset_mm": [
      0,
@@ -234,29 +234,29 @@
   "Body_Hood": {
    "kind": "paint",
    "size_mm": [
-    1023,
+    688,
     1659,
-    311
+    155
    ],
    "center_mm": [
-    1256,
+    1423,
+    0,
+    679
+   ],
+   "pivot_mm": [
+    1079,
     0,
     757
    ],
-   "pivot_mm": [
-    744,
-    0,
-    913
-   ],
    "hinge": "rear_top",
    "normal": [
-    0.239,
-    -0.003,
-    0.971
+    0.205,
+    -0.001,
+    0.979
    ],
-   "pitch_deg": 76.1,
-   "yaw_deg": -0.7,
-   "tris": 1765,
+   "pitch_deg": 78.2,
+   "yaw_deg": -0.3,
+   "tris": 1066,
    "fit": {
     "offset_mm": [
      0,
@@ -295,13 +295,13 @@
    ],
    "hinge": null,
    "normal": [
-    -0.081,
-    0.806,
-    0.587
+    -0.077,
+    0.804,
+    0.59
    ],
-   "pitch_deg": 35.9,
-   "yaw_deg": 95.7,
-   "tris": 94,
+   "pitch_deg": 36.2,
+   "yaw_deg": 95.5,
+   "tris": 81,
    "fit": {
     "offset_mm": [
      0,
@@ -340,13 +340,13 @@
    ],
    "hinge": null,
    "normal": [
-    -0.082,
+    -0.081,
     -0.804,
     0.588
    ],
    "pitch_deg": 36.0,
    "yaw_deg": -95.8,
-   "tris": 50,
+   "tris": 40,
    "fit": {
     "offset_mm": [
      0,
@@ -385,13 +385,13 @@
    ],
    "hinge": null,
    "normal": [
-    0.006,
-    -0.002,
+    0.007,
+    -0.004,
     1.0
    ],
    "pitch_deg": 89.6,
-   "yaw_deg": -19.5,
-   "tris": 316,
+   "yaw_deg": -32.4,
+   "tris": 313,
    "fit": {
     "offset_mm": [
      0,
@@ -459,29 +459,29 @@
   "Glass_Front": {
    "kind": "glass",
    "size_mm": [
-    900,
-    1794,
-    370
+    1000,
+    1542,
+    380
    ],
    "center_mm": [
-    589,
-    2,
-    920
+    639,
+    4,
+    915
    ],
    "pivot_mm": [
-    589,
-    2,
-    920
+    639,
+    4,
+    915
    ],
    "hinge": null,
    "normal": [
-    0.287,
-    -0.0,
-    0.958
+    0.321,
+    0.0,
+    0.947
    ],
-   "pitch_deg": 73.3,
-   "yaw_deg": -0.1,
-   "tris": 726,
+   "pitch_deg": 71.3,
+   "yaw_deg": 0.1,
+   "tris": 777,
    "fit": {
     "offset_mm": [
      0,
@@ -520,13 +520,13 @@
    ],
    "hinge": null,
    "normal": [
-    -0.105,
-    -0.003,
+    -0.106,
+    -0.002,
     0.994
    ],
    "pitch_deg": 83.9,
-   "yaw_deg": -178.6,
-   "tris": 1346,
+   "yaw_deg": -178.9,
+   "tris": 1344,
    "fit": {
     "offset_mm": [
      0,
@@ -549,29 +549,29 @@
   "Glass_SideL": {
    "kind": "glass",
    "size_mm": [
-    1535,
-    482,
+    2028,
+    490,
     423
    ],
    "center_mm": [
-    -67,
-    751,
+    27,
+    755,
     868
    ],
    "pivot_mm": [
-    -67,
-    751,
+    27,
+    755,
     868
    ],
    "hinge": null,
    "normal": [
-    -0.009,
-    0.752,
-    0.659
+    -0.014,
+    0.766,
+    0.643
    ],
-   "pitch_deg": 41.2,
-   "yaw_deg": 90.7,
-   "tris": 762,
+   "pitch_deg": 40.0,
+   "yaw_deg": 91.0,
+   "tris": 954,
    "fit": {
     "offset_mm": [
      0,
@@ -594,29 +594,29 @@
   "Glass_SideR": {
    "kind": "glass",
    "size_mm": [
-    1481,
+    2032,
     511,
     432
    ],
    "center_mm": [
-    -33,
+    25,
     -738,
     872
    ],
    "pivot_mm": [
-    -33,
+    25,
     -738,
     872
    ],
    "hinge": null,
    "normal": [
     -0.01,
-    -0.759,
-    0.651
+    -0.771,
+    0.637
    ],
-   "pitch_deg": 40.6,
-   "yaw_deg": -90.7,
-   "tris": 791,
+   "pitch_deg": 39.5,
+   "yaw_deg": -90.8,
+   "tris": 978,
    "fit": {
     "offset_mm": [
      0,
@@ -707,6 +707,51 @@
    "pitch_deg": 10.8,
    "yaw_deg": -179.8,
    "tris": 200,
+   "fit": {
+    "offset_mm": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "rot_deg": [
+     0,
+     0,
+     0
+    ],
+    "note": ""
+   }
+  },
+  "Trim_Cowl": {
+   "kind": "trim",
+   "size_mm": [
+    268,
+    1574,
+    52
+   ],
+   "center_mm": [
+    1145,
+    0,
+    739
+   ],
+   "pivot_mm": [
+    1145,
+    0,
+    739
+   ],
+   "hinge": null,
+   "normal": [
+    0.242,
+    0.009,
+    0.97
+   ],
+   "pitch_deg": 76.0,
+   "yaw_deg": 2.2,
+   "tris": 741,
    "fit": {
     "offset_mm": [
      0,

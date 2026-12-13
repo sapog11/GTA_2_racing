@@ -14,7 +14,14 @@ def ZP(t):return _mn[2]+t*(_mx[2]-_mn[2])
 def YP(t):return t*(_mx[1]-_mn[1])/2
 bpy.ops.object.select_all(action='DESELECT');body.select_set(True);bpy.context.view_layer.objects.active=body
 bpy.ops.object.mode_set(mode='EDIT')
-planes=[((XP(t),0,0),(1,0,0)) for t in g('cutsX',[.07,.15,.36,.40,.53,.66,.88])]+[((0,0,ZP(t)),(0,0,1)) for t in g('cutsZ',[.15,.58,.60,.90])]+[((0,s_*YP(t),0),(0,1,0)) for t in g('cutsY',[.78]) for s_ in(1,-1)]
+planes=[((XP(t),0,0),(1,0,0)) for t in g('cutsX',[.07,.15,.36,.40,.53,.88])]+[((0,0,ZP(t)),(0,0,1)) for t in g('cutsZ',[.15,.58,.60,.90])]+[((0,s_*YP(t),0),(0,1,0)) for t in g('cutsY',[.78]) for s_ in(1,-1)]
+GB=g('glassEnd',[.745,.722]);HB=g('hoodStart',[.775,.742])
+def vplanes(a,b):
+    r=[]
+    for s_ in(1,-1):
+        dx=XP(b)-XP(a);dy=s_*YP(.6);r.append(((XP(a),0,0),(dy,-dx,0)))
+    return r
+planes+=vplanes(*GB)+vplanes(*HB)
 for co,no in planes:
     bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.bisect(plane_co=co,plane_no=no,use_fill=False,clear_inner=False,clear_outer=False)
 bpy.ops.object.mode_set(mode='OBJECT');me=body.data
@@ -39,16 +46,22 @@ L=mx[0]-mn[0];X=(x-mn[0])/L          # 0 rear .. 1 front
 Wd=mx[1]-mn[1];Yn=y/(Wd/2)            # -1..1
 Hh=mx[2]-mn[2];Z=(z-mn[2])/Hh         # 0 bottom .. 1 top
 belt=g('belt',.58)
+def xb(B,Yv):return B[0]+(B[1]-B[0])*np.minimum(np.abs(Yv)/.6,1.3)
+def winds(part):
+    xg=xb(GB,Yn);xh=xb(HB,Yn)
+    part[(part=='Body_Hood')|(part=='Glass_Front')|(part=='Trim_Cowl')]='Body'
+    part[up&(X>.53)&(X<xg)&(nz>.2)&(np.abs(Yn)<.72)&(np.abs(ny)<.6)]='Glass_Front'
+    part[(Z>.55)&(X>=xg)&(X<xh)&(nz>.3)&(np.abs(Yn)<.72)]='Trim_Cowl'
+    part[(nz>0)&(X>=xh)&(X<=g('bfX',.88))&(Z>.42)&(np.abs(Yn)<.78)]='Body_Hood'
+    return part
 part=np.array(['Body']*nf,dtype=object)
 up=Z>belt
-part[(nz>0)&(X>=.66)&(X<=.88)&(Z>.42)&(np.abs(Yn)<.78)]='Body_Hood'
 part[(nz>0)&(X<.15)&(X>=.07)&(Z>.42)&(np.abs(Yn)<.80)]='Body_Trunk'
 part[(X>g('bfX',.88))&(Z<=.62)]='Body_BumperF'
 part[(X<g('brX',.07))&(Z<=.70)]='Body_BumperR'
 door=(np.abs(ny)>.3)&(Z>.15)&(Z<=belt)&(X>g('doorX0',.40))&(X<g('doorX1',.66))
 part[door&(y>0)]='Body_DoorFL';part[door&(y<0)]='Body_DoorFR'
 part[up&(X>.36)&(X<=.53)&(Z>.90)&(nz>.6)]='Body_Roof'
-part[up&(X>.53)&(X<.68)&(nz>.2)&(np.abs(ny)<.6)]='Glass_Front'
 part[up&(X>.15)&(X<=.36)&(nz>.3)&(np.abs(ny)<.6)]='Glass_Rear'
 side=up&(np.abs(ny)>=.5)&(X>.34)&(X<.64)&(Z<.93)
 part[side&(y>0)]='Glass_SideL';part[side&(y<0)]='Glass_SideR'
@@ -67,6 +80,17 @@ for it in range(g('smooth',1)):
         c=Counter([part[j] for j in nb[i]]);c[part[i]]+=1
         lab,cnt=c.most_common(1)[0]
         if cnt>=2 and lab!=part[i]:newp[i]=lab
+    part=newp
+part=winds(part)
+sg=up&(np.abs(ny)>=g('sideNy',.25))&(X>.30)&(X<.72)&(Z<.95)&(V<g('glassV',.13))&(part!='Glass_Front')&(part!='Glass_Rear')&(part!='Trim_Cowl')&(part!='Body_Roof')
+part[sg&(y>0)]='Glass_SideL';part[sg&(y<0)]='Glass_SideR'
+# fill isolated non-glass faces surrounded by side glass
+for it in range(2):
+    newp=part.copy()
+    for i in np.nonzero(up&(X>.30)&(X<.72))[0]:
+        if part[i].startswith('Glass_Side') or not nb[i]:continue
+        c=Counter([part[j] for j in nb[i]]);lab,cnt=c.most_common(1)[0]
+        if lab.startswith('Glass_Side') and cnt>=max(2,len(nb[i])-1):newp[i]=lab
     part=newp
 mir=(np.abs(Yn)>g('mirY',.86))&(Z>belt-.04)&(Z<belt+.22)&(X>.56)&(X<.70)
 part[mir&(y>0)]='Body_MirrorL';part[mir&(y<0)]='Body_MirrorR'
