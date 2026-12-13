@@ -1,6 +1,7 @@
 # Golfik body from scratch: loft of blueprint sections (mm). f = distance from front, X = 4149 - f.
 import bpy, bmesh, math
 L = 4149.0
+for _o in [o for o in bpy.data.objects if o.type == 'MESH']: bpy.data.objects.remove(_o, do_unlink=True)
 
 def interp(tab, t):
     ks = sorted(tab)
@@ -12,17 +13,17 @@ def interp(tab, t):
             return tab[a] + (tab[b] - tab[a]) * u
 
 # --- blueprint data (golfik.md section A) ---
-WPLAN = {0: 0, 10: 300, 32: 500, 78: 700, 150: 750, 250: 767, 400: 801, 600: 840, 800: 866, 1000: 866, 1200: 860,
+WPLAN = {0: 0, 5: 349, 25: 459, 50: 579, 75: 645, 100: 691, 125: 725, 150: 744, 200: 760, 250: 779, 300: 796, 400: 814, 500: 847, 600: 860, 800: 866, 1000: 866, 1200: 860,
          1400: 854, 1600: 858, 1800: 862, 2000: 866, 2400: 866, 2800: 862, 3000: 858, 3200: 874, 3400: 874,
          3600: 866, 3800: 817, 4000: 747, 4062: 700, 4133: 500, 4138: 300, 4149: 0}
 ZT = {0: 790, 60: 800, 150: 815, 250: 826, 700: 925, 1150: 1004, 1550: 1215, 1950: 1392,
       2300: 1440, 2700: 1454, 3200: 1440, 3700: 1395, 3880: 1225, 4050: 1021, 4100: 975, 4149: 950}
-ZS_BASE = {0: 200, 30: 195, 80: 195, 480: 200, 1300: 290, 3000: 290, 3010: 290, 3800: 260, 4100: 260, 4149: 265}
-BELT = {0: 600, 250: 790, 1150: 935, 1600: 895, 2650: 905, 3520: 925, 4050: 960, 4149: 940}
+ZS_BASE = {0: 230, 60: 190, 120: 172, 200: 165, 480: 152, 1300: 190, 3000: 197, 3700: 217, 3800: 250, 3900: 260, 4000: 285, 4100: 300, 4149: 330}
+BELT = {0: 600, 250: 735, 1150: 935, 1600: 900, 2650: 905, 3520: 960, 4050: 960, 4149: 940}
 # top edge (roof edge / hood edge): (half width, height)
 TOPW = {250: 690, 1150: 714, 1950: 600, 2700: 556, 3700: 516, 4050: 640, 4149: 600}
 TOPZ = {250: 805, 1150: 982, 1950: 1388, 2700: 1404, 3700: 1360, 4050: 990, 4149: 940}
-WHEELS = [(895, 362), (3400, 362)]; RARCH = 395
+WHEELS = [(895, 362), (3400, 362)]; RARCH = 368
 TUMBLE = {300: .93, 400: .955, 500: .985, 600: 1.0, 700: .99, 800: .962, 900: .922, 1000: .875}
 
 def zs(f):
@@ -48,7 +49,7 @@ def resample(pts, n):
         a, b = pts[j - 1], pts[j]; out.append((a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u))
     return out
 
-NSEG = (5, 6, 6, 9)  # A-B lower side, B-C upper side, C-D greenhouse, D-E crown
+NSEG = (6, 6, 6, 9)  # A-B lower side, B-C upper side, C-D greenhouse, D-E crown
 
 def section(f):
     """half-section (y,z) list from bottom-outer to top-centre; fixed vertex count; loops at belt & top edge."""
@@ -106,12 +107,14 @@ COLORS = {'Body': (.55, .56, .58, 1), 'Glass': (.55, .75, .9, 1), 'Body_Door': (
           'Body_BumperR': (.85, .2, .65, 1), 'Body_Front': (.55, .35, .2, 1), 'Trim_Sill': (.15, .15, .15, 1),
           'Lamp_Front': (.95, .95, .8, 1), 'Grille': (.08, .08, .1, 1), 'GrilleLow': (.08, .08, .1, 1),
           'Fog': (.85, .85, .7, 1), 'Lamp_Rear': (.8, .05, .05, 1), 'Lamp_RearRev': (.95, .95, .95, 1),
-          'Plate_Rear': (.97, .97, .97, 1), 'Trim_Pillar': (.03, .03, .03, 1)}
+          'Plate_Rear': (.97, .97, .97, 1), 'Trim_Pillar': (.03, .03, .03, 1), 'GrilleSide': (.08, .08, .1, 1)}
 PN = list(COLORS)
 
 def panel(fa, fb, j):
     fm = (fa + fb) / 2
-    if JC <= j < JD and (1600 <= fm <= 2610 or 2690 <= fm <= 3520): return 'Glass'
+    if JC <= j < JD - 1 and (1600 <= fm <= 2610 or 2690 <= fm <= 3520): return 'Glass'
+    if j == JD - 1 and 1600 <= fm <= 3520: return 'Body_Roof'          # roof rail above the side glass
+    if fm > 3880 and JB + 1 <= j <= JB + 3: return 'Lamp_Rear'          # tail lamp wraps round the corner
     if JC <= j < JD and 2610 < fm < 2690: return 'Trim_Pillar'
     if JC <= j < JD and 1300 <= fm < 1600: return 'Trim_Pillar'     # black mirror triangle ahead of the door glass
     if JD <= j and (1160 <= fm <= 1940 or 3720 <= fm <= 4040): return 'Glass'
@@ -143,21 +146,25 @@ def tail_depth(y, z, ymax):
 
 NCOL = NSEG[3]                     # cap columns per half = crown segments, so the crown edge matches
 # column positions as fraction of the half width (outer -> centre); seams land on lamp / grille edges
-CAPF = {True: [0, .11, .245, .37, .465, .497, .62, .745, .875, 1],      # front: lamp |y| 410..717, grille |y| < 386
+CAPF = {True: [0, .055, .2, .34, .478, .511, .62, .745, .875, 1],      # front: lamp |y| 410..717, grille |y| < 386
         False: [0, .07, .2, .33, .45, .49, .62, .745, .875, 1]}           # rear: lamp |y| > ~400
 def cap_part(front, j, k):
     if front:
         if j < JB:
-            if 2 <= j <= 3 and 4 <= k: return 'GrilleLow'          # lower intake, z ~360..520, |y| < 410
-            if 2 <= j <= 3 and k == 2: return 'Fog'
+            if 1 <= j <= 2 and k >= 4: return 'GrilleLow'          # centre intake z ~236..382, |y| < 400
+            if 1 <= j <= 2 and 1 <= k <= 3: return 'GrilleSide'    # side intakes with round fogs
             return 'Body_BumperF'
         if j < JC:
-            if 1 <= k <= 3: return 'Lamp_Front'
-            if 5 <= k: return 'Grille'
-        return 'Body_Front'
+            if 1 <= k <= 3: return 'Lamp_Front'                    # lamp band z 600..735, |y| 400..725
+            if k >= 5: return 'Grille'                             # thin grille between the lamps
+            return 'Body_Front'
+        return 'Body_Hood'                                         # hood comes down to the lamps
     if j < JB:
         if 2 <= j <= 3 and 5 <= k: return 'Plate_Rear'
         return 'Body_BumperR'
+    if JB + 1 <= j <= JB + 2 and k <= 1: return 'Lamp_Rear'        # wedge tail lamp: lower part to the corner
+    if j == JB + 3 and k <= 3: return 'Lamp_Rear'                  # upper arm reaching in toward the centre
+    if j == JB + 1 and k == 1: return 'Lamp_RearRev'
     return 'Body_Quarter' if k < 1 else 'Body_Hatch'
 
 def cap(bm, sec_verts, sec, front, tags):
@@ -191,13 +198,21 @@ def cap(bm, sec_verts, sec, front, tags):
         else: f = bm.faces.new(q)
         tags.append((f, 'Body_Hood' if front else 'Body_Hatch'))
 
+def skew(f, j):
+    """C-pillar: the station-3520 column leans forward toward the roof, so the quarter glass gets a curved rear edge (no cell steps)"""
+    w = (f - 3300) / 220 if 3300 <= f <= 3520 else ((3700 - f) / 180 if 3520 < f <= 3700 else 0)
+    if j < JC: return 0
+    t = min(1, (j - JC) / (JD - 1 - JC)) ** 1.7
+    if j > JD - 1: t *= max(0, 1 - (j - JD + 1) / (JE - JD + 1))
+    return 140 * t * w
+
 def build(name='GolfBody'):
     me = bpy.data.meshes.new(name); bm = bmesh.new()
     lay = bm.faces.layers.int.new('pn')   # layer first: adding it later invalidates face refs
     rows, secs, tags = [], [], []
     for f in ST:
         sec = section(f); secs.append(sec)
-        rows.append([bm.verts.new((L - f, y, z)) for y, z in sec])
+        rows.append([bm.verts.new((L - f + skew(f, j), y, z)) for j, (y, z) in enumerate(sec)])
     for i, (a, b) in enumerate(zip(rows, rows[1:])):
         for j in range(len(a) - 1):
             tags.append((bm.faces.new((a[j], b[j], b[j + 1], a[j + 1])), panel(ST[i], ST[i + 1], j)))
@@ -257,7 +272,7 @@ def finish(ob, gap=4.0):
         if name in ('g_Trim_Gap', 'g_Tyre'): continue
         reg = [f for f in bm.faces if f.material_index == mi]
         glass = name == 'g_Glass'
-        dep = {'g_Grille': -28, 'g_GrilleLow': -32, 'g_Fog': -12, 'g_Lamp_Front': -16, 'g_Lamp_Rear': -2, 'g_Lamp_RearRev': -2, 'g_Plate_Rear': -2}.get(name, -9 if glass else -3)
+        dep = {'g_Grille': -24, 'g_GrilleLow': -30, 'g_GrilleSide': -22, 'g_Fog': -12, 'g_Lamp_Front': -16, 'g_Lamp_Rear': -2, 'g_Lamp_RearRev': -2, 'g_Plate_Rear': -2}.get(name, -9 if glass else -3)
         r = bmesh.ops.inset_region(bm, faces=reg, thickness=(10 if glass else gap), depth=dep,
                                    use_boundary=False, use_even_offset=False)  # even offset explodes at triangle/pole corners
         for f in r['faces']: f.material_index = gi
@@ -294,8 +309,8 @@ def addon_obj(name, color, fill):
     for p in me.polygons: p.use_smooth = False
     return ob
 
-GRILLE = dict(y=372, z0=612, z1=772, bars=4, bar_h=13, bar_d=16, back=14)     # upper grille slats (mm)
-LOWER = dict(y=395, z0=372, z1=505, cell=30, wall=4, back=16)                  # lower intake honeycomb
+GRILLE = dict(y=372, z0=612, z1=726, bars=3, bar_h=13, bar_d=16, back=14)     # upper grille slats (mm)
+LOWER = dict(y=385, z0=246, z1=372, cell=30, wall=4, back=16)                  # lower intake honeycomb
 def slats(bm):
     g = GRILLE
     for i in range(g['bars']):
@@ -416,11 +431,6 @@ def rear_lamps(kind):
             elif kind == 'rev':
                 plate(bm, [(sy * y, z) for y, z in rrect(RREV['y0'], RREV['y1'], RREV['z0'], RREV['z1'], RREV['r'])], tail_surf, 8.5, 2)
     return fill
-addon_obj('Trim_RearLampFrame', (.03, .03, .03, 1), rear_lamps('frame'))
-addon_obj('Lamp_Rear', (.75, .03, .03, 1), rear_lamps('red'))
-addon_obj('Lamp_RearDark', (.25, .01, .015, 1), rear_lamps('dark'))
-addon_obj('Trim_RearRing', (.8, .8, .82, 1), rear_lamps('ring'))
-addon_obj('Lamp_RearRev', (.95, .95, .95, 1), rear_lamps('rev'))
 
 HANDLE = dict(f0=2425, f1=2595, z=855, h=30, out=9, r=12)              # door pull handle (mm)
 def handles(bm):
@@ -481,7 +491,7 @@ def mirrors(part):
 mb = addon_obj('Body_Mirror', (.95, .55, .75, 1), mirrors('body'))
 addon_obj('Glass_Mirror', (.7, .8, .9, 1), mirrors('glass'))
 addon_obj('Trim_Sail', (.03, .03, .03, 1), mirrors('sail'))
-for n in ('Body_Mirror', 'Trim_Handle', 'Lamp_Rear', 'Lamp_RearDark', 'Trim_RearRing', 'Lamp_RearRev'):
+for n in ('Body_Mirror', 'Trim_Handle'):
     o = bpy.data.objects[n]; bpy.context.view_layer.objects.active = o
     for p in o.data.polygons: p.use_smooth = n in ('Body_Mirror',)
     bmo = bmesh.new(); bmo.from_mesh(o.data); bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces); bmo.to_mesh(o.data); bmo.free()
@@ -489,7 +499,7 @@ for n in ('Body_Mirror', 'Trim_Handle', 'Lamp_Rear', 'Lamp_RearDark', 'Trim_Rear
 
 # headlamp reflectors: two discs per lamp, sitting in the 5 mm lamp recess
 def nose_surf(y, z): return mathutils.Vector((nose_x(y, z), y, z))
-HREF = [(585, 690, 50), (466, 690, 42)]
+HREF = [(632, 668, 46), (488, 668, 40)]
 def reflectors(bm):
     global outv
     old = outv; outv = lambda y, z: mathutils.Vector((1, 0, 0))
@@ -498,7 +508,7 @@ def reflectors(bm):
             plate(bm, [(sy * y, z) for y, z in circle(cy, cz, r)], nose_surf, -13, 2)
     outv = old
 addon_obj('Chrome_Reflector', (.85, .87, .9, 1), reflectors)
-for n in ('Trim_RearLampFrame', 'Chrome_Reflector'):
+for n in ('Chrome_Reflector',):
     o = bpy.data.objects[n]
     bmo = bmesh.new(); bmo.from_mesh(o.data); bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces); bmo.to_mesh(o.data); bmo.free()
 
@@ -557,8 +567,9 @@ BRAKE3 = dict(f=3698, y=190, w=20, h=9)
 RWIPER = dict(y0=0, y1=-380, z0=1034, z1=1066)
 EXHAUST = dict(y=-470, z=238, f0=3990, f1=4172, r=29)
 FUEL = dict(f=3330, z=842, r=56)                                           # right rear quarter
-STRIPS = dict(f0=1238, f1=3078, z=603, w=34, h=6)                          # door rubbing strip at the bumper-top line
-LENS = dict(y0=412, y1=680, z0=604, z1=786, r=12)
+STRIPS = dict(f0=1262, f1=3050, z=468, w=34, h=6)                          # door rubbing strip at the bumper-top line
+FOG = dict(y=600, z=309, r=26)
+LENS = dict(y0=404, y1=722, z0=606, z1=730, r=46)
 
 def build_details():
     bvh = body_bvh()
@@ -628,7 +639,26 @@ def build_details():
         outv = old
     addon_obj('Glass_HeadLens', (.85, .9, .95, 1), lens)
 
-    for n in ('Trim_Wipers', 'Trim_Antenna', 'Lamp_RearBrake3', 'Trim_RearWiper', 'Chrome_Exhaust', 'Dark_ExhaustHole',
+    def fogs(bm):
+        global outv
+        old = outv; outv = lambda y, z: Vector((1, 0, 0))
+        for sy in (1, -1):
+            plate(bm, [(sy * y, z) for y, z in circle(FOG['y'], FOG['z'], FOG['r'])], nose_surf, -10, 4)
+        outv = old
+    addon_obj('Fog', (.85, .85, .8, 1), fogs)
+    def liners(bm):
+        for wf, wz in WHEELS:
+            for sy in (1, -1):
+                ring_in, ring_out = [], []
+                for i in range(25):
+                    a = math.radians(-12 + 204 * i / 24)
+                    x = L - wf + RARCH * 1.01 * math.cos(a); z = wz + RARCH * 1.01 * math.sin(a)
+                    yo = side_y(wf - (RARCH * math.cos(a)), max(z, 200)) - 6
+                    ring_in.append(bm.verts.new((x, sy * 560, z))); ring_out.append(bm.verts.new((x, sy * yo, z)))
+                for a, b in zip(range(24), range(1, 25)):
+                    bm.faces.new((ring_in[a], ring_in[b], ring_out[b], ring_out[a]))
+    addon_obj('Dark_WellLiner', (.02, .02, .02, 1), liners)
+    for n in ('Fog', 'Dark_WellLiner', 'Trim_Wipers', 'Trim_Antenna', 'Lamp_RearBrake3', 'Trim_RearWiper', 'Chrome_Exhaust', 'Dark_ExhaustHole',
               'Trim_FuelGap', 'Trim_SideStrip', 'Glass_HeadLens', 'Trim_Sail'):
         o = bpy.data.objects[n]
         bmo = bmesh.new(); bmo.from_mesh(o.data); bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces); bmo.to_mesh(o.data); bmo.free()
