@@ -14,14 +14,17 @@ def ZP(t):return _mn[2]+t*(_mx[2]-_mn[2])
 def YP(t):return t*(_mx[1]-_mn[1])/2
 bpy.ops.object.select_all(action='DESELECT');body.select_set(True);bpy.context.view_layer.objects.active=body
 bpy.ops.object.mode_set(mode='EDIT')
-planes=[((XP(t),0,0),(1,0,0)) for t in g('cutsX',[.07,.15,.36,.40,.53,.88])]+[((0,0,ZP(t)),(0,0,1)) for t in g('cutsZ',[.15,.58,.60,.90])]+[((0,s_*YP(t),0),(0,1,0)) for t in g('cutsY',[.78]) for s_ in(1,-1)]
+planes=[((XP(t),0,0),(1,0,0)) for t in g('cutsX',[.07,.15,.36,.40,.53,.88])]+[((0,0,ZP(t)),(0,0,1)) for t in g('cutsZ',[.15,.58,.60,.68,.90,.92])]+[((0,s_*YP(t),0),(0,1,0)) for t in g('cutsY',[.62,.78]) for s_ in(1,-1)]
 GB=g('glassEnd',[.745,.722]);HB=g('hoodStart',[.775,.742])
 def vplanes(a,b):
     r=[]
     for s_ in(1,-1):
         dx=XP(b)-XP(a);dy=s_*YP(.6);r.append(((XP(a),0,0),(dy,-dx,0)))
     return r
-planes+=vplanes(*GB)+vplanes(*HB)
+def xzplane(p1,p2):
+    dx=XP(p2[0])-XP(p1[0]);dz=ZP(p2[1])-ZP(p1[1]);return ((XP(p1[0]),0,ZP(p1[1])),(dz,0,-dx))
+CP=g('cPillar',[[.36,.68],[.435,.92]]);AP=g('aLine',[[.52,.92],[.68,.68]])
+planes+=vplanes(*GB)+vplanes(*HB)+[xzplane(*CP),xzplane(*AP)]
 for co,no in planes:
     bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.bisect(plane_co=co,plane_no=no,use_fill=False,clear_inner=False,clear_outer=False)
 bpy.ops.object.mode_set(mode='OBJECT');me=body.data
@@ -50,7 +53,7 @@ def xb(B,Yv):return B[0]+(B[1]-B[0])*np.minimum(np.abs(Yv)/.6,1.3)
 def winds(part):
     xg=xb(GB,Yn);xh=xb(HB,Yn)
     part[(part=='Body_Hood')|(part=='Glass_Front')|(part=='Trim_Cowl')]='Body'
-    part[up&(X>.53)&(X<xg)&(nz>.2)&(np.abs(Yn)<.72)&(np.abs(ny)<.6)]='Glass_Front'
+    part[up&(X>.53)&(X<xg)&(nz>.2)&(np.abs(Yn)<.62)&(np.abs(ny)<.6)]='Glass_Front'
     part[(Z>.55)&(X>=xg)&(X<xh)&(nz>.3)&(np.abs(Yn)<.72)]='Trim_Cowl'
     part[(nz>0)&(X>=xh)&(X<=g('bfX',.88))&(Z>.42)&(np.abs(Yn)<.78)]='Body_Hood'
     return part
@@ -62,9 +65,6 @@ part[(X<g('brX',.07))&(Z<=.70)]='Body_BumperR'
 door=(np.abs(ny)>.3)&(Z>.15)&(Z<=belt)&(X>g('doorX0',.40))&(X<g('doorX1',.66))
 part[door&(y>0)]='Body_DoorFL';part[door&(y<0)]='Body_DoorFR'
 part[up&(X>.36)&(X<=.53)&(Z>.90)&(nz>.6)]='Body_Roof'
-part[up&(X>.15)&(X<=.36)&(nz>.3)&(np.abs(ny)<.6)]='Glass_Rear'
-side=up&(np.abs(ny)>=.5)&(X>.34)&(X<.64)&(Z<.93)
-part[side&(y>0)]='Glass_SideL';part[side&(y<0)]='Glass_SideR'
 # smoothing by face adjacency (majority of neighbours)
 ek=np.empty(len(me.loops),np.int32);me.loops.foreach_get('edge_index',ek)
 fid=np.repeat(np.arange(nf),lt)
@@ -82,16 +82,12 @@ for it in range(g('smooth',1)):
         if cnt>=2 and lab!=part[i]:newp[i]=lab
     part=newp
 part=winds(part)
-sg=up&(np.abs(ny)>=g('sideNy',.25))&(X>.30)&(X<.72)&(Z<.95)&(V<g('glassV',.13))&(part!='Glass_Front')&(part!='Glass_Rear')&(part!='Trim_Cowl')&(part!='Body_Roof')
-part[sg&(y>0)]='Glass_SideL';part[sg&(y<0)]='Glass_SideR'
-# fill isolated non-glass faces surrounded by side glass
-for it in range(2):
-    newp=part.copy()
-    for i in np.nonzero(up&(X>.30)&(X<.72))[0]:
-        if part[i].startswith('Glass_Side') or not nb[i]:continue
-        c=Counter([part[j] for j in nb[i]]);lab,cnt=c.most_common(1)[0]
-        if lab.startswith('Glass_Side') and cnt>=max(2,len(nb[i])-1):newp[i]=lab
-    part=newp
+def lin(p1,p2,Xv):return p1[1]+(p2[1]-p1[1])*(Xv-p1[0])/(p2[0]-p1[0])
+e=1e-4
+xc=CP[0][0]+(Z-CP[0][1])*(CP[1][0]-CP[0][0])/(CP[1][1]-CP[0][1])
+win=(Z>.68+e)&(Z<.92-e)&(X>xc+e)&(Z<lin(AP[0],AP[1],X)-e)&(np.abs(ny)>.3)&(np.abs(Yn)>.4)
+part[win&(y>0)]='Glass_SideL';part[win&(y<0)]='Glass_SideR'
+part[(X>.15)&(X<.36)&(nz>.3)&(np.abs(Yn)<.62)&(Z>.6)]='Trim_EngineCover'
 mir=(np.abs(Yn)>g('mirY',.86))&(Z>belt-.04)&(Z<belt+.22)&(X>.56)&(X<.70)
 part[mir&(y>0)]='Body_MirrorL';part[mir&(y<0)]='Body_MirrorR'
 lamp=(V>g('lampV',.55))&((X>.86)|(X<.08))&(Z>.3)

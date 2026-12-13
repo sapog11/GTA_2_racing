@@ -12,7 +12,7 @@ if mode=='parts':
 else:
     sh.color_type='TEXTURE'
 cam=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cam);sc.collection.objects.link(co);sc.camera=co;cam.lens=50
-views={'hood':(.9,.45,.75),'fl':(1.3,.95,.6),'rl':(-1.3,.95,.55),'side':(0,1.6,.18),'top':(0,.0001,1.8),'front':(1.6,0,.25)}
+views={'rear':(-.9,.45,.75),'hood':(.9,.45,.75),'fl':(1.3,.95,.6),'rl':(-1.3,.95,.55),'side':(0,1.6,.18),'top':(0,.0001,1.8),'front':(1.6,0,.25)}
 for k,p in views.items():
     co.location=Vector(p);d=Vector((0,0,.14))-co.location;co.rotation_euler=d.to_track_quat('-Z','Y').to_euler()
     sc.render.filepath=f'{out}_{k}.png';bpy.ops.render.render(write_still=True)

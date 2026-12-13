@@ -7,8 +7,8 @@ for o in bpy.data.objects:
     if o.name=='Body_IntakeF':o.name='Trim_IntakeF';o.data.name='Trim_IntakeF'
 base=bpy.data.objects['Body'].data.materials[0]
 gm=bpy.data.materials.new('Glass');gm.use_nodes=True;bs=gm.node_tree.nodes['Principled BSDF']
-bs.inputs['Base Color'].default_value=(.015,.02,.028,1);bs.inputs['Metallic'].default_value=0;bs.inputs['Roughness'].default_value=.05;bs.inputs['Alpha'].default_value=.82
-try:gm.surface_render_method='BLENDED'
+bs.inputs['Base Color'].default_value=(.015,.02,.028,1);bs.inputs['Metallic'].default_value=0;bs.inputs['Roughness'].default_value=.05;bs.inputs['Alpha'].default_value=1.0
+try:gm.surface_render_method='DITHERED'
 except Exception:pass
 lm=base.copy();lm.name='Lamp';tm=base.copy();tm.name='Trim'
 for o in bpy.data.objects:
