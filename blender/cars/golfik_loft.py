@@ -597,10 +597,21 @@ def mirrors(part):
                 for k in range(K): bm.faces.new((secs[-1][k], secs[-1][(k + 1) % K], c))
                 bm.faces.new(secs[0])
             elif part == 'sail':
-                xs = L - 1610
-                v = [bm.verts.new((xs + 40, sy * (side_y(1610, 930) + 1), 905)), bm.verts.new((xs - 55, sy * (side_y(1700, 930) + 1), 905)),
-                     bm.verts.new((xs - 60, sy * (side_y(1690, 1040) + 1), 1040))]
-                bm.faces.new(v)
+                # black triangle filling the FRONT corner of the door window: front edge flush with the glass edge (f 1590),
+                # so no sliver of glass is left between it and the A-pillar trim; follows the glass curvature (subdivided)
+                SA = dict(f0=1582, f1=1712, z0=900, z1=1068)
+                n = 8; G = {}
+                for i in range(n + 1):
+                    for k in range(n + 1 - i):
+                        f = SA['f0'] + (SA['f1'] - SA['f0']) * i / n; z = SA['z0'] + (SA['z1'] - SA['z0']) * k / n
+                        G[i, k] = bm.verts.new((L - f, sy * (side_y(f, z) + 2.5), z))
+                for i in range(n):
+                    for k in range(n - i):
+                        q = (G[i, k], G[i + 1, k], G[i, k + 1])
+                        bm.faces.new(q if sy > 0 else q[::-1])
+                        if k + 1 <= n - i - 1:
+                            q = (G[i + 1, k], G[i + 1, k + 1], G[i, k + 1])
+                            bm.faces.new(q if sy > 0 else q[::-1])
             else:                                                                            # glass + black frame on the back face
                 kind = part
                 ins = 10 if kind == 'glass' else 3
