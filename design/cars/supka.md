@@ -237,3 +237,29 @@ Základní výbava (stock): kit = ['wing', 'skirts'], přední světla `popup`, 
 
 Další volby tuning-menu (`SAVE.tune[id]`): `wing`, `low` (snížení 0.8·zs), `tint`, `armor` (pancíř, šířka ×1.04), `nos`, `eng`, `gbx`, `turbo`, `aero`, `zkit`, `grill` (none/front/both), `rims` (stock/five/mesh/deep/turbine/split/te/multi – `public/models/parts/rim_*.glb`, jednotkový poloměr 0.95 u), `hl` (stock/led/angel/eye/slim), `tl`, `cal` (barva třmenů), `roof`/`hood`/`mir` (barva dílu), `pat`/`graf` (polepy), `spz` (SPZ text), `sw` (volant).
 
+
+## REALISM-MANUAL v2 (замер по чек-листу реализма, 13.12.2026; линейка = старый GLB, ±15–20 мм)
+
+Лист: `design/blueprints/supka_realism.png`; данные: `design/cars/realism/supka.json` (бок: x = z от носа, зад: x от оси, y от земли, мм).
+
+| вид | элемент | координаты (мм) |
+|---|---|---|
+| бок | boční sklo z1794…3326 y919…1269 (zadní R≈150, přední spodní špičaté) | x 1794…3326, y 919…1269 (1532 × 350) |
+| бок | dveře z1619…2932 (jeden díl, ~1313 dlouhé) | x 1619…2932, y 330…1050 (1313 × 720) |
+| бок | boční kulatá světla Ø98 | центр (4133,842), Ø 98 |
+| бок | zadní světlo zasahuje do boku | x 4000…4520, y 700…860 (520 × 160) |
+| бок | zrcátko 198×111×~190 | x 1990…2220, y 927…1038 (230 × 111) |
+| бок | disk Ø525 | центр (3484,384), Ø 524 |
+| бок | pneu Ø689? | центр (3484,384), Ø 690 |
+| бок | přední | центр (1007,384), Ø 524 |
+| зад | kulaté zadní světlo Ø180 ×2 vlevo | центр (-696,764), Ø 180 |
+| зад | SPZ výklenek 544×177 (deska 365×146) | x -267…277, y 519…696 (544 × 177) |
+| зад | 4× výfuk Ø100 | центр (-565,353), Ø 100 |
+| зад | zadní sklo 1078×175 (R≈30) | x -534…544, y 1053…1228 (1078 × 175) |
+| зад | zrcátko 198×111 | x -1035…-837, y 927…1038 (198 × 111) |
+
+- Dveře: jeden velký díl, přední švík z≈1619, zadní z≈2932; klika vpředu pod oknem (z≈2050…2300, y≈770).
+- Zadní světla – 2 kulaté na každé straně Ø≈180, středy x ±509/±696, y≈764; na bocích kulaté prvky Ø≈98 (z≈387/532 od zádi, y≈842).
+- Výfuk: 4 koncovky Ø≈100, páry x ±433/±565, y≈353.
+- Kola: disk 5 paprsků Ø≈525, pneu Ø≈689 (cars.py wr=384 → Ø768: rozdíl ≈10 %, systematicky jako u dalších aut).
+- Křídlo: z zádi 114…573 mm, y 1050…1302 (ověřeno proti spec 975…1303).

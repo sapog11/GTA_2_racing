@@ -1,0 +1,163 @@
+{
+ "title": "Toyda Supka",
+ "L": 4520,
+ "W": 2076,
+ "side": [
+  {
+   "t": "rect",
+   "x0": 1794,
+   "x1": 3326,
+   "y0": 919,
+   "y1": 1269,
+   "label": "boční sklo z1794…3326 y919…1269 (zadní R≈150, přední spodní špičaté)"
+  },
+  {
+   "t": "rect",
+   "x0": 1619,
+   "x1": 2932,
+   "y0": 330,
+   "y1": 1050,
+   "label": "dveře z1619…2932 (jeden díl, ~1313 dlouhé)"
+  },
+  {
+   "t": "circle",
+   "x": 4133,
+   "y": 842,
+   "r": 49,
+   "label": "boční kulatá světla Ø98"
+  },
+  {
+   "t": "circle",
+   "x": 3988,
+   "y": 842,
+   "r": 49,
+   "label": ""
+  },
+  {
+   "t": "rect",
+   "x0": 4000,
+   "x1": 4520,
+   "y0": 700,
+   "y1": 860,
+   "label": "zadní světlo zasahuje do boku"
+  },
+  {
+   "t": "rect",
+   "x0": 1990,
+   "x1": 2220,
+   "y0": 927,
+   "y1": 1038,
+   "label": "zrcátko 198×111×~190"
+  },
+  {
+   "t": "circle",
+   "x": 3484,
+   "y": 384,
+   "r": 262,
+   "label": "disk Ø525"
+  },
+  {
+   "t": "circle",
+   "x": 3484,
+   "y": 384,
+   "r": 345,
+   "label": "pneu Ø689?"
+  },
+  {
+   "t": "circle",
+   "x": 1007,
+   "y": 384,
+   "r": 262,
+   "label": "přední"
+  }
+ ],
+ "rear": [
+  {
+   "t": "circle",
+   "x": -696,
+   "y": 764,
+   "r": 90,
+   "label": "kulaté zadní světlo Ø180 ×2 vlevo"
+  },
+  {
+   "t": "circle",
+   "x": -509,
+   "y": 764,
+   "r": 95,
+   "label": ""
+  },
+  {
+   "t": "circle",
+   "x": 519,
+   "y": 764,
+   "r": 90,
+   "label": ""
+  },
+  {
+   "t": "circle",
+   "x": 706,
+   "y": 764,
+   "r": 95,
+   "label": ""
+  },
+  {
+   "t": "rect",
+   "x0": -267,
+   "x1": 277,
+   "y0": 519,
+   "y1": 696,
+   "label": "SPZ výklenek 544×177 (deska 365×146)"
+  },
+  {
+   "t": "circle",
+   "x": -565,
+   "y": 353,
+   "r": 50,
+   "label": "4× výfuk Ø100"
+  },
+  {
+   "t": "circle",
+   "x": -433,
+   "y": 353,
+   "r": 50,
+   "label": ""
+  },
+  {
+   "t": "circle",
+   "x": 423,
+   "y": 353,
+   "r": 50,
+   "label": ""
+  },
+  {
+   "t": "circle",
+   "x": 559,
+   "y": 353,
+   "r": 50,
+   "label": ""
+  },
+  {
+   "t": "rect",
+   "x0": -534,
+   "x1": 544,
+   "y0": 1053,
+   "y1": 1228,
+   "label": "zadní sklo 1078×175 (R≈30)"
+  },
+  {
+   "t": "rect",
+   "x0": -1035,
+   "x1": -837,
+   "y0": 927,
+   "y1": 1038,
+   "label": "zrcátko 198×111"
+  }
+ ],
+ "notes": [
+  "Dveře: jeden velký díl, přední švík z≈1619, zadní z≈2932; klika vpředu pod oknem (z≈2050…2300, y≈770).",
+  "Zadní světla – 2 kulaté na každé straně Ø≈180, středy x ±509/±696, y≈764; na bocích kulaté prvky Ø≈98 (z≈387/532 od zádi, y≈842).",
+  "Výfuk: 4 koncovky Ø≈100, páry x ±433/±565, y≈353.",
+  "Kola: disk 5 paprsků Ø≈525, pneu Ø≈689 (cars.py wr=384 → Ø768: rozdíl ≈10 %, systematicky jako u dalších aut).",
+  "Křídlo: z zádi 114…573 mm, y 1050…1302 (ověřeno proti spec 975…1303)."
+ ]
+}
