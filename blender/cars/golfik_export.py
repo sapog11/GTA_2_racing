@@ -13,12 +13,19 @@ def principled(mat, n):
     if p is None: p = nt.nodes.new('ShaderNodeBsdfPrincipled'); nt.links.new(p.outputs[0], next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL').inputs[0])
     p.inputs['Base Color'].default_value = mat.diffuse_color
     p.inputs['Metallic'].default_value = .9 if 'Chrome' in n or 'Reflector' in n or 'Ring' in n else 0.0
+    if n == 'Glass_HeadLens':
+        p.inputs['Alpha'].default_value = .18
+        if hasattr(mat, 'surface_render_method'): mat.surface_render_method = 'BLENDED'
+        if hasattr(mat, 'blend_method'): mat.blend_method = 'BLEND'
     p.inputs['Roughness'].default_value = .06 if n.startswith('Glass') else (.2 if 'Chrome' in n or 'Ring' in n or 'Reflector' in n else .55)
 PAINT = {'Glass': (.006, .008, .011, 1), 'Trim_Sill': (.03, .03, .03, 1), 'Trim_Gap': (.01, .01, .01, 1), 'Grille': (.015, .015, .017, 1),
          'GrilleLow': (.015, .015, .017, 1), 'Lamp_Front': (.82, .84, .86, 1), 'Fog': (.8, .8, .75, 1), 'Lamp_Rear': (.9, .07, .05, 1),
          'Rev_Rear': (.9, .9, .9, 1), 'Plate_Rear': (.03, .03, .035, 1), 'Trim_GrilleSlats': (.12, .12, .13, 1), 'Trim_Honeycomb': (.12, .12, .13, 1),
          'Body_Mirror': (.5, .04, .04, 1), 'Glass_Mirror': (.55, .6, .65, 1), 'Trim_Handle': (.04, .04, .04, 1), 'Dark_RearLamp': (.18, .01, .01, 1),
-         'Chrome_RearRing': (.75, .75, .78, 1), 'Trim_RearLampFrame': (.02, .02, .02, 1), 'Chrome_Reflector': (.8, .82, .85, 1)}
+         'Chrome_RearRing': (.75, .75, .78, 1), 'Trim_RearLampFrame': (.02, .02, .02, 1), 'Chrome_Reflector': (.8, .82, .85, 1),
+         'Trim_Pillar': (.02, .02, .02, 1), 'Trim_Sail': (.02, .02, .02, 1), 'Trim_Wipers': (.02, .02, .02, 1), 'Trim_Antenna': (.02, .02, .02, 1),
+         'Lamp_RearBrake3': (.8, .03, .03, 1), 'Trim_RearWiper': (.02, .02, .02, 1), 'Chrome_Exhaust': (.75, .75, .78, 1), 'Dark_ExhaustHole': (.01, .01, .01, 1),
+         'Trim_FuelGap': (.01, .01, .01, 1), 'Trim_SideStrip': (.03, .03, .03, 1), 'Glass_HeadLens': (.9, .93, .97, 1)}
 # 1) split the body by material into named parts
 body = bpy.data.objects['GolfBody']
 for o in bpy.context.selected_objects: o.select_set(False)
