@@ -1,6 +1,7 @@
 # ТЗ: Škodovka Felda Turbo (`felda`)
 
 > Живой документ. Любое новое число или изменение — дописывать сюда и добавлять строку в «История». Листы деталей: `design/blueprints/felda_parts/`, замер: `tools/blueprint.html?id=felda&an=1` (глубина) и `&col=side|front|rear` (текстура), генерация листов: `tools/parts.html`.
+> **Чистый чертёж:** `design/blueprints/felda_clean.png` (контуры из GLB + замкнутые детали, сетка 50/100 мм) и 3D-таблица деталей `design/cars/felda_parts.json` (x/y/глубина, контуры в мм, флаг `confirmed`). Генератор: `tools/clean/clean_sheet.py`.
 
 **Прототип:** Škoda Felicia. Размеры в таблице «прототип» – orientační (ověřit).
 

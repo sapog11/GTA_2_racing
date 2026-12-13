@@ -1,6 +1,7 @@
 # ТЗ: Krosík (`krosik`)
 
 > Живой документ. Любое новое число или изменение — дописывать сюда и добавлять строку в «История». Листы деталей: `design/blueprints/krosik_parts/`, общий лист `design/blueprints/krosik.png`, замер: `tools/blueprint.html?id=krosik&an=1` (глубина) и `&col=side|front|rear` (текстура), листы: `tools/parts.html`.
+> **Чистый чертёж:** `design/blueprints/krosik_clean.png` (контуры из GLB + замкнутые детали, сетка 50/100 мм) и 3D-таблица деталей `design/cars/krosik_parts.json` (x/y/глубина, контуры в мм, флаг `confirmed`). Генератор: `tools/clean/clean_sheet.py`.
 
 **Прототип:** crossover (orientačně). Размеры прототипа **orientační** (ověřit).
 

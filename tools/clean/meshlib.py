@@ -35,9 +35,10 @@ def triangles(path):
         for c in n.get('children',[]):walk(c,M2)
     for r in js['scenes'][js.get('scene',0)]['nodes']:walk(r,np.eye(4))
     return np.concatenate(out)
-def to_car(T,L):
-    """glTF -> car mm. returns (N,3,3) columns [zf,y,xl] and scale"""
-    xmax,xmin=T[...,0].max(),T[...,0].min();s=L/(xmax-xmin);ymin=T[...,1].min()
+def to_car(T,L,ref=None):
+    """glTF -> car mm. returns (N,3,3) columns [zf,y,xl]; ref = triangle set that defines the bounding box (default T)"""
+    R=T if ref is None else ref
+    xmax,xmin=R[...,0].max(),R[...,0].min();s=L/(xmax-xmin);ymin=R[...,1].min()
     C=np.empty_like(T);C[...,0]=(xmax-T[...,0])*s;C[...,1]=(T[...,1]-ymin)*s;C[...,2]=-T[...,2]*s
     return C
 def raster(U,V,D,W,H,mode):
@@ -93,3 +94,25 @@ def outlines(mask,eps=2.0,minlen=40):
         pts=_moore(m,start);p=np.array([(x-1,y-1) for y,x in pts],float)
         res.append(dp(np.vstack([p,p[:1]]),eps))
     return res
+def triangles_split(path):
+    """(body triangles, wheel triangles) by node name 'Wheel*' (glTF metres)"""
+    js,bn=load(path);body=[];wh=[];nodes=js['nodes']
+    def walk(i,M_,w):
+        n=nodes[i];M2=M_@mat(n);w=w or n.get('name','').lower().startswith('wheel')
+        if 'mesh' in n:
+            for pr in js['meshes'][n['mesh']]['primitives']:
+                P=acc(js,bn,pr['attributes']['POSITION']).astype(float);P=(M2[:3,:3]@P.T).T+M2[:3,3]
+                idx=acc(js,bn,pr['indices'])[:,0].astype(int) if 'indices' in pr else np.arange(len(P))
+                (wh if w else body).append(P[idx].reshape(-1,3,3))
+        for c in n.get('children',[]):walk(c,M2,w)
+    for r in js['scenes'][js.get('scene',0)]['nodes']:walk(r,np.eye(4),False)
+    return np.concatenate(body),(np.concatenate(wh) if wh else np.zeros((0,3,3)))
+def wheel_centres(wheelT,L,ref):
+    """(zf,y) of the two axle centres in car mm from the wheel triangles"""
+    if len(wheelT)==0:return []
+    xmax,xmin=ref[...,0].max(),ref[...,0].min();s=L/(xmax-xmin);ymin=ref[...,1].min()
+    P=wheelT.reshape(-1,3);zf=(xmax-P[:,0])*s;yy=(P[:,1]-ymin)*s
+    mid=(zf.min()+zf.max())/2;out=[]
+    for sel in(zf<mid,zf>=mid):
+        a=zf[sel];b=yy[sel];out.append((round(float((a.min()+a.max())/2)),round(float((b.min()+b.max())/2))))
+    return out

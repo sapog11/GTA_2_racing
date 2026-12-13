@@ -1,6 +1,7 @@
 # ТЗ: Toyda Supka (`supka`)
 
 > Живой документ. Любое новое число или изменение — дописывать сюда и добавлять строку в «История». Листы деталей: `design/blueprints/supka_parts/`, замер: `tools/blueprint.html?id=supka&an=1` (глубина) и `&col=side|front|rear` (текстура), генерация листов: `tools/parts.html`.
+> **Чистый чертёж:** `design/blueprints/supka_clean.png` (контуры из GLB + замкнутые детали, сетка 50/100 мм) и 3D-таблица деталей `design/cars/supka_parts.json` (x/y/глубина, контуры в мм, флаг `confirmed`). Генератор: `tools/clean/clean_sheet.py`.
 
 **Прототип:** Toyota Supra A80. Размеры в таблице «прототип» – orientační (ověřit).
 
