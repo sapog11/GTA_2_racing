@@ -103,7 +103,10 @@ JC = NSEG[0] + NSEG[1]; JD = JC + NSEG[2]; JE = JD + NSEG[3]; JB = NSEG[0]
 COLORS = {'Body': (.55, .56, .58, 1), 'Glass': (.55, .75, .9, 1), 'Body_Door': (.95, .6, .1, 1),
           'Body_Fender': (.2, .7, .25, 1), 'Body_Quarter': (.2, .45, .85, 1), 'Body_Roof': (.95, .85, .2, 1),
           'Body_Hood': (.6, .25, .8, 1), 'Body_Hatch': (.2, .8, .8, 1), 'Body_BumperF': (.85, .15, .15, 1),
-          'Body_BumperR': (.85, .2, .65, 1), 'Body_Front': (.55, .35, .2, 1), 'Trim_Sill': (.15, .15, .15, 1)}
+          'Body_BumperR': (.85, .2, .65, 1), 'Body_Front': (.55, .35, .2, 1), 'Trim_Sill': (.15, .15, .15, 1),
+          'Lamp_Front': (.95, .95, .8, 1), 'Grille': (.08, .08, .1, 1), 'GrilleLow': (.08, .08, .1, 1),
+          'Fog': (.85, .85, .7, 1), 'Lamp_Rear': (.8, .05, .05, 1), 'Lamp_RearRev': (.95, .95, .95, 1),
+          'Plate_Rear': (.97, .97, .97, 1)}
 PN = list(COLORS)
 
 def panel(fa, fb, j):
@@ -137,6 +140,26 @@ def tail_depth(y, z, ymax):
     return dmax * (1 - u ** 2.5)
 
 NCOL = NSEG[3]                     # cap columns per half = crown segments, so the crown edge matches
+# column positions as fraction of the half width (outer -> centre); seams land on lamp / grille edges
+CAPF = {True: [0, .065, .215, .345, .465, .497, .62, .745, .875, 1],      # front: lamp |y| 410..717, grille |y| < 386
+        False: [0, .07, .2, .33, .45, .49, .62, .745, .875, 1]}           # rear: lamp |y| > ~400
+def cap_part(front, j, k):
+    if front:
+        if j < JB:
+            if 2 <= j <= 3 and 4 <= k: return 'GrilleLow'          # lower intake, z ~360..520, |y| < 410
+            if 2 <= j <= 3 and k == 2: return 'Fog'
+            return 'Body_BumperF'
+        if j < JC:
+            if 1 <= k <= 3: return 'Lamp_Front'
+            if 5 <= k: return 'Grille'
+        return 'Body_Front'
+    if j < JB:
+        if 2 <= j <= 3 and 5 <= k: return 'Plate_Rear'
+        return 'Body_BumperR'
+    if 7 <= j <= 9 and k <= 3: return 'Lamp_Rear'
+    if j == 6 and k <= 3: return 'Lamp_RearRev'
+    return 'Body_Quarter' if k < 1 else 'Body_Hatch'
+
 def cap(bm, sec_verts, sec, front, tags):
     """grid cap: rows 0..JD as horizontal spans (outer point -> centre), then a strip up to the crown edge"""
     rows = []
@@ -145,7 +168,7 @@ def cap(bm, sec_verts, sec, front, tags):
         y0, z0 = sec[j]
         r = [sec_verts[j]]
         for k in range(1, NCOL + 1):
-            y = y0 * (1 - k / NCOL)
+            y = y0 * (1 - CAPF[front][k])
             d = nose_depth(y, z0, ymax) if front else tail_depth(y, z0, ymax)
             x = (L - FA + d) if front else (L - FB - d)
             r.append(bm.verts.new((x, y, z0)))
@@ -156,8 +179,7 @@ def cap(bm, sec_verts, sec, front, tags):
         for k in range(NCOL):
             q = (a[k], a[k + 1], b[k + 1], b[k]) if front else (a[k], b[k], b[k + 1], a[k + 1])
             f = bm.faces.new(q)
-            if j < JB: t = 'Body_BumperF' if front else 'Body_BumperR'
-            else: t = 'Body_Front' if front else ('Body_Quarter' if k < 2 else 'Body_Hatch')
+            t = cap_part(front, j, k)
             tags.append((f, t))
     a, b = rows[JD], crown            # top strip: hood front / hatch top
     for k in range(NCOL):
@@ -217,8 +239,6 @@ def wheels():
             bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=.343, depth=.22, location=((L-wf)/1000, sy*.745, wz/1000), rotation=(math.pi/2,0,0))
             o=bpy.context.object; o.name='RefWheel'; o.color=(.05,.05,.05,1)
             m=bpy.data.materials.get('g_Tyre') or bpy.data.materials.new('g_Tyre'); m.diffuse_color=(.04,.04,.04,1); o.data.materials.append(m)
-wheels()
-
 def finish(ob, gap=4.0):
     """apply mirror+subsurf, then open panel gaps: every part inset along its border, rim -> Trim_Gap"""
     bpy.context.view_layer.objects.active = ob
@@ -236,8 +256,85 @@ def finish(ob, gap=4.0):
         if name in ('g_Trim_Gap', 'g_Tyre'): continue
         reg = [f for f in bm.faces if f.material_index == mi]
         glass = name == 'g_Glass'
-        r = bmesh.ops.inset_region(bm, faces=reg, thickness=(10 if glass else gap), depth=(-9 if glass else -3),
+        dep = {'g_Grille': -28, 'g_GrilleLow': -32, 'g_Fog': -12, 'g_Lamp_Front': -5, 'g_Lamp_Rear': -2, 'g_Lamp_RearRev': -2, 'g_Plate_Rear': -2}.get(name, -9 if glass else -3)
+        r = bmesh.ops.inset_region(bm, faces=reg, thickness=(10 if glass else gap), depth=dep,
                                    use_boundary=False, use_even_offset=False)  # even offset explodes at triangle/pole corners
         for f in r['faces']: f.material_index = gi
     bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = True
+
+
+# ---------------- add-ons: grille slats, honeycomb, wheels ----------------
+def nose_x(y, z):
+    ym = interp(WPLAN, FA) * 1.0
+    return L - FA + nose_depth(abs(y), z, ym)
+
+def conformed_bar(bm, y0, y1, z, h, d, back, step=20):
+    """horizontal bar following the nose surface: front face 'back' mm behind the surface, depth d, height h"""
+    n = max(2, int(abs(y1 - y0) / step))
+    ring = []
+    for i in range(n + 1):
+        y = y0 + (y1 - y0) * i / n
+        xf = nose_x(y, z) - back
+        ring.append([bm.verts.new((xf, y, z - h / 2)), bm.verts.new((xf, y, z + h / 2)),
+                     bm.verts.new((xf - d, y, z + h / 2)), bm.verts.new((xf - d, y, z - h / 2))])
+    for a, b in zip(ring, ring[1:]):
+        for k in range(4):
+            bm.faces.new((a[k], b[k], b[(k + 1) % 4], a[(k + 1) % 4]))
+    bm.faces.new(ring[0][::-1]); bm.faces.new(ring[-1])
+
+def addon_obj(name, color, fill):
+    me = bpy.data.meshes.new(name); bm = bmesh.new(); fill(bm); bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.get(name)
+    if ob: bpy.data.objects.remove(ob, do_unlink=True)
+    ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
+    mat = bpy.data.materials.get('g_' + name) or bpy.data.materials.new('g_' + name); mat.diffuse_color = color
+    me.materials.append(mat); ob.scale = (.001, .001, .001)
+    for p in me.polygons: p.use_smooth = False
+    return ob
+
+GRILLE = dict(y=372, z0=612, z1=772, bars=4, bar_h=13, bar_d=16, back=14)     # upper grille slats (mm)
+LOWER = dict(y=395, z0=372, z1=505, cell=30, wall=4, back=16)                  # lower intake honeycomb
+def slats(bm):
+    g = GRILLE
+    for i in range(g['bars']):
+        z = g['z0'] + (g['z1'] - g['z0']) * (i + .5) / g['bars']
+        conformed_bar(bm, -g['y'], g['y'], z, g['bar_h'], g['bar_d'], g['back'])
+    for yv in (-130, 130):                                   # two vertical struts
+        for zz in range(g['z0'], g['z1'], 10):
+            pass
+def honeycomb(bm):
+    c = LOWER; z = c['z0'] + c['cell'] / 2; row = 0
+    while z < c['z1']:                                       # staggered short bars read as a mesh at game distance
+        conformed_bar(bm, -c['y'], c['y'], z, c['wall'], 10, c['back'], step=30)
+        z += c['cell'] * .5; row += 1
+    y = -c['y']
+    while y <= c['y']:
+        for zz in range(int(c['z0']), int(c['z1']), 8):
+            pass
+        y += c['cell']
+addon_obj('Trim_GrilleSlats', (.75, .75, .78, 1), slats)
+addon_obj('Trim_Honeycomb', (.75, .75, .78, 1), honeycomb)
+
+def wheels():
+    for n in [o.name for o in bpy.data.objects if o.name.startswith(('RefWheel', 'Wheel_'))]:
+        bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)
+    lib = r"C:\Users\ZORYX\AppData\Local\Temp\claude\s\599494117572\scratchpad\golf\g5.blend"
+    with bpy.data.libraries.load(lib) as (src, dst):
+        dst.objects = [n for n in src.objects if n.startswith('Wheel_')]
+    import mathutils
+    for ob in dst.objects:
+        bpy.context.scene.collection.objects.link(ob)
+        me = ob.data
+        co = [ob.matrix_world @ v.co for v in me.vertices]
+        zmin, zmax = min(c.z for c in co), max(c.z for c in co)
+        sc = 686.0 / (zmax - zmin) / 1000                       # tyre diameter 686 mm -> metres
+        cen = sum(co, mathutils.Vector()) / len(co)
+        front = ob.name[-2] == 'F'; left = ob.name[-1] == 'L'
+        wf = WHEELS[0][0] if front else WHEELS[1][0]
+        # bake: centre at origin, scale, then place
+        ob.data.transform(mathutils.Matrix.Translation(-(ob.matrix_world.inverted() @ cen)))
+        ob.location = ((L - wf) / 1000, (.745 if left else -.745), .362)
+        ob.scale = (sc, sc, sc)
+        ob.rotation_euler = (0, 0, 0)
+wheels()
