@@ -268,8 +268,8 @@ def addon_obj(name, color, fill):
     me.materials.append(mat); ob.scale = (.001, .001, .001)
     for p in me.polygons: p.use_smooth = False
     return ob
-RIM = dict(spokes=15, r_hub=78, r_lip=252, r_face=232, face_y=104, hub_y=88, w_hub=26, w_rim=15, thick=20,
-           pcd=50, lugs=5, lug_r=9, cap_r=34, disc=(82, 150, 22), cal=dict(r0=118, r1=168, ang=(100, 160), y=(2, 52)))
+RIM = dict(spokes=10, r_hub=70, r_lip=252, r_face=234, face_y=100, hub_y=92, w_hub=34, w_rim=24, thick=24, twist=.42,
+           pcd=0, lugs=1, lug_r=30, cap_r=26, disc=(82, 150, 22), cal=dict(r0=118, r1=168, ang=(100, 160), y=(2, 52)))
 def revolve(bm, prof, N, mi, off=0.0):
     rings = [[bm.verts.new((r * math.cos(2 * math.pi * (i + off) / N), y, r * math.sin(2 * math.pi * (i + off) / N))) for r, y in prof] for i in range(N)]
     for i in range(N):
@@ -293,7 +293,7 @@ def rim_mesh(name, so):
             t = i / 8; r = R['r_hub'] - 6 + (R['r_face'] - R['r_hub'] + 10) * t
             w = R['w_hub'] + (R['w_rim'] - R['w_hub']) * t; yf = R['hub_y'] + 6 + (R['face_y'] - R['hub_y'] - 6) * t ** .8
             sec = [(-w / 2, yf - R['thick']), (-w / 2, yf - 5), (-w * .3, yf), (w * .3, yf), (w / 2, yf - 5), (w / 2, yf - R['thick'])]
-            ca, sa = math.cos(a0), math.sin(a0)
+            ca, sa = math.cos(a0 + R.get('twist', 0) * t), math.sin(a0 + R.get('twist', 0) * t)
             rings.append([bm.verts.new((r * ca - u * sa, Y(y), r * sa + u * ca)) for u, y in sec])
         for A, B in zip(rings, rings[1:]):
             for k in range(5):

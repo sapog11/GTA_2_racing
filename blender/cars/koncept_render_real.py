@@ -27,10 +27,11 @@ def mat(name, base, rough=.5, metal=0., coat=0., alpha=1., trans=0., emis=None, 
     return p
 def kind(n):
     if n == 'Lamp_LED': return 'led'
-    if n == 'Lamp_RearLED': return 'rled'
+    if n.startswith('Lamp_RearLED'): return 'rled'
+    if n == 'Lamp_Proj': return 'led'
     if n == 'Lamp_Accent': return 'accent'
     if n == 'Lamp_Front': return 'smoke'
-    if n in ('Trim_Carbon', 'Trim_Splitter', 'Trim_Diffuser'): return 'carbon'
+    if n in ('Trim_Carbon', 'Trim_Splitter', 'Trim_Diffuser', 'Trim_Wing'): return 'carbon'
     if n.startswith('Trim_Mesh'): return 'grille'
     if n.startswith('Body'): return 'paint'
     if n == 'Int_Seats': return 'fabric'
@@ -81,11 +82,11 @@ for m in list(bpy.data.materials):
         if QA: mat(m.name, base=tuple(m.diffuse_color[:3]), rough=.45)
         else: mat(m.name, **SPEC[kind(m.name[2:])])
 _t = mat('Tyre_Rubber', base=(.008, .008, .0085), rough=.95); _t.inputs['Specular IOR Level'].default_value = .06
-mat('Rim_Alloy', base=(.78, .79, .81), rough=.22, metal=1.)
+mat('Rim_Alloy', base=(.09, .09, .1), rough=.25, metal=1.)          # gunmetal
 mat('Rim_Barrel', base=(.45, .45, .47), rough=.4, metal=1.)
 mat('Brake_Disc', base=(.3, .3, .31), rough=.35, metal=1.)
 mat('Lug_Chrome', base=(.9, .9, .92), rough=.1, metal=1.)
-mat('Brake_Caliper', base=(.5, .02, .02), rough=.35, coat=.6)
+mat('Brake_Caliper', base=(.45, .85, .03), rough=.35, coat=.6)       # lime calipers
 # wheels: tyres/rims keep their own materials but make tyre rubber realistic
 for m in bpy.data.materials:
     ln = m.name.lower()
@@ -127,7 +128,7 @@ cam = bpy.data.objects.new('RCam', bpy.data.cameras.new('RCam')); sc.collection.
 sc.render.resolution_x, sc.render.resolution_y = 1200, 800
 V = {'fl': ((8.4, -4.6, 1.55), (2.0, 0, .6), 50), 'rl': ((-3.9, -4.6, 1.6), (2.1, 0, .6), 50),
      'side': ((2.07, -10.5, .8), (2.07, 0, .7), 50), 'front': ((11, 0, .95), (2.07, 0, .65), 50),
-     'rear': ((-7, 0, 1.0), (2.07, 0, .7), 50), 'knose': ((4.7, -2.6, .7), (4.35, -0.2, .45), 40), 'ktail': ((-0.6, -2.6, .9), (-0.05, -0.2, .55), 40), 'cfl': ((5.6, -2.0, 1.0), (3.75, -0.5, .62), 40),
+     'rear': ((-7, 0, 1.0), (2.07, 0, .7), 50), 'knose': ((4.7, -2.6, .7), (4.35, -0.2, .45), 40), 'ktail': ((-0.6, -2.6, .9), (-0.05, -0.2, .55), 40), 'kwheel': ((3.75, -2.3, .5), (3.65, -0.8, .38), 45), 'kwing': ((-1.6, -2.6, 1.9), (0.4, 0, 1.0), 40), 'cfl': ((5.6, -2.0, 1.0), (3.75, -0.5, .62), 40),
      'hood': ((5.2, -1.3, 1.35), (2.6, 0.2, .9), 35), 'crr': ((-1.6, -2.2, 1.1), (0.35, -0.5, .7), 35),
      'mirb': ((1.3, -1.75, 1.15), (2.42, -0.98, .95), 45), 'wheel': ((3.25, -2.2, .4), (3.25, -0.75, .36), 50), 'win': ((2.4, -3.6, 1.2), (2.3, -0.8, 1.1), 40), 'hlamp': ((5.0, -1.25, .85), (4.1, -0.55, .67), 40), 'rep': ((2.6, -2.2, .95), (2.85, -0.85, .72), 35), 'rplate': ((-1.8, -0.9, .75), (0.05, -0.1, .42), 35), 'handle': ((2.0, -2.0, 1.0), (1.64, -0.8, .86), 28), 'cabin': ((2.45, -1.6, 1.25), (1.9, 0.3, .85), 30), 'mirf': ((4.1, -2.3, 1.25), (2.45, -0.95, .97), 50), 'mirt': ((2.45, -1.0, 2.6), (2.45, -1.0, .97), 50), 'mir': ((2.2, -2.3, 1.25), (2.45, -0.9, .95), 40), 'nside': ((3.4, -3.3, .95), (3.75, -0.2, .72), 45), 'top': ((2.07, 0, 11), (2.07, 0.001, 0), 50), 'rhigh': ((-3.2, -3.0, 2.6), (1.6, 0, .7), 45),
      'tyre': ((3.3, -2.0, .45), (3.25, -0.75, .36), 45), 'exh': ((-1.3, -1.7, .35), (0.2, -0.45, .3), 35)}

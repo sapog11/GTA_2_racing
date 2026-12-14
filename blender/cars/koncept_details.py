@@ -205,8 +205,49 @@ def build_details_kz():
         return fill
     addon_obj('Trim_GlassSeal', (.015, .015, .015, 1), windows(True))
     addon_obj('Trim_GlassCorner', (.015, .015, .015, 1), windows(False))
+
+    # rear wing: carbon blade on two swan-neck pylons over the deck end
+    WING = dict(f=4230, z=1105, span=820, chord=270, th=26, aoa=-7, py=420)
+    def wing(bm):
+        w = WING; a = math.radians(w['aoa'])
+        def sec(y):
+            pts = []
+            for k in range(12):                                   # simple aerofoil: rounded nose, thin tail
+                t = k / 11; x = -w['chord'] * t; hh = w['th'] * (1 - t) ** .7 * math.sin(math.pi * min(1, (t + .04) / .3)) ** .4 if t > 0 else w['th'] * .6
+                pts.append((x, hh))
+            up = [(x, hh) for x, hh in pts]; lo = [(x, -hh * .45) for x, hh in pts[::-1]]
+            ring = up + lo[1:-1]
+            return [bm.verts.new((L - w['f'] + x * math.cos(a) - z * math.sin(a), y, w['z'] + x * math.sin(a) + z * math.cos(a))) for x, z in ring]
+        ys = lin(-w['span'], w['span'], 33); rings = [sec(y) for y in ys]
+        for A, B in zip(rings, rings[1:]):
+            n = len(A)
+            for k in range(n): bm.faces.new((A[k], A[(k + 1) % n], B[(k + 1) % n], B[k]))
+        bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+        for sy in (1, -1):                                        # end plates
+            for yy in (w['span'] - 2,):
+                c = Vector((L - w['f'] - w['chord'] / 2, sy * (yy + 4), w['z'] - 30))
+                box(bm, c, (w['chord'] + 40, 8, 150), 0, 3)
+            P, N = rays(bvh, [(L - w['f'] - 40, sy * w['py'], 2500)], (0, 0, -1))   # swan-neck pylon from the deck up to the wing
+            if P:
+                b = P[0]; top = Vector((L - w['f'] - 60, sy * w['py'], w['z'] + 10))
+                pts = [b + (top - b) * t + Vector((-60 * math.sin(math.pi * t), 0, 0)) for t in lin(0, 1, 8)]
+                strip(bm, pts, [Vector((1, 0, 0))] * len(pts), 14, 90, off=-45)
+    addon_obj('Trim_Wing', (.03, .03, .035, 1), wing)
+    # rear lamp end blades: vertical red LED down each tail corner
+    def rblade(bm):
+        for sy in (1, -1):
+            P, N = rays(bvh, [RR(sy * 905, z) for z in lin(825, 640, 10)], RRD)
+            if len(P) > 3: strip(bm, P, N, 9, 4, off=-1, taper=2)
+    addon_obj('Lamp_RearLED2', (1, .05, .05, 1), rblade)
+    # headlamp projectors: three small lenses inside each slit
+    def proj(bm):
+        for sy in (1, -1):
+            for y in (560, 660, 760):
+                P, N = rays(bvh, [FR(sy * y, 515)], FRD)
+                if P: cyl(bm, P[0] - N[0] * 6, P[0] + N[0] * 1, 15, seg=16)
+    addon_obj('Lamp_Proj', (.9, .92, .95, 1), proj)
     for o in bpy.data.objects:
         if o.type == 'MESH' and o.name not in ('KZBody',) and not o.name.startswith(('Wheel_', 'Caliper_')):
             bmo = bmesh.new(); bmo.from_mesh(o.data); bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces); bmo.to_mesh(o.data); bmo.free()
-            if o.name in ('Body_Mirror', 'Chrome_Exhaust', 'Trim_MirrorStalk', 'Int_Wheel'):
+            if o.name in ('Body_Mirror', 'Chrome_Exhaust', 'Trim_MirrorStalk', 'Int_Wheel', 'Trim_Wing', 'Lamp_Proj'):
                 for p in o.data.polygons: p.use_smooth = True
