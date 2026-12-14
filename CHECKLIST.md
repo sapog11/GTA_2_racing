@@ -33,6 +33,7 @@
 - [ ] **P3** Меню крупнее и контрастнее для проектора (если после настройки фокуса всё ещё плохо читается)
 
 ## ✅ Сделано недавно
+- [x] Koncept Z II (новая машина, from-scratch модель от Дела/Blender): `koncept2.glb`, id `koncept2`, в гараже (CORE), старый koncept не тронут; нужна проверка на телефоне (материалы/колёса/тюнинг)
 - ✅ Реализм-замеры + аннотированные листы (design/blueprints/<id>_realism.png, design/cars/realism/<id>.json, tools/clean/realism_sheet.py): bavorak, imprezka, supka; далее felda, supka, civka, dzip, krosik, koncept, traffic
 - ✅ Материалы, панцирь и фишки: design/materials/MATERIALS.md (PBR-библиотека), design/upgrades/ARMOR.md (панцирь, щитки, замеры для 16 авто), design/upgrades/SIGNATURES.md (фишка на каждую машину)
 - [ ] **P1** Задние фонари: листы-увеличения с размерами для bavorak, imprezka, supka, felda, dzip, traffic_* (в GLB фонарей нет, только текстура) — см. OPEN_ISSUES
