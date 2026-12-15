@@ -1,0 +1,141 @@
+{
+ "car": "zephyr",
+ "slots": [
+  {
+   "id": "wing",
+   "label": "Spoiler",
+   "options": [
+    {
+     "v": 0,
+     "label": "Žádný"
+    },
+    {
+     "v": 1,
+     "label": "Kachní ocas",
+     "parts": [
+      "Body_Opt_Wing_Duck"
+     ],
+     "price": 4500
+    },
+    {
+     "v": 2,
+     "label": "GT křídlo",
+     "parts": [
+      "Body_Opt_Wing_Big"
+     ],
+     "price": 9000
+    },
+    {
+     "v": 3,
+     "label": "Dvouplošník",
+     "parts": [
+      "Body_Opt_Wing_Dual"
+     ],
+     "price": 14000
+    }
+   ]
+  },
+  {
+   "id": "hood",
+   "label": "Kapota",
+   "options": [
+    {
+     "v": 0
+    },
+    {
+     "v": 1,
+     "label": "Nasávání",
+     "parts": [
+      "Body_Opt_Scoop"
+     ],
+     "price": 3500
+    },
+    {
+     "v": 2,
+     "label": "Žebra",
+     "parts": [
+      "Trim_Opt_HoodVents"
+     ],
+     "price": 3000
+    }
+   ]
+  },
+  {
+   "id": "front",
+   "label": "Přední lip",
+   "options": [
+    {
+     "v": 0
+    },
+    {
+     "v": 1,
+     "label": "Závodní",
+     "parts": [
+      "Body_Opt_Splitter_Race",
+      "Body_Opt_Canards"
+     ],
+     "price": 5500
+    }
+   ]
+  },
+  {
+   "id": "rear",
+   "label": "Difuzor",
+   "options": [
+    {
+     "v": 0
+    },
+    {
+     "v": 1,
+     "label": "Velký",
+     "parts": [
+      "Trim_Opt_DiffuserBig"
+     ],
+     "price": 4000
+    }
+   ]
+  },
+  {
+   "id": "armor",
+   "label": "Pancíř",
+   "options": [
+    {
+     "v": 0
+    },
+    {
+     "v": 1,
+     "label": "Terénní",
+     "parts": [
+      "Trim_Opt_ArmorSide",
+      "Trim_Opt_ArmorFront",
+      "Trim_Opt_ArmorRear",
+      "Trim_Opt_ArmorRoof",
+      "Lamp_Opt_RoofLamps",
+      "Trim_Opt_RoofLightBar"
+     ],
+     "price": 12000,
+     "hp": 1.5
+    }
+   ]
+  },
+  {
+   "id": "glow",
+   "label": "Neon pod autem",
+   "options": [
+    {
+     "v": 0
+    },
+    {
+     "v": 1,
+     "label": "Neon",
+     "parts": [
+      "Glow_Opt_Underglow",
+      "Glow_Opt_UnderPool"
+     ],
+     "price": 6000,
+     "tint": true
+    }
+   ]
+  }
+ ]
+}
