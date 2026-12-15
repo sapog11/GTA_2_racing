@@ -33,6 +33,7 @@
 - [ ] **P3** Меню крупнее и контрастнее для проектора (если после настройки фокуса всё ещё плохо читается)
 
 ## ✅ Сделано недавно
+- [x] GDC Vault: выжимка по докладам (design/research/GDC_VAULT.md) — только из описаний бесплатных докладов; предложения для игры
 - [x] Golfík: в игре снова оригинальная (реалистичная) модель v37; новая from-scratch v38 сохранена в design/golfik_new/
 - [x] Koncept Z II (новая машина, from-scratch модель от Дела/Blender): `koncept2.glb`, id `koncept2`, в гараже (CORE), старый koncept не тронут; нужна проверка на телефоне (материалы/колёса/тюнинг)
 - ✅ Реализм-замеры + аннотированные листы (design/blueprints/<id>_realism.png, design/cars/realism/<id>.json, tools/clean/realism_sheet.py): bavorak, imprezka, supka; далее felda, supka, civka, dzip, krosik, koncept, traffic
