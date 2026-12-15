@@ -3,7 +3,7 @@
 const GIG={ph:'idle',k:null,t:35,from:null,to:null,left:0,ped:null,hp0:0,dist:0,hud:'',n:0,
 markers(){if(this.ph==='wait'&&this.from)return[{L:{name:{taxi:'🚕 Zákazník',kuryr:'📦 Balík',drift:'🌀 Drift',radar:'📡 Radar '+this.tgt}[this.k]},x:this.from.x,y:this.from.y,open:true}];if(this.ph==='ride'&&this.to)return[{L:{name:this.k==='taxi'?'🏁 Cíl cesty':'📦 Doručit'},x:this.to.x,y:this.to.y,open:true,sel:true}];return[]},
 reset(w){if(this.ped&&w){const i=w.peds.indexOf(this.ped);if(i>=0)w.peds.splice(i,1)}this.ph='idle';this.ped=null;this.hud='';this.t=rr(40,70)},
-on(w){return G.mode==='roam'&&!G.zombie&&!G.vs&&!G.online&&SAVE.gigs!==false&&w&&w.player&&!w.player.air&&!(typeof RS!=='undefined'&&RS&&RS.target)},
+on(w){return G.mode==='roam'&&!G.zombie&&!G.vs&&!G.online&&SAVE.gigs!==false&&(typeof TUT==='undefined'||SAVE.tutV1)&&w&&w.player&&!w.player.air&&!(typeof RS!=='undefined'&&RS&&RS.target)},
 update(w,dt){if(!this.on(w)){if(this.ph!=='idle')this.reset(w);this.hud='';return}
  const p=w.player,sp=Math.hypot(p.vx||0,p.vy||0);
  if(this.ph==='idle'){this.hud='';this.t-=dt;if(this.t>0)return;const q=randWalkTile(w,480,820);if(!q){this.t=8;return}
