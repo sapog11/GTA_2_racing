@@ -1132,7 +1132,7 @@ if(window.DECO&&DECO.stop.length&&R()<.3){const C=w.player||w.cam,L=DECO.stop.fi
 if(window.DECO&&DECO.bench.length&&R()<.2){const C=w.player||w.cam,L=DECO.bench.filter(b=>{const d=Math.hypot(b.x-C.x,b.y-C.y);return d>350&&d<1100&&!b.used});if(L.length){const b=pick(L);b.used=1;for(const sd of[-1,1]){if(R()<.35&&sd>0)break;const q=makePed(pick(['walker','girl','smoker','drunk']),b.x+Math.cos(b.a)*sd*6,b.y+Math.sin(b.a)*sd*6);q.sp=0;q.stand=1;q.sit=1;q.a=b.a-Math.PI/2;q.dx=Math.cos(q.a);q.dy=Math.sin(q.a);q.bench=b;w.peds.push(q)}return}}const q=randWalkTile(w,minD,maxD);if(!q)return;const k=R();
  if(k<.07){const a=makePed('fight',q.x,q.y),b=makePed('fight',q.x+16,q.y);a.mate=b;b.mate=a;a.a=0;b.a=Math.PI;w.peds.push(a,b)}
  else if(k<.16){const n=3+(R()<.4?1:0),C={x:q.x,y:q.y};for(let j=0;j<n;j++){const an=j/n*6.283,c=makePed('crew',q.x+Math.cos(an)*13,q.y+Math.sin(an)*13);c.sp=0;c.crewC=C;c.sayT=rr(.3,4);w.peds.push(c)}}
- else{const pd=makePed(k<.4?'walker':k<.5?'drunk':k<.6?'worker':k<.82?'girl':'smoker',q.x,q.y);if(pd.type==='walker'&&R()<.22){pd.run=1}w.peds.push(pd)}}
+ else{const pd=makePed(k<.4?'walker':k<.5?'drunk':k<.6?'worker':k<.82?'girl':'smoker',q.x,q.y);if(pd.type==='walker'&&R()<.22){pd.run=1}w.peds.push(pd);if(pd.type==='walker'&&!pd.run&&R()<.28){/* dvojice jde spolu */const f=makePed('walker',q.x+rr(-7,7),q.y+rr(-7,7));f.buddy=pd;f.sp=pd.sp;w.peds.push(f)}}}
 function carAt(x,y,pad){const w=G.world;if(w)for(const c of w.cars){const dx=x-c.x,dy=y-c.y;if(dx*dx+dy*dy>3600)continue;const ca=Math.cos(c.a),sa=Math.sin(c.a),lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca;if(Math.abs(lx)<(c.L||42)/2+pad&&Math.abs(ly)<(c.Wd||20)/2+pad)return c}
   for(const c of parked){const dx=x-c.x,dy=y-c.y;if(dx*dx+dy*dy>1600)continue;const ca=Math.cos(c.a),sa=Math.sin(c.a),lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca;if(Math.abs(lx)<19+pad&&Math.abs(ly)<10+pad)return c}return null}
 // sidewalk routes: peds follow the street polylines at a sidewalk offset, turn at junctions
@@ -1287,6 +1287,7 @@ function updateWorld(w,dt,pctl){
     if(p.type==='crew'){p.stand=true;continue}
     if(p.type==='girl'||p.type==='smoker'||p.type==='party'){p.walk+=dt*1.2;if(p.type==='party'){p.wob+=dt;p.a+=Math.sin(p.wob*2)*dt*.6}if(p.sayT<0){p.sayT=w.chatty?rr(3,7):rr(5,10);if(R()<.7)say(p,p.type==='girl'?LINES.girl:p.type==='party'?LINES.pub:LINES.walker,2.4)}continue}
     if(p.stopW){p.stand=true;p.walk+=dt*1.2;if(p.sayT<0){p.sayT=rr(6,14);if(R()<.5)say(p,['Kde je ten autobus?','Zase má zpoždění.','Jede ' +(R()<.5?'padesátjednička':'třiapadesátka')+'?','Ty trolejbusy jezděj jak chtěj.','Do práce zase pozdě…'],2.4)}continue}
+    if(p.buddy){const b=p.buddy;if(w.peds.indexOf(b)<0||b.type!=='walker'){p.buddy=null}else if(b.stand||b.chat>0||b.stopW||b.sit||b.sp<=0){p.stand=true;p.walk+=dt*1.2;p.a=Math.atan2(b.y-p.y,b.x-p.x);continue}else{const ca=Math.cos(b.a),sa=Math.sin(b.a),tx=b.x-ca*8-sa*9,ty=b.y-sa*8+ca*9,dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);if(d>150){p.buddy=null}else{p.stand=false;const sv=Math.max(8,b.sp)*(d>14?1.7:1.05)*dt,st=Math.min(d,sv);if(d>1.2&&pmove(p,dx/d*st,dy/d*st)){p.a=d>6?Math.atan2(dy,dx):b.a;p.dx=Math.cos(p.a);p.dy=Math.sin(p.a)}else p.a=b.a;p.walk+=dt*Math.max(8,b.sp)*.4;if(p.sayT<0){p.sayT=rr(6,14);if(R()<.5)say(p,LINES.walker,2.2)}continue}}}
     let sp=p.sp;if(p.type==='drunk'){p.wob+=dt*2.2;sp*=.7+.3*Math.sin(p.wob*1.7)}
     if(pedRoute(p,dt,sp)){if(p.sayT<0){p.sayT=w.chatty?rr(2.5,6):rr(5,12);if(!p.run&&R()<(w.chatty?.8:.5))say(p,LINES[p.type]||LINES.walker,w.chatty?3:2.2)}continue}
     const nx=p.x+p.dx*12,ny=p.y+p.dy*12;
@@ -2478,7 +2479,7 @@ import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 import {DecalGeometry} from './vendor/jsm/geometries/DecalGeometry.js';
 window.THREE=THREE;window.TADD={mergeGeometries,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder,DecalGeometry};
-{const w=document.createElement('script');w.src='winrects.js?v=1';document.body.appendChild(w)}const s=document.createElement('script');s.src='r3.js?v=219';document.body.appendChild(s);
+{const w=document.createElement('script');w.src='winrects.js?v=1';document.body.appendChild(w)}const s=document.createElement('script');s.src='r3.js?v=220';document.body.appendChild(s);
 </script>
 <script src="animals.js?v=1"></script><script src="bots.js?v=5"></script><script src="vs.js?v=1"></script><script src="fly.js?v=36"></script><script src="dogfight.js?v=4"></script><script src="airmis.js?v=2"></script><script src="loader.js?v=4"></script><script src="kraj.js?v=1"></script><script src="world.js?v=1"></script><script src="help.js?v=40"></script><script src="modes.js?v=6"></script>
 </body>
