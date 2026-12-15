@@ -1,0 +1,188 @@
+{
+ "car": "koncept",
+ "parts": {
+  "Body_Mirror": {
+   "tris": 996,
+   "open_edges": 40,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Caliper_FL": {
+   "tris": 68,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Caliper_FR": {
+   "tris": 68,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Caliper_RL": {
+   "tris": 68,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Caliper_RR": {
+   "tris": 68,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Chrome_Exhaust": {
+   "tris": 192,
+   "open_edges": 192,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Dark_ExhaustHole": {
+   "tris": 44,
+   "open_edges": 48,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Glass_Mirror": {
+   "tris": 36,
+   "open_edges": 40,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Int_Dash": {
+   "tris": 36,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Int_Seats": {
+   "tris": 72,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Int_Wheel": {
+   "tris": 320,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "KZBody": {
+   "tris": 25304,
+   "open_edges": 232,
+   "nonmanifold": 0,
+   "mats": 21
+  },
+  "Lamp_Accent": {
+   "tris": 1296,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Lamp_LED": {
+   "tris": 376,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Lamp_Proj": {
+   "tris": 360,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Lamp_RearLED": {
+   "tris": 476,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Lamp_RearLED2": {
+   "tris": 152,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Trim_Carbon": {
+   "tris": 1188,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Trim_GlassCorner": {
+   "tris": 136,
+   "open_edges": 170,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Trim_GlassSeal": {
+   "tris": 1408,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Trim_Mesh": {
+   "tris": 5216,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Trim_MeshSide": {
+   "tris": 3616,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Trim_MirrorStalk": {
+   "tris": 72,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Trim_Wing": {
+   "tris": 1592,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Trim_Wipers": {
+   "tris": 172,
+   "open_edges": 0,
+   "nonmanifold": 0,
+   "mats": 1
+  },
+  "Wheel_FL": {
+   "tris": 13316,
+   "open_edges": 1104,
+   "nonmanifold": 0,
+   "mats": 5
+  },
+  "Wheel_FR": {
+   "tris": 13316,
+   "open_edges": 1104,
+   "nonmanifold": 0,
+   "mats": 5
+  },
+  "Wheel_RL": {
+   "tris": 13316,
+   "open_edges": 1104,
+   "nonmanifold": 0,
+   "mats": 5
+  },
+  "Wheel_RR": {
+   "tris": 13316,
+   "open_edges": 1104,
+   "nonmanifold": 0,
+   "mats": 5
+  }
+ },
+ "warn": [],
+ "bbox_mm": {
+  "x_len": 4574,
+  "y_width": 2166,
+  "z_height": 1169
+ },
+ "tris": 96596,
+ "objects": 29,
+ "materials": 47
+}
