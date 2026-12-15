@@ -578,7 +578,7 @@ function buildDeco(){if(!U0||!RG)return;rgPrep();const hsh=(x,y)=>{let h=((x|0)*
 function rampTick(w,c,dt){if(c.z>0||c.vz){c.vz=(c.vz||0)-950*dt;c.z=Math.max(0,(c.z||0)+c.vz*dt);c.pitch=clamp(c.vz/900,-.35,.35);if(c.z<=0){const imp=-c.vz;c.vz=0;c.z=0;c.pitch=0;if(imp>180&&c===w.player){shake(imp/40);Snd.crash&&Snd.crash(imp/900,'land');sparks(w,c.x,c.y,10);if(imp>420)hurt(c,(imp-420)*.03);if(imp>220){const air=performance.now()-(c.airT0||0);if(air>500){const pts=Math.round(air/10);SAVE.cash+=pts;floatMsg('🛫 SKOK '+(air/1000).toFixed(1)+' s  +'+pts+' Kč',1.2)}}}}return}
   const tx=(c.x/T)|0,ty=(c.y/T)|0;let on=null,u=0;for(let j=-1;j<=1&&!on;j++)for(let i=-1;i<=1&&!on;i++)for(const r of RAMPG.get((tx+i)+','+(ty+j))||[]){const dx=c.x-r.x,dy=c.y-r.y,ca=Math.cos(r.a),sa=Math.sin(r.a),uu=dx*ca+dy*sa,vv=-dx*sa+dy*ca;if(uu>=0&&uu<=r.len&&Math.abs(vv)<=r.w/2){on=r;u=uu;break}}
   if(!on){c.rz=0;return}const along=c.vx*Math.cos(on.a)+c.vy*Math.sin(on.a);c.rz=on.h*u/on.len;c.pitch=Math.atan2(on.h,on.len)*Math.sign(along);if(u>on.len-8&&along>90){c.vz=along*.62;c.z=on.h;c.airT0=performance.now();c.rz=0}}
-function lanePts(E,dir){const P=dir>0?E.pts:E.pts.slice().reverse(),off=E.ow?0:Math.max(11,E.w*T*.25),out=[];for(let i=0;i<P.length;i++){const A=P[Math.max(0,i-1)],B=P[Math.min(P.length-1,i+1)],L=Math.hypot(B.x-A.x,B.y-A.y)||1,nx=-(B.y-A.y)/L,ny=(B.x-A.x)/L;out.push({x:P[i].x+nx*off,y:P[i].y+ny*off})}return out}
+function lanePts(E,dir){const P=dir>0?E.pts:E.pts.slice().reverse(),off=E.ow?0:Math.max(11,E.w*T*.25),out=[];for(let i=0;i<P.length;i++){const A=P[Math.max(0,i-1)],B=P[Math.min(P.length-1,i+1)],L=Math.hypot(B.x-A.x,B.y-A.y)||1,nx=-(B.y-A.y)/L,ny=(B.x-A.x)/L;out.push({x:P[i].x+nx*off,y:P[i].y+ny*off})}if(out.length>1){const q=out[out.length-1],r=out[out.length-2],l=Math.hypot(q.x-r.x,q.y-r.y)||1;q.J=dir>0?E.b:E.a;q.ax=(q.x-r.x)/l;q.ay=(q.y-r.y)/l}return out}
 function rgNext(nd,fromE){const o=(RG.adj.get(nd)||[]).filter(q=>q.E!==fromE);const L=o.length?o:(RG.adj.get(nd)||[]);return L.length?pick(L):null}
 function genCity(){if(U0)return genCityOSM();
   const r=rng(20260118), rp=a=>a[Math.floor(r()*a.length)];
@@ -1231,6 +1231,7 @@ function ai(w,c,dt){
   const desired=Math.atan2(ty-c.y,tx-c.x),diff=wrapA(desired-c.a);const steer=clamp(diff*2.6,-1,1);
   let thr=c.v<want?1:(c.v>want+25?-.7:0);if(Math.abs(diff)>1.2&&c.v>130)thr=-.4;
   // avoid rear-ending (civ)
+  if(c.kind==='civ'&&c.path&&typeof TRF!=='undefined'){c.lgT=(c.lgT||0)-dt;if(c.lgT<=0){c.lgT=.15;c.redStop=0;const ca=Math.cos(c.a),sa=Math.sin(c.a);for(let k=Math.max(0,c.pi-1);k<Math.min(c.path.length,c.pi+8);k++){const q=c.path[k];if(q.J==null)continue;const dx=q.x-c.x,dy=q.y-c.y,d=Math.hypot(dx,dy);if(dx*ca+dy*sa>0&&d<100&&d>c.L*.5+6&&TRF.stop(q.J,q.ax,q.ay,w.t,d)){c.redStop=1;break}}}if(c.redStop)thr=c.v>4?-1:0}
   if(c.kind==='civ'){for(const o of w.cars){if(o===c)continue;const dx=o.x-c.x,dy=o.y-c.y;const f=dx*Math.cos(c.a)+dy*Math.sin(c.a),l=Math.abs(-dx*Math.sin(c.a)+dy*Math.cos(c.a));if(f>0&&f<70+(c.bus?c.L*.35:0)&&l<18+(c.bus?6:0)){thr=-1;break}}}
   if(thr>0&&Math.abs(c.v)<14){c.stuck+=dt;if(c.stuck>1.1){c.rev=.8;c.revSteer=steer>=0?1:-1;c.stuck=0}}else c.stuck=Math.max(0,c.stuck-dt);
   return{thr,steer};
@@ -2483,8 +2484,8 @@ import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 import {DecalGeometry} from './vendor/jsm/geometries/DecalGeometry.js';
 window.THREE=THREE;window.TADD={mergeGeometries,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder,DecalGeometry};
-{const w=document.createElement('script');w.src='winrects.js?v=1';document.body.appendChild(w)}const s=document.createElement('script');s.src='r3.js?v=220';document.body.appendChild(s);
+{const w=document.createElement('script');w.src='winrects.js?v=1';document.body.appendChild(w)}const s=document.createElement('script');s.src='r3.js?v=221';document.body.appendChild(s);
 </script>
-<script src="animals.js?v=1"></script><script src="ambience.js?v=1"></script><script src="gigs.js?v=3"></script><script src="tut.js?v=1"></script><script src="ach.js?v=1"></script><script src="bots.js?v=5"></script><script src="vs.js?v=1"></script><script src="fly.js?v=36"></script><script src="dogfight.js?v=4"></script><script src="airmis.js?v=2"></script><script src="loader.js?v=4"></script><script src="kraj.js?v=1"></script><script src="world.js?v=1"></script><script src="help.js?v=40"></script><script src="modes.js?v=6"></script>
+<script src="animals.js?v=1"></script><script src="ambience.js?v=1"></script><script src="gigs.js?v=3"></script><script src="tut.js?v=1"></script><script src="ach.js?v=1"></script><script src="traffic.js?v=1"></script><script src="bots.js?v=5"></script><script src="vs.js?v=1"></script><script src="fly.js?v=36"></script><script src="dogfight.js?v=4"></script><script src="airmis.js?v=2"></script><script src="loader.js?v=4"></script><script src="kraj.js?v=1"></script><script src="world.js?v=1"></script><script src="help.js?v=40"></script><script src="modes.js?v=6"></script>
 </body>
 </html>
