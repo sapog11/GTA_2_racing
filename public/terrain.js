@@ -7,6 +7,8 @@ const TERR={on:false,ready:false,k:4,base:25,range:700,cell:192,nx:1,ny:1,d:null
   const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,n=this.nx,a=d[iy*n+ix],b=d[iy*n+ix+1],cc=d[(iy+1)*n+ix],e=d[(iy+1)*n+ix+1];return(a*(1-fx)+b*fx)*(1-fy)+(cc*(1-fx)+e*fx)*fy},
  grade(c){if(!this.d||!this.on)return 0;const ca=Math.cos(c.a),sa=Math.sin(c.a),g=(this.h(c.x+ca*14,c.y+sa*14)-this.h(c.x-ca*14,c.y-sa*14))/28;return g>.22?.22:g<-.22?-.22:g},
  G:30,
+ gar(on){this.off=!!on;if(this.U)this.U.uTD.value.w=on||!this.ready?0:1},
+
  /* far hills: a coarse static terrain mesh (CPU heights, vertex colours) under the streamed ground chunks, so distant hills/mountains are visible */
  buildFar(scene){if(this.farG||!this.d)return;const T3=THREE,STEP=384,W=this.cell*this.nx,H=this.cell*this.ny,NX=Math.ceil(W/STEP),NY=Math.ceil(H/STEP),BL=16,g=new T3.Group();this.farG=g;
   const col=(h,sl)=>{if(h<6)return[.16,.27,.36];const t=Math.min(1,h/1600),rock=Math.min(1,Math.max(0,(sl-.25)/.35)+Math.max(0,(h-1500)/900));let r=.17-.05*t,gg=.3-.1*t,b=.13-.04*t;r+=(.42-r)*rock;gg+=(.4-gg)*rock;b+=(.36-b)*rock;return[r,gg,b]};
@@ -57,7 +59,7 @@ tNp=modelMatrix*tNp;vec3 tg=tHG(tNp.xz);vec3 tWn=transpose(mat3(viewMatrix))*tra
    if(m&&m.userData&&m.userData.terrSlope&&sh.fragmentShader.indexOf('#include <dithering_fragment>')>=0&&sh.fragmentShader.indexOf('#include <common>')>=0){let f=sh.fragmentShader;f=f.replace('#include <common>','#include <common>\nvarying float vTS;');f=f.replace('#include <dithering_fragment>','{float tsl=smoothstep(.1,.4,vTS);gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*vec3(.6,.55,.5)+vec3(.07,.06,.045),tsl*.85);}\n#include <dithering_fragment>');sh.fragmentShader=f}};
   // frustum culling must see the terrain-lifted position (geometry still lives at y=0 on the CPU)
   {const SP=new T3.Sphere(),self=this;T3.Frustum.prototype.intersectsObject=function(o){if(o.boundingSphere!==undefined){if(o.boundingSphere===null)o.computeBoundingSphere();SP.copy(o.boundingSphere).applyMatrix4(o.matrixWorld)}else{const g=o.geometry;if(g.boundingSphere===null)g.computeBoundingSphere();SP.copy(g.boundingSphere).applyMatrix4(o.matrixWorld)}
-    if(self.on&&self.d&&o.parent&&!(o.material&&o.material.userData&&o.material.userData.noTerr)){const r=SP.radius;SP.center.y+=self.h(SP.center.x,SP.center.z);SP.radius=r+12+r*.5}return this.intersectsSphere(SP)}}
+    if(self.on&&!self.off&&self.d&&o.parent&&!(o.material&&o.material.userData&&o.material.userData.noTerr)){const r=SP.radius;SP.center.y+=self.h(SP.center.x,SP.center.z);SP.radius=r+12+r*.5}return this.intersectsSphere(SP)}}
   const MP=T3.Material.prototype;
   Object.defineProperty(MP,'onBeforeCompile',{configurable:true,get(){const f=this._obc,o=function(sh,r){if(f)f.call(this,sh,r);if(!this.userData||!this.userData.noTerr)patch(sh,this)};o.toString=()=>(f?f.toString():'')+'#terr';return o},set(f){this._obc=f}});
   fetch('map/height.json').then(r=>r.json()).then(j=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res([j,im]);im.onerror=rej;im.src='map/height.png?v=2'})).then(([j,im])=>{

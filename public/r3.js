@@ -17,7 +17,8 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
   const S=this.scene=new T3.Scene();S.background=new T3.Color(0x1a0b2a);S.fog=new T3.FogExp2(0x2a1238,.00045);
   // lights live at y=0-based world positions: lift point/spot lights (and spot targets) by the terrain height at render time
   try{if(typeof TERR!=='undefined'&&TERR.on){const rr0=this.renderer.render.bind(this.renderer),V=new T3.Vector3();let lc=[],lt=0;const self=this;
-   this.renderer.render=function(scene,cam){if(!TERR.ready||scene!==self.scene)return rr0(scene,cam);
+   const g0=this.garageRender;if(g0)this.garageRender=function(dt){TERR.gar(true);try{return g0.call(this,dt)}finally{TERR.gar(false)}};
+   this.renderer.render=function(scene,cam){if(!TERR.ready||TERR.off||scene!==self.scene)return rr0(scene,cam);
     scene.updateMatrixWorld();if(++lt%20===1){lc=[];scene.traverse(o=>{if(o.isLight&&(o.isPointLight||o.isSpotLight))lc.push(o)})}
     const sv=[];for(const l of lc){if(!l.parent)continue;const e=l.matrixWorld.elements,d=TERR.h(e[12],e[14]);sv.push(l,e[13]);e[13]+=d;if(l.isSpotLight&&l.target){const t=l.target.matrixWorld.elements;sv.push(l.target,t[13]);t[13]+=TERR.h(t[12],t[14])}}
     const au=scene.matrixWorldAutoUpdate;scene.matrixWorldAutoUpdate=false;try{return rr0(scene,cam)}finally{scene.matrixWorldAutoUpdate=au;for(let i=0;i<sv.length;i+=2)sv[i].matrixWorld.elements[13]=sv[i+1]}}}}catch(e){console.warn('light lift',e)}

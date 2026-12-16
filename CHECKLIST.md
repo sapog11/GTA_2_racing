@@ -33,6 +33,7 @@
 - [ ] **P3** Меню крупнее и контрастнее для проектора (если после настройки фокуса всё ещё плохо читается)
 
 ## ✅ Сделано недавно
+- ИСПРАВЛЕНО: гараж на ПК не показывал машину (рельеф поднимал сцену гаража по координатам карты) — на время рендера гаража рельеф отключается.
 - Auta v provozu: místo hranatých Kenney modelů naše detailní auta z garáže (náklaďák a bus zůstávají); kokpit na širokém monitoru zúžený FOV (aby palubka vyplnila obraz); střely/tracery z kokpitu viditelné na reliéfu.
 - Světla (point/spot) zvednuta o výšku reliéfu při renderu (opravuje růžové svícení na ULTRA); boti: častěji střílí po hráči, o 40 % víc HP.
 - Gratulace za úspěchy (velký banner + fanfára, fronta); boti jen detailní auta z garáže; HUD tagy/zdraví zvednuté o výšku reliéfu; sprity zvednuty; víc lidí (pedMax 42/32).
