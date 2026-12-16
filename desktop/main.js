@@ -1,7 +1,7 @@
 // Desktop wrapper: always loads the live game (auto-updates), prefers the dedicated GPU.
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, shell, session } = require('electron');
 const path = require('path');
-const URL = 'https://gta-2-racing.web.app/?exe=1';
+const URL = 'https://andelyusti.cz/?exe=1';
 app.commandLine.appendSwitch('force_high_performance_gpu'); // laptops: use the dedicated GPU, not the integrated one
 app.commandLine.appendSwitch('use-angle', 'd3d11'); // Windows: fastest, most stable WebGL backend
 app.commandLine.appendSwitch('enable-gpu-rasterization');
@@ -10,6 +10,8 @@ app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 function create() {
+  // always the latest build: html/js/json are revalidated on every request (cheap 304 when unchanged); big assets stay cached
+  session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://*/*'] }, (d, cb) => { const h = d.requestHeaders; if (/\.(html|js|json|webmanifest)(\?|$)|\/(\?|$)/.test(d.url)) h['Cache-Control'] = 'no-cache'; cb({ requestHeaders: h }); });
   const w = new BrowserWindow({ width: 1600, height: 900, backgroundColor: '#07080c', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'), title: 'ÚSTÍ – Město andělů', webPreferences: { backgroundThrottling: false } });
   w.setMenuBarVisibility(false);
   w.maximize();

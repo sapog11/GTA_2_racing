@@ -7,6 +7,7 @@ const BOT_OUR=['civka','dzip','krosik','felda','golfik','bavorak','imprezka','su
 // bot level = weapon level (0–3) + car class (price) -> more HP, stronger/faster guns and a bigger reward
 const BOT_WL=[{spd:900,dmg:5,cnt:1,fi:.12,rk:.04},{spd:1000,dmg:6.5,cnt:1,fi:.1,rk:.06},{spd:1150,dmg:8,cnt:2,fi:.1,rk:.08},{spd:1350,dmg:10,cnt:2,fi:.08,rk:.12}];
 const BOT_TUNE=()=>({wing:1,armor:1,low:1,tint:1,fin:'metal',rims:['five','te','multi','split'][Math.random()*4|0],hl:'slim',tl:'bar',trim:'chrome',glow:['#19ffd0','#ff2e9a','#ffd21a','#3aa0ff','#8cff3a'][Math.random()*5|0],p1:BOT_C[Math.random()*BOT_C.length|0]});
+const BOT_FAST=['supka','imprezka','kupe','muscle','blower','bavorak','golfik','felda','civka','mini'],BOT_OFF=['dzip','krosik','pickup','vitka','kombi','sedan'];
 const BOT_T=['traffic_sedan','traffic_jeep','traffic_taxi','traffic_kombi','traffic_mpv','traffic_mini'];
 function botOn(){return G.mode==='roam'&&!G.zombie&&!G.vs&&!G.online&&SAVE.bots!==false&&typeof RG!=='undefined'&&RG&&RG.edges&&RG.edges.length}
 function botMax(){return isTouch?5:8}
@@ -16,13 +17,16 @@ function botReroute(c){const n=rgNear(c.x,c.y);if(n==null){c.path=null;return}c.
 function botSpawnGroup(w,n){const p=w.player;if(!p)return;const far=[];
   for(const E of RG.edges){if(E.w<1||E.pts.length<2)continue;const m=E.pts[E.pts.length>>1],d=Math.hypot(m.x-p.x,m.y-p.y);if(d>700&&d<1500)far.push(m)}
   if(!far.length)return;const C=pick(far),near=RG.edges.filter(E=>{if(E.w<1||E.pts.length<2)return false;const m=E.pts[E.pts.length>>1];return Math.hypot(m.x-C.x,m.y-C.y)<520});
-  const used=new Set(w.cars.filter(c=>c.bot&&!c.wreck).map(c=>c.name));let made=0;
+  const used=new Set(w.cars.filter(c=>c.bot&&!c.wreck).map(c=>c.name));let made=0,runner=null,runFast=Math.random()<.5;
   for(let t=0;t<n*6&&made<n&&near.length;t++){const E=pick(near),dir=Math.random()<.5?1:-1,pts=lanePts(E,dir);if(pts.length<2)continue;const j=1+((Math.random()*(pts.length-1))|0),p0=pts[j-1],p1=pts[j];
     if(Math.hypot(p1.x-p.x,p1.y-p.y)<600||w.cars.some(o=>Math.hypot(o.x-p1.x,o.y-p1.y)<70))continue;
-    const nm=BOT_N.filter(x=>!used.has(x)),name=nm.length?pick(nm):pick(BOT_N);used.add(name);const col=pick(BOT_C),tid=pick(BOT_OUR),CS=CARS.find(x=>x.id===tid)||{};
+    const nm=BOT_N.filter(x=>!used.has(x)),name=nm.length?pick(nm):pick(BOT_N);used.add(name);const col=pick(BOT_C),tid=pick(made===0?(runFast?BOT_FAST:BOT_OFF):(Math.random()<.65?(runFast?BOT_OFF:BOT_FAST):BOT_OUR)),CS=CARS.find(x=>x.id===tid)||{};
     const c=makeCar({tid,col,max:Math.max(rr(170,195),(CS.max||160)*1.05),acc:Math.max(190,(CS.acc||175)*1.15),turn:Math.max(2.8,CS.turn||2.8),grip:Math.max(6.8,CS.grip||6.8),hp:Math.max(420,(CS.hp||100)*4),L:CS.L||42,Wd:CS.Wd||20},p1.x,p1.y,Math.atan2(p1.y-p0.y,p1.x-p0.x),'rival');
     const wl=Math.random()*4|0,cls=Math.min(3,Math.round((CS.price||0)/100000));Object.assign(c,{bot:1,gang:1,name,col,aiId:tid,tune:BOT_TUNE(),tT:rr(0,.5),fT:rr(.5,1.5),burst:0,kills:0,wl,lvl:1+wl+cls});c.hp=c.maxhp=Math.round(c.hp*(1+.3*wl));c.name=name+' '+'★'.repeat(Math.min(5,c.lvl>5?5:c.lvl));c.v=70;c.vx=Math.cos(c.a)*70;c.vy=Math.sin(c.a)*70;
-    c.path=pts.slice(j);c.pi=0;c.rgE=E;c.rgEnd=dir>0?E.b:E.a;w.cars.push(c);made++}}
+    c.path=pts.slice(j);c.pi=0;c.rgE=E;c.rgEnd=dir>0?E.b:E.a;
+    if(made===0){c.role='run';runner=c}else{c.role='chase';c.prey=runner;c.name='🚨 '+c.name}
+    if(made>0&&runner){/* chasers start 110–260 px behind the runner on the same lane */const back=110+made*70,ux=Math.cos(runner.a),uy=Math.sin(runner.a),lx=-uy*(made%2?18:-18),ly=ux*(made%2?18:-18);c.x=runner.x-ux*back+lx;c.y=runner.y-uy*back+ly;c.a=runner.a;c.path=runner.path.slice();c.pi=runner.pi;c.rgE=runner.rgE;c.rgEnd=runner.rgEnd;if(w.cars.some(o=>o!==c&&Math.hypot(o.x-c.x,o.y-c.y)<45)||isSolid(tileAt(Math.floor(c.x/T),Math.floor(c.y/T))))continue}
+    w.cars.push(c);made++}}
 function botFire(w,c,a,d){const ca=Math.cos(c.a),sa=Math.sin(c.a),L=BOT_WL[c.wl|0]||BOT_WL[0];a+=rr(-.07,.07);
   if(d>220&&Math.random()<L.rk){w.bullets.push({x:c.x+ca*c.L*.6,y:c.y+sa*c.L*.6,vx:Math.cos(a)*720+c.vx*.5,vy:Math.sin(a)*720+c.vy*.5,life:1.2,dmg:0,ex:1,rad:85,edmg:60+c.wl*15,rk:1,own:c});c.fT=rr(1.2,2);return}
   for(let k=0;k<L.cnt;k++){const aa=a+(L.cnt>1?(k?.04:-.04):0);w.bullets.push({x:c.x+ca*c.L*.55,y:c.y+sa*c.L*.55,vx:Math.cos(aa)*L.spd+c.vx,vy:Math.sin(aa)*L.spd+c.vy,life:.6,dmg:L.dmg,own:c})}
@@ -35,17 +39,26 @@ function botAI(w,c,dt){
   if(c.tT<=0){c.tT=rr(.6,1.1);let best=null,bd=620;
     for(const o of w.cars){if(o===c||o.wreck||o.air||!(o.bot||o===p))continue;if(o===p&&BW.grace>0)continue;const d=Math.hypot(o.x-c.x,o.y-c.y)*(o===p?(c.lastBy===p?.6:1.2):1);if(d<bd){bd=d;best=o}}
     c.tgt=best}
-  // bots drive like fast traffic: they follow the road lanes and only SHOOT at targets (turret), they never steer into them
-  let tx,ty,want=c.st.max*.8;const t=c.tgt;
+  // runners flee at full speed along the lanes; chasers hunt their prey (or the player) and swerve around obstacles instead of ramming
+  let tx,ty,want=c.st.max*(c.role==='run'?.97:1.02);const t=c.tgt;
   if(t&&!t.wreck&&!t.air&&!(t===p&&BW.grace>0)){const d=Math.hypot(t.x-c.x,t.y-c.y);c.fT-=dt;
     if(c.fT<=0&&d<560&&botLOS(c,t)){const lead=d/900;botFire(w,c,Math.atan2(t.y+(t.vy||0)*lead-c.y,t.x+(t.vx||0)*lead-c.x),d)}}
   if(c.lost||!c.path){c.lost=0;botReroute(c)}if(!c.path)return{thr:0,steer:0};
   if(c.pi>=c.path.length-3)civExtend(c);const P=c.path[c.pi];if(!P){c.path=null;return{thr:0,steer:0}}tx=P.x;ty=P.y;const dd=Math.hypot(tx-c.x,ty-c.y);if(dd<40+Math.abs(c.v)*.12)c.pi++;if(dd>450)c.lost=1;
-  const diff=wrapA(Math.atan2(ty-c.y,tx-c.x)-c.a),steer=clamp(diff*2.6,-1,1);
-  // slow down for corners and for any car/pedestrian-sized obstacle ahead (no ramming)
-  want*=1-.45*clamp(Math.abs(diff)/1.1,0,1);const ca=Math.cos(c.a),sa=Math.sin(c.a);let brake=0;
-  for(const o of w.cars){if(o===c||o.wreck||o.air)continue;const rx=o.x-c.x,ry=o.y-c.y,f=rx*ca+ry*sa;if(f<0||f>70+Math.abs(c.v)*.5)continue;const lat=Math.abs(-rx*sa+ry*ca);if(lat<(o.Wd||22)*.5+(c.Wd||22)*.5+10){want=Math.min(want,Math.max(0,(o.v||0)*.8));if(f<45+Math.abs(c.v)*.18)brake=1}}
-  let thr=brake?-.9:(c.v<want?1:(c.v>want+25?-.7:0));if(Math.abs(diff)>1.2&&c.v>130)thr=-.4;
+  let chase=null;
+  if(c.role==='chase'){const pr=(t===p&&BW.grace<=0)?p:c.prey;if(pr&&!pr.wreck&&!pr.air&&w.cars.includes(pr)||pr===p)chase=pr;else if(c.prey&&(c.prey.wreck||!w.cars.includes(c.prey))){c.role='free';c.prey=null}}
+  let aimx=tx,aimy=ty,gap=1e9;
+  if(chase){gap=Math.hypot(chase.x-c.x,chase.y-c.y);
+    if(gap<520&&botLOS(c,chase)){const side=(c.id||c.tT>.85)?1:-1,off=gap<160?38*side:0,ux=Math.cos(chase.a),uy=Math.sin(chase.a);aimx=chase.x+(chase.vx||0)*.25-uy*off;aimy=chase.y+(chase.vy||0)*.25+ux*off}
+    // rubber band: catch up when far, match speed when close (side by side for shooting)
+    if(gap>220)want=c.st.max*1.08;else if(gap<130)want=Math.min(want,Math.max(60,(chase.v||0)*.95))}
+  const diff=wrapA(Math.atan2(aimy-c.y,aimx-c.x)-c.a);let steer=clamp(diff*2.6,-1,1);
+  want*=1-.3*clamp(Math.abs(diff)/1.1,0,1);const ca=Math.cos(c.a),sa=Math.sin(c.a);let brake=0;
+  for(const o of w.cars){if(o===c||o.wreck||o.air)continue;const rx=o.x-c.x,ry=o.y-c.y,f=rx*ca+ry*sa;if(f<0||f>120+Math.abs(c.v)*.6)continue;const lat=-rx*sa+ry*ca,half=(o.Wd||22)*.5+(c.Wd||22)*.5+14;if(Math.abs(lat)<half){
+      steer=clamp(steer-(lat>=0?1:-1)*(.9-.5*f/(120+Math.abs(c.v)*.6)),-1,1);   // swerve around it
+      if(o!==chase||gap<110)want=Math.min(want,Math.max(c.st.max*.55,(o.v||0)+25));
+      if(f<26+Math.abs(c.v)*.07&&Math.abs(lat)<half*.7){brake=1}}}
+  let thr=brake?-.7:(c.v<want?1:(c.v>want+30?-.5:0));if(Math.abs(diff)>1.3&&c.v>150)thr=Math.min(thr,-.2);
   if(thr>0&&Math.abs(c.v)<14){c.stuck+=dt;if(c.stuck>1.1){c.rev=.8;c.revSteer=steer>=0?1:-1;c.stuck=0}}else c.stuck=Math.max(0,c.stuck-dt);
   return{thr,steer}}
 function botFeed(t){BW.feed.unshift({t,l:4.5});BW.feed.length=Math.min(BW.feed.length,3)}

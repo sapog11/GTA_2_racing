@@ -33,6 +33,7 @@
 - [ ] **P3** Меню крупнее и контрастнее для проектора (если после настройки фокуса всё ещё плохо читается)
 
 ## ✅ Сделано недавно
+- Boti: role (🚨 honiči × uprchlík), uprchlík ujíždí plnou rychlostí, honiči doháněj a střílejí z boku, objíždějí překážky místo nárazů; sporťáky vs. džípy. EXE i web: vždy čerstvá verze (no-cache pro html/js/json, exe načítá andelyusti.cz).
 - Далёкий рельеф: грубая сетка холмов (terrain.js buildFar) под основной землёй, видна вдаль; при ошибке шейдера на ПК рельеф сам отключается и страница перезагружается (r3.js onShaderError).
 - ✅ Магазины на реальных местах: tools/build_poi.py → public/map/poi.js (602 точки из OSM: магазины, кафе, бары + достопримечательности); здание с реальной точкой получает вывеску по типу, НАЗВАНИЯ ВЫДУМАННЫЕ (детерминированно, без реальных брендов); достопримечательности — настоящие имена; «POLIKLINIKA U VLEČKY» на U Vlečky 3086/6. Подсветка склонов: крутая земля темнеет/сереет (terrain.js v7, r3.js v227). Проверено Playwright без ошибок шейдеров.
 - ✅ Рельеф на домене: andelyusti.cz отдаёт актуальную сборку (terrain.js v4, height.png 1.37 МБ) — проверено curl. Убрана проверка glLost (могла тихо выключать рельеф на iPhone); в паузе статус «ZAP ✓ / nenačteno». Проверка: andelyusti.cz/?terrain=1.
