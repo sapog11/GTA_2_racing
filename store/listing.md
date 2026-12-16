@@ -46,3 +46,67 @@ Description:
 • Touch controls and gamepad support
 
 Free, no ads, no account needed.
+
+
+---
+# ASO v2 — hledání „Ústí / Ústí nad Labem“ (připraveno 16.12, ke vložení do konzolí)
+
+Pravidla: Apple indexuje Název + Podtitul + Klíčová slova (slova se neopakují mezi poli, čárky bez mezer, max 100 znaků).
+Google Play indexuje Název (30), Krátký popis (80) a celý Popis (4000) — tam se klíčové slovo má opakovat přirozeně (cca 5–8×).
+
+## Čeština
+Název (30): Ústí nad Labem: Město andělů        <- 28 znaků, „Ústí nad Labem“ hned na začátku
+Podtitul / Apple (30): Akční hra z Ústí, auta a mise   <- 30
+Klíčová slova Apple (100): usti,labem,akcni hra,open world,zombie,letadla,honicka,mise,ceska hra,zavody,auta,mesto
+Promo text Apple (170): Projeď celé Ústí nad Labem: od Západního nádraží po Střekov. Auta, letadla, policejní honičky a zombie. Zdarma, bez reklam a bez registrace.
+Krátký popis Google (80): Akční hra v Ústí nad Labem: auta, letadla, mise a zombie ve skutečném městě.
+
+Popis (Apple + Google):
+Hledáš hru o Ústí nad Labem? ÚSTÍ: Město andělů je česká akční hra s otevřeným světem, která se odehrává ve skutečném Ústí nad Labem. Projeď ulice od Západního nádraží přes centrum a Mariánský most až na Střekov, plň příběhové mise, uteč policii a ukaž, kdo je králem Ústí.
+
+Co v Ústí nad Labem zažiješ:
+• Otevřený svět podle skutečné mapy města – ulice, mosty, řeka Labe a čtvrti Ústí
+• Hlavní příběh, desítky vedlejších misí, taxi, kurýr, radar a driftování
+• Garáž s auty, která si odemkneš, vylepšíš a nastavíš náhodným tuningem
+• Letadla – mise a letecké souboje nad Ústeckým krajem
+• Zombie režim, minihry a online souboje s kamarády
+• Dopravní semafory, autobusy a trolejbusy s lajnami z Ústí, život na ulicích
+• Vlastní rádio s původní hudbou přímo v autě
+• Denní cíle a úspěchy, ovládání dotykem i gamepadem
+
+Ústí nad Labem jako ho neznáš: hra s místním humorem, pro všechny, kdo ve městě žijí, studují nebo ho jen znají. Zahraj si Ústí na telefonu zdarma.
+
+Hra je zdarma, bez reklam a bez registrace. Všechny postavy a podniky ve hře jsou smyšlené.
+
+## English
+Title (30): Ústí nad Labem: City of Angels   <- 30
+Subtitle Apple (30): Open-world action in Ústí
+Keywords Apple (100): usti,labem,czech,cars,planes,zombie,missions,police chase,racing,city,radio,game
+Promo text (170): Drive all of Ústí nad Labem, from the West Station to Střekov. Cars, planes, police chases and zombies. Free, no ads, no account needed.
+Short description Google (80): Open-world action in Ústí nad Labem: cars, planes, missions and zombies.
+
+Description:
+Looking for a game set in Ústí nad Labem? ÚSTÍ: City of Angels (Město andělů) is a Czech open-world action game in the real city of Ústí nad Labem. Drive from the West Station through the centre and the Marian Bridge to Střekov, play story missions, outrun the police and become the king of Ústí.
+
+What you get in Ústí nad Labem:
+• An open world built from the real map of the city: streets, bridges, the Elbe river and Ústí districts
+• A main story, dozens of side missions, taxi, courier, speed-trap and drift challenges
+• A garage of cars to unlock, upgrade and style with random tuning
+• Planes: missions and dogfights over the Ústí region
+• Zombie mode, mini-games and online duels with friends
+• Traffic lights, buses and trolleybuses with real Ústí line numbers, a city full of life
+• In-car radio with original music
+• Daily goals and achievements, touch controls and gamepad support
+
+Ústí nad Labem like you have never seen it, with local humour. Play Ústí on your phone for free.
+
+Free, no ads, no account needed. All characters and businesses in the game are fictional.
+
+## Doporučení
+- Apple: změna Názvu/Podtitulu/Klíčových slov jde jen s novou verzí v App Store Connect (neprochází jako samostatná úprava). Další verze = nový build nebo jen nová metadata verze.
+- Google Play: Název a Popis lze měnit v konzoli kdykoli (kontrola krátká). Přidat lokalizaci cs-CZ jako výchozí, en-US jako druhou.
+- Apple „In-App Events“ (App Store Connect → Events): např. „Týden Ústí: denní cíle a odměny“, „Víkend driftu“, „Zombie noc“ — vypsané události se zobrazují ve vyhledávání a na kartě aplikace.
+- Apple „Custom Product Pages“ (až 35): stránka pro hledání „Ústí“ s screenshoty města a mostu.
+- Google Play „Promotional content“ (Play Console → Growth → Promotional content): akce/události; plus Store listing experiments (A/B test ikony a názvu).
+- Pro hledání bez diakritiky: „usti“ je v klíčových slovech; v popisu je „Ústí“ i „Usti“ stačí 1× v textu.
+- Screenshoty: do prvního screenshotu dát nápis „ÚSTÍ NAD LABEM – otevřený svět“.
