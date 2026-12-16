@@ -17,7 +17,7 @@
 <meta property="og:description" content="Hraješ GTA a hledáš Ústí nad Labem? ÚSTÍ – Město andělů je česká akční hra ve stylu GTA ve skutečném Ústí: auta, letadla, honičky, zombie a 49 misí. Zdarma, bez stahování, na PC i mobilu. Zkrať si čekání na GTA 6.">
 <meta property="og:url" content="https://andelyusti.cz/"><meta property="og:image" content="https://andelyusti.cz/promo/landscape.jpg"><meta property="og:image:width" content="854"><meta property="og:image:height" content="480">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ÚSTÍ – Město andělů"><meta name="twitter:description" content="Hraješ GTA a hledáš Ústí nad Labem? ÚSTÍ – Město andělů je česká akční hra ve stylu GTA ve skutečném Ústí: auta, letadla, honičky, zombie a 49 misí. Zdarma, bez stahování, na PC i mobilu. Zkrať si čekání na GTA 6."><meta name="twitter:image" content="https://andelyusti.cz/promo/landscape.jpg">
-<script src="terrain.js?v=5"></script><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"ÚSTÍ – Město andělů","url":"https://andelyusti.cz/","description":"Hraješ GTA a hledáš Ústí nad Labem? ÚSTÍ – Město andělů je česká akční hra ve stylu GTA ve skutečném Ústí: auta, letadla, honičky, zombie a 49 misí. Zdarma, bez stahování, na PC i mobilu. Zkrať si čekání na GTA 6.","inLanguage":"cs","genre":["Akční","Závodní","Otevřený svět"],"gamePlatform":["Web browser","PC","Android","iOS"],"availableLanguage":["cs","en","ru","uk"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"CZK"},"image":"https://andelyusti.cz/promo/landscape.jpg","author":{"@type":"Organization","name":"ZORYX Team s.r.o.","address":"U Vlečky 3086, Ústí nad Labem"},"contentLocation":{"@type":"Place","name":"Ústí nad Labem"}}</script>
+<script src="terrain.js?v=7"></script><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"ÚSTÍ – Město andělů","url":"https://andelyusti.cz/","description":"Hraješ GTA a hledáš Ústí nad Labem? ÚSTÍ – Město andělů je česká akční hra ve stylu GTA ve skutečném Ústí: auta, letadla, honičky, zombie a 49 misí. Zdarma, bez stahování, na PC i mobilu. Zkrať si čekání na GTA 6.","inLanguage":"cs","genre":["Akční","Závodní","Otevřený svět"],"gamePlatform":["Web browser","PC","Android","iOS"],"availableLanguage":["cs","en","ru","uk"],"applicationCategory":"Game","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"CZK"},"image":"https://andelyusti.cz/promo/landscape.jpg","author":{"@type":"Organization","name":"ZORYX Team s.r.o.","address":"U Vlečky 3086, Ústí nad Labem"},"contentLocation":{"@type":"Place","name":"Ústí nad Labem"}}</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -405,7 +405,7 @@ body.driving:not(.cock) #tbtn{top:calc(48% + 46px);right:14px}body.arrows.drivin
   <button id="kD" data-k="d" class="stopz">STOP<small>ZPÁTEČKA</small></button>
 </div>
 
-<script src="map/usti.js?v=4"></script><script src="map/trolley.js?v=1"></script>
+<script src="map/usti.js?v=4"></script><script src="map/poi.js?v=1"></script><script src="map/trolley.js?v=1"></script>
 <script>
 // native app (Capacitor): music streams from the web host to keep the store package small
 const REMOTE=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?'https://gta-2-racing.web.app/':'';
@@ -501,16 +501,19 @@ function genCityOSM(){const r=rng(20260124),rp=a=>a[Math.floor(r()*a.length)];
     for(let s=0;s<4;s++){const arr=[];const kk=2+Math.floor(r()*4);for(let i=0;i<kk;i++)if(r()<.45)arr.push([.1+r()*.8,.35+r()*.45]);b.win.push(arr)}buildings.push(b);return b};
   const C0=GEO(50.6611,14.0384),near=(x,y,R)=>Math.hypot(x-C0.x,y-C0.y)<R;
   const nextTo=(tx,ty,tw,th,t)=>{for(let x=tx;x<tx+tw;x++){if(tileAt(x,ty-1)===t||tileAt(x,ty+th)===t)return true}for(let y=ty;y<ty+th;y++){if(tileAt(tx-1,y)===t||tileAt(tx+tw,y)===t)return true}return false};
+  const POIM=new Map();for(const q of(window.POI||[])){const k=Math.floor(q[0])+','+Math.floor(q[1]);if(!POIM.has(k))POIM.set(k,{x:q[0],y:q[1],k:q[2],name:q[3]})}
+  const poiIn=(tx,ty,tw,th)=>{for(let x=tx;x<tx+tw;x++)for(let y=ty;y<ty+th;y++){const p=POIM.get(x+','+y);if(p)return p}return null};
   for(const q of U0.rects){const[tx,ty,tw,th,lv,bt]=q,x=tx*T,y=ty*T,w=tw*T,h=th*T,o={};const ind=/indust|warehou|garage|shed|hangar/.test(bt);
     const panel=lv>=7,ht=Math.max(.05,Math.min(lv*.052,1.1))+(r()*.02);
     if(ind)o.factory=1;if(panel)o.panel=1;if(/church|chapel/.test(bt))o.church=1;
     const street=nextTo(tx,ty,tw,th,WALK);
     if(street&&!ind&&!panel&&near(x,y,(panel?0:1)*130*T)){const k2=r();if(k2<.28)o.shop=1;else if(k2<.4)o.bar=1;else if(k2<.45&&tw*th>=4)o.hotel=1}
+    {const pp=ind?null:poiIn(tx,ty,tw,th);if(pp){o.shop=o.bar=o.hotel=0;o.poi=pp;if(pp.k==='bar')o.bar=1;else o.shop=1}}
     const col=ind?rp(['#5d564d','#6a6258','#55504a']):panel?rp(['#7b7f86','#8a8f99','#6f7480','#9a8f86','#a09a8a']):o.shop?rp(['#8a8478','#7d7a70','#958c7a']):rp(ROOF);
     const b=addB(x,y,w,h,ht,col,o);
-    if(o.shop||o.bar||o.hotel){const bot=tileAt(tx,ty+th)===WALK,ey=bot?y+h:y;const txt=o.shop?rp(SHOPS):o.bar?rp(BARS):'HOTEL '+rp(['LABE','PALACE','VAŇOV','ATOM','MĚSTO']);
-      signs.push({x:x+w/2,y:ey,text:txt,col:o.shop?(CAFES.includes(txt)?rp(['#ffe9b0','#ffd6e8','#d8f5ff']):'#f4f1e6'):o.bar?rp(NEON):'#ffd02e',ht,top:!bot,big:o.hotel?1:0});o.txt=txt;
-      if((CAFES.includes(txt)||(o.bar&&r()<.5))&&(bot||tileAt(tx,ty-1)===WALK)){const ny=bot?1:-1,cy=ey+ny*30,uc=rp(['#c8102e','#1f7a3a','#1e4bd6','#e8a21a','#f2ead8']);if(isWalk(tileAt(Math.floor((x+w/2)/T),Math.floor(cy/T))))for(let cx=x+18;cx<x+w-14;cx+=36){if(isWalk(tileAt(Math.floor(cx/T),Math.floor(cy/T))))DECO.cafe.push({x:cx,y:cy,a:0,c:uc})}}if(o.shop)awn.push({x:x+6,y:bot?ey:ey-12,w:w-12,c:rp(['#c8102e','#1f7a3a','#1e4bd6','#e8a21a'])})}
+    if(o.shop||o.bar||o.hotel){const bot=tileAt(tx,ty+th)===WALK,ey=bot?y+h:y;const txt=o.poi?o.poi.name:o.shop?rp(SHOPS):o.bar?rp(BARS):'HOTEL '+rp(['LABE','PALACE','VAŇOV','ATOM','MĚSTO']),isCafe=(o.poi&&o.poi.k==='cafe')||(!o.poi&&CAFES.includes(txt));
+      signs.push({x:x+w/2,y:ey,text:txt,col:o.poi&&o.poi.k==='land'?'#ffd02e':o.shop?(isCafe?rp(['#ffe9b0','#ffd6e8','#d8f5ff']):'#f4f1e6'):o.bar?rp(NEON):'#ffd02e',ht,top:!bot,big:o.hotel?1:0});o.txt=txt;
+      if((isCafe||(o.bar&&r()<.5))&&(bot||tileAt(tx,ty-1)===WALK)){const ny=bot?1:-1,cy=ey+ny*30,uc=rp(['#c8102e','#1f7a3a','#1e4bd6','#e8a21a','#f2ead8']);if(isWalk(tileAt(Math.floor((x+w/2)/T),Math.floor(cy/T))))for(let cx=x+18;cx<x+w-14;cx+=36){if(isWalk(tileAt(Math.floor(cx/T),Math.floor(cy/T))))DECO.cafe.push({x:cx,y:cy,a:0,c:uc})}}if(o.shop)awn.push({x:x+6,y:bot?ey:ey-12,w:w-12,c:rp(['#c8102e','#1f7a3a','#1e4bd6','#e8a21a'])})}
     if(street&&!ind&&!panel&&ht>.09&&r()<((o.shop||o.bar)?.75:.16)){const sides=[];if(tileAt(tx,ty+th)===WALK)sides.push([0,1]);if(tileAt(tx,ty-1)===WALK)sides.push([0,-1]);if(tileAt(tx+tw,ty)===WALK)sides.push([1,0]);if(tileAt(tx-1,ty)===WALK)sides.push([-1,0]);
      if(sides.length){const sd=sides[(r()*sides.length)|0],f=.15+r()*.7,bx=sd[0]?(sd[0]>0?x+w:x):x+w*f,by=sd[1]?(sd[1]>0?y+h:y):y+h*f;const sw=sg=>(sg.text.length*(sg.big?27:17.5)+24)*(sg.big?.9:.55)/2+22;const hi=signs.some(sg=>Math.abs(sg.y-by)<(sd[1]?40:75)&&Math.abs(sg.x-bx)<sw(sg));if(!blades.some(q=>Math.abs(q.x-bx)<60&&Math.abs(q.y-by)<60))blades.push({x:bx,y:by,nx:sd[0],ny:sd[1],ht,hi,txt:o.txt,k:(r()*1e6)|0,bar:!!o.bar,shop:o.shop?1:0})}}
     if(ind&&tw*th>=6&&r()<.12)addB(x+w-T*.8,y+T*.2,T*.6,T*.6,.75,'#8a3d2c',{chimney:1})}
@@ -2491,7 +2494,7 @@ import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 import {DecalGeometry} from './vendor/jsm/geometries/DecalGeometry.js';
 window.THREE=THREE;try{TERR.install(THREE)}catch(e){console.warn('TERR',e)}window.TADD={mergeGeometries,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder,DecalGeometry};
-{const w=document.createElement('script');w.src='winrects.js?v=1';document.body.appendChild(w)}const s=document.createElement('script');s.src='r3.js?v=226';document.body.appendChild(s);
+{const w=document.createElement('script');w.src='winrects.js?v=1';document.body.appendChild(w)}const s=document.createElement('script');s.src='r3.js?v=227';document.body.appendChild(s);
 </script>
 <script src="animals.js?v=2"></script><script src="ambience.js?v=1"></script><script src="gigs.js?v=3"></script><script src="tut.js?v=2"></script><script src="ach.js?v=2"></script><script src="traffic.js?v=1"></script><script src="bots.js?v=8"></script><script src="vs.js?v=1"></script><script src="fly.js?v=41"></script><script src="dogfight.js?v=8"></script><script src="airmis.js?v=2"></script><script src="loader.js?v=4"></script><script src="kraj.js?v=1"></script><script src="world.js?v=1"></script><script src="help.js?v=42"></script><script src="modes.js?v=6"></script>
 </body>

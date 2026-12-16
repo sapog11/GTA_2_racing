@@ -15,8 +15,8 @@ float tF(ivec2 i){vec4 t=texelFetch(uTH,i,0);return max(0.,((t.r*65280.+t.g*255.
 vec3 tHG(vec2 p){vec2 g=clamp(p/uTD.z-.5,vec2(0.),uTD.xy-1.001);ivec2 i=ivec2(floor(g));vec2 f=g-vec2(i);float a=tF(i),b=tF(i+ivec2(1,0)),c=tF(i+ivec2(0,1)),d=tF(i+ivec2(1,1));
  return vec3(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(b-a,d-c,f.y)/uTD.z,mix(c-a,d-b,f.x)/uTD.z);}
 `;
-  const patch=sh=>{let v=sh.vertexShader;if(v.indexOf(PV)<0||v.indexOf('tHG(')>=0)return;Object.assign(sh.uniforms,U);
-   v=v.replace('void main()',HELP+'void main()');
+  const patch=(sh,m)=>{let v=sh.vertexShader;if(v.indexOf(PV)<0||v.indexOf('tHG(')>=0)return;Object.assign(sh.uniforms,U);
+   v=v.replace('void main()',HELP+'varying float vTS;\nvoid main()');
    v=v.replace(PV,`vec4 mvPosition=vec4(transformed,1.0);
 #ifdef USE_BATCHING
 mvPosition=batchingMatrix*mvPosition;
@@ -24,7 +24,7 @@ mvPosition=batchingMatrix*mvPosition;
 #ifdef USE_INSTANCING
 mvPosition=instanceMatrix*mvPosition;
 #endif
-vec4 tWp=modelMatrix*mvPosition;tWp.y+=tHG(tWp.xz).x*uTD.w;mvPosition=viewMatrix*tWp;gl_Position=projectionMatrix*mvPosition;`);
+vec4 tWp=modelMatrix*mvPosition;vec3 tg0=tHG(tWp.xz);tWp.y+=tg0.x*uTD.w;vTS=length(tg0.yz)*uTD.w;mvPosition=viewMatrix*tWp;gl_Position=projectionMatrix*mvPosition;`);
    v=v.replace(WV,`#if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0
 vec4 worldPosition=vec4(transformed,1.0);
 #ifdef USE_BATCHING
@@ -41,9 +41,10 @@ worldPosition=modelMatrix*worldPosition;worldPosition.y+=tHG(worldPosition.xz).x
 tNp=instanceMatrix*tNp;
 #endif
 tNp=modelMatrix*tNp;vec3 tg=tHG(tNp.xz);vec3 tWn=transpose(mat3(viewMatrix))*transformedNormal;tWn=normalize(vec3(tWn.x-tg.y*uTD.w*tWn.y,tWn.y,tWn.z-tg.z*uTD.w*tWn.y));transformedNormal=mat3(viewMatrix)*tWn;}`);
-   sh.vertexShader=v};
+   sh.vertexShader=v;
+   if(m&&m.userData&&m.userData.terrSlope&&sh.fragmentShader.indexOf('#include <dithering_fragment>')>=0&&sh.fragmentShader.indexOf('#include <common>')>=0){let f=sh.fragmentShader;f=f.replace('#include <common>','#include <common>\nvarying float vTS;');f=f.replace('#include <dithering_fragment>','{float tsl=smoothstep(.1,.4,vTS);gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*vec3(.6,.55,.5)+vec3(.07,.06,.045),tsl*.85);}\n#include <dithering_fragment>');sh.fragmentShader=f}};
   const MP=T3.Material.prototype;
-  Object.defineProperty(MP,'onBeforeCompile',{configurable:true,get(){const f=this._obc,o=function(sh,r){if(f)f.call(this,sh,r);if(!this.userData||!this.userData.noTerr)patch(sh)};o.toString=()=>(f?f.toString():'')+'#terr';return o},set(f){this._obc=f}});
+  Object.defineProperty(MP,'onBeforeCompile',{configurable:true,get(){const f=this._obc,o=function(sh,r){if(f)f.call(this,sh,r);if(!this.userData||!this.userData.noTerr)patch(sh,this)};o.toString=()=>(f?f.toString():'')+'#terr';return o},set(f){this._obc=f}});
   fetch('map/height.json').then(r=>r.json()).then(j=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res([j,im]);im.onerror=rej;im.src='map/height.png?v=2'})).then(([j,im])=>{
    const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const px=g.getImageData(0,0,cv.width,cv.height).data;
    const n=cv.width*cv.height,d=new Float32Array(n);for(let i=0;i<n;i++){const m=((px[i*4]*256+px[i*4+1])/65535*this.range-this.base)*this.k;d[i]=m>0?m:0}
