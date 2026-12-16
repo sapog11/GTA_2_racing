@@ -1,0 +1,114 @@
+{
+ "car": "z1",
+ "slots": [
+  {
+   "id": "wing",
+   "label": "Křídlo",
+   "options": [
+    {
+     "v": 0
+    },
+    {
+     "v": 1,
+     "label": "GT křídlo",
+     "parts": [
+      "Body_Opt_Wing_1",
+      "Lamp_Opt_WingLime"
+     ],
+     "price": 6500
+    }
+   ]
+  },
+  {
+   "id": "hood",
+   "label": "Kapota",
+   "options": [
+    {
+     "v": 0
+    },
+    {
+     "v": 1,
+     "label": "Nasávání",
+     "parts": [
+      "Body_Opt_Scoop_1"
+     ],
+     "price": 3500
+    }
+   ]
+  },
+  {
+   "id": "front",
+   "label": "Přední lip",
+   "options": [
+    {
+     "v": 0
+    },
+    {
+     "v": 1,
+     "label": "Závodní",
+     "parts": [
+      "Trim_Opt_Splitter_1",
+      "Lamp_Opt_SplitLime"
+     ],
+     "price": 5500
+    }
+   ]
+  },
+  {
+   "id": "skirts",
+   "label": "Prahy",
+   "options": [
+    {
+     "v": 0
+    },
+    {
+     "v": 1,
+     "label": "Hluboké",
+     "parts": [
+      "Trim_Opt_Skirt_1"
+     ],
+     "price": 3000
+    }
+   ]
+  },
+  {
+   "id": "rear",
+   "label": "Difuzor",
+   "options": [
+    {
+     "v": 0
+    },
+    {
+     "v": 1,
+     "label": "Velký",
+     "parts": [
+      "Trim_Opt_Diffuser_1"
+     ],
+     "price": 4000
+    }
+   ]
+  },
+  {
+   "id": "armor",
+   "label": "Pancíř",
+   "options": [
+    {
+     "v": 0
+    },
+    {
+     "v": 1,
+     "label": "Tvarový",
+     "parts": [
+      "Trim_Opt_ArmorSide_1",
+      "Trim_Opt_ArmorFront_1",
+      "Trim_Opt_ArmorRear_1",
+      "Trim_Opt_ArmorRoof_1",
+      "Trim_Opt_ArmorFender_1"
+     ],
+     "price": 12000,
+     "hp": 1.5
+    }
+   ]
+  }
+ ]
+}
