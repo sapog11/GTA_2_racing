@@ -116,7 +116,8 @@ function flyCkPose(C,p,on){const ck=FLY.ck&&FLY.ck[p.air];for(const k in FLY.ck|
  for(const n of['col','col2']){const c=U[n];if(c)c.position.x=c.userData.p0.x-pt*.07}
  if(U.thr)U.thr.rotation.z=-((p.boost?1:0)*.35+.12)}
 /* ---------- helpers ---------- */
-function flyGround(x,y){const R=R3;if(!R||!R.chunks)return 0;const S=R.CH*T,k=R.chunkKey(Math.floor(x/S),Math.floor(y/S)),c=R.chunks.get(k);if(!c||!c.grp)return 0;
+function flyGround(x,y){return flyGround0(x,y)+TERR.h(x,y)}
+function flyGround0(x,y){const R=R3;if(!R||!R.chunks)return 0;const S=R.CH*T,k=R.chunkKey(Math.floor(x/S),Math.floor(y/S)),c=R.chunks.get(k);if(!c||!c.grp)return 0;
  const rc=FLY.rc||(FLY.rc=new THREE.Raycaster());FLY.v0=FLY.v0||new THREE.Vector3();FLY.v1=FLY.v1||new THREE.Vector3(0,-1,0);rc.set(FLY.v0.set(x,3000,y),FLY.v1);rc.far=3200;
  const h=rc.intersectObject(c.grp,true);for(const q of h){if(q.object.material&&q.object.material.transparent)continue;return Math.max(0,q.point.y)}return 0}
 function flyFwd(p){const cp=Math.cos(p.pitch||0);return{x:Math.cos(p.a)*cp,y:Math.sin(p.a)*cp,z:Math.sin(p.pitch||0)}}
