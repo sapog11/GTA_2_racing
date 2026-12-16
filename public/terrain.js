@@ -52,6 +52,9 @@ tNp=instanceMatrix*tNp;
 tNp=modelMatrix*tNp;vec3 tg=tHG(tNp.xz);vec3 tWn=transpose(mat3(viewMatrix))*transformedNormal;tWn=normalize(vec3(tWn.x-tg.y*uTD.w*tWn.y,tWn.y,tWn.z-tg.z*uTD.w*tWn.y));transformedNormal=mat3(viewMatrix)*tWn;}`);
    sh.vertexShader=v;
    if(m&&m.userData&&m.userData.terrSlope&&sh.fragmentShader.indexOf('#include <dithering_fragment>')>=0&&sh.fragmentShader.indexOf('#include <common>')>=0){let f=sh.fragmentShader;f=f.replace('#include <common>','#include <common>\nvarying float vTS;');f=f.replace('#include <dithering_fragment>','{float tsl=smoothstep(.1,.4,vTS);gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*vec3(.6,.55,.5)+vec3(.07,.06,.045),tsl*.85);}\n#include <dithering_fragment>');sh.fragmentShader=f}};
+  // frustum culling must see the terrain-lifted position (geometry still lives at y=0 on the CPU)
+  {const SP=new T3.Sphere(),self=this;T3.Frustum.prototype.intersectsObject=function(o){if(o.boundingSphere!==undefined){if(o.boundingSphere===null)o.computeBoundingSphere();SP.copy(o.boundingSphere).applyMatrix4(o.matrixWorld)}else{const g=o.geometry;if(g.boundingSphere===null)g.computeBoundingSphere();SP.copy(g.boundingSphere).applyMatrix4(o.matrixWorld)}
+    if(self.on&&self.d&&o.parent&&!(o.material&&o.material.userData&&o.material.userData.noTerr)){const r=SP.radius;SP.center.y+=self.h(SP.center.x,SP.center.z);SP.radius=r+12+r*.5}return this.intersectsSphere(SP)}}
   const MP=T3.Material.prototype;
   Object.defineProperty(MP,'onBeforeCompile',{configurable:true,get(){const f=this._obc,o=function(sh,r){if(f)f.call(this,sh,r);if(!this.userData||!this.userData.noTerr)patch(sh,this)};o.toString=()=>(f?f.toString():'')+'#terr';return o},set(f){this._obc=f}});
   fetch('map/height.json').then(r=>r.json()).then(j=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res([j,im]);im.onerror=rej;im.src='map/height.png?v=2'})).then(([j,im])=>{
