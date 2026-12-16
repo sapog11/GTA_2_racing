@@ -7,6 +7,15 @@ const TERR={on:false,ready:false,k:4,base:25,range:700,cell:192,nx:1,ny:1,d:null
   const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,n=this.nx,a=d[iy*n+ix],b=d[iy*n+ix+1],cc=d[(iy+1)*n+ix],e=d[(iy+1)*n+ix+1];return(a*(1-fx)+b*fx)*(1-fy)+(cc*(1-fx)+e*fx)*fy},
  grade(c){if(!this.d||!this.on)return 0;const ca=Math.cos(c.a),sa=Math.sin(c.a),g=(this.h(c.x+ca*14,c.y+sa*14)-this.h(c.x-ca*14,c.y-sa*14))/28;return g>.22?.22:g<-.22?-.22:g},
  G:30,
+ /* far hills: a coarse static terrain mesh (CPU heights, vertex colours) under the streamed ground chunks, so distant hills/mountains are visible */
+ buildFar(scene){if(this.farG||!this.d)return;const T3=THREE,STEP=384,W=this.cell*this.nx,H=this.cell*this.ny,NX=Math.ceil(W/STEP),NY=Math.ceil(H/STEP),BL=16,g=new T3.Group();this.farG=g;
+  const col=(h,sl)=>{if(h<6)return[.16,.27,.36];const t=Math.min(1,h/1600),rock=Math.min(1,Math.max(0,(sl-.25)/.35)+Math.max(0,(h-1500)/900));let r=.17-.05*t,gg=.3-.1*t,b=.13-.04*t;r+=(.42-r)*rock;gg+=(.4-gg)*rock;b+=(.36-b)*rock;return[r,gg,b]};
+  for(let by=0;by<NY;by+=BL)for(let bx=0;bx<NX;bx+=BL){const cx=Math.min(BL,NX-bx),cy=Math.min(BL,NY-by);if(cx<1||cy<1)continue;const pos=[],cl=[],idx=[];
+   for(let j=0;j<=cy;j++)for(let i=0;i<=cx;i++){const x=(bx+i)*STEP,z=(by+j)*STEP,h=this.h(x,z),sl=Math.hypot(this.h(x+STEP*.5,z)-this.h(x-STEP*.5,z),this.h(x,z+STEP*.5)-this.h(x,z-STEP*.5))/STEP;pos.push(x,h-26,z);cl.push(...col(h,sl))}
+   for(let j=0;j<cy;j++)for(let i=0;i<cx;i++){const a=j*(cx+1)+i,b=a+1,c=a+cx+1,d=c+1;idx.push(a,c,b,b,c,d)}
+   const geo=new T3.BufferGeometry();geo.setAttribute('position',new T3.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T3.Float32BufferAttribute(cl,3));geo.setIndex(idx);geo.computeVertexNormals();geo.computeBoundingSphere();
+   const m=new T3.Mesh(geo,this.farMat||(this.farMat=(()=>{const mm=new T3.MeshLambertMaterial({vertexColors:true});mm.userData.noTerr=true;return mm})()));m.frustumCulled=true;g.add(m)}
+  scene.add(g)},
  install(T3){if(this.U||!this.want())return;this.on=true;const tex=new T3.DataTexture(new Uint8Array([0,0,0,255]),1,1,T3.RGBAFormat);tex.needsUpdate=true;tex.magFilter=tex.minFilter=T3.NearestFilter;
   this.tex=tex;this.U={uTH:{value:tex},uTD:{value:new T3.Vector4(1,1,192,0)},uTB:{value:new T3.Vector3(this.range,this.base,this.k)}};
   const U=this.U,PV='#include <project_vertex>',WV='#include <worldpos_vertex>',DN='#include <defaultnormal_vertex>';

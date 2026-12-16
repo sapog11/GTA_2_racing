@@ -13,6 +13,7 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
    const r=this.renderer=new T3.WebGLRenderer({canvas:cv,antialias:!isTouch,powerPreference:'high-performance'});
    r.useLegacyLights=true;r.outputColorSpace=T3.SRGBColorSpace;r.toneMapping=T3.ACESFilmicToneMapping;r.toneMappingExposure=.85;r.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));r.setSize(VW,VH,false);if((isTouch||lost)&&!/[?&]rec/.test(location.search)&&!(typeof SAVE!=='undefined'&&SAVE.gfx==='ultra'&&!lost))r.capabilities.maxTextureSize=Math.min(r.capabilities.maxTextureSize,1024);
   }catch(e){console.warn('WebGL off',e);return}
+  try{this.renderer.debug.onShaderError=(gl,prog,vs,fs)=>{try{const src=(vs&&gl.getShaderSource(vs)||'')+(fs&&gl.getShaderSource(fs)||'');console.error('shader error',gl.getProgramInfoLog(prog));if(/tHG\(|#terr|uTH/.test(src)&&typeof SAVE!=='undefined'&&SAVE.terrain!==false&&!sessionStorage.getItem('terrFail')){sessionStorage.setItem('terrFail','1');SAVE.terrain=false;if(typeof save==='function')save();else try{localStorage.setItem('save',JSON.stringify(SAVE))}catch(e){}setTimeout(()=>location.reload(),300)}}catch(e){}}}catch(e){}
   const S=this.scene=new T3.Scene();S.background=new T3.Color(0x1a0b2a);S.fog=new T3.FogExp2(0x2a1238,.00045);
   {const sg=new T3.SphereGeometry(4000,24,16),sm=new T3.ShaderMaterial({side:T3.BackSide,depthWrite:false,fog:false,uniforms:{uStars:{value:null},uSt:{value:0},uTop:{value:new T3.Color(.05,.02,.12)},uMid:{value:new T3.Color(.28,.06,.32)},uHor:{value:new T3.Color(1,.32,.45)},uSun:{value:new T3.Color(1,.62,.3)}},
     vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -1083,7 +1084,7 @@ const T3=THREE,mods=['sedan','hatchback_sports','suv','sedan_sports','van'].filt
   this.finBeam=new T3.Mesh(this.beamCyl,this.mkBeamMat);this.finBeam.visible=false;this.scene.add(this.finBeam);
   this.next=new T3.Mesh(this.ringGeo,this.mkMat);this.next.visible=false;this.scene.add(this.next)},
  // ---------- camera ----------
- camFor(w,dt){this.camFor0(w,dt);if(TERR.on&&TERR.ready){const p=w.player,C=this.cam,o=this.tOff===undefined?TERR.h(C.position.x,C.position.z):this.tOff,tg=p?TERR.h(p.x,p.y):TERR.h(this.focus.x,this.focus.y);this.tOff=o+(tg-o)*Math.min(1,dt*7);let y=C.position.y+this.tOff;const gh=TERR.h(C.position.x,C.position.z)+10;if(y<gh)y=gh;C.position.y=y}},
+ camFor(w,dt){this.camFor0(w,dt);if(TERR.on&&TERR.ready){if(!TERR.farG)try{TERR.buildFar(this.scene)}catch(e){console.warn('far terrain',e)}const p=w.player,C=this.cam,o=this.tOff===undefined?TERR.h(C.position.x,C.position.z):this.tOff,tg=p?TERR.h(p.x,p.y):TERR.h(this.focus.x,this.focus.y);this.tOff=o+(tg-o)*Math.min(1,dt*7);let y=C.position.y+this.tOff;const gh=TERR.h(C.position.x,C.position.z)+10;if(y<gh)y=gh;C.position.y=y}},
  camFor0(w,dt){if(w.player&&w.player.air&&typeof flyCam==='function'&&(G.mode==='roam'||G.mode==='race')){flyCam(this,w,dt);return}const C=this.cam,p=w.player,drv=p&&(G.mode==='roam'||G.mode==='race'),chase=this.camMode==='chase'&&drv,cock=this.camMode==='cockpit'&&drv;
   const g=p&&this.cars.get(p);if(g)g.userData.ch.visible=!(cock&&!g.userData.concept)||true;
   if(cock){const sp=Math.hypot(p.vx,p.vy),fx=Math.cos(p.a),fz=Math.sin(p.a),lx=fz,lz=-fx,con=g&&g.userData.concept;
