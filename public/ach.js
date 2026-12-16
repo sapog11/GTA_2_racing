@@ -17,11 +17,17 @@ daily(){const k=this.day();let D=SAVE.dl;if(D&&D.d===k)return D;const y=new Date
  let h=0;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;const pool=this.POOL.slice(),pick=[];for(let i=0;i<3;i++){const j=(h+i*7)%pool.length;pick.push(pool.splice(j,1)[0])}
  SAVE.dl=D={d:k,base:this.snap(),goals:pick,claimed:[0,0,0],bonus:0};save();return D},
 prog(g,D){return Math.min(g.t,Math.max(0,this.val(g.s)-D.base[g.s]))},
+cong(t,sub,big){this._q=this._q||[];this._q.push([t,sub,big]);if(!this._qb)this._qn()},
+_qn(){const it=this._q.shift();if(!it){this._qb=0;return}this._qb=1;let e=document.getElementById('achC');if(!e){e=document.createElement('div');e.id='achC';e.style.cssText='position:fixed;left:50%;top:calc(max(70px,env(safe-area-inset-top)) + 40px);transform:translate(-50%,-20px) scale(.9);z-index:70;background:linear-gradient(135deg,#7a2bd6,#c8102e 60%,#ff9a1a);color:#fff;font:700 20px Oswald,sans-serif;padding:14px 26px 12px;border-radius:16px;box-shadow:0 8px 40px #000c,0 0 0 2px #ffcc1a;text-align:center;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;max-width:88vw;letter-spacing:.4px';document.body.appendChild(e)}
+ e.innerHTML='<div style="font-size:13px;letter-spacing:3px;color:#ffe08a">🎉 GRATULUJEME! 🎉</div>'+it[0]+(it[1]?'<div style="font-weight:600;font-size:16px;color:#ffe08a;margin-top:2px">'+it[1]+'</div>':'');
+ requestAnimationFrame(()=>{e.style.opacity=1;e.style.transform='translate(-50%,0) scale(1)'});
+ try{if(Snd.ctx&&Snd.tone){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>Snd.tone(f,f*1.01,.22,'triangle',.12),i*110))}}catch(_){}
+ setTimeout(()=>{e.style.opacity=0;e.style.transform='translate(-50%,-20px) scale(.9)'},4300);setTimeout(()=>this._qn(),4800)},
 toast(t,sub){let e=document.getElementById('achT');if(!e){e=document.createElement('div');e.id='achT';e.style.cssText='position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 8px);transform:translateX(-50%);z-index:60;background:linear-gradient(135deg,#7a2bd6,#c8102e);color:#fff;font:700 14px Oswald,sans-serif;padding:8px 16px;border-radius:12px;box-shadow:0 4px 20px #000a;text-align:center;display:none;pointer-events:none';document.body.appendChild(e)}
  e.innerHTML=t+(sub?'<br><span style="font-weight:500;opacity:.85">'+sub+'</span>':'');e.style.display='block';clearTimeout(this._tt);this._tt=setTimeout(()=>e.style.display='none',3800);if(Snd.ctx&&Snd.tone){Snd.tone(660,990,.2,'sine',.12);setTimeout(()=>Snd.tone(990,1320,.2,'sine',.1),160)}},
-check(){SAVE.ach=SAVE.ach||{};for(const a of this.LIST){if(SAVE.ach[a.id])continue;if(this.val(a.s)>=a.t){SAVE.ach[a.id]=1;SAVE.cash+=a.r;this.dirty=1;this.toast(a.ic+' Úspěch: '+a.n,'+'+a.r.toLocaleString('cs-CZ')+' Kč')}}
- const D=this.daily();D.goals.forEach((g,i)=>{if(!D.claimed[i]&&this.prog(g,D)>=g.t){D.claimed[i]=1;SAVE.cash+=4000;this.dirty=1;this.toast('📅 Denní cíl splněn','+4 000 Kč')}});
- if(!D.bonus&&D.claimed.every(Boolean)){D.bonus=1;const b=2000*Math.min(SAVE.streak||1,7);SAVE.cash+=b;this.dirty=1;this.toast('🔥 Všechny cíle! Série '+(SAVE.streak||1)+' dní','+'+b.toLocaleString('cs-CZ')+' Kč')}},
+check(){SAVE.ach=SAVE.ach||{};for(const a of this.LIST){if(SAVE.ach[a.id])continue;if(this.val(a.s)>=a.t){SAVE.ach[a.id]=1;SAVE.cash+=a.r;this.dirty=1;this.cong(a.ic+' Úspěch: '+a.n,'+'+a.r.toLocaleString('cs-CZ')+' Kč')}}
+ const D=this.daily();D.goals.forEach((g,i)=>{if(!D.claimed[i]&&this.prog(g,D)>=g.t){D.claimed[i]=1;SAVE.cash+=4000;this.dirty=1;this.cong('📅 Denní cíl splněn','+4 000 Kč')}});
+ if(!D.bonus&&D.claimed.every(Boolean)){D.bonus=1;const b=2000*Math.min(SAVE.streak||1,7);SAVE.cash+=b;this.dirty=1;this.cong('🔥 Všechny cíle! Série '+(SAVE.streak||1)+' dní','+'+b.toLocaleString('cs-CZ')+' Kč')}},
 update(w,dt){const p=w&&w.player;if(!p||p.air&&false)return;const s=this.st;
  if(this.last){const d=Math.hypot(p.x-this.last.x,p.y-this.last.y);if(d<400&&!p.air)s.km+=d/9/1000}this.last={x:p.x,y:p.y};
  if(G.zombie&&G.zombie.kills!=null){const k=G.zombie.kills;if(k>this.lastZ)s.zk+=k-this.lastZ;this.lastZ=k}else this.lastZ=0;

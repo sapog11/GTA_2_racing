@@ -33,6 +33,7 @@
 - [ ] **P3** Меню крупнее и контрастнее для проектора (если после настройки фокуса всё ещё плохо читается)
 
 ## ✅ Сделано недавно
+- Gratulace za úspěchy (velký banner + fanfára, fronta); boti jen detailní auta z garáže; HUD tagy/zdraví zvednuté o výšku reliéfu; sprity zvednuty; víc lidí (pedMax 42/32).
 - ИСПРАВЛЕНО: машины/деревья/дома рядом пропадали при рельефе (frustum culling считал объекты на y=0, а шейдер поднимал их) — terrain.js патчит Frustum.intersectsObject на высоту рельефа.
 - Далёкий рельеф опущен глубже (−90) + polygonOffset, чтобы не просвечивал сквозь асфальт.
 - Boti: role (🚨 honiči × uprchlík), uprchlík ujíždí plnou rychlostí, honiči doháněj a střílejí z boku, objíždějí překážky místo nárazů; sporťáky vs. džípy. EXE i web: vždy čerstvá verze (no-cache pro html/js/json, exe načítá andelyusti.cz).

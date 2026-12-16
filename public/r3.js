@@ -1119,7 +1119,7 @@ const T3=THREE,mods=['sedan','hatchback_sports','suv','sedan_sports','van'].filt
   const up=atk?.9+sw*.6:1.25+sw*.08;rot(B.L_Upperarm,this._zx,up-(ph===3?.9:0));rot(B.R_Upperarm,this._zx,up*(ph===5?.2:1));rot(B.L_Forearm,this._zx,.3);rot(B.R_Forearm,this._zx,.3);
   if(ph<2){rot(B.L_Thigh,this._zx,.12);rot(B.L_Calf,this._zx,-.25)}},
  unproj(sx,sy){const rc=this._urc||(this._urc=new THREE.Raycaster()),v=new THREE.Vector2(sx/VW*2-1,-(sy/VH)*2+1);rc.setFromCamera(v,this.cam);const o=rc.ray.origin,d=rc.ray.direction;if(Math.abs(d.y)<1e-4)return null;const t=(8-o.y)/d.y;if(t<0)return null;return{x:o.x+d.x*t,y:o.z+d.z*t}},
- proj(x,y,h){const v=this.tmp||(this.tmp=new THREE.Vector3());v.set(x,h||0,y).project(this.cam);return[(v.x+1)/2*VW,(1-v.y)/2*VH,v.z<1&&v.z>-1]},
+ proj(x,y,h){const v=this.tmp||(this.tmp=new THREE.Vector3());v.set(x,(h||0)+(typeof TERR!=='undefined'&&TERR.on?TERR.h(x,y):0),y).project(this.cam);return[(v.x+1)/2*VW,(1-v.y)/2*VH,v.z<1&&v.z>-1]},
  // ---------- per-frame ----------
  render(w,opts,dt){const T3=THREE,t=w.t;this.camFor(w,dt);this.zTrap3(w,t);this.updChunks(this.focus.x,this.focus.y,this.focus.r);
   this.hemi.intensity=(this.hemiBase||.6)*(this.ultra?.6:1)*(this.camMode==='cockpit'&&(G.mode==='roam'||G.mode==='race')?1.35:1)+w.flash*1.6;this.scene.fog.density=(this.ultra?1.3:1)*(G.mode==='roam'||G.mode==='race'?(this.camMode==='chase'?.00055:.00035):.0003)*(this.fogMul||1);

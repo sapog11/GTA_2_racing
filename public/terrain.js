@@ -24,7 +24,10 @@ float tF(ivec2 i){vec4 t=texelFetch(uTH,i,0);return max(0.,((t.r*65280.+t.g*255.
 vec3 tHG(vec2 p){vec2 g=clamp(p/uTD.z-.5,vec2(0.),uTD.xy-1.001);ivec2 i=ivec2(floor(g));vec2 f=g-vec2(i);float a=tF(i),b=tF(i+ivec2(1,0)),c=tF(i+ivec2(0,1)),d=tF(i+ivec2(1,1));
  return vec3(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(b-a,d-c,f.y)/uTD.z,mix(c-a,d-b,f.x)/uTD.z);}
 `;
-  const patch=(sh,m)=>{let v=sh.vertexShader;if(v.indexOf(PV)<0||v.indexOf('tHG(')>=0)return;Object.assign(sh.uniforms,U);
+  const SPR='vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );';
+  const patch=(sh,m)=>{let v=sh.vertexShader;if(v.indexOf('tHG(')>=0)return;
+   if(v.indexOf(PV)<0){if(v.indexOf(SPR)>=0){Object.assign(sh.uniforms,U);v=v.replace('void main()',HELP+'void main()');v=v.replace(SPR,SPR+'\nmvPosition.xyz+=(viewMatrix*vec4(0.,tHG(modelMatrix[3].xz).x*uTD.w,0.,0.)).xyz;');sh.vertexShader=v}return}
+Object.assign(sh.uniforms,U);
    v=v.replace('void main()',HELP+'varying float vTS;\nvoid main()');
    v=v.replace(PV,`vec4 mvPosition=vec4(transformed,1.0);
 #ifdef USE_BATCHING

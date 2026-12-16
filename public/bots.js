@@ -3,11 +3,11 @@
 const BW={kills:0,deaths:0,streak:0,lastK:-99,spawnT:0,grace:0,hudT:0,feed:[],had:0};
 const BOT_N=['Kája','Pepa Turbo','Denis','Žanetka','Bóďa','Míra Nitro','Šnek','Tonda','Radek V8','Lenka','Vašek','Jarda Drift','Ťapka','Bobr','Zdena','Kuba'];
 const BOT_C=['#ff3d6e','#ffcc1a','#3ddc84','#4db8ff','#c04dff','#ff8a1e','#00e5ff','#ff2ec8'];
-const BOT_OUR=['civka','dzip','krosik','felda','golfik','bavorak','imprezka','supka','mini','kupe','sedan','kombi','vitka','muscle','blower','pickup']; // whole garage except Koncept Z
+const BOT_OUR=['civka','dzip','krosik','felda','golfik','bavorak','imprezka','supka']; // only the detailed garage models (not the simple Kenney ones), never Koncept Z
 // bot level = weapon level (0–3) + car class (price) -> more HP, stronger/faster guns and a bigger reward
 const BOT_WL=[{spd:900,dmg:5,cnt:1,fi:.12,rk:.04},{spd:1000,dmg:6.5,cnt:1,fi:.1,rk:.06},{spd:1150,dmg:8,cnt:2,fi:.1,rk:.08},{spd:1350,dmg:10,cnt:2,fi:.08,rk:.12}];
 const BOT_TUNE=()=>({wing:1,armor:1,low:1,tint:1,fin:'metal',rims:['five','te','multi','split'][Math.random()*4|0],hl:'slim',tl:'bar',trim:'chrome',glow:['#19ffd0','#ff2e9a','#ffd21a','#3aa0ff','#8cff3a'][Math.random()*5|0],p1:BOT_C[Math.random()*BOT_C.length|0]});
-const BOT_FAST=['supka','imprezka','kupe','muscle','blower','bavorak','golfik','felda','civka','mini'],BOT_OFF=['dzip','krosik','pickup','vitka','kombi','sedan'];
+const BOT_FAST=['supka','imprezka','bavorak','golfik','felda','civka'],BOT_OFF=['dzip','krosik'];
 const BOT_T=['traffic_sedan','traffic_jeep','traffic_taxi','traffic_kombi','traffic_mpv','traffic_mini'];
 function botOn(){return G.mode==='roam'&&!G.zombie&&!G.vs&&!G.online&&SAVE.bots!==false&&typeof RG!=='undefined'&&RG&&RG.edges&&RG.edges.length}
 function botMax(){return isTouch?5:8}
