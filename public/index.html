@@ -656,6 +656,7 @@ const CARS=[
  {id:'bavorak',name:'Bavorák E46',desc:'Zadokolka. Bokem do každý zatáčky.',col:'#1d3f8a',max:420,acc:248,turn:2.9,grip:5.3,hp:120,price:150000,L:44,Wd:20},
  {id:'imprezka',name:'Imprezka WRX',desc:'Čtyřkolka z rallye. Na mokru král.',col:'#2448c8',max:449,acc:275,turn:3.2,grip:7.4,hp:115,price:250000,L:43,Wd:20,spoiler:1},
  {id:'koncept',name:'Koncept Z',desc:'Prototyp z budoucnosti. Nikdo neví, kde se v Ústí vzal. Dárek od ZORYX.',col:'#c8102e',max:400,acc:252,turn:3.1,grip:7.4,hp:120,price:0,L:46,Wd:21},
+ {id:'z1',name:'Koncept Z 1 (nový)',desc:'Ostrý matný supersport: velké odsazené nasávání, limetkové linky, hranaté plochy a tvarový pancíř.',col:'#1c1d21',max:410,acc:258,turn:3.1,grip:7.4,hp:120,price:0,L:46,Wd:21},
  {id:'koncept2',name:'Koncept Z 2',desc:'Nový Koncept Z od nuly: nízký kapotovaný kupé, LED linky, karbon a křídlo.',col:'#1c1d21',max:410,acc:258,turn:3.1,grip:7.4,hp:120,price:0,L:46,Wd:21},
  {id:'mini',name:'Zéčko Mini',desc:'Malý, hbitý, zaparkuješ ho i v Předlicích mezi dvě popelnice.',col:'#ffd400',max:232,acc:200,turn:3.4,grip:6.6,hp:90,price:30000,L:36,Wd:19},
  {id:'kupe',name:'Zéčko Kupé',desc:'Nízký, dvoudveřový, na noční Masarykovu jak dělaný.',col:'#6a2cc8',max:320,acc:255,turn:3.1,grip:6.8,hp:110,price:200000,L:42,Wd:21},
@@ -980,7 +981,7 @@ const Snd={ctx:null,
   boxer:{cyl:4,idle:800,red:7500,grit:.9,cut:2000,turbo:1,rumble:1},i6:{cyl:6,idle:750,red:7600,grit:.35,cut:3000,turbo:0},i6t:{cyl:6,idle:800,red:7200,grit:.45,cut:2800,turbo:1},
   v8:{cyl:8,idle:700,red:7000,grit:.65,cut:2300,turbo:0},v6:{cyl:6,idle:700,red:6500,grit:.3,cut:2400,turbo:0},i3:{cyl:3,idle:900,red:6500,grit:.6,cut:2200,turbo:0},
   diesel:{cyl:4,idle:780,red:4600,grit:1,cut:1500,turbo:1},v8low:{cyl:8,idle:650,red:5600,grit:.8,cut:1700,turbo:0}},
- setCar(id){const M={civka:'hi4',felda:'i4t',golfik:'i4',bavorak:'i6',imprezka:'boxer',koncept:'v8',koncept2:'v8',supka:'i6t',mini:'i3',kupe:'v8',muscle:'v8low',blower:'v8low',sedan:'v6',kombi:'diesel',vitka:'diesel',pickup:'v8low'};this.prof=this.ENG[M[id]||'i4']},
+ setCar(id){const M={civka:'hi4',felda:'i4t',golfik:'i4',bavorak:'i6',imprezka:'boxer',koncept:'v8',koncept2:'v8',z1:'v8',supka:'i6t',mini:'i3',kupe:'v8',muscle:'v8low',blower:'v8low',sedan:'v6',kombi:'diesel',vitka:'diesel',pickup:'v8low'};this.prof=this.ENG[M[id]||'i4']},
  engine(v,on,boost){if(!this.ctx||!this.eng)return;const E=this.eng,P=this.prof||this.ENG.i4,p=G.world&&G.world.player,t=this.ctx.currentTime,rpmN=clamp(p&&p.rpm||0,0,1.06),thr=p?clamp(p.thrIn||0,0,1):0,
    rpm=P.idle+(P.red-P.idle)*rpmN,fire=rpm/60*P.cyl/2*(boost?1.03:1),load=on?(.35+.65*thr):0;
    E.o1.frequency.setTargetAtTime(fire,t,.03);E.o2.frequency.setTargetAtTime(fire*(P.rumble?.5:.5),t,.03);E.o3.frequency.setTargetAtTime(fire*2,t,.03);
@@ -1625,7 +1626,7 @@ function showHeroes(next){const el=$('scr-heroes');let h=topBar('POSTAVY')+`<p c
 let gIdx=0;
 function newCars(){return gList().filter(c=>!(SAVE.seenCars||[]).includes(c.id)).length}
 function garageBadge(){const b=$('mGarage');if(b)b.classList.toggle('new',newCars()>0)}
-const CORE=['civka','koncept','koncept2','dzip','krosik','felda','golfik','bavorak','imprezka','supka'];
+const CORE=['civka','koncept','koncept2','z1','dzip','krosik','felda','golfik','bavorak','imprezka','supka'];
 function gList(){return CARS.filter(c=>CORE.includes(c.id)||SAVE.owned.includes(c.id))}
 function showGarage(){G.gIntro=performance.now();SAVE.seenCars=CARS.map(c=>c.id);save();const el=$('scr-garage');gIdx=Math.max(0,gList().findIndex(c=>c.id===SAVE.car));show('scr-garage');renderGarage()}
 const TOPT=[{k:'p1',ic:'🎨',l:'Lak',price:3000,type:'sw'},{k:'graf',ic:'🖌',l:'Graffiti',type:'ch',vals:[['none','Bez graffiti',0],['usti','ÚSTÍ tag',5000],['andel','Anděl',6000],['labe','Labe',5000],['plamen','Plameny',6000],['zoryx','Neon hvězdy',7000],['komix','Komiks BUM!',6000]]},{k:'pat',ic:'🐆',l:'Vzor laku',type:'ch',vals:[['none','Bez vzoru',0],['army','Armáda',6000],['zebra','Zebra',7000],['panter','Panter',7000],['leopard','Leopard',7000],['croc','Krokodýl',8000]]},
@@ -2489,7 +2490,7 @@ import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 import {DecalGeometry} from './vendor/jsm/geometries/DecalGeometry.js';
 window.THREE=THREE;window.TADD={mergeGeometries,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder,DecalGeometry};
-{const w=document.createElement('script');w.src='winrects.js?v=1';document.body.appendChild(w)}const s=document.createElement('script');s.src='r3.js?v=223';document.body.appendChild(s);
+{const w=document.createElement('script');w.src='winrects.js?v=1';document.body.appendChild(w)}const s=document.createElement('script');s.src='r3.js?v=224';document.body.appendChild(s);
 </script>
 <script src="animals.js?v=1"></script><script src="ambience.js?v=1"></script><script src="gigs.js?v=3"></script><script src="tut.js?v=1"></script><script src="ach.js?v=2"></script><script src="traffic.js?v=1"></script><script src="bots.js?v=5"></script><script src="vs.js?v=1"></script><script src="fly.js?v=36"></script><script src="dogfight.js?v=4"></script><script src="airmis.js?v=2"></script><script src="loader.js?v=4"></script><script src="kraj.js?v=1"></script><script src="world.js?v=1"></script><script src="help.js?v=40"></script><script src="modes.js?v=6"></script>
 </body>

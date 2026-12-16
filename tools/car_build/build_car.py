@@ -17,6 +17,9 @@ import bpy, bmesh, mathutils
 # --- конфиг машин: скрипты, имя кузова, целевая длина (мм), игровая длина glb (ед.), функции ---
 CFG = {
  'koncept': dict(loft='koncept_loft.py', details='koncept_details.py', body='KZBody', L=4650, W=2130, H=1180, game_len=0.865, finish='finish', wheels='wheels', det='build_details_kz'),
+ 'supka':   dict(loft='supka_loft.py', details='supka_details.py', body='SupBody', L=4650, W=2130, H=1180, game_len=0.865, finish='finish', wheels='wheels', det='build_details_sup'),
+ 'z1':      dict(loft='z1_loft.py', details='z1_details.py', body='Z1Body', L=4650, W=2130, H=1180, game_len=0.865, finish='finish', wheels='wheels', det='build_details_z1'),
+ 'k1':      dict(loft='k1_loft.py', details=None, body='K1Body', L=4650, W=2130, H=1257, game_len=1.0, finish='finish', wheels='wheels', det='build_details_k1'),
  'golfik':  dict(loft='golfik_loft.py', details=None, body='GolfBody', L=4149, W=1735, H=1440, game_len=None, finish=None, wheels=None, det='build_details'),
 }
 C = CFG[car]
