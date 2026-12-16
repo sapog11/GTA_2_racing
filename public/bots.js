@@ -3,6 +3,8 @@
 const BW={kills:0,deaths:0,streak:0,lastK:-99,spawnT:0,grace:0,hudT:0,feed:[],had:0};
 const BOT_N=['Kája','Pepa Turbo','Denis','Žanetka','Bóďa','Míra Nitro','Šnek','Tonda','Radek V8','Lenka','Vašek','Jarda Drift','Ťapka','Bobr','Zdena','Kuba'];
 const BOT_C=['#ff3d6e','#ffcc1a','#3ddc84','#4db8ff','#c04dff','#ff8a1e','#00e5ff','#ff2ec8'];
+const BOT_OUR=['civka','dzip','krosik','felda','golfik','bavorak','imprezka','supka'];
+const BOT_TUNE=()=>({wing:1,armor:1,low:1,tint:1,fin:'metal',rims:['five','te','multi','split'][Math.random()*4|0],hl:'slim',tl:'bar',trim:'chrome',glow:['#19ffd0','#ff2e9a','#ffd21a','#3aa0ff','#8cff3a'][Math.random()*5|0],p1:BOT_C[Math.random()*BOT_C.length|0]});
 const BOT_T=['traffic_sedan','traffic_jeep','traffic_taxi','traffic_kombi','traffic_mpv','traffic_mini'];
 function botOn(){return G.mode==='roam'&&!G.zombie&&!G.vs&&!G.online&&SAVE.bots!==false&&typeof RG!=='undefined'&&RG&&RG.edges&&RG.edges.length}
 function botMax(){return isTouch?5:8}
@@ -15,9 +17,9 @@ function botSpawnGroup(w,n){const p=w.player;if(!p)return;const far=[];
   const used=new Set(w.cars.filter(c=>c.bot&&!c.wreck).map(c=>c.name));let made=0;
   for(let t=0;t<n*6&&made<n&&near.length;t++){const E=pick(near),dir=Math.random()<.5?1:-1,pts=lanePts(E,dir);if(pts.length<2)continue;const j=1+((Math.random()*(pts.length-1))|0),p0=pts[j-1],p1=pts[j];
     if(Math.hypot(p1.x-p.x,p1.y-p.y)<600||w.cars.some(o=>Math.hypot(o.x-p1.x,o.y-p1.y)<70))continue;
-    const nm=BOT_N.filter(x=>!used.has(x)),name=nm.length?pick(nm):pick(BOT_N);used.add(name);const col=pick(BOT_C),tid=pick(BOT_T);
-    const c=makeCar({tid,col,max:rr(150,175),acc:175,turn:2.6,grip:6.2,hp:130,L:42,Wd:19},p1.x,p1.y,Math.atan2(p1.y-p0.y,p1.x-p0.x),'rival');
-    Object.assign(c,{bot:1,gang:1,name,col,aiId:tid,tT:rr(0,.5),fT:rr(.5,1.5),burst:0,kills:0});c.v=70;c.vx=Math.cos(c.a)*70;c.vy=Math.sin(c.a)*70;
+    const nm=BOT_N.filter(x=>!used.has(x)),name=nm.length?pick(nm):pick(BOT_N);used.add(name);const col=pick(BOT_C),tid=pick(BOT_OUR),CS=CARS.find(x=>x.id===tid)||{};
+    const c=makeCar({tid,col,max:Math.max(rr(170,195),(CS.max||160)*1.05),acc:Math.max(190,(CS.acc||175)*1.15),turn:Math.max(2.8,CS.turn||2.8),grip:Math.max(6.8,CS.grip||6.8),hp:Math.max(420,(CS.hp||100)*4),L:CS.L||42,Wd:CS.Wd||20},p1.x,p1.y,Math.atan2(p1.y-p0.y,p1.x-p0.x),'rival');
+    Object.assign(c,{bot:1,gang:1,name,col,aiId:tid,tune:BOT_TUNE(),tT:rr(0,.5),fT:rr(.5,1.5),burst:0,kills:0});c.v=70;c.vx=Math.cos(c.a)*70;c.vy=Math.sin(c.a)*70;
     c.path=pts.slice(j);c.pi=0;c.rgE=E;c.rgEnd=dir>0?E.b:E.a;w.cars.push(c);made++}}
 function botFire(w,c,a,d){const ca=Math.cos(c.a),sa=Math.sin(c.a);a+=rr(-.07,.07);
   if(d>220&&Math.random()<.05){w.bullets.push({x:c.x+ca*c.L*.6,y:c.y+sa*c.L*.6,vx:Math.cos(a)*720+c.vx*.5,vy:Math.sin(a)*720+c.vy*.5,life:1.2,dmg:0,ex:1,rad:85,edmg:60,rk:1,own:c});c.fT=rr(1.2,2);return}

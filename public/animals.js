@@ -2,7 +2,7 @@
    Vlastní systém mimo w.peds – nezasahuje do chodců, zombie ani míření. Zvířata se nikdy nezraní: před autem uskočí / uletí.
    Vypnutí: SAVE.animals=false. Volá se z index.html (ANI.update) a r3.js (ANI.render). */
 const ANI={list:[],spT:0,sndT:0,geo:null,mats:{},leash:null,
- on(w){return !!(w&&w.player&&G.mode==='roam'&&!G.zombie&&!G.vs&&SAVE.animals!==false&&typeof R3!=='undefined'&&R3.ok&&typeof THREE!=='undefined')},
+ on(w){return !!(w&&w.player&&G.mode==='roam'&&!G.zombie&&!G.vs&&SAVE.animals===true&&typeof R3!=='undefined'&&R3.ok&&typeof THREE!=='undefined')},
  max(){return(typeof isTouch!=='undefined'&&isTouch)?5:9},
  free(x,y){return isWalk(tileAt(Math.floor(x/T),Math.floor(y/T)))&&!carAt(x,y,3)},
  // --- zvuk (syntéza, tlumení podle vzdálenosti) ---
