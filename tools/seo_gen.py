@@ -9,14 +9,15 @@ LOC = {'cs': 'cs_CZ', 'en': 'en_US', 'ru': 'ru_RU', 'uk': 'uk_UA'}
 
 T = {
  'cs': dict(
-  title='ÚSTÍ – Město andělů | Hra ve stylu GTA zdarma, bez stahování – PC, mobil, gamepad',
-  desc='Akční hra ve stylu GTA ze skutečného Ústí nad Labem. Zdarma a bez stahování přímo v prohlížeči na PC i mobilu, s podporou gamepadu. Auta, letadla, honičky, závody, zombie a 49 misí. Zkrať si čekání na GTA 6.',
-  kw='hra ve stylu GTA, GTA Ústí, GTA zdarma, GTA online v prohlížeči, hra jako GTA, GTA 6, open world hra zdarma, hra bez stahování, hra na mobil, hra na PC, hra s gamepadem, Ústí nad Labem hra, česká hra',
+  title='GTA Ústí nad Labem – česká hra jako GTA zdarma | ÚSTÍ – Město andělů',
+  desc='Hraješ GTA a hledáš Ústí nad Labem? ÚSTÍ – Město andělů je česká akční hra ve stylu GTA ve skutečném Ústí: auta, letadla, honičky, zombie a 49 misí. Zdarma, bez stahování, na PC i mobilu. Zkrať si čekání na GTA 6.',
+  kw='GTA Ústí nad Labem, GTA Ústí, GTA 6 Ústí, hra ve stylu GTA, hra jako GTA, GTA zdarma, GTA v prohlížeči, GTA na mobil, česká GTA, open world hra zdarma, hra bez stahování, hra o Ústí nad Labem, Ústí hra, Ústí nad Labem hra, hra pro Ústečáky',
   h1='ÚSTÍ – Město andělů',
   sub='Česká akční hra ve stylu GTA. <b>Zdarma</b>, <b>bez stahování</b>, na <b>PC</b>, <b>mobilu</b> i s <b>gamepadem</b>.',
   play='▶ HRÁT ZDARMA', note='Spustí se hned v prohlížeči – nic se neinstaluje.', dl='💻 Verze pro Windows (.exe)',
   h_what='Co je ÚSTÍ – Město andělů?',
   what='Otevřený svět podle skutečného <b>Ústí nad Labem</b> a okolí – Děčín, Teplice, Most, Litoměřice a celý Ústecký kraj. Jezdíš autem, létáš letadly nad městem, plníš mise, závodíš a utíkáš policii. Hra běží přímo v prohlížeči, takže ji spustíš za pár vteřin na počítači, telefonu i tabletu. Zatímco celý svět čeká na <b>GTA 6</b>, tady můžeš hrát hned a zadarmo.',
+  h_gta='GTA v Ústí nad Labem – zahraj si ho už teď', gta='Hledáš „GTA Ústí nad Labem“ nebo „GTA 6 Ústí“? Tohle je česká hra v podobném žánru – otevřené město, auta, mise a honičky – ale přímo v <b>Ústí nad Labem</b>: Západní nádraží, Mariánský most, Střekov, Severní Terasa i Větruše. Zatímco čekáš na GTA 6, projeď se po svém městě zdarma, bez stahování a registrace. Hra je nezávislá a s GTA ani Rockstar Games nijak nesouvisí.',
   h_feat='Co tě čeká',
   feat=['🚗 Desítky aut, tuning, nitro, drift a garáž s prohlídkou auta',
         '✈ Letadla: sportovní, dopravní, stíhačky a futuristický Koncept Z',
@@ -26,9 +27,11 @@ T = {
         '📻 Rádio s vlastní hudbou a den/noc ve městě'],
   h_ctl='Ovládání', ctl_rows=[
    ('📱 Mobil', 'Auto: ▲ ▼ ◀ ▶ a NITRO. Letadlo: prst nahoru = nos nahoru, dolů = nos dolů, do boku = náklon.'),
-   ('💻 PC', 'Auto: šipky / WASD, mezerník = nitro. Letadlo: ↑ nos dolů, ↓ nos nahoru, ← → náklon, W/S rychlost, mezerník střelba.'),
+   ('💻 PC', 'Auto: šipky / WASD, mezerník = nitro. Letadlo: ↑ nos nahoru, ↓ nos dolů, ← → náklon, mezerník = nitro, Ctrl = střelba.'),
    ('🎮 Gamepad', 'Letadlo: levá páčka jako knipl. R1 = kulomet nebo laser, R2 = rakety, L1 = bomby, L2 = klamné cíle, A = rychleji.')],
   h_faq='Časté otázky', faq=[
+   ('Kde si zahrát GTA v Ústí nad Labem?', 'Oficiální GTA je od Rockstar Games. Pokud chceš podobnou akci s otevřeným městem přímo v Ústí nad Labem, zahraj si zdarma ÚSTÍ – Město andělů: stačí kliknout na „Hrát zdarma“ v prohlížeči nebo si stáhnout aplikaci.'),
+   ('Je to GTA 6?', 'Ne. Je to nezávislá česká hra, která s GTA 6 nijak nesouvisí. Je to zdarma dostupná alternativa v žánru open-world akce, odehrávající se ve skutečném Ústí.'),
    ('Je hra opravdu zdarma?', 'Ano. Hra je zdarma a nemusíš nic stahovat ani instalovat.'),
    ('Funguje na mobilu?', 'Ano, na Androidu i iPhonu přímo v prohlížeči. Grafiku si přizpůsobíš v nastavení.'),
    ('Můžu hrát s ovladačem?', 'Ano, podporujeme gamepady (Xbox, PlayStation a další) – auto i letadlo.'),
@@ -36,14 +39,15 @@ T = {
   disc='ÚSTÍ – Město andělů je nezávislá hra. Není spojená s Rockstar Games ani se sérií Grand Theft Auto; GTA je ochranná známka jejího vlastníka a je zde uvedena jen pro popis žánru.',
   langs='Jazyk'),
  'en': dict(
-  title='ÚSTÍ – City of Angels | Free GTA-style game, no download – PC, mobile, gamepad',
-  desc='A GTA-style action game set in the real Czech city of Ústí nad Labem. Free, no download – play in your browser on PC or mobile, with gamepad support. Cars, planes, police chases, races, zombies and 49 missions. Something to play while you wait for GTA 6.',
-  kw='GTA style game, free GTA-like game, GTA browser game, game like GTA, GTA 6, free open world game, no download game, mobile browser game, PC browser game, gamepad browser game, Czech game',
+  title='GTA Ústí nad Labem – free GTA-style Czech game | ÚSTÍ – City of Angels',
+  desc='Waiting for GTA 6 and looking for Ústí nad Labem? ÚSTÍ – City of Angels is a free Czech GTA-style action game set in the real city: cars, planes, police chases, zombies and 49 missions. No download, PC and mobile.',
+  kw='GTA Ústí nad Labem, GTA Czech Republic, GTA 6 Ústí, GTA style game, game like GTA, free GTA-like game, GTA browser game, GTA mobile, free open world game, no download game, Ústí nad Labem game, Czech game',
   h1='ÚSTÍ – City of Angels',
   sub='A Czech action game in the style of GTA. <b>Free</b>, <b>no download</b>, on <b>PC</b>, <b>mobile</b> and with a <b>gamepad</b>.',
   play='▶ PLAY FREE', note='Starts instantly in your browser – nothing to install.', dl='💻 Windows version (.exe)',
   h_what='What is ÚSTÍ – City of Angels?',
   what='An open world based on the real city of <b>Ústí nad Labem</b> and the surrounding region – Děčín, Teplice, Most, Litoměřice and more. Drive cars, fly planes over the city, take on missions, race and escape the police. The game runs right in your browser, so it starts in seconds on a computer, phone or tablet. While the world waits for <b>GTA 6</b>, you can play this one now, for free. (The in-game text is in Czech.)',
+  h_gta='GTA in Ústí nad Labem – play it right now', gta='Searching for “GTA Ústí nad Labem” or “GTA 6 Czech Republic”? This is an independent Czech game in a similar genre – an open city, cars, missions and police chases – set right in <b>Ústí nad Labem</b>: the West Station, the Marian Bridge, Střekov, Severní Terasa and Větruše. While you wait for GTA 6, drive through a real Czech city for free, with no download and no sign-up. It is not affiliated with GTA or Rockstar Games.',
   h_feat='What you get',
   feat=['🚗 Dozens of cars, tuning, nitro, drifting and a garage viewer',
         '✈ Planes: sport plane, airliner, fighter jets and the futuristic Koncept Z',
@@ -53,9 +57,11 @@ T = {
         '📻 In-game radio and a day/night cycle'],
   h_ctl='Controls', ctl_rows=[
    ('📱 Mobile', 'Car: ▲ ▼ ◀ ▶ and NITRO. Plane: finger up = nose up, finger down = nose down, sideways = roll.'),
-   ('💻 PC', 'Car: arrows / WASD, Space = nitro. Plane: ↑ nose down, ↓ nose up, ← → roll, W/S throttle, Space fire.'),
+   ('💻 PC', 'Car: arrows / WASD, Space = nitro. Plane: ↑ nose up, ↓ nose down, ← → roll, Space = nitro, Ctrl = fire.'),
    ('🎮 Gamepad', 'Plane: left stick works like a flight stick. R1 = machine gun or laser, R2 = rockets, L1 = bombs, L2 = flares, A = boost.')],
   h_faq='FAQ', faq=[
+   ('Where can I play GTA in Ústí nad Labem?', 'The official GTA is made by Rockstar Games. If you want similar open-city action set in Ústí nad Labem, play ÚSTÍ – City of Angels for free: just press “Play free” in your browser or install the app.'),
+   ('Is this GTA 6?', 'No. It is an independent Czech game with no connection to GTA 6 – a free open-world action alternative set in the real Ústí.'),
    ('Is it really free?', 'Yes. The game is free and there is nothing to download or install.'),
    ('Does it work on mobile?', 'Yes, on Android and iPhone, right in the browser. You can adjust graphics quality in the settings.'),
    ('Can I play with a controller?', 'Yes, gamepads (Xbox, PlayStation and others) are supported for both cars and planes.'),
@@ -63,14 +69,15 @@ T = {
   disc='ÚSTÍ – City of Angels is an independent game. It is not affiliated with Rockstar Games or the Grand Theft Auto series; GTA is a trademark of its owner and is mentioned only to describe the genre.',
   langs='Language'),
  'ru': dict(
-  title='ÚSTÍ – Город ангелов | Бесплатная игра в стиле GTA без скачивания – ПК, телефон, джойстик',
-  desc='Экшен в стиле GTA в настоящем чешском городе Усти-над-Лабем. Бесплатно и без скачивания – играй в браузере на ПК и телефоне, с поддержкой джойстика. Машины, самолёты, погони, гонки, зомби и 49 миссий. Есть во что поиграть, пока ждёшь GTA 6.',
-  kw='игра в стиле GTA, игра как GTA, GTA бесплатно, GTA в браузере, GTA онлайн без скачивания, GTA 6, открытый мир бесплатно, игра без скачивания, игра на телефон, игра на ПК, игра с джойстиком, Чехия игра',
+  title='GTA Усти-над-Лабем – бесплатная игра в стиле GTA | ÚSTÍ – Город ангелов',
+  desc='Ждёшь GTA 6 и ищешь Усти-над-Лабем? ÚSTÍ – Город ангелов – бесплатная чешская игра в стиле GTA в настоящем городе: машины, самолёты, погони, зомби и 49 миссий. Без скачивания, ПК и телефон.',
+  kw='GTA Усти-над-Лабем, GTA Устье, GTA Чехия, GTA 6 Усти, игра в стиле GTA, игра как GTA, GTA бесплатно, GTA в браузере, GTA на телефон, GTA без скачивания, открытый мир бесплатно, Усти-над-Лабем игра, чешская игра',
   h1='ÚSTÍ – Город ангелов',
   sub='Чешский экшен в стиле GTA. <b>Бесплатно</b>, <b>без скачивания</b>, на <b>ПК</b>, <b>телефоне</b> и с <b>джойстиком</b>.',
   play='▶ ИГРАТЬ БЕСПЛАТНО', note='Запускается сразу в браузере – ничего не нужно устанавливать.', dl='💻 Версия для Windows (.exe)',
   h_what='Что такое ÚSTÍ – Город ангелов?',
   what='Открытый мир по мотивам настоящего города <b>Усти-над-Лабем</b> и всего края – Дечин, Теплице, Мост, Литомержице. Гоняй на машинах, летай на самолётах над городом, проходи миссии, участвуй в гонках и уходи от полиции. Игра работает прямо в браузере и запускается за секунды на компьютере, телефоне или планшете. Пока весь мир ждёт <b>GTA 6</b>, в это можно играть уже сейчас и бесплатно. (Текст в игре на чешском.)',
+  h_gta='GTA в Усти-над-Лабем – играй прямо сейчас', gta='Ищешь «GTA Усти-над-Лабем» или «GTA 6 Устье»? Это независимая чешская игра в похожем жанре – открытый город, машины, миссии и погони – но прямо в <b>Усти-над-Лабем</b>: Западный вокзал, Марианский мост, Стрекова, Северная Терраса и Ветруше. Пока ждёшь GTA 6, покатайся по настоящему чешскому городу бесплатно, без скачивания и регистрации. Игра не связана с GTA и Rockstar Games.',
   h_feat='Что тебя ждёт',
   feat=['🚗 Десятки машин, тюнинг, нитро, дрифт и гараж с осмотром авто',
         '✈ Самолёты: спортивный, пассажирский, истребители и футуристичный Koncept Z',
@@ -80,9 +87,11 @@ T = {
         '📻 Радио в игре, день и ночь в городе'],
   h_ctl='Управление', ctl_rows=[
    ('📱 Телефон', 'Машина: ▲ ▼ ◀ ▶ и NITRO. Самолёт: палец вверх = нос вверх, вниз = нос вниз, вбок = крен.'),
-   ('💻 ПК', 'Машина: стрелки / WASD, пробел = нитро. Самолёт: ↑ нос вниз, ↓ нос вверх, ← → крен, W/S скорость, пробел – огонь.'),
+   ('💻 ПК', 'Машина: стрелки / WASD, пробел = нитро. Самолёт: ↑ нос вверх, ↓ нос вниз, ← → крен, пробел = нитро, Ctrl = огонь.'),
    ('🎮 Джойстик', 'Самолёт: левый стик как штурвал. R1 = пулемёт или лазер, R2 = ракеты, L1 = бомбы, L2 = тепловые ловушки, A = ускорение.')],
   h_faq='Частые вопросы', faq=[
+   ('Где поиграть в GTA в Усти-над-Лабем?', 'Официальная GTA – игра Rockstar Games. Если нужен похожий экшен с открытым городом именно в Усти-над-Лабем, играй бесплатно в ÚSTÍ – Город ангелов: нажми «Играть бесплатно» в браузере или установи приложение.'),
+   ('Это GTA 6?', 'Нет. Это независимая чешская игра, не связанная с GTA 6, – бесплатная альтернатива в жанре экшена с открытым миром в настоящем Усти.'),
    ('Игра правда бесплатная?', 'Да. Игра бесплатная, ничего не нужно скачивать и устанавливать.'),
    ('Работает на телефоне?', 'Да, на Android и iPhone прямо в браузере. Качество графики настраивается.'),
    ('Можно играть с геймпадом?', 'Да, поддерживаются геймпады (Xbox, PlayStation и другие) – и для машин, и для самолётов.'),
@@ -90,14 +99,15 @@ T = {
   disc='ÚSTÍ – Город ангелов – независимая игра. Она не связана с Rockstar Games и серией Grand Theft Auto; GTA – товарный знак его владельца и упоминается только для описания жанра.',
   langs='Язык'),
  'uk': dict(
-  title='ÚSTÍ – Місто янголів | Безкоштовна гра в стилі GTA без завантаження – ПК, телефон, джойстик',
-  desc='Екшн у стилі GTA у справжньому чеському місті Усті-над-Лабем. Безкоштовно і без завантаження – грай у браузері на ПК і телефоні, з підтримкою джойстика. Машини, літаки, погоні, перегони, зомбі та 49 місій. Є у що пограти, поки чекаєш на GTA 6.',
-  kw='гра в стилі GTA, гра як GTA, GTA безкоштовно, GTA у браузері, GTA онлайн без завантаження, GTA 6, відкритий світ безкоштовно, гра без завантаження, гра на телефон, гра на ПК, гра з джойстиком, Чехія гра',
+  title='GTA Усті-над-Лабем – безкоштовна гра в стилі GTA | ÚSTÍ – Місто янголів',
+  desc='Чекаєш на GTA 6 і шукаєш Усті-над-Лабем? ÚSTÍ – Місто янголів – безкоштовна чеська гра в стилі GTA у справжньому місті: машини, літаки, погоні, зомбі та 49 місій. Без завантаження, ПК і телефон.',
+  kw='GTA Усті-над-Лабем, GTA Усті, GTA Чехія, GTA 6 Усті, гра в стилі GTA, гра як GTA, GTA безкоштовно, GTA у браузері, GTA на телефон, GTA без завантаження, відкритий світ безкоштовно, Усті-над-Лабем гра, чеська гра',
   h1='ÚSTÍ – Місто янголів',
   sub='Чеський екшн у стилі GTA. <b>Безкоштовно</b>, <b>без завантаження</b>, на <b>ПК</b>, <b>телефоні</b> та з <b>джойстиком</b>.',
   play='▶ ГРАТИ БЕЗКОШТОВНО', note='Запускається одразу в браузері – нічого не треба встановлювати.', dl='💻 Версія для Windows (.exe)',
   h_what='Що таке ÚSTÍ – Місто янголів?',
   what='Відкритий світ за мотивами справжнього міста <b>Усті-над-Лабем</b> та всього краю – Дечин, Теплице, Мост, Літомержице. Ганяй на машинах, літай на літаках над містом, проходь місії, бери участь у перегонах і тікай від поліції. Гра працює просто в браузері й запускається за секунди на комп’ютері, телефоні чи планшеті. Поки весь світ чекає на <b>GTA 6</b>, у цю гру можна грати вже зараз і безкоштовно. (Текст у грі чеською.)',
+  h_gta='GTA в Усті-над-Лабем – грай просто зараз', gta='Шукаєш «GTA Усті-над-Лабем» або «GTA 6 Усті»? Це незалежна чеська гра в схожому жанрі – відкрите місто, машини, місії та погоні – просто в <b>Усті-над-Лабем</b>: Західний вокзал, Маріанський міст, Стрекова, Північна Тераса й Ветруше. Поки чекаєш на GTA 6, покатайся справжнім чеським містом безкоштовно, без завантаження і реєстрації. Гра не пов’язана з GTA і Rockstar Games.',
   h_feat='Що на тебе чекає',
   feat=['🚗 Десятки машин, тюнінг, нітро, дрифт і гараж з оглядом авто',
         '✈ Літаки: спортивний, пасажирський, винищувачі та футуристичний Koncept Z',
@@ -110,6 +120,8 @@ T = {
    ('💻 ПК', 'Машина: стрілки / WASD, пробіл = нітро. Літак: ↑ ніс униз, ↓ ніс угору, ← → крен, W/S швидкість, пробіл – вогонь.'),
    ('🎮 Джойстик', 'Літак: лівий стік як штурвал. R1 = кулемет або лазер, R2 = ракети, L1 = бомби, L2 = теплові пастки, A = прискорення.')],
   h_faq='Часті запитання', faq=[
+   ('Де пограти в GTA в Усті-над-Лабем?', 'Офіційна GTA – гра Rockstar Games. Якщо потрібен схожий екшн із відкритим містом саме в Усті-над-Лабем, грай безкоштовно в ÚSTÍ – Місто янголів: натисни «Грати безкоштовно» в браузері або встанови застосунок.'),
+   ('Це GTA 6?', 'Ні. Це незалежна чеська гра, не пов’язана з GTA 6, – безкоштовна альтернатива в жанрі екшену з відкритим світом у справжньому Усті.'),
    ('Гра справді безкоштовна?', 'Так. Гра безкоштовна, нічого не треба завантажувати чи встановлювати.'),
    ('Працює на телефоні?', 'Так, на Android та iPhone просто в браузері. Якість графіки налаштовується.'),
    ('Можна грати з геймпадом?', 'Так, підтримуються геймпади (Xbox, PlayStation та інші) – і для машин, і для літаків.'),
@@ -179,6 +191,7 @@ footer{{max-width:960px;margin:0 auto;padding:16px;color:var(--mut);font-size:13
 <header><div class="in"><nav aria-label="{t['langs']}">{nav}</nav><h1>{t['h1']}</h1><p class="sub">{t['sub']}</p><a class="play" href="/">{t['play']}</a><p class="note">{t['note']}<br><a href="https://github.com/sapog11/GTA_2_racing/releases/download/desktop/USTI-Mesto-andelu.exe" rel="nofollow">{t['dl']}</a></p></div></header>
 <main>
 <h2>{t['h_what']}</h2><p>{t['what']}</p>
+<h2>{t['h_gta']}</h2><p>{t['gta']}</p>
 <div class="shots">{shots}</div>
 <h2>{t['h_feat']}</h2><ul>{feat}</ul>
 <h2>{t['h_ctl']}</h2><div class="ctl">{ctl}</div>
