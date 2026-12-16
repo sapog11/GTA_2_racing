@@ -3,7 +3,7 @@
 import json, os, sys
 
 OUT = sys.argv[1]
-BASE = 'https://gta-2-racing.web.app'
+BASE = 'https://andelyusti.cz'
 LANGS = ['cs', 'en', 'ru', 'uk']
 LOC = {'cs': 'cs_CZ', 'en': 'en_US', 'ru': 'ru_RU', 'uk': 'uk_UA'}
 
