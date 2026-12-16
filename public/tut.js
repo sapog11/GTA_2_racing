@@ -11,7 +11,7 @@ mk(){if(this.el)return;const d=document.createElement('div');d.id='coach';d.styl
 show(){const s=this.S()[this.i];this.mk();this.el.querySelector('#coachT').innerHTML='<span style="font-size:18px">'+s.ic+'</span> <b style="color:#ffcc1a">'+(this.i+1)+'/5 '+s.h+'</b><br><span style="font-weight:500">'+s.p+'</span>';this.el.style.display='block';this.t=0},
 finish(ok){this.done=true;SAVE.tutV1=1;if(ok){SAVE.cash+=3000;floatMsg('Hotovo! +3 000 Kč 🎉',2.4)}save();if(this.el)this.el.style.display='none'},
 next(){if(Snd.ctx&&Snd.tone)Snd.tone(700,1000,.12,'sine',.1);this.i++;if(this.i>=5){this.finish(true);return}this.show()},
-update(w,dt){if(this.done||SAVE.tutV1)return;const p=w&&w.player;if(!p||G.mode!=='roam'||G.zombie||G.vs||G.online||p.air||!SAVE.helpV1){if(this.el&&this.i>=0)this.el.style.display=G.mode==='roam'?this.el.style.display:'none';return}
+update(w,dt){if(this.done||SAVE.tutV1)return;const p=w&&w.player;if(!p||G.mode!=='roam'||G.zombie||G.vs||G.online||p.air||!SAVE.helpV1){if(this.el&&this.i>=0)this.el.style.display=(G.mode==='roam'&&!(p&&p.air))?this.el.style.display:'none';return}
  if(this.i<0){this.i=0;this.la=p.a;this.show();return}
  if(this.el.style.display==='none')this.el.style.display='block';
  const sp=Math.hypot(p.vx||0,p.vy||0);if(this.la!=null){let d=p.a-this.la;d=Math.atan2(Math.sin(d),Math.cos(d));if(sp>30)this.ang+=Math.abs(d)}this.la=p.a;
