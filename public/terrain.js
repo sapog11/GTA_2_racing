@@ -1,8 +1,8 @@
 /* Terrain: real elevation of Ústí (Terrarium tiles -> map/height.png; PNG stores elev-100 m over 700 m; base=25 means ground zero is 125 m a.s.l.) applied to the whole 3D scene in the vertex shader.
-   Everything is lifted by H(x,z) (walls stay vertical, cars/people tilt with the slope). Opt-in: SAVE.terrain or ?terrain=1.
+   Everything is lifted by H(x,z) (walls stay vertical, cars/people tilt with the slope). On by default; off with SAVE.terrain===false, ?terrain=0, or after a WebGL context loss.
    CPU side: TERR.h(x,y) height in px, TERR.grade(car) slope along heading (for physics). */
 const TERR={on:false,ready:false,k:4,base:25,range:700,cell:192,nx:1,ny:1,d:null,cam:0,U:null,
- want(){try{return /[?&]terrain=1/.test(location.search)||(typeof SAVE!=='undefined'&&!!SAVE.terrain)}catch(e){return false}},
+ want(){try{if(/[?&]terrain=0/.test(location.search))return false;if(/[?&]terrain=1/.test(location.search))return true;try{if(sessionStorage.getItem('glLost')==='1')return false}catch(e){}return !(typeof SAVE!=='undefined'&&SAVE.terrain===false)}catch(e){return false}},
  h(x,y){const d=this.d;if(!d||!this.on)return 0;const c=this.cell;let gx=x/c-.5,gy=y/c-.5;gx=gx<0?0:gx>this.nx-1.001?this.nx-1.001:gx;gy=gy<0?0:gy>this.ny-1.001?this.ny-1.001:gy;
   const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,n=this.nx,a=d[iy*n+ix],b=d[iy*n+ix+1],cc=d[(iy+1)*n+ix],e=d[(iy+1)*n+ix+1];return(a*(1-fx)+b*fx)*(1-fy)+(cc*(1-fx)+e*fx)*fy},
  grade(c){if(!this.d||!this.on)return 0;const ca=Math.cos(c.a),sa=Math.sin(c.a),g=(this.h(c.x+ca*14,c.y+sa*14)-this.h(c.x-ca*14,c.y-sa*14))/28;return g>.22?.22:g<-.22?-.22:g},

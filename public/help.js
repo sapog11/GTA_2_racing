@@ -1,7 +1,7 @@
 /* Nápověda / tutoriál — tlačítko ? ve hře, v menu a v pauze */
 const HELP={
  auta:{t:'🚗 AUTA',s:[
-  {ic:'⛰',h:'Reliéf: kopce a údolí Ústí (zkušební)',p:'V <b>PAUZA → Reliéf (kopce)</b> zapneš skutečné výšky terénu Ústí nad Labem: údolí Labe dole, <b>Střekov, Severní Terasa a Větruše</b> nahoře. Do kopce auto zpomaluje, z kopce zrychluje a kamera se drží za ním. Hra se po přepnutí načte znovu. Zatím zkušební — napiš, jak ti to jde na telefonu (FPS).'},
+  {ic:'⛰',h:'Reliéf: kopce a údolí Ústí',p:'Ve hře jsou skutečné výšky terénu Ústí nad Labem: údolí Labe dole, <b>Střekov, Severní Terasa a Větruše</b> nahoře. Do kopce auto zpomaluje, z kopce zrychluje a kamera se drží za ním. Když ti na telefonu hra laguje, vypni ho v <b>PAUZA → Reliéf (kopce)</b> (hra se načte znovu).'},
   {ic:'💻',h:'Verze pro Windows (.exe) a nejvyšší grafika',p:'Na webu hry (stránky /cs/, /en/…) si můžeš stáhnout <b>USTI-Mesto-andelu.exe</b> – spustí se bez instalace, použije <b>výkonnou grafickou kartu</b> notebooku. Hra se vždy načte v nejnovější verzi. Windows může napsat „neznámý vydavatel“ → <b>Další informace → Přesto spustit</b>.',k:['F11 / Alt+Enter celá obrazovka','F5 znovu načíst']},
   {ic:'🗺',h:'Otevřený svět — celý Ústecký kraj',p:'Za hranicí města pokračuje <b>krajina celého Ústeckého kraje</b>: pole, lesy, vesnice a města <b>Teplice, Děčín, Most, Chomutov, Litoměřice, Louny, Žatec, Varnsdorf…</b> Autem můžeš z města vyjet po silnici a jet přes pole kamkoliv, letadlem doletíš všude. Žlutá svítící stěna a čárkovaná čára na mapě = <b>hranice kraje</b>. Na velké mapě (🗺 v pauze) oddálíš až na celý kraj.'},
   {ic:'⏳',h:'Načítání',p:'Než se město kolem tebe postaví, uvidíš <b>načítací obrazovku s tipy</b> — ťuknutím na kartu přepneš na další tip.'},
