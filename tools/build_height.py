@@ -4,8 +4,8 @@ import math,io,json,urllib.request,sys
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
-LA0,LA1,LO0,LO1,TM=50.62,50.80,13.98,14.24,9.6;T=60;W,H=1911,2087;CELL=192
-MY=111320;MX=111320*math.cos(math.radians(50.66));Z=12;BASE=100.0;RANGE=700.0
+LA0,LA1,LO0,LO1,TM=50.62,50.80,13.98,14.24,9.6;T=60;W,H=1911,2087;CELL=128
+MY=111320;MX=111320*math.cos(math.radians(50.66));Z=13;BASE=100.0;RANGE=700.0
 def tile(lat,lon):
     n=2**Z;return (lon+180)/360*n,(1-math.asinh(math.tan(math.radians(lat)))/math.pi)/2*n
 x0,y0=tile(LA1+.01,LO0-.01);x1,y1=tile(LA0-.01,LO1+.01)
@@ -16,7 +16,7 @@ for i,y in enumerate(ys):
         d=urllib.request.urlopen(f'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{Z}/{x}/{y}.png').read()
         a=np.asarray(Image.open(io.BytesIO(d)).convert('RGB')).astype(float)
         big[i*256:(i+1)*256,j*256:(j+1)*256]=a[...,0]*256+a[...,1]+a[...,2]/256-32768
-big=gaussian_filter(big,1.2)
+big=gaussian_filter(big,.7)
 nx,ny=-(-W*T//CELL),-(-H*T//CELL)
 out=np.zeros((ny,nx))
 for j in range(ny):

@@ -44,7 +44,7 @@ tNp=modelMatrix*tNp;vec3 tg=tHG(tNp.xz);vec3 tWn=transpose(mat3(viewMatrix))*tra
    sh.vertexShader=v};
   const MP=T3.Material.prototype;
   Object.defineProperty(MP,'onBeforeCompile',{configurable:true,get(){const f=this._obc,o=function(sh,r){if(f)f.call(this,sh,r);if(!this.userData||!this.userData.noTerr)patch(sh)};o.toString=()=>(f?f.toString():'')+'#terr';return o},set(f){this._obc=f}});
-  fetch('map/height.json').then(r=>r.json()).then(j=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res([j,im]);im.onerror=rej;im.src='map/height.png?v=1'})).then(([j,im])=>{
+  fetch('map/height.json').then(r=>r.json()).then(j=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res([j,im]);im.onerror=rej;im.src='map/height.png?v=2'})).then(([j,im])=>{
    const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const px=g.getImageData(0,0,cv.width,cv.height).data;
    const n=cv.width*cv.height,d=new Float32Array(n);for(let i=0;i<n;i++){const m=((px[i*4]*256+px[i*4+1])/65535*this.range-this.base)*this.k;d[i]=m>0?m:0}
    const t2=new T3.DataTexture(new Uint8Array(px.buffer.slice(0)),cv.width,cv.height,T3.RGBAFormat);t2.magFilter=t2.minFilter=T3.NearestFilter;t2.generateMipmaps=false;t2.needsUpdate=true;

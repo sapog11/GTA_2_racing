@@ -45,7 +45,7 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
     m.onBeforeCompile=sh=>{sh.uniforms.uBase=this.facBase;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uBase;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uBase;')};m.customProgramCacheKey=()=>'fac'}
    this.facMats.plain=new T3.MeshLambertMaterial({color:0xffffff,vertexColors:true})}
   this.roofMats={};for(const k of['roof_tar','roof_tiles','roof_metal','plain','roof_pitch','roof_slate'])this.roofMats[k]=new T3.MeshLambertMaterial({vertexColors:true,map:this.imgTex(k)});{const m=this.roofMats.plain;if(m&&!m.userData.lift){m.userData.lift=1;m.onBeforeCompile=sh=>{sh.uniforms.uBase=this.facBase;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uBase;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uBase*1.6;')};m.customProgramCacheKey=()=>'plainLift'}}
-  this.groundGeo=new T3.PlaneGeometry(this.CH*T,this.CH*T,TERR.on?24:1,TERR.on?24:1);
+  this.groundGeo=new T3.PlaneGeometry(this.CH*T,this.CH*T,TERR.on?32:1,TERR.on?32:1);
   this.carBox=new T3.BoxGeometry(1,1,1);
   this.glass=new T3.MeshLambertMaterial({color:0x1a2a3a,emissive:0x05080c});
   this.hlMat=new T3.MeshBasicMaterial({color:0xfff6cc});this.hlMat.color.multiplyScalar(3);this.tlMat=new T3.MeshBasicMaterial({color:0xff1a28});this.tlMat.color.multiplyScalar(3.2);
