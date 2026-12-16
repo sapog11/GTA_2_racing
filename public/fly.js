@@ -208,11 +208,11 @@ function flyCam(R,w,dt){const C=R.cam,p=w.player,P=PLANES[p.air],f=flyFwd(p),L=P
   q.setFromAxisAngle(ax,p.roll);C.up.set(0,1,0).applyQuaternion(q);C.lookAt(C.position.x+f.x*1000,C.position.y+f.z*1000-60,C.position.z+f.y*1000);C.up.set(0,1,0);
   C.fov+=((72+Math.min(10,p.spd/140)+(p.boost?6:0))-C.fov)*Math.min(1,dt*3);if(C.near!==1)C.near=1;C.updateProjectionMatrix();flyCkPose(C,p,true);R.focus={x:p.x+f.x*900,y:p.y+f.y*900,r:Math.min(isTouch?2300:3200,1500+p.z*1.1)};return}
  if(C.near!==4){C.near=4;C.updateProjectionMatrix()}if(FLY.ck)flyCkPose(C,p,false);
- const D=L*1.05+40,H=L*.28+14;const tx=p.x-f.x*D,ty=p.z-f.z*D+H,tz=p.y-f.y*D;
- const c=FLY.cam||(FLY.cam={x:tx,y:ty,z:tz});const k=Math.min(1,dt*9);c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;c.z+=(tz-c.z)*k;
+ const D=L*2.3+110,H=L*.62+46;const tx=p.x-f.x*D,ty=p.z-f.z*D+H,tz=p.y-f.y*D;
+ const c=FLY.cam||(FLY.cam={x:tx,y:ty,z:tz});const k=Math.min(1,dt*7);c.x+=(tx-c.x)*k;c.y+=(ty-c.y)*k;c.z+=(tz-c.z)*k;
  const sk=shakeA*.5;C.position.set(c.x+rr(-sk,sk),Math.max(c.y,(FLY.gH||0)+12),c.z+rr(-sk,sk));
  const q=FLY.q||(FLY.q=new THREE.Quaternion()),ax=FLY.ax||(FLY.ax=new THREE.Vector3());ax.set(f.x,f.z,f.y).normalize();q.setFromAxisAngle(ax,p.roll*.45);C.up.set(0,1,0).applyQuaternion(q);
- C.lookAt(p.x+f.x*L*1.2,p.z+f.z*L*1.2+L*.12,p.y+f.y*L*1.2);C.up.set(0,1,0);
+ C.lookAt(p.x+f.x*L*1.8,p.z+f.z*L*1.8-L*.25,p.y+f.y*L*1.8);C.up.set(0,1,0);
  C.fov+=((64+Math.min(16,p.spd/90)+(p.boost?8:0))-C.fov)*Math.min(1,dt*3);C.updateProjectionMatrix();
  R.focus={x:p.x+f.x*700,y:p.y+f.y*700,r:Math.min(isTouch?2300:3200,1500+p.z*1.1)}}
 
