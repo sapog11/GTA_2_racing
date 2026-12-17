@@ -7,7 +7,7 @@ const DFDMG={m:6,c:10,r:55,g:40,b:60};
 
 function dfCss(){if($('dfCss'))return;const s=document.createElement('style');s.id='dfCss';s.textContent=`
 #dfB{position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + 176px);top:calc(max(8px,env(safe-area-inset-top)) + 54px);z-index:31;display:none;padding:4px 11px;border-radius:12px;border:2px solid #fff;background:linear-gradient(135deg,#ff4d4d,#a0101c);color:#fff;font:400 16px Bangers,sans-serif;letter-spacing:1.5px;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer}
-@media (max-aspect-ratio:1/1){#dfB{right:auto;left:182px;top:92px;font-size:14px}}
+@media (max-aspect-ratio:1/1){#dfB{right:auto;left:182px;top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 196px);font-size:14px}}
 body.flying #dfB{display:block}body.df #dfB{display:none}
 #dfSel,#dfRes{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:45;display:none;background:rgba(8,10,20,.96);border:2px solid #ff4d4d;border-radius:14px;padding:14px 16px;width:min(92vw,440px);color:#fff;font-family:Oswald,sans-serif;text-align:center}
 #dfSel.on,#dfRes.on{display:block}

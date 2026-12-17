@@ -119,14 +119,14 @@ function flyCkPose(C,p,on){const ck=FLY.ck&&FLY.ck[p.air];for(const k in FLY.ck|
 function flyGround(x,y){return flyGround0(x,y)+TERR.h(x,y)}
 function flyGround0(x,y){const R=R3;if(!R||!R.chunks)return 0;const S=R.CH*T,k=R.chunkKey(Math.floor(x/S),Math.floor(y/S)),c=R.chunks.get(k);if(!c||!c.grp)return 0;
  const rc=FLY.rc||(FLY.rc=new THREE.Raycaster());FLY.v0=FLY.v0||new THREE.Vector3();FLY.v1=FLY.v1||new THREE.Vector3(0,-1,0);rc.set(FLY.v0.set(x,3000,y),FLY.v1);rc.far=3200;
- const h=rc.intersectObject(c.grp,true);for(const q of h){if(q.object.material&&q.object.material.transparent)continue;return Math.max(0,q.point.y)}return 0}
+ const h=rc.intersectObject(c.grp,true);for(const q of h){if(q.object.material&&q.object.material.transparent)continue;if(q.object.isInstancedMesh&&q.point.y<40)continue;return Math.max(0,q.point.y)}return 0}
 function flyFwd(p){const cp=Math.cos(p.pitch||0);return{x:Math.cos(p.a)*cp,y:Math.sin(p.a)*cp,z:Math.sin(p.pitch||0)}}
 function flyRoad(x,y){let best=null,bd=1e18;if(typeof RG==='undefined'||!RG.edges)return null;for(const E of RG.edges){if(E.w<1.2)continue;for(let i=1;i<E.pts.length;i++){const A=E.pts[i-1],B=E.pts[i],dx=B.x-A.x,dy=B.y-A.y,l2=dx*dx+dy*dy||1;let t=((x-A.x)*dx+(y-A.y)*dy)/l2;t=t<0?0:t>1?1:t;const qx=A.x+dx*t,qy=A.y+dy*t,d=(qx-x)**2+(qy-y)**2;if(d<bd){bd=d;best={x:qx,y:qy,a:Math.atan2(dy,dx)}}}}return best}
 function flyCanHit(c){return !(c.st&&c.st.police&&!c.st.gang)&&c.kind!=='police'&&c.kind!=='net'&&!c.wreck&&!c.air}
 
 /* ---------- enter / leave ---------- */
 function flySwitch(){const w=G.world,p=w&&w.player;if(!FLY.on||!p)return;const o=flyOwned(),i=o.indexOf(p.air),t=o[(i+1)%o.length];if(!t||t===p.air)return;const z=p.z,pi=p.pitch,sp=p.spd;flyStart(t);p.z=z;p.pitch=pi;p.spd=Math.min(sp,PLANES[t].max);SAVE.plane=t;try{save()}catch(e){}Snd.click&&Snd.click()}
-function flyStart(type){const w=G.world,p=w&&w.player;if(!p||!(G.mode==='roam'||(G.mode==='race'&&G.flyMis))||G.zombie||G.vs)return;const P=PLANES[type];
+function flyStart(type){const w=G.world,p=w&&w.player;if(!p||!(G.mode==='roam'||(G.mode==='race'&&G.flyMis))||G.zombie||G.vs)return;const P=PLANES[type];FLY.ap=true;try{localStorage.flyAp='1'}catch(e){}
  Object.assign(p,{air:type,z:Math.max(260,(p.z||0)+260),pitch:.08,roll:0,spd:P.cruise,vz:0});p.v=P.cruise*.3;FLY.on=true;FLY.wi=0;FLY.shots.length=0;FLY.lock=null;FLY.mesh&&R3.scene.remove(FLY.mesh)&&R3.scene.remove(FLY.mesh.userData.sh);
  flyLoadGlb(type);FLY.mesh=flyModel(type);R3.scene.add(FLY.mesh);R3.scene.add(FLY.mesh.userData.sh);R3.cp=null;FLY.cam=null;document.body.classList.add('flying');FLY.open=false;flyDraw();$('flyTouch').classList.toggle('on',!!isTouch);
  const a=$('area');a.textContent=P.ic+' '+P.name;a.classList.add('on');areaT=2.5;FLY.tip=8;if(!SAVE.helpFly&&typeof helpOpen==='function'){SAVE.helpFly=1;save();setTimeout(()=>helpOpen('letadla'),500)}}
@@ -150,7 +150,7 @@ function flyPhys(w,p,ctl,dt){const P=PLANES[p.air],K=FLY.k,J=FLY.joy;
  if(typeof WLD!=='undefined'&&WLD.bb){const B=WLD.bb;p.x=clamp(p.x+p.vx*dt,B[0]-3000,B[2]+3000);p.y=clamp(p.y+p.vy*dt,B[1]-3000,B[3]+3000)}else{p.x=clamp(p.x+p.vx*dt,200,MAPPX-200);p.y=clamp(p.y+p.vy*dt,200,MAPPY-200);if(p.x<=200||p.x>=MAPPX-200||p.y<=200||p.y>=MAPPY-200){p.a+=Math.PI*dt*1.5}}
  p.z+=p.vz*dt;p.z=Math.min(p.z,3400);p.v=Math.min(260,p.spd*.32);p.boost=!!(boost&&P.ab);p.hp=p.maxhp;p.steer=roll;
  // indestructible: ground & roofs push the plane up (sampled ahead of the nose)
- FLY.gT-=dt;if(FLY.gT<=0||p.z<FLY.gH+60){FLY.gT=.12;const la=Math.min(.35,120/Math.max(1,p.spd));FLY.gH=Math.max(flyGround(p.x,p.y),flyGround(p.x+p.vx*la,p.y+p.vy*la))}
+ FLY.gT-=dt;if(FLY.gT<=0||p.z<FLY.gH+60){FLY.gT=.12;const la=Math.min(.15,50/Math.max(1,p.spd));FLY.gH=Math.max(flyGround(p.x,p.y),flyGround(p.x+p.vx*la,p.y+p.vy*la))}
  const fl=FLY.gH+P.len*.12+4;if(p.z<fl){const hard=p.vz<-120||FLY.gH>12;p.z=fl;if(p.pitch<.05)p.pitch=hard?.32:.05;if(hard){shake(6);if(!FLY.bumpT||w.t-FLY.bumpT>.6){FLY.bumpT=w.t;Snd.crash&&Snd.crash(.45,'plane');sparks(w,p.x,p.y,10,'#ffd27a')}}}
  // weapons
  FLY.cd-=dt;const L=P.wpn;if(L.length){const wk=L[FLY.wi%L.length];if(/^(rocket|laser|mg|cannon|rpg)$/.test(wk)||gp&&L.some(k=>/^(rocket|laser|mg|cannon|rpg)$/.test(k)))flyLockScan(w,p,dt);else FLY.lock=null;
@@ -292,7 +292,7 @@ addEventListener('keyup',e=>{FLY.k[e.code]=false});addEventListener('blur',()=>{
 setInterval(()=>{if(typeof G==='undefined')return;const p=G.world&&G.world.player;if(FLY.on&&(G.mode!=='roam'&&G.mode!=='paused'&&!(G.mode==='race'&&G.flyMis)||!p||!p.air)){flyEnd()}flyDraw()},700);
 {const st=document.createElement('style');st.textContent=`
 #flyB{position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + 176px);top:max(8px,env(safe-area-inset-top));z-index:31;display:none;flex-direction:column;align-items:center;padding:4px 11px;border-radius:12px;border:2px solid #fff;background:linear-gradient(135deg,#1aa3ff,#0b4fd1);color:#fff;font:400 17px Bangers,sans-serif;letter-spacing:1.5px;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer}
-@media (max-aspect-ratio:1/1){#flyB{right:auto;left:54px;top:92px;padding:3px 9px;font-size:15px}}
+@media (max-aspect-ratio:1/1){#flyB{right:auto;left:54px;top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 196px);padding:3px 9px;font-size:15px}}
 #flyB small{font:10px Oswald,sans-serif;letter-spacing:.3px;opacity:.85}@media (pointer:coarse){#flyB small{display:none}}
 #flyPan{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;display:none;background:rgba(8,10,20,.95);border:2px solid #1aa3ff;border-radius:14px;padding:14px;width:min(92vw,460px);color:#fff;font-family:Oswald,sans-serif;text-align:center}
 #flyPan.on{display:block}#flyPan h3{font:400 30px Bangers,sans-serif;letter-spacing:2px;margin:0 0 10px;color:#7fd0ff}

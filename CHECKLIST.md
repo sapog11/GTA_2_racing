@@ -33,6 +33,20 @@
 - [ ] **P3** Меню крупнее и контрастнее для проектора (если после настройки фокуса всё ещё плохо читается)
 
 ## ✅ Сделано недавно
+- ✈️ Самолёт: «невидимые препятствия» над машинами/дорогой — высота земли больше не берёт низкие инстанс-пропсы (фонари, деревья, лавки, заборы <40) и смотрит вперёд ближе (0.15 с / 50 px).
+- ✈️ Самолёт: убран «зелёный пласт» (огромная базовая земля world.js поднималась рельефом и закрывала город/дома на высоте и на холмах); дальний рельеф теперь окрашен по карте (город/лес/вода) и лежит ниже реальной земли; в полёте чанки строятся каждый кадр; автопилот при каждом взлёте включается заново (T / кнопка AP).
+- 📷 Камера на склонах: наклон камеры подстраивается под уклон рельефа (земля больше не растягивается, когда едешь по горе).
+- 🌿 Машина игрока больше не врезается в «невидимые стены» на краю тёмных лесных/травяных участков (проходимы краевые тайлы леса, глубокий лес остаётся твёрдым).
+- 📱 Телефон (портрет): кнопки «?», «LETADLA», «Воздушный бой» перенесены вниз-влево (над NITRO/джойстиком), больше не перекрывают тексты миссий/такси.
+- 🎬 Промо-ролик пересобран: первый кадр теперь улица/«ZORYX STUDIO UVÁDÍ» (не самолёт), самолёты в конце; постеры обновлены.
+- Telefon (portrait): tlačítka LETADLA/PŘISTÁT/BOJ nejsou přes HUD (top +110px pod textem); automatická aktualizace hry — při návratu do aplikace/záložky se porovnají verze skriptů a stránka se sama obnoví.
+- Рельеф сильнее: вертикальный масштаб 4 → 7 (холмы почти в 2× выше); ?tk=10 в адресе — свой масштаб для подбора.
+- F3 / ?perf: диагностика производительности (FPS, GPU, draw calls, время рендера) — для поиска лагов на ПК; exe: ignore-gpu-blocklist.
+- Рельеф: собственный PNG-декодер высот (не зависит от canvas — в браузерах с защитой от fingerprinting рельеф мог читаться мусором/нулями); кэш высоты для frustum-теста (меньше фризов).
+- ИСПРАВЛЕНО: гараж на ПК не показывал машину (рельеф поднимал сцену гаража по координатам карты) — на время рендера гаража рельеф отключается.
+- Auta v provozu: místo hranatých Kenney modelů naše detailní auta z garáže (náklaďák a bus zůstávají); kokpit na širokém monitoru zúžený FOV (aby palubka vyplnila obraz); střely/tracery z kokpitu viditelné na reliéfu.
+- Světla (point/spot) zvednuta o výšku reliéfu při renderu (opravuje růžové svícení na ULTRA); boti: častěji střílí po hráči, o 40 % víc HP.
+- Gratulace za úspěchy (velký banner + fanfára, fronta); boti jen detailní auta z garáže; HUD tagy/zdraví zvednuté o výšku reliéfu; sprity zvednuty; víc lidí (pedMax 42/32).
 - ИСПРАВЛЕНО: машины/деревья/дома рядом пропадали при рельефе (frustum culling считал объекты на y=0, а шейдер поднимал их) — terrain.js патчит Frustum.intersectsObject на высоту рельефа.
 - Далёкий рельеф опущен глубже (−90) + polygonOffset, чтобы не просвечивал сквозь асфальт.
 - Boti: role (🚨 honiči × uprchlík), uprchlík ujíždí plnou rychlostí, honiči doháněj a střílejí z boku, objíždějí překážky místo nárazů; sporťáky vs. džípy. EXE i web: vždy čerstvá verze (no-cache pro html/js/json, exe načítá andelyusti.cz).
