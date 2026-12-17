@@ -383,7 +383,7 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
   const c0x=Math.floor(cx/S),c0y=Math.floor(cy/S),r=Math.ceil(rad/S);
   for(let y=c0y-r;y<=c0y+r;y++)for(let x=c0x-r;x<=c0x+r;x++){if(x<0||y<0||x>=ncx||y>=ncy)continue;const d=Math.hypot((x+.5)*S-cx,(y+.5)*S-cy);if(d>rad+S)continue;want.push([d,x,y])}
   want.sort((a,b)=>a[0]-b[0]);let made=0;const keep=new Set();
-  for(const[d,x,y]of want){const k=this.chunkKey(x,y);keep.add(k);if(!this.chunks.has(k)&&made<(this.chunks.size<6?12:1)&&(this.chunks.size<6||(this.chF=(this.chF||0)+1)%(isTouch?4:2)===0)){const c=this.makeChunk(x,y);this.chunks.set(k,c);if(c&&c.grp)this.precomp(c.grp);made++}}
+  for(const[d,x,y]of want){const k=this.chunkKey(x,y);keep.add(k);if(!this.chunks.has(k)&&made<(this.chunks.size<6?12:1)&&(this.chunks.size<6||(typeof FLY!=='undefined'&&FLY.on)||(this.chF=(this.chF||0)+1)%(isTouch?4:2)===0)){const c=this.makeChunk(x,y);this.chunks.set(k,c);if(c&&c.grp)this.precomp(c.grp);made++}}
   for(const[k,c]of this.chunks){if(keep.has(k))continue;const[x,y]=k.split(',').map(Number);if(Math.hypot((x+.5)*S-cx,(y+.5)*S-cy)<rad+S*2.5)continue;
    this.scene.remove(c.grp);c.grp.traverse(o=>{if(o.geometry&&o.geometry!==this.groundGeo)o.geometry.dispose()});c.gm.material.dispose();c.tex.dispose();this.chunks.delete(k)}},
  // ---------- dynamic objects ----------

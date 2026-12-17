@@ -126,7 +126,7 @@ function flyCanHit(c){return !(c.st&&c.st.police&&!c.st.gang)&&c.kind!=='police'
 
 /* ---------- enter / leave ---------- */
 function flySwitch(){const w=G.world,p=w&&w.player;if(!FLY.on||!p)return;const o=flyOwned(),i=o.indexOf(p.air),t=o[(i+1)%o.length];if(!t||t===p.air)return;const z=p.z,pi=p.pitch,sp=p.spd;flyStart(t);p.z=z;p.pitch=pi;p.spd=Math.min(sp,PLANES[t].max);SAVE.plane=t;try{save()}catch(e){}Snd.click&&Snd.click()}
-function flyStart(type){const w=G.world,p=w&&w.player;if(!p||!(G.mode==='roam'||(G.mode==='race'&&G.flyMis))||G.zombie||G.vs)return;const P=PLANES[type];
+function flyStart(type){const w=G.world,p=w&&w.player;if(!p||!(G.mode==='roam'||(G.mode==='race'&&G.flyMis))||G.zombie||G.vs)return;const P=PLANES[type];FLY.ap=true;try{localStorage.flyAp='1'}catch(e){}
  Object.assign(p,{air:type,z:Math.max(260,(p.z||0)+260),pitch:.08,roll:0,spd:P.cruise,vz:0});p.v=P.cruise*.3;FLY.on=true;FLY.wi=0;FLY.shots.length=0;FLY.lock=null;FLY.mesh&&R3.scene.remove(FLY.mesh)&&R3.scene.remove(FLY.mesh.userData.sh);
  flyLoadGlb(type);FLY.mesh=flyModel(type);R3.scene.add(FLY.mesh);R3.scene.add(FLY.mesh.userData.sh);R3.cp=null;FLY.cam=null;document.body.classList.add('flying');FLY.open=false;flyDraw();$('flyTouch').classList.toggle('on',!!isTouch);
  const a=$('area');a.textContent=P.ic+' '+P.name;a.classList.add('on');areaT=2.5;FLY.tip=8;if(!SAVE.helpFly&&typeof helpOpen==='function'){SAVE.helpFly=1;save();setTimeout(()=>helpOpen('letadla'),500)}}

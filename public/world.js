@@ -17,7 +17,7 @@ function wldFieldTex(){const N=1024,c=document.createElement('canvas');c.width=c
 function wldInit(){if(WLD.init||typeof R3==='undefined'||!R3.ok||!R3.scene||!wldKP())return;WLD.init=true;const T3=THREE,S=R3.scene;
  // ground
  WLD.P=4800;const n=8,gs=WLD.P*n,tx=wldFieldTex();tx.repeat.set(n,n);const gm=new T3.MeshLambertMaterial({map:tx,color:0xb8c4a8});
- WLD.gnd=new T3.Mesh(new T3.PlaneGeometry(gs,gs),gm);WLD.gnd.rotation.x=-Math.PI/2;WLD.gnd.position.y=-2;WLD.gnd.renderOrder=-5;S.add(WLD.gnd);
+ gm.userData.noTerr=true;WLD.gnd=new T3.Mesh(new T3.PlaneGeometry(gs,gs),gm);WLD.gnd.rotation.x=-Math.PI/2;WLD.gnd.position.y=-2;WLD.gnd.renderOrder=-5;S.add(WLD.gnd);
  // instanced trees / houses
  const IM=(g,m,c)=>{const q=new T3.InstancedMesh(g,m,c);q.count=0;q.frustumCulled=false;S.add(q);return q};
  WLD.cr=IM(new T3.ConeGeometry(1,1,7).translate(0,.5,0),new T3.MeshLambertMaterial({color:0xffffff}),3200);
