@@ -33,6 +33,7 @@
 - [ ] **P3** Меню крупнее и контрастнее для проектора (если после настройки фокуса всё ещё плохо читается)
 
 ## ✅ Сделано недавно
+- Telefon (portrait): tlačítka LETADLA/PŘISTÁT/BOJ nejsou přes HUD (top +110px pod textem); automatická aktualizace hry — při návratu do aplikace/záložky se porovnají verze skriptů a stránka se sama obnoví.
 - Рельеф сильнее: вертикальный масштаб 4 → 7 (холмы почти в 2× выше); ?tk=10 в адресе — свой масштаб для подбора.
 - F3 / ?perf: диагностика производительности (FPS, GPU, draw calls, время рендера) — для поиска лагов на ПК; exe: ignore-gpu-blocklist.
 - Рельеф: собственный PNG-декодер высот (не зависит от canvas — в браузерах с защитой от fingerprinting рельеф мог читаться мусором/нулями); кэш высоты для frustum-теста (меньше фризов).

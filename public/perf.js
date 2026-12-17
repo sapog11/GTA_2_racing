@@ -10,3 +10,10 @@
   requestAnimationFrame(tick)}
  addEventListener('keydown',e=>{if(e.code==='F3'){on=!on;if(!on&&el){el.remove();el=null}e.preventDefault()}});
  requestAnimationFrame(tick)})();
+
+/* Auto-update: when the tab/app becomes visible again (or every 10 min) compare the script versions (?v=) of the live index.html with the ones this page loaded; if different, reload so the newest version always runs. */
+(()=>{let busy=false;
+ async function chk(){if(busy)return;busy=true;try{const r=await fetch(location.pathname+(location.search||''),{cache:'no-store'});const t=await r.text();const live=[...t.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m=>m[1]).filter(u=>!/^https?:/.test(u)),have=new Set([...document.querySelectorAll('script[src]')].map(e=>e.getAttribute('src')));
+  let ok=true;try{const l=+sessionStorage.getItem('updT')||0;if(Date.now()-l<300000)ok=false;else sessionStorage.setItem('updT',Date.now())}catch(e){}
+  if(ok&&live.length>5&&live.some(u=>!have.has(u))){try{if(typeof toast==='function')toast('⬆ Nová verze – obnovuji…')}catch(e){}setTimeout(()=>location.reload(),900)}}catch(e){}busy=false}
+ setTimeout(chk,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(()=>{if(!document.hidden)chk()},600000)})();
