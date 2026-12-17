@@ -1,7 +1,7 @@
 /* Terrain: real elevation of Ústí (Terrarium tiles -> map/height.png; PNG stores elev-100 m over 700 m; base=25 means ground zero is 125 m a.s.l.) applied to the whole 3D scene in the vertex shader.
    Everything is lifted by H(x,z) (walls stay vertical, cars/people tilt with the slope). On by default; off with SAVE.terrain===false, ?terrain=0, (the glLost check was removed: it could silently disable terrain on phones).
    CPU side: TERR.h(x,y) height in px, TERR.grade(car) slope along heading (for physics). */
-const TERR={on:false,ready:false,k:4,base:25,range:700,cell:192,nx:1,ny:1,d:null,cam:0,U:null,
+const TERR={on:false,ready:false,k:7,base:25,range:700,cell:192,nx:1,ny:1,d:null,cam:0,U:null,
  want(){try{if(/[?&]terrain=0/.test(location.search))return false;if(/[?&]terrain=1/.test(location.search))return true;return !(typeof SAVE!=='undefined'&&SAVE.terrain===false)}catch(e){return false}},
  h(x,y){const d=this.d;if(!d||!this.on)return 0;const c=this.cell;let gx=x/c-.5,gy=y/c-.5;gx=gx<0?0:gx>this.nx-1.001?this.nx-1.001:gx;gy=gy<0?0:gy>this.ny-1.001?this.ny-1.001:gy;
   const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,n=this.nx,a=d[iy*n+ix],b=d[iy*n+ix+1],cc=d[(iy+1)*n+ix],e=d[(iy+1)*n+ix+1];return(a*(1-fx)+b*fx)*(1-fy)+(cc*(1-fx)+e*fx)*fy},
@@ -74,4 +74,5 @@ tNp=modelMatrix*tNp;vec3 tg=tHG(tNp.xz);vec3 tWn=transpose(mat3(viewMatrix))*tra
    const t2=new T3.DataTexture(new Uint8Array(px.buffer.slice(0)),cv.width,cv.height,T3.RGBAFormat);t2.magFilter=t2.minFilter=T3.NearestFilter;t2.generateMipmaps=false;t2.needsUpdate=true;
    this.d=d;this.nx=cv.width;this.ny=cv.height;this.cell=j.cell;U.uTH.value=t2;U.uTD.value.set(cv.width,cv.height,j.cell,1);this.ready=true;console.log('terrain ready',cv.width,cv.height)}).catch(e=>{console.warn('terrain off',e);this.on=false});
  }};
+try{const m=/[?&]tk=([0-9.]+)/.exec(location.search);if(m)TERR.k=+m[1]}catch(e){}
 window.TERR=TERR;
