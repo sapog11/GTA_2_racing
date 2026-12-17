@@ -1198,7 +1198,7 @@ function carPhysics(w,c,ctl,dt){
 function walls(w,c){const ca=Math.cos(c.a),sa=Math.sin(c.a),off=c.L*.28;let hit=0,hx=0,hy=0;
   for(const k of[-1,0,1]){let px=c.x+ca*off*k,py=c.y+sa*off*k;const r=c.Wd*.5;
     const tx0=Math.floor((px-r)/T),tx1=Math.floor((px+r)/T),ty0=Math.floor((py-r)/T),ty1=Math.floor((py+r)/T);
-    for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){if(!isSolid(tileAt(tx,ty)))continue;
+    for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){const tt=tileAt(tx,ty);if(!isSolid(tt))continue;if(tt===FOREST&&c===w.player&&(!isSolid(tileAt(tx+1,ty))||!isSolid(tileAt(tx-1,ty))||!isSolid(tileAt(tx,ty+1))||!isSolid(tileAt(tx,ty-1))))continue;
       const rx=tx*T,ry=ty*T,qx=clamp(px,rx,rx+T),qy=clamp(py,ry,ry+T);let dx=px-qx,dy=py-qy,d2=dx*dx+dy*dy;if(d2>=r*r)continue;
       let d=Math.sqrt(d2),nx,ny,pen;
       if(d<.001){const e=[px-rx,rx+T-px,py-ry,ry+T-py],m=Math.min(...e),ix=e.indexOf(m);nx=ix===0?-1:ix===1?1:0;ny=ix===2?-1:ix===3?1:0;pen=r+m}else{nx=dx/d;ny=dy/d;pen=r-d}
