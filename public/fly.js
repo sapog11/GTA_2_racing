@@ -292,7 +292,7 @@ addEventListener('keyup',e=>{FLY.k[e.code]=false});addEventListener('blur',()=>{
 setInterval(()=>{if(typeof G==='undefined')return;const p=G.world&&G.world.player;if(FLY.on&&(G.mode!=='roam'&&G.mode!=='paused'&&!(G.mode==='race'&&G.flyMis)||!p||!p.air)){flyEnd()}flyDraw()},700);
 {const st=document.createElement('style');st.textContent=`
 #flyB{position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + 176px);top:max(8px,env(safe-area-inset-top));z-index:31;display:none;flex-direction:column;align-items:center;padding:4px 11px;border-radius:12px;border:2px solid #fff;background:linear-gradient(135deg,#1aa3ff,#0b4fd1);color:#fff;font:400 17px Bangers,sans-serif;letter-spacing:1.5px;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer}
-@media (max-aspect-ratio:1/1){#flyB{right:auto;left:54px;top:calc(max(8px,env(safe-area-inset-top)) + 110px);padding:3px 9px;font-size:15px}}
+@media (max-aspect-ratio:1/1){#flyB{right:auto;left:54px;top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 196px);padding:3px 9px;font-size:15px}}
 #flyB small{font:10px Oswald,sans-serif;letter-spacing:.3px;opacity:.85}@media (pointer:coarse){#flyB small{display:none}}
 #flyPan{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;display:none;background:rgba(8,10,20,.95);border:2px solid #1aa3ff;border-radius:14px;padding:14px;width:min(92vw,460px);color:#fff;font-family:Oswald,sans-serif;text-align:center}
 #flyPan.on{display:block}#flyPan h3{font:400 30px Bangers,sans-serif;letter-spacing:2px;margin:0 0 10px;color:#7fd0ff}
