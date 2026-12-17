@@ -105,7 +105,7 @@ def build_details_z1():
             for sy in (1, -1):
                 cx, cy, cz = L - wf, sy * (tr - sh), wz
                 th = [math.radians(18 + 144 * i / 18) for i in range(19)]
-                ys = [cy - sy * hw + sy * 2 * hw * j / 6 for j in range(7)]
+                ys = [sy * (500 + (abs(cy) + hw - 500) * j / 6) for j in range(7)]
                 def ring(r, yy): return [bm.verts.new((cx + r * math.cos(t), yy, cz + r * math.sin(t))) for t in th]
                 for r_o, r_i in ((R + 46, R + 34),):
                     O = [ring(r_o - 14 * (abs(j - 3) / 3) ** 3, yy) for j, yy in enumerate(ys)]       # slight crown across the width
@@ -117,7 +117,7 @@ def build_details_z1():
                         bm.faces.new((O[0][k], O[0][k + 1], I[0][k + 1], I[0][k])); bm.faces.new((O[-1][k], I[-1][k], I[-1][k + 1], O[-1][k + 1]))
                     for j in range(len(ys) - 1):                                                    # front and rear ends
                         bm.faces.new((O[j][0], I[j][0], I[j + 1][0], O[j + 1][0])); bm.faces.new((O[j][-1], O[j + 1][-1], I[j + 1][-1], I[j][-1]))
-#    addon_obj('Body_WheelGuard', (.12, .12, .13, 1), guards)
+    addon_obj('Body_WheelGuard', (.12, .12, .13, 1), guards)
     GUARDS = [(L - wf, sy * (tr - sh), wz, R + 46, hw, sy) for (wf, wz, ra), tr, R, hw, sh in zip(WHEELS, TRACK, (358, 376), (167, 187), (25, 20)) for sy in (1, -1)]
     def guard_accent(bm):                                           # lime edge light along the outer rim of each guard
         for cx, cy, cz, r, hw, sy in GUARDS:
