@@ -5,6 +5,7 @@ const URL = 'https://andelyusti.cz/?exe=1';
 app.commandLine.appendSwitch('force_high_performance_gpu'); // laptops: use the dedicated GPU, not the integrated one
 app.commandLine.appendSwitch('use-angle', 'd3d11'); // Windows: fastest, most stable WebGL backend
 app.commandLine.appendSwitch('enable-gpu-rasterization');
+app.commandLine.appendSwitch('ignore-gpu-blocklist'); // never fall back to software rendering on a good GPU
 app.commandLine.appendSwitch('enable-zero-copy');
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
