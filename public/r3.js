@@ -35,6 +35,15 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
   {const pm=new T3.PMREMGenerator(this.renderer),es=new T3.Scene();es.background=new T3.Color(0x04050a);
    const pan=(r,g,b,x,y,z,w,h)=>{const m=new T3.Mesh(new T3.PlaneGeometry(w,h),new T3.MeshBasicMaterial({side:T3.DoubleSide}));m.material.color.setRGB(r,g,b);m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
    pan(4,.4,2,-6,2,1,4,1.5);pan(.4,3,4,6,1.5,-2,3,1.2);pan(4,2,.6,1,2.5,6,5,1);pan(.5,.6,1,0,9,0,10,10);pan(3,1.4,.4,-2,1,-6,3,.8);pan(.6,.2,2.5,4,3,5,2,1);
+   {/* richer night reflection: purple sky gradient, warm wet-ground glow, softbox strips and city lights on the horizon */
+    const sg=new T3.SphereGeometry(40,24,14),pa=sg.attributes.position,ca=[];for(let i=0;i<pa.count;i++){const y=pa.getY(i)/40,t=Math.max(0,y);let r,g,b;if(y>=0){r=.015+.16*(1-t)**2;g=.012+.06*(1-t)**2;b=.04+.22*(1-t)**2}else{const u=-y;r=.2*(1-u)+.03*u;g=.09*(1-u)+.02*u;b=.05*(1-u)+.02*u}ca.push(r,g,b)}
+    sg.setAttribute('color',new T3.Float32BufferAttribute(ca,3));es.add(new T3.Mesh(sg,new T3.MeshBasicMaterial({vertexColors:true,side:T3.BackSide})));
+    let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    const lt=(az,el,w,h,r,g,b)=>{const m=new T3.Mesh(new T3.PlaneGeometry(w,h),new T3.MeshBasicMaterial({side:T3.DoubleSide}));m.material.color.setRGB(r,g,b);const R=30,ce=Math.cos(el);m.position.set(Math.cos(az)*ce*R,Math.sin(el)*R,Math.sin(az)*ce*R);m.lookAt(0,0,0);es.add(m)};
+    lt(.6,1.15,26,1.1,7,7.2,8);lt(2.9,1.05,22,.9,6,6.4,7.5);lt(4.7,1.2,24,1,7,6.5,6);
+    const cols=[[4.5,3,1.4],[5,3.4,1.8],[1.2,3.6,4.8],[5.2,1.2,3],[3.6,3.8,1.2],[1.8,4.5,5]];
+    for(let i=0;i<110;i++){const c=cols[(rn()*cols.length)|0],k=.7+rn()*1.4;lt(rn()*6.283,.02+rn()*.2,.5+rn()*1.6,.3+rn()*.6,c[0]*k,c[1]*k,c[2]*k)}
+    lt(1.3,.12,3,5,6,5.5,3.5);lt(4.2,.1,2,4,3,5.5,7)}
    this.env=pm.fromScene(es,.03).texture;S.environment=this.env;pm.dispose()}
   // post-processing: bloom (adaptive)
   this.q=this.lowMem?'low':(SAVE.gfx||'high');try{if(this.q==='ultra'&&Date.now()-(+localStorage.getItem('glSafe')||0)<3*864e5)this.q='high'}catch(_){}this.setupComposer();
