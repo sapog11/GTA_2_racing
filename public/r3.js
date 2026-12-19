@@ -889,7 +889,7 @@ const T3=THREE,mods=['sedan','hatchback_sports','suv','sedan_sports','van'].filt
  /* parts-split cars: painted panels get clean uniform paint (normal map keeps panel relief), no texture noise */
  FLATP:{koncept:'#1c1d21',koncept2:'#1c1d21'},
  /* from-scratch cars: untextured clean paint, recoloured by tuning through flatPaint (trims/lamps keep their own materials) */
- PAINTP:{z1:'#1c1d21'},
+ PAINTP:{z1:'#a8101c'},
  flatPaint(id,O,hex,fin){const k=id+'|'+hex+'|'+(fin||'');this._flP=this._flP||{};if(this._flP[k])return this._flP[k];const F={gloss:[.15,.3],matte:[.05,.75],metal:[.65,.28],chrome:[.95,.08]}[fin]||[.2,.34];
   const M=new THREE.MeshPhysicalMaterial({color:new THREE.Color(hex),normalMap:O&&O.normalMap||null,metalness:F[0],roughness:F[1],clearcoat:fin==='matte'?0:1,clearcoatRoughness:.12,envMapIntensity:.8,side:THREE.DoubleSide});M.userData.flat=1;return this._flP[k]=M},
  flatTrim(n,O){const T3=THREE,c=this._flT=this._flT||{},k=/^Lamp_Front/.test(n)?'lf':/^Lamp_Rear/.test(n)?'lr':/EngineCover/.test(n)?'ec':'tr';if(c[k])return c[k];const nm=O&&O.normalMap||null;
