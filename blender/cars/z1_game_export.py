@@ -8,7 +8,7 @@ from mathutils.bvhtree import BVHTree
 
 OUT_DIR = sys.argv[sys.argv.index('--') + 1]
 os.makedirs(OUT_DIR, exist_ok=True)
-ACCENT = (.55, .95, .05, 1)
+ACCENT = (.15, .7, 1.0, 1)                                     # shark variant: ice-blue accent
 
 MATS = {}
 def mat(name, col, metal=0.0, rough=.5, alpha=1.0, emit=None, coat=False):
@@ -36,12 +36,15 @@ CLASS_MAT = {
     'Trim_Chrome': lambda: mat('chrome', (.8, .82, .85, 1), .9, .2),
     'Trim_Int': lambda: mat('interior', (.05, .05, .055, 1), 0, .7),
     'Trim_Mesh': lambda: mat('mesh', (.04, .04, .045, 1), .6, .45),
+    'Trim_Decal': lambda: mat('decal', (.9, .93, .97, 1), 0, .3),
     'Trim_Dark': lambda: mat('dark', (.02, .02, .024, 1), .2, .5),
 }
 def klass(mname):
     n = mname[2:] if mname.startswith('g_') else mname
     if n == 'Body' or n.startswith('Body'): return 'Body_Main'
     if n.startswith('Glass_Mirror') or n == 'Glass': return 'Glass'
+    if n.startswith('Decal_'): return 'Trim_Decal'
+    if n.startswith('Trim_Teeth'): return 'Trim_Decal'
     if n.startswith('Lamp_Accent'): return 'Lamp_Accent'
     if n.startswith('Lamp_Rear') and not n.startswith('Lamp_RearRev'): return 'Lamp_Rear'
     if n.startswith('Lamp_'): return 'Lamp_Head'
@@ -59,7 +62,7 @@ def sel(objs, active=None):
 body = bpy.data.objects['Z1Body']
 sel([body]); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.mesh.separate(type='MATERIAL'); bpy.ops.object.mode_set(mode='OBJECT')
-for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith('Decal_')]: bpy.data.objects.remove(o, do_unlink=True)
+for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name == 'Decal_Graffiti']: bpy.data.objects.remove(o, do_unlink=True)
 allm = [o for o in bpy.data.objects if o.type == 'MESH']
 OPTOBJ = [o for o in allm if '_Opt_' in o.name]
 meshes = [o for o in allm if o not in OPTOBJ]
