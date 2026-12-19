@@ -117,7 +117,8 @@ def build_details_z1():
                         bm.faces.new((O[0][k], O[0][k + 1], I[0][k + 1], I[0][k])); bm.faces.new((O[-1][k], I[-1][k], I[-1][k + 1], O[-1][k + 1]))
                     for j in range(len(ys) - 1):                                                    # front and rear ends
                         bm.faces.new((O[j][0], I[j][0], I[j + 1][0], O[j + 1][0])); bm.faces.new((O[j][-1], O[j + 1][-1], I[j + 1][-1], I[j][-1]))
-    addon_obj('Body_WheelGuard', (.12, .12, .13, 1), guards)
+    # wheel guards off: the hooked shells above the front wheels (user feedback)
+    # addon_obj('Body_WheelGuard', (.12, .12, .13, 1), guards)
     GUARDS = [(L - wf, sy * (tr - sh), wz, R + 46, hw, sy) for (wf, wz, ra), tr, R, hw, sh in zip(WHEELS, TRACK, (358, 376), (167, 187), (25, 20)) for sy in (1, -1)]
     def guard_accent(bm):                                           # lime edge light along the outer rim of each guard
         for cx, cy, cz, r, hw, sy in GUARDS:
@@ -376,17 +377,17 @@ def build_details_z1():
                     P, N = smooth_pts(P, N, 3); strip(bm, P, N, 4, 3, off=-.5)
     addon_obj('Chrome_RearBezel', (.9, .9, .92, 1), rbezel)
     # headlamp projectors: three small lenses inside each slit
-    PROJ = []
+    PROJ = [(sy, y, z) for sy in (1, -1) for (y, z) in ((430, 506), (530, 526), (630, 546))]
     def proj_lens(bm):
         for sy, y, zz in PROJ:
             P, N = rays(bvh, [FR(sy * y, zz)], FRD)
-            if P: cyl(bm, P[0] - N[0] * 2, P[0] + N[0] * 14, 16, seg=20)
+            if P: cyl(bm, P[0] - N[0] * 2, P[0] + N[0] * 16, 21, seg=24)
     def proj_ring(bm):
         for sy, y, zz in PROJ:
             P, N = rays(bvh, [FR(sy * y, zz)], FRD)
             if P:
                 c = P[0] - N[0] * 1; t = N[0]; u = t.cross(Vector((0, 0, 1))).normalized(); v = t.cross(u)
-                for r0, r1 in ((22, 24),):
+                for r0, r1 in ((27, 30),):
                     A = [bm.verts.new(c + (u * math.cos(2 * math.pi * k / 24) + v * math.sin(2 * math.pi * k / 24)) * r0) for k in range(24)]
                     B = [bm.verts.new(c + t * 11 + (u * math.cos(2 * math.pi * k / 24) + v * math.sin(2 * math.pi * k / 24)) * r1) for k in range(24)]
                     for k in range(24): bm.faces.new((A[k], A[(k + 1) % 24], B[(k + 1) % 24], B[k]))
@@ -415,7 +416,8 @@ def build_details_z1():
                     hp, hn = rays(bvh, [(L - (f0 + (f1 - f0) * t), sy * (y0 + (y1 - y0) * t), 2500)], (0, 0, -1))
                     if hp and hn[0].z > .45: P.append(hp[0]); N.append(hn[0])
                 if len(P) > 6: strip(bm, P, N, 14, 7, off=2, taper=3)
-    addon_obj('Trim_Carbon2', (.03, .03, .035, 1), hood_creases)
+    # hood creases off: the solid facets already carry these lines and the strips cut through them
+    # addon_obj('Trim_Carbon2', (.03, .03, .035, 1), hood_creases)
     def gtri(bm, A, B, C, la, lb, lc, ray, n=6):                    # flat planar facet: plane through three lifted corner hits, pushed out until the body no longer pokes through
         H = []
         for pt in (A, B, C):
@@ -440,21 +442,37 @@ def build_details_z1():
             for j in range(n - i):
                 bm.faces.new([V[(i, j)], V[(i + 1, j)], V[(i, j + 1)]])
                 if j < n - i - 1: bm.faces.new([V[(i + 1, j)], V[(i + 1, j + 1)], V[(i, j + 1)]])
+        # skirt: close the gap under the lifted edge so the facet reads as a raised solid panel instead of a floating sliver
+        per = [(i, 0) for i in range(n + 1)] + [(n - j, j) for j in range(1, n + 1)] + [(0, j) for j in range(n - 1, 0, -1)]
+        cen = sum((V[k].co for k in per), Vector()) / len(per)
+        low = {}
+        for (i, j) in per:
+            a_, b_ = i / n, j / n; c_ = 1 - a_ - b_
+            uv = (A[0] * a_ + B[0] * b_ + C[0] * c_, A[1] * a_ + B[1] * b_ + C[1] * c_)
+            o, d = ray(*uv); hp, hn = rays(bvh, [o], d)
+            low[(i, j)] = bm.verts.new((hp[0] - hn[0] * 4) if hp else grid[(i, j)])
+        for k in range(len(per)):
+            p0, p1 = per[k], per[(k + 1) % len(per)]
+            try: f = bm.faces.new([V[p0], V[p1], low[p1], low[p0]])
+            except ValueError: continue
+            if f.normal.dot(f.calc_center_median() - cen) < 0: f.normal_flip()
     def hood_facets(bm):
         for sy in (1, -1):
             ray = lambda f, y, sy=sy: ((L - f, sy * y, 2500), (0, 0, -1))
             gtri(bm, (1320, 70), (540, 300), (1050, 330), 48, 6, 36, ray)
             gtri(bm, (540, 300), (560, 640), (1050, 330), 6, 0, 36, ray)
             gtri(bm, (1050, 330), (560, 640), (1250, 640), 36, 0, 12, ray)
-    addon_obj('Body_HoodFacet', (.12, .12, .13, 1), hood_facets)
+    # hood facets off: sharp planes by the A-pillar read as hooks (user feedback)
+    # addon_obj('Body_HoodFacet', (.12, .12, .13, 1), hood_facets)
     def side_facets(bm):                                            # blade-like planes on the doors and flanks
         for sy in (1, -1):
             ray = lambda f, z, sy=sy: ((L - f, sy * 2500, z), (0, -sy, 0))
             gtri(bm, (1750, 330), (2600, 300), (2250, 660), 6, 6, 44, ray)
             gtri(bm, (1750, 330), (2250, 660), (1800, 720), 6, 44, 10, ray)
             gtri(bm, (2600, 300), (2650, 620), (2250, 660), 6, 30, 44, ray)
-            gtri(bm, (3150, 330), (3480, 300), (3330, 700), 6, 6, 40, ray)
-    addon_obj('Body_SideFacet', (.12, .12, .13, 1), side_facets)
+            # rear-flank facet off: fragmented plane over the rear side intake
+    # side facets off: dark door planes behind the front wheels read as torn fragments (user feedback)
+    # addon_obj('Body_SideFacet', (.12, .12, .13, 1), side_facets)
     def tail_facets(bm):                                            # angular planes across the rear face
         for sy in (1, -1):
             ray = lambda y, z, sy=sy: ((-900, sy * y, z), (1, 0, 0))
@@ -470,16 +488,16 @@ def build_details_z1():
             gtri(bm, (1330, 700), (700, 700), (1050, 960), 8, 8, 36, top)
             gtri(bm, (3400, 800), (4200, 780), (3800, 440), 6, 6, 30, top)
             gtri(bm, (4200, 780), (4250, 450), (3800, 440), 6, 6, 30, top)
-            gtri(bm, (1800, 190), (2700, 190), (2250, 340), 16, 16, 38, side)
-            gtri(bm, (60, 485), (640, 470), (330, 555), 22, 6, 26, front)
-            gtri(bm, (640, 470), (900, 440), (330, 555), 6, 6, 26, front)
-    addon_obj('Body_MoreFacet', (.12, .12, .13, 1), more_facets)
+            # nose-lip facets off: jagged spikes over the bumper
+    # more facets off: leftover planes on fenders and deck (user feedback)
+    # addon_obj('Body_MoreFacet', (.12, .12, .13, 1), more_facets)
     def canards(bm):                                                # angular winglets inside the front intakes
         for sy in (1, -1):
             for (A, B, C) in (((330, 235), (740, 250), (600, 400)), ((250, 215), (330, 215), (300, 290))):
                 o = lambda y, z, sy=sy: ((L + 900, sy * y, z), (-1, 0, 0))
                 gtri(bm, A, B, C, 70, 70, 100, o)
-    addon_obj('Trim_Canard', (.3, .31, .33, 1), canards)
+    # canards off: spiky winglets inside the intakes read as torn fragments (user feedback)
+    # addon_obj('Trim_Canard', (.3, .31, .33, 1), canards)
     def plate(bm):                                                  # blank plate recess (no real plate)
         P, N = rays(bvh, [FR(y, 275) for y in lin(-175, 175, 14)], FRD)
         if len(P) > 3: strip(bm, P, N, 62, 5, off=1)
@@ -489,13 +507,15 @@ def build_details_z1():
             for (f0, z0), (f1, z1) in (((2740, 335), (3100, 285)), ((2790, 640), (2790, 340))):
                 P, N = rays(bvh, [(L - (f0 + (f1 - f0) * t), sy * 2500, z0 + (z1 - z0) * t) for t in lin(0, 1, 16)], (0, -sy, 0))
                 if len(P) > 3: strip(bm, P, N, 34, 20, off=-8, taper=3)
-    addon_obj('Trim_Carbon', (.04, .04, .045, 1), side_blade)
+    # side blade flap off: it cut across the rear side intake and read as torn pieces (user feedback)
+    # addon_obj('Trim_Carbon', (.04, .04, .045, 1), side_blade)
     def side_lime(bm):
         for sy in (1, -1):
             for (f0, z0), (f1, z1) in (((2720, 650), (2760, 330)), ((2700, 330), (3150, 250)), ((3110, 640), (3120, 300))):
                 P, N = rays(bvh, [(L - (f0 + (f1 - f0) * t), sy * 2500, z0 + (z1 - z0) * t) for t in lin(0, 1, 20)], (0, -sy, 0))
                 if len(P) > 3: P, N = sm(P, N); strip(bm, P, N, 10, 4, off=2, taper=2)
-    addon_obj('Lamp_AccentSide', (*ACCENT, 1), side_lime)
+    # side lime strips off: they crossed the rear side intake (user feedback)
+    # addon_obj('Lamp_AccentSide', (*ACCENT, 1), side_lime)
     # engine deck: twin buttress ridges + louvred centre vent (was a blank slab behind the cabin)
     def deck_ridges(bm):
         for sy in (1, -1):
@@ -556,7 +576,8 @@ def build_details_z1():
                     hp, hn = rays(bvh, [(L - (fc + R * math.cos(t)), sy * 2500, zc + R * math.sin(t))], (0, -sy, 0))
                     if hp: P.append(hp[0]); N.append(hn[0])
                 if len(P) > 8: P, N = sm(P, N, 6); strip(bm, P, N, 26, 14, off=-2, taper=3)
-    addon_obj('Trim_ArchRim', (.03, .03, .035, 1), arch_rims)
+    # arch rim lip off: its ends flick into a hook over the front wheels (user feedback)
+    # addon_obj('Trim_ArchRim', (.03, .03, .035, 1), arch_rims)
     def arch_lime(bm):
         for fc, zc, ra in WHEELS:
             for sy in (1, -1):
@@ -718,6 +739,12 @@ def build_details_z1():
             if wall:
                 for nb, (p_, q_) in (((i, j - 1), (a, b)), ((i + 1, j), (b, c)), ((i, j + 1), (c, d)), ((i - 1, j), (d, a))):
                     if nb not in cells: bm.faces.new((vt(p_)[0], vt(q_)[0], vt(q_)[1], vt(p_)[1]))
+    def pill(cu, cv, ru, rv, n=32, e=4.0):                          # superellipse: long rounded panel, clean ends
+        out = []
+        for k in range(n):
+            a = 2 * math.pi * k / n; cs, sn = math.cos(a), math.sin(a)
+            out.append((cu + ru * math.copysign(abs(cs) ** (2 / e), cs), cv + rv * math.copysign(abs(sn) ** (2 / e), sn)))
+        return out
     def circ(cu, cv, ru, rv, n=28): return [(cu + ru * math.cos(2 * math.pi * k / n), cv + rv * math.sin(2 * math.pi * k / n)) for k in range(n)]
     SIDE = lambda sy: (lambda f, z: ((L - f, sy * 2500, z), (0, -sy, 0)))
     TOP = lambda f, y: ((L - f, y, 2500), (0, 0, -1))
@@ -725,8 +752,8 @@ def build_details_z1():
     REAR = lambda y, z: ((-900, y, z), (1, 0, 0))
     def o_armor(bm):                                                # door + sill shields: faceted shells that follow the flanks (no slabs)
         for sy in (1, -1):
-            shellp(bm, SIDE(sy), [(1760, 335), (2200, 295), (2640, 330), (2690, 560), (2260, 700), (1810, 650)], 24, 28, sm_it=10)
-            shellp(bm, SIDE(sy), [(1480, 160), (3280, 160), (3350, 250), (1400, 270)], 22, 22, sm_it=10)
+            shellp(bm, SIDE(sy), pill(2230, 470, 470, 150, e=5.0), 24, 16, sm_it=10)                   # slim door shield
+            shellp(bm, SIDE(sy), pill(2350, 205, 940, 42, e=5.0), 22, 14, sm_it=10)                    # sill guard
     addon_obj('Trim_Opt_ArmorSide_1', (.06, .06, .065, 1), o_armor)
     def o_armor_front(bm):                                          # chevron brow bar following the nose
         shellp(bm, FRONT, [(-800, 470), (-250, 450), (0, 500), (250, 450), (800, 470), (780, 540), (0, 590), (-780, 540)], 22, 30, sm_it=10)
@@ -740,17 +767,17 @@ def build_details_z1():
     def o_fender(bm):                                               # fender-top guards
         for sy in (1, -1):
             for fc in (990, 3745):
-                shellp(bm, lambda f, y, sy=sy: TOP(f, sy * y), circ(fc, 840, 380, 190), 24, 20, sm_it=10)
+                shellp(bm, lambda f, y, sy=sy: TOP(f, sy * y), pill(fc, 905, 360, 75, e=5.0), 24, 12, sm_it=10)   # slim fender guard
     addon_obj('Trim_Opt_ArmorFender_1', (.06, .06, .065, 1), o_fender)
     # ---- vinyl livery: racing stripes, side wedge + roundel, spray-paint scribbles (separate Decal_* objects) ----
     def d_stripe(bm):
-        for lo, hi in ((520, 1330), (1900, 4300)):
-            for sg in (1, -1): shellp(bm, TOP, [(lo, sg * 42), (hi, sg * 42), (hi, sg * 148), (lo, sg * 148)], 22, 2.5, wall=False)
+        for lo, hi in ((-25, 1330), (1900, 4300)):                        # hood stripes now run right to the nose; ends rounded + smoothed so they do not butt into the seam
+            for sg in (1, -1): shellp(bm, TOP, [(lo + 40, sg * 42), (lo, sg * 60), (lo, sg * 130), (lo + 40, sg * 148), (hi - 30, sg * 148), (hi, sg * 135), (hi, sg * 55), (hi - 30, sg * 42)], 18, 7, wall=False, sm_it=6)
     addon_obj('Decal_Stripe', (.9, .9, .9, 1), d_stripe)
     def d_side(bm):
         for sy in (1, -1):
-            shellp(bm, SIDE(sy), [(1560, 300), (2150, 300), (3300, 560), (3300, 640), (2900, 640), (1560, 400)], 22, 2.5, wall=False)
-            shellp(bm, SIDE(sy), circ(2250, 480, 150, 120), 16, 2.5, wall=False)
+            shellp(bm, SIDE(sy), [(1560, 330), (3250, 395), (3250, 418), (1560, 353)], 22, 7, wall=False)
+            shellp(bm, SIDE(sy), [(1560, 380), (3000, 435), (3000, 450), (1560, 395)], 22, 7, wall=False)
     addon_obj('Decal_Side', (.9, .9, .9, 1), d_side)
     def d_graf(bm):
         import random
@@ -760,8 +787,44 @@ def build_details_z1():
             for t in range(40): pts.append((f0 + 130 * math.sin(t * .35 + k) + t * 6, z0 + 60 * math.sin(t * .7 + k * 2) + t * 1.5 * (-1) ** k))
             strokes.append(pts)
         for sy in (1, -1):
-            shell(bm, SIDE(sy), lin(3400, 4150, 230), lin(350, 700, 130), lambda u, v: any((u - a) ** 2 + (v - b) ** 2 < 9 ** 2 for s_ in strokes for a, b in s_), 2.5, wall=False)
+            shell(bm, SIDE(sy), lin(3400, 4150, 230), lin(350, 700, 130), lambda u, v: any((u - a) ** 2 + (v - b) ** 2 < 9 ** 2 for s_ in strokes for a, b in s_), 7, wall=False)
     addon_obj('Decal_Graffiti', (.9, .9, .9, 1), d_graf)
+    # ---- shark teeth: two rows of triangular teeth in the front intake (upper hangs from the top lip, lower rises from the splitter) with a lime LED band between
+    def teeth(bm):
+        for zb, dirn in ((392, -1), (186, 1)):
+            for y in range(-820, 821, 72):
+                if abs(y) < 60: continue
+                P0, N0 = rays(bvh, [FR(y - 26, zb), FR(y + 26, zb), FR(y, zb + dirn * 46)], FRD)
+                if len(P0) < 3: continue
+                a, b, t = P0[0] + N0[0] * 4, P0[1] + N0[1] * 4, P0[2] + N0[2] * 26
+                m = (a + b) / 2 + N0[2] * 14
+                v = [bm.verts.new(p) for p in (a, b, t, m)]
+                for tri in ((0, 1, 3), (1, 2, 3), (2, 0, 3), (0, 2, 1)): bm.faces.new([v[k] for k in tri])
+    addon_obj('Trim_Teeth', (.86, .88, .9, 1), teeth)
+    def teeth_band(bm):
+        P, N = rays(bvh, [FR(y, 289) for y in lin(-880, 880, 70)], FRD)
+        if len(P) > 6: strip(bm, P, N, 9, 6, off=3, taper=2)
+    addon_obj('Lamp_AccentTeeth', (*ACCENT, 1), teeth_band)
+    # ---- SHARK style: dorsal fin on the deck, gill slits behind the front wheels, white belly counter-shading ----
+    def fin(bm):
+        prof = [(3180, 930), (3300, 1000), (3650, 1130), (3980, 1215), (3930, 1090), (4060, 905), (3800, 905), (3500, 905)]   # (f, z) swept-back dorsal blade
+        for th in (14, -14):
+            pass
+        vs0 = [bm.verts.new((L - f, 14, z)) for f, z in prof]; vs1 = [bm.verts.new((L - f, -14, z)) for f, z in prof]
+        bm.faces.new(vs0); bm.faces.new(list(reversed(vs1)))
+        n = len(prof)
+        for i in range(n): bm.faces.new((vs0[i], vs0[(i + 1) % n], vs1[(i + 1) % n], vs1[i]))
+    addon_obj('Body_Shark_Fin', (.1, .15, .22, 1), fin)
+    def gills(bm):
+        for sy in (1, -1):
+            for k in range(4):
+                o = 70 * k
+                shellp(bm, SIDE(sy), [(1330 + o, 380 + 10 * k), (1372 + o, 380 + 10 * k), (1452 + o, 640 - 8 * k), (1410 + o, 640 - 8 * k)], 10, 3, wall=False)
+    addon_obj('Trim_Gills', (.01, .01, .012, 1), gills)
+    def belly(bm):
+        for sy in (1, -1):
+            shellp(bm, SIDE(sy), [(1380, 210), (3300, 210), (3300, 300), (2600, 330), (1900, 300), (1380, 335)], 22, 2.2, wall=False)
+    addon_obj('Decal_Belly', (.9, .9, .9, 1), belly)
     for o in bpy.data.objects:
         if o.type == 'MESH' and o.name not in ('Z1Body',) and not o.name.startswith(('Wheel_', 'Caliper_')):
             bmo = bmesh.new(); bmo.from_mesh(o.data); bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces); bmo.to_mesh(o.data); bmo.free()

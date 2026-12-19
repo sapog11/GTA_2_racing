@@ -271,12 +271,12 @@ def cut_wheel_wells(ob):
     """cut-away fenders: the body outboard of a tub wall above each wheel collapses onto a smooth wall (no booleans), tyres stand free"""
     me = ob.data
     for (wf, wz, ra), yc in zip(WHEELS, (695, 650)):
-        cx, half, fade = L - wf, ra + 15, 150.0
+        cx, half, fade = L - wf, ra + 60, 340.0          # wider opening + long soft blend: the wide tyres show almost whole, no sharp step
         for v in me.vertices:
             d = abs(v.co.x - cx)
             if d > half + fade or v.co.z < 215: continue
             m = 1.0 if d <= half else 1 - ((d - half) / fade); m = m * m * (3 - 2 * m)
-            zf = min(1.0, (v.co.z - 215) / 60.0); zf = zf * zf * (3 - 2 * zf)           # keep the floor sill; blend up into the wall
+            zf = min(1.0, (v.co.z - 215) / 170.0); zf = zf * zf * (3 - 2 * zf)           # keep the floor sill; blend up into the wall
             ay = abs(v.co.y)
             if ay > yc:
                 ny = yc + (ay - yc) * (1 - m * zf)
@@ -339,8 +339,11 @@ def finish(ob, gap=4.0):
     bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = True
 
+MIN_W = 0.0; MIN_H = 0.0          # thin glowing lines: clamp to a visible width / height (phone-resolution aliasing, z-fighting)
 def addon_obj(name, color, fill):
-    me = bpy.data.meshes.new(name); bm = bmesh.new(); fill(bm); bm.to_mesh(me); bm.free()
+    global MIN_W, MIN_H
+    MIN_W, MIN_H = (15.0, 6.0) if name.startswith('Lamp_Accent') else (0.0, 0.0)
+    me = bpy.data.meshes.new(name); bm = bmesh.new(); fill(bm); bm.to_mesh(me); bm.free(); MIN_W = MIN_H = 0.0
     ob = bpy.data.objects.get(name)
     if ob: bpy.data.objects.remove(ob, do_unlink=True)
     ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
@@ -522,7 +525,7 @@ def rays(bvh, origins, d):
 
 def strip(bm, P, N, w, h, off=0.0, closed=False, taper=0):
     """rectangular tube along points P lying on a surface with normals N: width w across, height h off the surface"""
-    n = len(P); rings = []
+    n = len(P); rings = []; w = max(w, MIN_W); h = max(h, MIN_H)
     for i in range(n):
         a = P[(i + 1) % n] if (closed or i < n - 1) else P[i]
         b = P[i - 1] if (closed or i > 0) else P[i]
