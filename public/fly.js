@@ -89,7 +89,8 @@ function flyModel(type){const T3=THREE,g=new T3.Group(),inner=new T3.Group();g.a
  const GB=FLY.glb[type];if(GB&&GB!=='load'&&GB!=='fail'){const keep=[U.ab].filter(Boolean);for(const c of[...inner.children])if(!keep.includes(c))inner.remove(c);U.mis=null;U.prop=null;
   const m=GB.clone(true),cf=FLY_GLB[type];m.rotation.y=cf.r;m.scale.setScalar(U.len/cf.l);m.position.y=cf.y||0;if(cf.noz)flyFlames(inner,m,U,cf.noz);U.prop=m.getObjectByName('prop')||null;U.fans=['fan_L','fan_R'].map(n=>m.getObjectByName(n)).filter(Boolean);inner.add(m);U.glb=1}
  inner.traverse(o=>{if(o.isMesh){o.frustumCulled=false}});
- const sh=new T3.Mesh(new T3.CircleGeometry(1,24),new T3.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.renderOrder=2;U.sh=sh;
+ const sc=document.createElement('canvas');sc.width=256;sc.height=256;{const g=sc.getContext('2d');g.filter='blur(4px)';g.fillStyle='#000';g.beginPath();g.ellipse(128,128,118,15,0,0,7);g.fill();g.fillRect(104,18,46,220);g.fillRect(14,119,36,18);g.fillRect(14,86,30,84);g.beginPath();g.moveTo(40,128);g.lineTo(60,128);g.fill()}
+ const sh=new T3.Mesh(new T3.PlaneGeometry(1,1),new T3.MeshBasicMaterial({map:new T3.CanvasTexture(sc),color:0,transparent:true,opacity:.4,depthWrite:false}));sh.rotation.order='YXZ';sh.rotation.x=-Math.PI/2;sh.renderOrder=2;U.sh=sh;
  const k=8;inner.scale.setScalar(k);const L1=new T3.PointLight(0xdde6ff,U.glb?.18:.55,U.len*k*3.2,1.2);L1.position.set(-U.len*k*.3,U.len*k*.45,0);g.add(L1);
  {const gf=SAVE.pgraf&&SAVE.pgraf[type];if(gf&&R3.grafApply)R3.grafApply(inner,gf,'plane')}
  const bc=new T3.Mesh(new T3.SphereGeometry(.3,8,6),new T3.MeshBasicMaterial({color:new T3.Color(1,.15,.1).multiplyScalar(3)}));bc.position.set(0,type==='liner'?2.1:type==='jet'?1:type==='koncept'?1:.8,0);inner.add(bc);U.bc=bc;g.userData=U;return g}
@@ -116,6 +117,7 @@ function flyCkPose(C,p,on){const ck=FLY.ck&&FLY.ck[p.air];for(const k in FLY.ck|
  for(const n of['col','col2']){const c=U[n];if(c)c.position.x=c.userData.p0.x-pt*.07}
  if(U.thr)U.thr.rotation.z=-((p.boost?1:0)*.35+.12)}
 /* ---------- helpers ---------- */
+function flyDim(type){FLY.dim=FLY.dim||{};if(FLY.dim[type])return FLY.dim[type];const m=flyModel(type);m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),P=PLANES[type];return FLY.dim[type]={foot:Math.max(0,-b.min.y),l:b.max.x-b.min.x||P.len,w:b.max.z-b.min.z||P.len}}
 function flyGround(x,y){return flyGround0(x,y)+TERR.h(x,y)}
 function flyGround0(x,y){const R=R3;if(!R||!R.chunks)return 0;const S=R.CH*T,k=R.chunkKey(Math.floor(x/S),Math.floor(y/S)),c=R.chunks.get(k);if(!c||!c.grp)return 0;
  const rc=FLY.rc||(FLY.rc=new THREE.Raycaster());FLY.v0=FLY.v0||new THREE.Vector3();FLY.v1=FLY.v1||new THREE.Vector3(0,-1,0);rc.set(FLY.v0.set(x,3000,y),FLY.v1);rc.far=3200;
@@ -151,7 +153,7 @@ function flyPhys(w,p,ctl,dt){const P=PLANES[p.air],K=FLY.k,J=FLY.joy;
  p.z+=p.vz*dt;p.z=Math.min(p.z,3400);p.v=Math.min(260,p.spd*.32);p.boost=!!(boost&&P.ab);p.hp=p.maxhp;p.steer=roll;
  // indestructible: ground & roofs push the plane up (sampled ahead of the nose)
  FLY.gT-=dt;if(FLY.gT<=0||p.z<FLY.gH+60){FLY.gT=.12;const la=Math.min(.06,16/Math.max(1,p.spd));FLY.gH=Math.max(flyGround(p.x,p.y),flyGround(p.x+p.vx*la,p.y+p.vy*la))}
- const fl=FLY.gH+P.len*.12+4;if(p.z<fl){const hard=p.vz<-120||FLY.gH>12,dz=fl-p.z;p.z+=dz<30?dz:Math.min(dz,Math.max(900*dt,dz*.3));if(p.pitch<.05)p.pitch=hard?.32:.05;if(hard){shake(6);if(!FLY.bumpT||w.t-FLY.bumpT>.6){FLY.bumpT=w.t;Snd.crash&&Snd.crash(.45,'plane');sparks(w,p.x,p.y,10,'#ffd27a')}}}
+ const fl=FLY.gH+flyDim(p.air).foot+1.5;if(p.z<fl){const hard=p.vz<-120||FLY.gH>12,dz=fl-p.z;p.z+=dz<30?dz:Math.min(dz,Math.max(900*dt,dz*.3));if(p.pitch<.05)p.pitch=hard?.32:.05;if(hard){shake(6);if(!FLY.bumpT||w.t-FLY.bumpT>.6){FLY.bumpT=w.t;Snd.crash&&Snd.crash(.45,'plane');sparks(w,p.x,p.y,10,'#ffd27a')}}}
  // weapons
  FLY.cd-=dt;const L=P.wpn;if(L.length){const wk=L[FLY.wi%L.length];if(/^(rocket|laser|mg|cannon|rpg)$/.test(wk)||gp&&L.some(k=>/^(rocket|laser|mg|cannon|rpg)$/.test(k)))flyLockScan(w,p,dt);else FLY.lock=null;
   const fire=K.ControlLeft||K.ControlRight||K.KeyF||K.KeyK||FLY.tfire||(typeof ZG!=='undefined'&&ZG.mfire);if(fire&&FLY.cd<=0){flyShoot(w,p,wk);if(SAVE.hero==='marek')FLY.cd*=.5}
@@ -222,7 +224,7 @@ function flyRender(w,dt){if(!FLY.on||!FLY.mesh||!w.player||!w.player.air)return;
  g.position.set(p.x,p.z,p.y);g.children[0].visible=!FLY.cockpit;const ckE=$('flyCk');if(ckE)ckE.className=FLY.cockpit?'on '+p.air:'';if(ckE&&FLY.cockpit){const k=Math.min(1,dt*9);FLY.yr=(FLY.yr||0)+((FLY.inR||0)-(FLY.yr||0))*k;FLY.yp=(FLY.yp||0)+((FLY.inP||0)-(FLY.yp||0))*k;const y=ckE.querySelector('.yk');if(y)y.style.transform='translateY('+(-FLY.yp*3.5).toFixed(2)+'vh) rotate('+(FLY.yr*28).toFixed(1)+'deg)'}g.rotation.set(0,0,0);g.rotation.order='YZX';g.rotation.y=-p.a;g.rotation.z=p.pitch;g.rotation.x=p.roll;
  if(U.prop)U.prop.rotation.x+=dt*40;if(U.fans)for(const f of U.fans)f.rotation.x+=dt*25;U.bc.visible=(w.t*1.6%1)<.12;if(U.ab){U.ab.visible=!!p.boost&&!U.fl;U.ab.scale.set(1,.8+Math.random()*.4,1)}if(U.fl){const b=p.boost,k=(b?1.7:1)*(.85+Math.random()*.3),r=b?1.2:1;for(const f of U.fl){f.scale.set(k,r,r);f.children[0].material.opacity=b?.85:.7}}
  if(U.mis){const n=1;for(let i=0;i<U.mis.length;i++)U.mis[i].visible=FLY.cd<.2||i%2!==(FLY.side>0?0:1)}
- const gh=FLY.gH||0,alt=p.z-gh;U.sh.position.set(p.x,gh+1.2,p.y);U.sh.scale.setScalar(PLANES[p.air].len*.45*(1+alt/900));U.sh.material.opacity=Math.max(0,.4-alt/1400);
+ const gh=FLY.gH||0,alt=p.z-gh;{const D=flyDim(p.air),k=1+alt/1400;U.sh.position.set(p.x,gh+1.2,p.y);U.sh.rotation.y=-p.a;U.sh.scale.set(D.l*k,D.w*k,1);U.sh.material.opacity=Math.max(0,.5-alt/1300)}
  if(!FLY.tr){FLY.tr=new T3.InstancedMesh(new T3.BoxGeometry(1,1,1),new T3.MeshBasicMaterial({color:new T3.Color(1,.78,.35).multiplyScalar(3),transparent:true,blending:T3.AdditiveBlending,depthWrite:false}),400);FLY.tr.frustumCulled=false;R3.scene.add(FLY.tr);
   {const sg=new T3.PlaneGeometry(2.4,2.4),fa=new T3.InstancedBufferAttribute(new Float32Array(400).fill(1),1);sg.setAttribute('aFade',fa);const sm=new T3.MeshBasicMaterial({color:0xd8d8d8,map:R3.puffTex(),transparent:true,depthWrite:false});sm.onBeforeCompile=sh=>{sh.vertexShader='attribute float aFade;\nvarying float vFade;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFade=aFade;');sh.fragmentShader='varying float vFade;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','gl_FragColor.a*=vFade;\n#include <dithering_fragment>')};FLY.sm=new T3.InstancedMesh(sg,sm,400);FLY.smF=fa}FLY.sm.frustumCulled=false;FLY.sm.instanceColor=null;R3.scene.add(FLY.sm);
   const IM=(g,m,n)=>{const q=new T3.InstancedMesh(g,m,n);q.frustumCulled=false;R3.scene.add(q);return q};
