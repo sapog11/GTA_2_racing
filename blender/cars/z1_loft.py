@@ -166,6 +166,7 @@ def cap_part(front, z, yf):
     """part by real height z and |y| fraction of the half width (0 = centre)"""
     if front:
         if z < 165: return 'Trim_Splitter'
+        if yf < .22 and 185 <= z < 420: return 'Grille'                  # centre panel: matte mesh grille (was glossy paint that mirrored the grass/sky)
         if .22 <= yf < .94 and 185 <= z < 565 - 70 * (yf - .22) / .72: return 'GrilleLow'   # two big angular intake pockets either side of the plate
         if z < 400: return 'Body_BumperF'
         if z < 400: return 'Body_BumperF'                                   # nose above the grille is one solid sheet with the hood: no lamp pocket, no seam
