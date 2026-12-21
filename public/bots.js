@@ -76,7 +76,7 @@ function botTick(w,p,dt){
   if(!p.air&&p.hp<=0){const k=p.lastBy;p.lastBy=null;explode(w,p.x,p.y);p.hp=p.maxhp;BW.deaths++;BW.streak=0;BW.grace=4;if(k&&k.bot){k.kills++;botFeed(k.name+' ✖ TY')}floatMsg('💥 ZNIČILI TĚ'+(k&&k.name?' – '+k.name.toUpperCase():'')+' • oprava zdarma',2)}
   for(const f of BW.feed)f.l-=dt;BW.feed=BW.feed.filter(f=>f.l>0);
   BW.hudT-=dt;if(BW.hudT<=0){BW.hudT=.25;let h=document.getElementById('botHud');if(!h){h=document.createElement('div');h.id='botHud';document.body.appendChild(h)}
-    h.style.display='block';h.innerHTML=`<b>⚔ BOTI</b> • zničeno <b>${BW.kills}</b>`+(BW.deaths?` • tvoje ztráty ${BW.deaths}`:'')+BW.feed.map(f=>`<div style="opacity:${Math.min(1,f.l)}">${f.t}</div>`).join('')}}
+    h.style.display=(BW.kills||BW.deaths||BW.feed.length)?'block':'none';h.innerHTML=`<b>⚔ BOTI</b> • zničeno <b>${BW.kills}</b>`+(BW.deaths?` • tvoje ztráty ${BW.deaths}`:'')+BW.feed.map(f=>`<div style="opacity:${Math.min(1,f.l)}">${f.t}</div>`).join('')}}
 {const st=document.createElement('style');st.textContent=`#botHud{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 66px);z-index:20;pointer-events:none;text-align:center;font:600 13px Oswald,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;letter-spacing:.3px;display:none}
 @media (orientation:portrait){#botHud{left:12px;transform:none;text-align:left;top:calc(max(8px,env(safe-area-inset-top)) + 182px)}}
 body.flying #botHud{display:none!important}
