@@ -292,6 +292,7 @@ def arch_holes(ob):
         c = fc.calc_center_median()
         for wf, wz, ra in WHEELS:
             if abs(c.y) > 540 and (c.x - (L - wf)) ** 2 + (c.z - wz) ** 2 < (ra + 12) ** 2: dead.append(fc); break
+            if wf < 2000 and abs(c.y) > 700 and abs(c.x - (L - wf)) < ra + 45 and c.z > wz + 120: dead.append(fc); break   # front wheel open from above
     bmesh.ops.delete(bm, geom=dead, context='FACES')
     be = []
     for e in bm.edges:

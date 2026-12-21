@@ -42,7 +42,7 @@ CLASS_MAT = {
 def klass(mname):
     n = mname[2:] if mname.startswith('g_') else mname
     if n == 'Body' or n.startswith('Body'): return 'Body_Main'
-    if n.startswith('Glass_Mirror') or n == 'Glass': return 'Glass'
+    if n.startswith('Glass') : return 'Glass'
     if n.startswith('Decal_'): return 'Trim_Decal'
     if n.startswith('Trim_Teeth'): return 'Trim_Decal'
     if n.startswith('Lamp_Accent'): return 'Lamp_Accent'

@@ -479,7 +479,8 @@ def build_details_z1():
             gtri(bm, (60, 790), (690, 790), (330, 470), 40, 10, 2, ray)
             gtri(bm, (60, 790), (330, 470), (60, 430), 40, 2, 20, ray)
             gtri(bm, (690, 790), (760, 560), (330, 470), 10, 30, 2, ray)
-    addon_obj('Body_TailFacet', (.12, .12, .13, 1), tail_facets)
+    # addon_obj('Body_TailFacet', (.12, .12, .13, 1), tail_facets)      # covered the tail lamps (user feedback)
+    pass
     def more_facets(bm):                                            # extra crisp planes: fenders, deck, sills, nose lip
         for sy in (1, -1):
             top = lambda f, y, sy=sy: ((L - f, sy * y, 2500), (0, 0, -1))
@@ -525,7 +526,7 @@ def build_details_z1():
                     hp, hn = rays(bvh, [(L - f, sy * yy, 2500)], (0, 0, -1))
                     if hp and hn[0].z > .7: P.append(hp[0]); N.append(hn[0])
                 if len(P) > 6: strip(bm, P, N, w, h, off=3, taper=4)
-    addon_obj('Trim_Carbon3', (.03, .03, .035, 1), deck_ridges)
+    # addon_obj('Trim_Carbon3', (.03, .03, .035, 1), deck_ridges)      # replaced by the engine window rails
     def deck_louvres(bm):
         for f in lin(3600, 4120, 12):
             P, N = [], []
@@ -533,7 +534,8 @@ def build_details_z1():
                 hp, hn = rays(bvh, [(L - f, y, 2500)], (0, 0, -1))
                 if hp and hn[0].z > .7: P.append(hp[0]); N.append(hn[0])
             if len(P) > 10: strip(bm, P, N, 22, 7, off=1, taper=3)
-    addon_obj('Trim_Mesh2', (.04, .04, .045, 1), deck_louvres)
+    # addon_obj('Trim_Mesh2', (.04, .04, .045, 1), deck_louvres)       # replaced by the glass engine window
+    pass
     # fender flares: separate shells arching over each wheel (crest above the tyre, wall wrapping down in front/behind it)
     def flare(sy, wi):
         def fill(bm):
@@ -752,32 +754,34 @@ def build_details_z1():
     REAR = lambda y, z: ((-900, y, z), (1, 0, 0))
     def o_armor(bm):                                                # door + sill shields: faceted shells that follow the flanks (no slabs)
         for sy in (1, -1):
-            shellp(bm, SIDE(sy), pill(2230, 470, 470, 150, e=5.0), 24, 16, sm_it=10)                   # slim door shield
-            shellp(bm, SIDE(sy), pill(2350, 205, 940, 42, e=5.0), 22, 14, sm_it=10)                    # sill guard
+            shellp(bm, SIDE(sy), [(1500, 165), (2680, 165), (2760, 215), (2660, 262), (1620, 262), (1470, 222)], 22, 9, sm_it=4)   # flat sill armour
+            for k in range(3):                                                                          # three thin slats on the lower door
+                o = 150 * k
+                shellp(bm, SIDE(sy), [(1700 + o, 285), (1790 + o, 285), (1880 + o, 345), (1790 + o, 345)], 14, 8)
     addon_obj('Trim_Opt_ArmorSide_1', (.06, .06, .065, 1), o_armor)
     def o_armor_front(bm):                                          # chevron brow bar following the nose
-        shellp(bm, FRONT, [(-800, 470), (-250, 450), (0, 500), (250, 450), (800, 470), (780, 540), (0, 590), (-780, 540)], 22, 30, sm_it=10)
+        shellp(bm, FRONT, [(-700, 150), (700, 150), (660, 178), (-660, 178)], 14, 26, sm_it=4)
     addon_obj('Trim_Opt_ArmorFront_1', (.06, .06, .065, 1), o_armor_front)
     def o_armor_roof(bm):                                           # roof spine rib
         shellp(bm, TOP, [(1700, -170), (2350, -220), (2400, 0), (2350, 220), (1700, 170), (1650, 0)], 24, 22, sm_it=10)
     addon_obj('Trim_Opt_ArmorRoof_1', (.06, .06, .065, 1), o_armor_roof)
     def o_armor_rear(bm):
-        shellp(bm, REAR, [(-690, 480), (690, 480), (640, 560), (330, 640), (-330, 640), (-640, 560)], 22, 24, sm_it=10)
+        shellp(bm, REAR, [(-420, 470), (420, 470), (380, 530), (200, 575), (-200, 575), (-380, 530)], 22, 14, sm_it=4)
     addon_obj('Trim_Opt_ArmorRear_1', (.06, .06, .065, 1), o_armor_rear)
     def o_fender(bm):                                               # fender-top guards
         for sy in (1, -1):
-            for fc in (990, 3745):
+            for fc in (3745,):                                        # front wheels stay fully open
                 shellp(bm, lambda f, y, sy=sy: TOP(f, sy * y), pill(fc, 905, 360, 75, e=5.0), 24, 12, sm_it=10)   # slim fender guard
     addon_obj('Trim_Opt_ArmorFender_1', (.06, .06, .065, 1), o_fender)
     # ---- vinyl livery: racing stripes, side wedge + roundel, spray-paint scribbles (separate Decal_* objects) ----
     def d_stripe(bm):
-        for lo, hi in ((-25, 1330), (1900, 4300)):                        # hood stripes now run right to the nose; ends rounded + smoothed so they do not butt into the seam
+        for lo, hi in ((-25, 1330), (1900, 3370)):                        # hood stripes now run right to the nose; ends rounded + smoothed so they do not butt into the seam
             for sg in (1, -1): shellp(bm, TOP, [(lo + 40, sg * 42), (lo, sg * 60), (lo, sg * 130), (lo + 40, sg * 148), (hi - 30, sg * 148), (hi, sg * 135), (hi, sg * 55), (hi - 30, sg * 42)], 18, 7, wall=False, sm_it=6)
     addon_obj('Decal_Stripe', (.9, .9, .9, 1), d_stripe)
     def d_side(bm):
         for sy in (1, -1):
-            shellp(bm, SIDE(sy), [(1560, 330), (3250, 395), (3250, 418), (1560, 353)], 22, 7, wall=False)
-            shellp(bm, SIDE(sy), [(1560, 380), (3000, 435), (3000, 450), (1560, 395)], 22, 7, wall=False)
+            shellp(bm, SIDE(sy), [(1560, 330), (2700, 373), (2700, 396), (1560, 353)], 22, 7, wall=False)
+            shellp(bm, SIDE(sy), [(1560, 380), (2700, 424), (2700, 439), (1560, 395)], 22, 7, wall=False)
     addon_obj('Decal_Side', (.9, .9, .9, 1), d_side)
     def d_graf(bm):
         import random
@@ -823,8 +827,77 @@ def build_details_z1():
     addon_obj('Trim_Gills', (.01, .01, .012, 1), gills)
     def belly(bm):
         for sy in (1, -1):
-            shellp(bm, SIDE(sy), [(1380, 210), (3300, 210), (3300, 300), (2600, 330), (1900, 300), (1380, 335)], 22, 2.2, wall=False)
+            shellp(bm, SIDE(sy), [(1380, 210), (2710, 210), (2710, 318), (2600, 330), (1900, 300), (1380, 335)], 22, 2.2, wall=False)
     addon_obj('Decal_Belly', (.9, .9, .9, 1), belly)
+    # ---- side intake: bright bezel, slanted vanes, one light line along the top
+    def side_line(bm, pts, w, h, off, n=20):
+        for sy in (1, -1):
+            for (f0, z0), (f1, z1) in zip(pts, pts[1:]):
+                P, N = rays(bvh, [(L - (f0 + (f1 - f0) * t), sy * 2500, z0 + (z1 - z0) * t) for t in lin(0, 1, n)], (0, -sy, 0))
+                if len(P) > 3: strip(bm, P, N, w, h, off=off, taper=1)
+    def intake_bezel(bm): side_line(bm, [(2752, 300), (3092, 312), (3100, 632), (2766, 622), (2752, 300)], 20, 14, 6)
+    addon_obj('Chrome_IntakeBezel', (.8, .82, .85, 1), intake_bezel)
+    def intake_vanes(bm):
+        for z in (340, 415, 490, 565): side_line(bm, [(2790, z), (3062, z + 26)], 16, 46, 2)
+    addon_obj('Trim_IntakeVanes', (.05, .05, .055, 1), intake_vanes)
+    def intake_led(bm): side_line(bm, [(2778, 604), (3078, 612)], 9, 8, 20)
+    addon_obj('Lamp_AccentIntake', (*ACCENT, 1), intake_led)
+    # ---- headlamps: dark surround, three lens blocks under the blade, second thin light line
+    def nose_line(bm, pts, w, h, off):
+        for sy in (1, -1):
+            for (y0, z0), (y1, z1) in zip(pts, pts[1:]):
+                P, N = rays(bvh, [FR(sy * (y0 + (y1 - y0) * t), z0 + (z1 - z0) * t) for t in lin(0, 1, 18)], FRD)
+                if len(P) > 3: strip(bm, P, N, w, h, off=off, taper=1)
+    def lamp_surround(bm): nose_line(bm, [(300, 540), (745, 628), (752, 556), (560, 520), (300, 494), (300, 540)], 16, 14, 1)
+    addon_obj('Trim_LampSurround', (.02, .02, .025, 1), lamp_surround)
+    def lamp_cells(bm):
+        for y in (430, 510, 590):
+            zc = 516 + (y - 300) * .2 - 18
+            nose_line(bm, [(y - 24, zc), (y + 24, zc + 10)], 24, 16, 2)
+    addon_obj('Lamp_LensCells', (1, 1, 1, 1), lamp_cells)
+    def lamp_line2(bm): nose_line(bm, [(350, 510), (600, 540), (728, 566)], 8, 6, 8)
+    addon_obj('Lamp_LED2', (1, 1, 1, 1), lamp_line2)
+    # ---- engine window: V engine bay under a ribbed glass cover with solid side rails
+    def engine_bay(bm):
+        shellp(bm, TOP, [(3420, -250), (4080, -215), (4080, 215), (3420, 250)], 24, 5, wall=False)
+    addon_obj('Trim_EngineBay', (.015, .015, .018, 1), engine_bay)
+    def engine_heads(bm):
+        for sg in (1, -1):
+            for k in range(5):
+                o = 122 * k
+                shellp(bm, TOP, [(3470 + o, sg * 55), (3560 + o, sg * 55), (3560 + o, sg * 185), (3470 + o, sg * 185)], 16, 30)
+    addon_obj('Chrome_EngineHeads', (.75, .76, .8, 1), engine_heads)
+    def top_line(bm, f0, y0, f1, y1, w, h, off, n=30):
+        P, N = [], []
+        for t in lin(0, 1, n):
+            hp, hn = rays(bvh, [(L - (f0 + (f1 - f0) * t), y0 + (y1 - y0) * t, 2500)], (0, 0, -1))
+            if hp and hn[0].z > .6: P.append(hp[0]); N.append(hn[0])
+        if len(P) > 3: strip(bm, P, N, w, h, off=off, taper=1)
+    def engine_glass(bm):
+        shellp(bm, TOP, [(3400, -275), (4100, -232), (4100, 232), (3400, 275)], 24, 56, wall=False)
+    addon_obj('Glass_Engine', (.1, .14, .18, 1), engine_glass)
+    def glass_ribs(bm):
+        for f in lin(3500, 4000, 5): top_line(bm, f, -250 + (f - 3400) * .06, f, 250 - (f - 3400) * .06, 14, 6, 56)
+    addon_obj('Glass_EngineRibs', (.2, .26, .32, 1), glass_ribs)
+    gm = bpy.data.materials.get('g_Glass')
+    if gm:
+        for nm in ('Glass_Engine', 'Glass_EngineRibs'): bpy.data.objects[nm].data.materials[0] = gm
+    def engine_rails(bm):
+        for sg in (1, -1): top_line(bm, 3390, sg * 292, 4110, sg * 248, 44, 66, 0)
+        top_line(bm, 3390, -292, 3390, 292, 36, 66, 0)
+        top_line(bm, 4110, -248, 4110, 248, 36, 66, 0)
+    addon_obj('Body_EngineRails', (.1, .15, .22, 1), engine_rails)
+    # ---- tail lamps: dark housing, four lit blades, two round lenses
+    def rear_line(bm, pts, w, h, off):
+        for sy in (1, -1):
+            for (y0, z0), (y1, z1) in zip(pts, pts[1:]):
+                P, N = rays(bvh, [((-900, sy * (y0 + (y1 - y0) * t), z0 + (z1 - z0) * t), (1, 0, 0))[0] for t in lin(0, 1, 16)], (1, 0, 0))
+                if len(P) > 3: strip(bm, P, N, w, h, off=off, taper=1)
+    def tail_housing(bm): rear_line(bm, [(520, 500), (770, 520), (790, 720), (560, 700), (520, 500)], 18, 16, 2)
+    addon_obj('Trim_TailHousing', (.02, .02, .025, 1), tail_housing)
+    def tail_blades(bm):
+        for k, z in enumerate((545, 590, 635, 680)): rear_line(bm, [(570 + 10 * k, z), (740 + 8 * k, z + 14)], 18, 14, 4)
+    addon_obj('Lamp_RearBlades', (1, .05, .05, 1), tail_blades)
     for o in bpy.data.objects:
         if o.type == 'MESH' and o.name not in ('Z1Body',) and not o.name.startswith(('Wheel_', 'Caliper_')):
             bmo = bmesh.new(); bmo.from_mesh(o.data); bmesh.ops.recalc_face_normals(bmo, faces=bmo.faces); bmo.to_mesh(o.data); bmo.free()
