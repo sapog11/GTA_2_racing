@@ -150,8 +150,8 @@ function flyPhys(w,p,ctl,dt){const P=PLANES[p.air],K=FLY.k,J=FLY.joy;
  if(typeof WLD!=='undefined'&&WLD.bb){const B=WLD.bb;p.x=clamp(p.x+p.vx*dt,B[0]-3000,B[2]+3000);p.y=clamp(p.y+p.vy*dt,B[1]-3000,B[3]+3000)}else{p.x=clamp(p.x+p.vx*dt,200,MAPPX-200);p.y=clamp(p.y+p.vy*dt,200,MAPPY-200);if(p.x<=200||p.x>=MAPPX-200||p.y<=200||p.y>=MAPPY-200){p.a+=Math.PI*dt*1.5}}
  p.z+=p.vz*dt;p.z=Math.min(p.z,3400);p.v=Math.min(260,p.spd*.32);p.boost=!!(boost&&P.ab);p.hp=p.maxhp;p.steer=roll;
  // indestructible: ground & roofs push the plane up (sampled ahead of the nose)
- FLY.gT-=dt;if(FLY.gT<=0||p.z<FLY.gH+60){FLY.gT=.12;const la=Math.min(.15,50/Math.max(1,p.spd));FLY.gH=Math.max(flyGround(p.x,p.y),flyGround(p.x+p.vx*la,p.y+p.vy*la))}
- const fl=FLY.gH+P.len*.12+4;if(p.z<fl){const hard=p.vz<-120||FLY.gH>12;p.z=fl;if(p.pitch<.05)p.pitch=hard?.32:.05;if(hard){shake(6);if(!FLY.bumpT||w.t-FLY.bumpT>.6){FLY.bumpT=w.t;Snd.crash&&Snd.crash(.45,'plane');sparks(w,p.x,p.y,10,'#ffd27a')}}}
+ FLY.gT-=dt;if(FLY.gT<=0||p.z<FLY.gH+60){FLY.gT=.12;const la=Math.min(.06,16/Math.max(1,p.spd));FLY.gH=Math.max(flyGround(p.x,p.y),flyGround(p.x+p.vx*la,p.y+p.vy*la))}
+ const fl=FLY.gH+P.len*.12+4;if(p.z<fl){const hard=p.vz<-120||FLY.gH>12,dz=fl-p.z;p.z+=dz<30?dz:Math.min(dz,Math.max(900*dt,dz*.3));if(p.pitch<.05)p.pitch=hard?.32:.05;if(hard){shake(6);if(!FLY.bumpT||w.t-FLY.bumpT>.6){FLY.bumpT=w.t;Snd.crash&&Snd.crash(.45,'plane');sparks(w,p.x,p.y,10,'#ffd27a')}}}
  // weapons
  FLY.cd-=dt;const L=P.wpn;if(L.length){const wk=L[FLY.wi%L.length];if(/^(rocket|laser|mg|cannon|rpg)$/.test(wk)||gp&&L.some(k=>/^(rocket|laser|mg|cannon|rpg)$/.test(k)))flyLockScan(w,p,dt);else FLY.lock=null;
   const fire=K.ControlLeft||K.ControlRight||K.KeyF||K.KeyK||FLY.tfire||(typeof ZG!=='undefined'&&ZG.mfire);if(fire&&FLY.cd<=0){flyShoot(w,p,wk);if(SAVE.hero==='marek')FLY.cd*=.5}
@@ -369,3 +369,6 @@ function flyMirror(R){let el=$('flyMir');if(!el){el=document.createElement('div'
   const vis=FLY.mesh&&FLY.mesh.visible;if(FLY.mesh)FLY.mesh.visible=false;const ck=FLY.ck&&FLY.ck[p.air],ckv=ck&&ck.isObject3D&&ck.visible;if(ckv)ck.visible=false;
   const old=r.getRenderTarget();r.setRenderTarget(M.rt);r.clear();r.render(R.scene,C);r.setRenderTarget(old);if(FLY.mesh)FLY.mesh.visible=vis;if(ckv)ck.visible=true;M.ok=1}
  const bb=el.getBoundingClientRect(),ac=r.autoClear;r.autoClear=false;r.setScissorTest(true);r.setScissor(bb.left,VH-bb.bottom,bb.width,bb.height);r.setViewport(bb.left,VH-bb.bottom,bb.width,bb.height);r.render(M.sc,M.oc);r.setScissorTest(false);r.setViewport(0,0,VW,VH);r.autoClear=ac}
+
+/* Start straight in a plane: "HRÁT V LETADLE" before a hero is picked used to drop the player into a car after the hero screen. */
+{const _sr=window.startRoam;if(typeof _sr==="function")window.startRoam=function(){const r=_sr.apply(this,arguments);if(window.__flyAfter){window.__flyAfter=0;{let n=0;const t=setInterval(()=>{try{if(++n>40||FLY.on){clearInterval(t);return}if(G.mode==="roam"&&G.world&&G.world.player){clearInterval(t);const o=flyOwned();flyStart(o.includes(SAVE.plane)?SAVE.plane:o[0]||"sport")}}catch(e){clearInterval(t);console.warn("fly start",e)}},250)}}return r}}
