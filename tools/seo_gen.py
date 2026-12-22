@@ -9,7 +9,7 @@ LOC = {'cs': 'cs_CZ', 'en': 'en_US', 'ru': 'ru_RU', 'uk': 'uk_UA'}
 
 T = {
  'cs': dict(
-  title='GTA Ústí nad Labem – česká hra jako GTA zdarma | ÚSTÍ – Město andělů',
+  title='ÚSTÍ – Město andělů (Usti Mesto Andelu) – česká hra zdarma, app | GTA Ústí nad Labem',
   desc='Hraješ GTA a hledáš Ústí nad Labem? ÚSTÍ – Město andělů je česká akční hra ve stylu GTA ve skutečném Ústí: auta, letadla, honičky, zombie a 49 misí. Zdarma, bez stahování, na PC i mobilu. Zkrať si čekání na GTA 6.',
   kw='GTA Ústí nad Labem, GTA Ústí, GTA 6 Ústí, hra ve stylu GTA, hra jako GTA, GTA zdarma, GTA v prohlížeči, GTA na mobil, česká GTA, open world hra zdarma, hra bez stahování, hra o Ústí nad Labem, Ústí hra, Ústí nad Labem hra, hra pro Ústečáky',
   h1='ÚSTÍ – Město andělů',
@@ -39,7 +39,7 @@ T = {
   disc='ÚSTÍ – Město andělů je nezávislá hra. Není spojená s Rockstar Games ani se sérií Grand Theft Auto; GTA je ochranná známka jejího vlastníka a je zde uvedena jen pro popis žánru.',
   langs='Jazyk'),
  'en': dict(
-  title='GTA Ústí nad Labem – free GTA-style Czech game | ÚSTÍ – City of Angels',
+  title='ÚSTÍ – Město andělů / City of Angels (Usti Mesto Andelu) – free Czech game, app | GTA Ústí nad Labem',
   desc='Waiting for GTA 6 and looking for Ústí nad Labem? ÚSTÍ – City of Angels is a free Czech GTA-style action game set in the real city: cars, planes, police chases, zombies and 49 missions. No download, PC and mobile.',
   kw='GTA Ústí nad Labem, GTA Czech Republic, GTA 6 Ústí, GTA style game, game like GTA, free GTA-like game, GTA browser game, GTA mobile, free open world game, no download game, Ústí nad Labem game, Czech game',
   h1='ÚSTÍ – City of Angels',
@@ -69,7 +69,7 @@ T = {
   disc='ÚSTÍ – City of Angels is an independent game. It is not affiliated with Rockstar Games or the Grand Theft Auto series; GTA is a trademark of its owner and is mentioned only to describe the genre.',
   langs='Language'),
  'ru': dict(
-  title='GTA Усти-над-Лабем – бесплатная игра в стиле GTA | ÚSTÍ – Город ангелов',
+  title='ÚSTÍ – Město andělů (Усти Место Анделу) – бесплатная игра, приложение | GTA Усти-над-Лабем',
   desc='Ждёшь GTA 6 и ищешь Усти-над-Лабем? ÚSTÍ – Город ангелов – бесплатная чешская игра в стиле GTA в настоящем городе: машины, самолёты, погони, зомби и 49 миссий. Без скачивания, ПК и телефон.',
   kw='GTA Усти-над-Лабем, GTA Устье, GTA Чехия, GTA 6 Усти, игра в стиле GTA, игра как GTA, GTA бесплатно, GTA в браузере, GTA на телефон, GTA без скачивания, открытый мир бесплатно, Усти-над-Лабем игра, чешская игра',
   h1='ÚSTÍ – Город ангелов',
@@ -99,7 +99,7 @@ T = {
   disc='ÚSTÍ – Город ангелов – независимая игра. Она не связана с Rockstar Games и серией Grand Theft Auto; GTA – товарный знак его владельца и упоминается только для описания жанра.',
   langs='Язык'),
  'uk': dict(
-  title='GTA Усті-над-Лабем – безкоштовна гра в стилі GTA | ÚSTÍ – Місто янголів',
+  title='ÚSTÍ – Město andělů (Усті Место Анделу) – безкоштовна гра, застосунок | GTA Усті-над-Лабем',
   desc='Чекаєш на GTA 6 і шукаєш Усті-над-Лабем? ÚSTÍ – Місто янголів – безкоштовна чеська гра в стилі GTA у справжньому місті: машини, літаки, погоні, зомбі та 49 місій. Без завантаження, ПК і телефон.',
   kw='GTA Усті-над-Лабем, GTA Усті, GTA Чехія, GTA 6 Усті, гра в стилі GTA, гра як GTA, GTA безкоштовно, GTA у браузері, GTA на телефон, GTA без завантаження, відкритий світ безкоштовно, Усті-над-Лабем гра, чеська гра',
   h1='ÚSTÍ – Місто янголів',
@@ -153,7 +153,7 @@ def page(l):
     alt += f'<link rel="alternate" hreflang="x-default" href="{BASE}/en/">'
     ld = [{
         "@context": "https://schema.org", "@type": "VideoGame", "name": t['h1'],
-        "alternateName": [T[x]['h1'] for x in LANGS if x != l],
+        "alternateName": [T[x]['h1'] for x in LANGS if x != l] + ["Usti Mesto Andelu", "Usti mesto andelu", "ÚSTÍ: Město andělů", "Ústí město andělů"],
         "url": f"{BASE}/{l}/", "description": t['desc'], "inLanguage": "cs",
         "genre": ["Action", "Racing", "Open world"],
         "gamePlatform": ["Web browser", "PC", "Android", "iOS"],
