@@ -67,7 +67,26 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 16px 30px}
 #zipM.on{display:grid}#zipM div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:420px;width:100%;text-align:center}
 #zipM h3{font-family:Bangers;font-weight:400;font-size:30px;margin:0 0 8px;color:var(--acc)}
 #zipM .pb{height:10px;background:#262838;border-radius:999px;overflow:hidden;margin:14px 0 8px}#zipM .pb i{display:block;height:100%;width:0;background:var(--acc)}
-#eqb{display:block;width:100%;height:64px;margin:14px 0 0;max-width:640px;opacity:.9}#eqs{width:74px;height:28px;flex:none}.seo{margin:34px 0}.seo h2{font-family:Bangers;font-weight:400;font-size:30px;color:var(--acc);margin:0 0 8px}.seo p,.seo li{color:#c9cadb}.seo details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}.seo summary{cursor:pointer;font-weight:600}
+#eqb{display:block;width:100%;height:58px;background:#050608;border:2px inset #1b1d26;border-radius:4px}
+#wa{max-width:640px;margin:16px 0 8px;border-radius:10px;border:2px solid #000;background:linear-gradient(#3a3f4d,#242833 40%,#1b1e27);box-shadow:0 0 0 1px #5a6072 inset,6px 8px 0 #000a;overflow:hidden}
+#wa .wt{display:flex;align-items:center;gap:8px;padding:5px 10px;background:linear-gradient(#ff9d1a,#c85a00);color:#1a0d00;font-family:Bangers;font-size:17px;letter-spacing:.12em}
+#wa .wt svg{width:20px;height:20px}#wa .wt i{margin-left:auto;font-style:normal;letter-spacing:.3em;font-size:12px;opacity:.7}
+#wa .wm{padding:10px 12px 4px;display:grid;grid-template-columns:auto 1fr;gap:10px 12px}
+#waT{font:700 40px/1 'Courier New',monospace;color:#ffa31a;background:#050608;border:2px inset #1b1d26;border-radius:4px;padding:6px 10px;text-shadow:0 0 10px #ff8a0099;min-width:128px;text-align:center;cursor:pointer;font-variant-numeric:tabular-nums}
+#waI{min-width:0;background:#050608;border:2px inset #1b1d26;border-radius:4px;padding:5px 8px;color:#ffa31a;font:500 15px/1.25 Oswald,sans-serif}
+#waN{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:17px}#waK{color:#7e8a4a;font-size:12px;letter-spacing:.1em}
+#wa .wv{grid-column:1/-1}
+#wa .sk2{display:flex;align-items:center;gap:8px;padding:4px 12px;color:#ffa31a;font:600 13px 'Courier New',monospace}
+#seek,#vol{-webkit-appearance:none;appearance:none;height:12px;border-radius:6px;background:#050608;border:1px solid #000;outline:none;cursor:pointer;--p:0%;background:linear-gradient(90deg,#ff9d00 var(--p),#10131a var(--p))}
+#seek{flex:1}#vol{width:90px}
+#seek::-webkit-slider-thumb,#vol::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:22px;border-radius:4px;background:linear-gradient(#e8e8ee,#8a8f9c);border:2px solid #000;box-shadow:0 0 6px #ff8a0099}
+#seek::-moz-range-thumb,#vol::-moz-range-thumb{width:14px;height:20px;border-radius:4px;background:#c8ccd6;border:2px solid #000}
+#wa .wc{display:flex;align-items:center;gap:6px;padding:6px 12px 12px;flex-wrap:wrap}
+#wa .wc button{min-width:44px;height:38px;border-radius:6px;border:2px solid #000;background:linear-gradient(#5a6072,#2d3140);color:#fff;font-size:17px;box-shadow:0 2px 0 #000}
+#wa .wc button:active{transform:translateY(2px);box-shadow:none}#wa .wc button.on{background:linear-gradient(#ffb347,#e07a00);color:#1a0d00}
+#wa .wc #waP{min-width:64px;font-size:20px;background:linear-gradient(#ffb347,#e07a00);color:#1a0d00}
+#wa .wc .sp{flex:1}
+#eqs{width:74px;height:28px;flex:none}.seo{margin:34px 0}.seo h2{font-family:Bangers;font-weight:400;font-size:30px;color:var(--acc);margin:0 0 8px}.seo p,.seo li{color:#c9cadb}.seo details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}.seo summary{cursor:pointer;font-weight:600}
 @media (max-width:560px){.grid{grid-template-columns:1fr}#tm{display:none}#bar .ct button.sm{display:none}.hero{min-height:56vh}}
 </style></head><body>
 <header class="hero"><div class="in">
@@ -75,8 +94,12 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 16px 30px}
  <h1>ÚSTÍ RÁDIO</h1>
  <div class="sub">Kompletní soundtrack ze hry <b>ÚSTÍ – Město andělů</b>. Originální písně a beaty ze všech stanic — od metalu přes phonk až po dechovku.</div>
  <div class="stats"><span>🎵 75 skladeb</span><span>📻 21 stanic</span><span>⏱ 2 h 32 min</span><span>💸 zdarma</span></div>
+ <section id="wa" aria-label="Přehrávač ÚSTÍ AMP"><div class="wt"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="#1a0d00"/></svg>ÚSTÍ AMP<i>▫ ▫ ✕</i></div>
+  <div class="wm"><div id="waT" title="Klikni: uplynulý / zbývající čas">0:00</div><div id="waI"><div id="waN">Vyber skladbu</div><div id="waK">STEREO • ZORYX STUDIO</div></div><canvas id="eqb" class="wv" width="640" height="64" aria-hidden="true"></canvas></div>
+  <div class="sk2"><span id="waE">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Přetáčení"><span id="waD">0:00</span></div>
+  <div class="wc"><button id="waV" aria-label="Předchozí">⏮</button><button id="waP" aria-label="Přehrát">▶</button><button id="waX" aria-label="Další">⏭</button><button id="waSh" aria-label="Náhodně" title="Náhodně">🔀</button><button id="waRp" aria-label="Opakovat" title="Opakovat">🔁</button><span class="sp"></span><span style="color:#ffa31a;font-size:14px">🔊</span><input type="range" id="vol" min="0" max="100" value="100" aria-label="Hlasitost"></div></section>
  <div class="cta"><button class="b y" id="all"><span>▶ PUSTIT VŠE</span></button><button class="b r" id="shuf"><span>🔀 NÁHODNĚ</span></button><button class="b d" id="zipAll"><span>⬇ STÁHNOUT VŠE (ZIP)</span></button><a class="b d" href="/"><span>🎮 HRÁT HRU</span></a></div>
- <canvas id="eqb" width="640" height="64" aria-hidden="true"></canvas>
+ 
 </div></header>
 <main>
  <nav class="nav" id="nav"></nav>
@@ -122,11 +145,20 @@ function play(list,i){eqInit();Q=list;qi=i;const t=Q[qi];A.src=t.f;A.play().catc
 function ui(){const t=Q[qi];if(!t)return;$('bar').classList.add('on');$('bar').style.setProperty('--c',t.s.c);$('bIc').textContent=t.s.i;$('bT').textContent=t.t;$('bS').textContent=t.s.n+' • Zoryx Studio';
  document.querySelectorAll('.tr.on').forEach(e=>e.classList.remove('on'));const r=document.querySelector(`.tr[data-n="${t.n}"]`);
  document.querySelectorAll('.tr .pl').forEach(b=>b.textContent='▶');if(r){r.classList.add('on');r.querySelector('.pl').textContent=A.paused?'▶':'❚❚'}
- $('pp').textContent=A.paused?'▶':'❚❚';document.title=(A.paused?'':'▶ ')+t.t+' – ÚSTÍ RÁDIO';
+ $('pp').textContent=A.paused?'▶':'❚❚';{const w=$('waP');if(w)w.textContent=A.paused?'▶':'❚❚';const n=$('waN');if(n)n.textContent=t.t+' — '+t.s.n;const k=$('waK');if(k)k.textContent='STEREO • '+t.s.n.toUpperCase()+' • ZORYX STUDIO'}document.title=(A.paused?'':'▶ ')+t.t+' – ÚSTÍ RÁDIO';
  if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:'Zoryx Studio',album:'ÚSTÍ RÁDIO – '+t.s.n,artwork:[{src:'art/usti_radio_cover.jpg',sizes:'1000x1000',type:'image/jpeg'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}}
 const step=d=>{if(!Q.length)return;play(Q,(qi+d+Q.length)%Q.length)};
-A.onended=()=>step(1);A.onplay=A.onpause=ui;
-A.ontimeupdate=()=>{$('prog').firstChild.style.width=(A.duration?A.currentTime/A.duration*100:0)+'%';$('tm').textContent=fmt(A.currentTime)+' / '+fmt(A.duration)};
+A.onended=()=>{if(RPT===2){A.currentTime=0;A.play();return}if(RPT===0&&qi===Q.length-1){ui();return}step(1)};A.onplay=A.onpause=ui;A.onloadedmetadata=()=>waUp();
+let REM=false,RPT=0,SHF=false;const rng=(el,v)=>el.style.setProperty('--p',v+'%');
+function waUp(){const d=A.duration||0,c=A.currentTime||0;$('waT').textContent=REM&&d?'-'+fmt(d-c):fmt(c);$('waE').textContent=fmt(c);$('waD').textContent=fmt(d);const sk=$('seek');if(!sk._d){sk.value=d?c/d*1000:0;rng(sk,d?c/d*100:0)}}
+$('seek').oninput=e=>{const sk=e.target;sk._d=1;rng(sk,sk.value/10);if(A.duration)$('waE').textContent=fmt(sk.value/1000*A.duration)};$('seek').onchange=e=>{const sk=e.target;if(A.duration)A.currentTime=sk.value/1000*A.duration;sk._d=0};
+$('seek').addEventListener('pointerup',()=>{$('seek')._d=0});
+$('vol').oninput=e=>{A.volume=e.target.value/100;rng(e.target,e.target.value)};rng($('vol'),100);
+$('waT').onclick=()=>{REM=!REM;waUp()};
+$('waV').onclick=()=>$('pv').click();$('waX').onclick=()=>$('nx').click();$('waP').onclick=()=>$('pp').click();
+$('waSh').onclick=()=>{SHF=!SHF;$('waSh').classList.toggle('on',SHF);if(Q.length){const cur=Q[qi];Q=SHF?Q.slice().sort(()=>Math.random()-.5):(cur&&cur.s?cur.s.tr.slice():ALL.slice());qi=Math.max(0,Q.indexOf(cur))}};
+$('waRp').onclick=()=>{RPT=(RPT+1)%3;$('waRp').classList.toggle('on',RPT>0);$('waRp').textContent=RPT===2?'🔂':'🔁'};
+A.ontimeupdate=()=>{waUp();$('prog').firstChild.style.width=(A.duration?A.currentTime/A.duration*100:0)+'%';$('tm').textContent=fmt(A.currentTime)+' / '+fmt(A.duration)};
 $('prog').onclick=e=>{if(A.duration)A.currentTime=e.offsetX/e.currentTarget.clientWidth*A.duration};
 $('pp').onclick=()=>{eqInit();if(qi<0)return play(ALL,0);A.paused?A.play():A.pause()};$('nx').onclick=()=>step(1);$('pv').onclick=()=>step(-1);
 if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1));navigator.mediaSession.setActionHandler('play',()=>A.play());navigator.mediaSession.setActionHandler('pause',()=>A.pause());try{navigator.mediaSession.setActionHandler('seekto',e=>{A.currentTime=e.seekTime})}catch(e){}}
