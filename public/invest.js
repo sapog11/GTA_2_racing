@@ -2,7 +2,7 @@
    chodníky → supermarket → hřiště s hrazdami → stadion → malí podnikatelé. Vše se ukládá do Firebase Realtime Database (invest/*),
    offline se vklad uloží lokálně (SAVE.invPend) a odešle se později. Otevírá se z velké mapy tlačítkem „INVESTICE“. */
 const INV={
- TIERS:[{v:20000,i:'🚧',n:'Oprava chodníků'},{v:50000,i:'🛒',n:'Supermarket'},{v:100000,i:'🏋️',n:'Hřiště s hrazdami a workoutem'},{v:250000,i:'🏟',n:'Fotbalový stadion'},{v:500000,i:'☕',n:'Malí podnikatelé: kavárny a dílny'}],
+ TIERS:[{v:20000,i:'🚧',n:'Oprava chodníků'},{v:35000,i:'🌳',n:'Park s lavičkami a fontánou'},{v:60000,i:'🛒',n:'Supermarket'},{v:100000,i:'🏋️',n:'Hřiště s hrazdami a workoutem'},{v:250000,i:'🏟',n:'Fotbalový stadion'},{v:500000,i:'☕',n:'Malí podnikatelé: kavárny a dílny'}],
  AMTS:[1000,5000,10000,50000],
  DB:'https://gta-2-racing-default-rtdb.europe-west1.firebasedatabase.app',
  st:{dist:{},total:0,mine:{},on:false,uid:null,err:'',ref:null},sel:null,list:[],amt:5000,el:null,
@@ -26,9 +26,15 @@ const INV={
    this.st.on=true;this.flush()}catch(e){this.st.err=this.st.err||'Offline – vklady se uloží a odešlou později.';console.warn('INV',e)}this.st.busy=false;this.draw()},
  add(k,n){const db=this.st.db;if(!db||!this.st.uid)return false;const inc=(r)=>r.transaction(v=>(+v||0)+n);try{inc(db.ref('invest/d/'+k));inc(db.ref('invest/total'));inc(db.ref('invest/u/'+this.st.uid+'/'+k));return true}catch(e){return false}},
  flush(){const P=SAVE.invPend;if(!P||!this.st.on)return;for(const k of Object.keys(P)){if(P[k]>0&&this.add(k,P[k]))delete P[k]}try{save()}catch(e){}},
+ // ---------- bonus a výnos ----------
+ mineSum(){const M=this.st.mine||{},I=SAVE.inv||{};let t=0;for(const k of new Set([...Object.keys(M),...Object.keys(I)]))t+=Math.max(+M[k]||0,+I[k]||0);return t},
+ divPending(){const m=this.mineSum();if(!m||!SAVE.invDivT)return 0;const h=Math.min(24,(Date.now()-SAVE.invDivT)/3600000);return Math.floor(m*0.0025*h/10)*10},
+ claimDiv(){const n=this.divPending();if(n<=0)return;SAVE.cash+=n;SAVE.invDivT=Date.now();try{save()}catch(e){}if(typeof toast==='function')toast('💸 Výnos z investic +'+this.fmt(n));this.draw()},
+ bonuses(){const I=SAVE.inv||{},C=SAVE.invClaim=SAVE.invClaim||{};let got=0;for(const k of Object.keys(I)){const my=Math.max(+(this.st.mine[k])||0,+I[k]||0),d=this.tierInfo(this.amount(k)).done,c=C[k]||0;if(d>c&&my>0){got+=Math.round(my*0.1*(d-c)/10)*10;C[k]=d}}
+  if(got>0){SAVE.cash+=got;try{save()}catch(e){}if(typeof toast==='function')toast('🎁 Bonus za dokončenou stavbu +'+this.fmt(got))}},
  // ---------- vklad ----------
  invest(k,n){if(!k||!(n>0))return;if(SAVE.cash<n){if(typeof toast==='function')toast('Nemáš dost peněz');return}
-  SAVE.cash-=n;SAVE.inv=SAVE.inv||{};SAVE.inv[k]=(SAVE.inv[k]||0)+n;SAVE.invTotal=(SAVE.invTotal||0)+n;
+  if(!SAVE.invDivT)SAVE.invDivT=Date.now();SAVE.cash-=n;SAVE.inv=SAVE.inv||{};SAVE.inv[k]=(SAVE.inv[k]||0)+n;SAVE.invTotal=(SAVE.invTotal||0)+n;
   const before=this.amount(k);if(!this.add(k,n)){SAVE.invPend=SAVE.invPend||{};SAVE.invPend[k]=(SAVE.invPend[k]||0)+n;this.st.dist[k]=(this.st.dist[k]||0)+n}
   try{save()}catch(e){}try{Snd.pb&&Snd.pb('cash',.6)}catch(e){}
   const a=this.tierInfo(before).done,b=this.tierInfo(before+n).done;if(b>a&&typeof toast==='function')toast('🏗 Postaveno: '+this.TIERS[b-1].i+' '+this.TIERS[b-1].n+'!');this.draw()},
@@ -54,15 +60,15 @@ const INV={
   this.draw();this.connect()},
  close(){if(this.el)this.el.classList.remove('on')},
  pick(e){const L=this.districts(),cv=this.el.querySelector('#invC'),r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=1e9;for(const q of L){if(q._sx==null)continue;const d=Math.hypot(q._sx-x,q._sy-y);if(d<bd){bd=d;b=q}}if(b&&bd<46){this.sel=b;this.draw()}},
- draw(){if(!this.el||!this.el.classList.contains('on'))return;const L=this.districts(),S=this.st;
+ draw(){if(!this.el||!this.el.classList.contains('on'))return;const L=this.districts(),S=this.st;this.bonuses();
   const mine=Object.values(S.mine).reduce((a,b)=>a+(+b||0),0)||SAVE.invTotal||0;
-  this.el.querySelector('#invB').innerHTML=`<span>🌍 Společná banka hráčů: <b>${this.fmt(S.total||Object.values(S.dist).reduce((a,b)=>a+(+b||0),0))}</b></span><span>👤 Tvoje investice: <b>${this.fmt(mine)}</b></span><span>💵 Peněženka: <b>${this.fmt(SAVE.cash||0)}</b></span>`;
+  this.el.querySelector('#invB').innerHTML=`<span>🌍 Společná banka hráčů: <b>${this.fmt(S.total||Object.values(S.dist).reduce((a,b)=>a+(+b||0),0))}</b></span><span>👤 Tvoje investice: <b>${this.fmt(mine)}</b></span><span>💵 Peněženka: <b>${this.fmt(SAVE.cash||0)}</b></span>${this.mineSum()?`<span>📈 Výnos 6 % denně: <b>${this.fmt(this.divPending())}</b> <button id="invDv" style="font:inherit;margin-left:6px;background:#6fe08a;border:0;border-radius:8px;padding:0 8px" ${this.divPending()>0?'':'disabled'}>VYBRAT</button></span>`:''}`;{const b=this.el.querySelector('#invDv');if(b)b.onclick=()=>this.claimDiv()}
   const cv=this.el.querySelector('#invC'),dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H){requestAnimationFrame(()=>this.draw());return}if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#07090e';g.fillRect(0,0,W,H);
   if(L.length){let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;for(const q of L){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}const pad=34,sc=Math.min((W-pad*2)/Math.max(1,x1-x0),(H-pad*2)/Math.max(1,y1-y0));const ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
    g.font='700 11px Oswald,sans-serif';g.textAlign='center';
    for(const q of L){q._sx=ox+(q.x-x0)*sc;q._sy=oy+(q.y-y0)*sc}
-   const LB=[];for(const q of L.slice().sort((a,b)=>(this.sel&&b.k===this.sel.k)-(this.sel&&a.k===this.sel.k)||this.amount(b.k)-this.amount(a.k))){const v=this.amount(q.k),ti=this.tierInfo(v),sel=this.sel&&this.sel.k===q.k,r=5+ti.done*1.6+(sel?3:0);g.beginPath();g.arc(q._sx,q._sy,r,0,7);g.fillStyle=ti.done?['#7a6a20','#b8942a','#e0b030','#ffcc1a','#fff07a','#ffffff'][ti.done]:'#3a3f58';g.fill();g.lineWidth=sel?3:2;g.strokeStyle=sel?'#fff':'#000';g.stroke();
+   const LB=[];for(const q of L.slice().sort((a,b)=>(this.sel&&b.k===this.sel.k)-(this.sel&&a.k===this.sel.k)||this.amount(b.k)-this.amount(a.k))){const v=this.amount(q.k),ti=this.tierInfo(v),sel=this.sel&&this.sel.k===q.k,r=5+ti.done*1.6+(sel?3:0);g.beginPath();g.arc(q._sx,q._sy,r,0,7);g.fillStyle=ti.done?['#7a6a20','#8a7a24','#b8942a','#e0b030','#ffcc1a','#fff07a','#ffffff'][ti.done]:'#3a3f58';g.fill();g.lineWidth=sel?3:2;g.strokeStyle=sel?'#fff':'#000';g.stroke();
     if(ti.nx){g.beginPath();g.arc(q._sx,q._sy,r+4,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,(v-ti.prev)/(ti.nx.v-ti.prev)));g.lineWidth=3;g.strokeStyle='#6fe08a';g.stroke()}
     if(ti.done){g.font='12px sans-serif';g.fillStyle='#000';g.fillText(this.TIERS[ti.done-1].i,q._sx,q._sy+4)}if(sel||!LB.some(o=>Math.abs(o[0]-q._sx)<58&&Math.abs(o[1]-q._sy)<14)){LB.push([q._sx,q._sy]);g.font='700 11px Oswald,sans-serif';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.85)';g.fillStyle='#fff';g.strokeText(q.n,q._sx,q._sy-r-6);g.fillText(q.n,q._sx,q._sy-r-6)}}}
   {const ch=this.el.querySelector('#invCh'),pp=typeof G!=='undefined'&&G.world&&(G.world.player||G.world.cam)||{x:0,y:0},o=L.slice().sort((a,b)=>Math.hypot(a.x-pp.x,a.y-pp.y)-Math.hypot(b.x-pp.x,b.y-pp.y));ch.innerHTML=o.map(q=>`<button data-k="${q.k}" class="${this.sel&&this.sel.k===q.k?'on':''}">${q.n}</button>`).join('');ch.querySelectorAll('button').forEach(b=>b.onclick=()=>{this.sel=L.find(q=>q.k===b.dataset.k);this.draw()});const on=ch.querySelector('.on');if(on)ch.scrollLeft=on.offsetLeft-ch.clientWidth/2+on.offsetWidth/2}
