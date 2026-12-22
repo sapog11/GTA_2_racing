@@ -33,6 +33,7 @@
 - [ ] **P3** Меню крупнее и контрастнее для проектора (если после настройки фокуса всё ещё плохо читается)
 
 ## ✅ Сделано недавно
+- Имя автора в титрах игры: Yauhen Zorych (вместо Evžen Zorič)
 - Радио: /radio (soundtrack.html) — SEO «rádio Ústí», эквалайзер (WebAudio; на iOS имитация, чтобы не ломать фоновое воспроизведение), блок про наушники, FAQ + JSON-LD; в игре время песни «0:00 / 3:05» у мини-эквалайзера и в меню (tools/soundtrack.tpl.html)
 - Промо-хук 20 с (174 BPM, комиксные титры): promo/usti_hook_landscape.mp4 и usti_hook_vertical.mp4; сборка tools/promo (titles.js + build.py). В игру/сайт не ставлены — ждут решения
 - SEO бренд-запроса «usti mesto andelu»: title лендингов и главной начинается с названия игры (+ Usti Mesto Andelu, app), alternateName и keywords с вариантом без диакритики
