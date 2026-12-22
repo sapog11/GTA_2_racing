@@ -507,7 +507,7 @@ function genCityOSM(){const r=rng(20260124),rp=a=>a[Math.floor(r()*a.length)];
   const nextTo=(tx,ty,tw,th,t)=>{for(let x=tx;x<tx+tw;x++){if(tileAt(x,ty-1)===t||tileAt(x,ty+th)===t)return true}for(let y=ty;y<ty+th;y++){if(tileAt(tx-1,y)===t||tileAt(tx+tw,y)===t)return true}return false};
   const POIM=new Map();for(const q of(window.POI||[])){const k=Math.floor(q[0])+','+Math.floor(q[1]);if(!POIM.has(k))POIM.set(k,{x:q[0],y:q[1],k:q[2],name:q[3]})}
   const poiIn=(tx,ty,tw,th)=>{for(let x=tx;x<tx+tw;x++)for(let y=ty;y<ty+th;y++){const p=POIM.get(x+','+y);if(p)return p}return null};
-  for(const q of U0.rects){const[tx,ty,tw,th,lv,bt]=q,x=tx*T,y=ty*T,w=tw*T,h=th*T,o={};const ind=/indust|warehou|garage|shed|hangar/.test(bt);
+  for(const q of U0.rects){const[tx,ty,tw,th,lv,bt]=q;if(bt==='train_statio'&&tx>=468&&tx<=476&&ty>=1622&&ty<=1632)continue;const x=tx*T,y=ty*T,w=tw*T,h=th*T,o={};const ind=/indust|warehou|garage|shed|hangar/.test(bt);
     const panel=lv>=7,ht=Math.max(.05,Math.min(lv*.052,1.1))+(r()*.02);
     if(ind)o.factory=1;if(panel)o.panel=1;if(/church|chapel/.test(bt))o.church=1;
     const street=nextTo(tx,ty,tw,th,WALK);
@@ -521,6 +521,10 @@ function genCityOSM(){const r=rng(20260124),rp=a=>a[Math.floor(r()*a.length)];
     if(street&&!ind&&!panel&&ht>.09&&r()<((o.shop||o.bar)?.75:.16)){const sides=[];if(tileAt(tx,ty+th)===WALK)sides.push([0,1]);if(tileAt(tx,ty-1)===WALK)sides.push([0,-1]);if(tileAt(tx+tw,ty)===WALK)sides.push([1,0]);if(tileAt(tx-1,ty)===WALK)sides.push([-1,0]);
      if(sides.length){const sd=sides[(r()*sides.length)|0],f=.15+r()*.7,bx=sd[0]?(sd[0]>0?x+w:x):x+w*f,by=sd[1]?(sd[1]>0?y+h:y):y+h*f;const sw=sg=>(sg.text.length*(sg.big?27:17.5)+24)*(sg.big?.9:.55)/2+22;const hi=signs.some(sg=>Math.abs(sg.y-by)<(sd[1]?40:75)&&Math.abs(sg.x-bx)<sw(sg));if(!blades.some(q=>Math.abs(q.x-bx)<60&&Math.abs(q.y-by)<60))blades.push({x:bx,y:by,nx:sd[0],ny:sd[1],ht,hi,txt:o.txt,k:(r()*1e6)|0,bar:!!o.bar,shop:o.shop?1:0})}}
     if(ind&&tw*th>=6&&r()<.12)addB(x+w-T*.8,y+T*.2,T*.6,T*.6,.75,'#8a3d2c',{chimney:1})}
+  {const STN=[481,1624];// Hlavní nádraží: výpravní budova s věží, hodinami a nástupištní stříškou
+   addB(STN[0]*T,STN[1]*T,T*4,T*10,.22,'#dccfa6',{});addB((STN[0]-.2)*T,(STN[1]+4)*T,T*1.2,T*2,.3,'#c9b98a',{});addB((STN[0]+1.2)*T,(STN[1]+4.2)*T,T*1.6,T*1.6,.55,'#e8dcb4',{tower:1});
+   addB((STN[0]+4.6)*T,(STN[1]-1)*T,T*1.4,T*13,.09,'#7d848f',{});addB((STN[0]+6.4)*T,(STN[1]-1)*T,T*1.4,T*13,.09,'#7d848f',{});
+   signs.push({x:(STN[0]-.1)*T,y:(STN[1]+5)*T,text:'HLAVNÍ NÁDRAŽÍ',col:'#2ef0ff',ht:.3,big:1})}
   const H=(x,y)=>{let h=(x*374761393+y*668265263)>>>0;h=(h^(h>>>13))*1274126177>>>0;return((h^(h>>>16))>>>0)/4294967296};
   for(let ty=1;ty<MAPH-1;ty++)for(let tx=1;tx<MAPW-1;tx++){const t=tiles[ty*MAPW+tx],h=H(tx,ty),X=tx*T,Y=ty*T;
     if(t===GRASS){if(h<.08){let nearR=false;for(let d=1;d<=3&&!nearR;d++)nearR=tileAt(tx+d,ty)===WALK||tileAt(tx-d,ty)===WALK||tileAt(tx,ty+d)===WALK||tileAt(tx,ty-d)===WALK;if(nearR||h<.012)trees.push({x:X+T*H(ty,tx),y:Y+T*H(tx+7,ty),r:13+r()*11,c:rp(['#1f4a26','#295a2c','#1b3f22','#33602f'])})}}
@@ -530,7 +534,7 @@ function genCityOSM(){const r=rng(20260124),rp=a=>a[Math.floor(r()*a.length)];
     for(let d=(5-acc%5)%5;d<L;d+=5){const off=e[3]/2+.75;side=-side;const px=ax+(bx-ax)*d/L+nx*off*side,py=ay+(by-ay)*d/L+ny*off*side,tx=Math.floor(px),ty=Math.floor(py);if(tileAt(tx,ty)!==WALK)continue;const key=(tx>>1)+','+(ty>>1);if(occ.has(key))continue;occ.add(key);lamps.push({x:px*T,y:py*T})}acc+=L}}}
   for(const[n,t,x,y]of U0.places){DPL.push({n,x:x*T,y:y*T,t});if(t==='suburb'||t==='quarter'||t==='town'||t==='village')DLABELS.push({n:n.replace(/^Ústí nad Labem-/,'').toUpperCase(),x:x*T,y:y*T})}
   const lm=GEO(50.6437,14.0455);landmarks.push({x:lm.x,y:lm.y,name:'HRAD STŘEKOV'});
-  for(const[txt,lat,lon,col]of[['FORUM',50.6597,14.0428,'#2ef0ff'],['HOTEL BOHEMIA',50.6627,14.0384,'#ffd02e'],['ZLATNICTVÍ',50.6611,14.0390,'#ffd02e'],['KOSTEL',50.6603,14.0406,'#ffd02e'],['HLAVNÍ NÁDRAŽÍ',50.6596,14.0451,'#2ef0ff'],['HRAD STŘEKOV',50.6437,14.0455,'#ffd02e']]){const g=GEO(lat,lon);signs.push({x:g.x,y:g.y,text:txt,col,ht:.15,big:1})}
+  for(const[txt,lat,lon,col]of[['FORUM',50.6597,14.0428,'#2ef0ff'],['HOTEL BOHEMIA',50.6627,14.0384,'#ffd02e'],['ZLATNICTVÍ',50.6611,14.0390,'#ffd02e'],['KOSTEL',50.6603,14.0406,'#ffd02e'],['HRAD STŘEKOV',50.6437,14.0455,'#ffd02e']]){const g=GEO(lat,lon);signs.push({x:g.x,y:g.y,text:txt,col,ht:.15,big:1})}
   for(const s of signs){if(s.ht!==undefined)continue;s.ht=.1}{const ew=sg=>(sg.text.length*(sg.big?27:17.5)+24)*(sg.big?.9:.55);const kept=[];for(const sg of signs.slice().sort((a,b)=>(b.big||0)-(a.big||0))){const w=ew(sg);if(kept.some(k=>Math.abs(k.y-sg.y)<70&&Math.abs(k.x-sg.x)<(w+ew(k))/2+14))continue;kept.push(sg)}signs.length=0;signs.push(...kept)}
   buildings.sort((a,b)=>a.ht-b.ht);
   // road graph for traffic
