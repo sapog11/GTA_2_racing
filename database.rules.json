@@ -14,6 +14,28 @@
           ".write": "auth != null"
         }
       }
+    },
+    "invest": {
+      ".read": true,
+      "total": {
+        ".write": "auth != null",
+        ".validate": "newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() <= (data.exists() ? data.val() : 0) + 100000"
+      },
+      "d": {
+        "$k": {
+          ".write": "auth != null",
+          ".validate": "$k.matches(/^[a-z0-9_]{1,40}$/) && newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() <= (data.exists() ? data.val() : 0) + 100000"
+        }
+      },
+      "u": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          "$k": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "$k.matches(/^[a-z0-9_]{1,40}$/) && newData.isNumber() && newData.val() >= (data.exists() ? data.val() : 0) && newData.val() <= (data.exists() ? data.val() : 0) + 100000"
+          }
+        }
+      }
     }
   }
 }

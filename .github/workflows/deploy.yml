@@ -14,3 +14,11 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GTA_2_RACING }}
           channelId: live
           projectId: gta-2-racing
+      - name: Deploy database rules (best effort)
+        continue-on-error: true
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GTA_2_RACING }}
+        run: |
+          echo "$SA" > "$RUNNER_TEMP/sa.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx -y firebase-tools@13 deploy --only database --project gta-2-racing --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"

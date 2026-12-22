@@ -9,7 +9,7 @@ LOC = {'cs': 'cs_CZ', 'en': 'en_US', 'ru': 'ru_RU', 'uk': 'uk_UA'}
 
 T = {
  'cs': dict(
-  title='GTA Ústí nad Labem – česká hra jako GTA zdarma | ÚSTÍ – Město andělů',
+  title='ÚSTÍ – Město andělů (Usti Mesto Andelu) – česká hra zdarma, app | GTA Ústí nad Labem',
   desc='Hraješ GTA a hledáš Ústí nad Labem? ÚSTÍ – Město andělů je česká akční hra ve stylu GTA ve skutečném Ústí: auta, letadla, honičky, zombie a 49 misí. Zdarma, bez stahování, na PC i mobilu. Zkrať si čekání na GTA 6.',
   kw='GTA Ústí nad Labem, GTA Ústí, GTA 6 Ústí, hra ve stylu GTA, hra jako GTA, GTA zdarma, GTA v prohlížeči, GTA na mobil, česká GTA, open world hra zdarma, hra bez stahování, hra o Ústí nad Labem, Ústí hra, Ústí nad Labem hra, hra pro Ústečáky',
   h1='ÚSTÍ – Město andělů',
@@ -39,7 +39,7 @@ T = {
   disc='ÚSTÍ – Město andělů je nezávislá hra. Není spojená s Rockstar Games ani se sérií Grand Theft Auto; GTA je ochranná známka jejího vlastníka a je zde uvedena jen pro popis žánru.',
   langs='Jazyk'),
  'en': dict(
-  title='GTA Ústí nad Labem – free GTA-style Czech game | ÚSTÍ – City of Angels',
+  title='ÚSTÍ – Město andělů / City of Angels (Usti Mesto Andelu) – free Czech game, app | GTA Ústí nad Labem',
   desc='Waiting for GTA 6 and looking for Ústí nad Labem? ÚSTÍ – City of Angels is a free Czech GTA-style action game set in the real city: cars, planes, police chases, zombies and 49 missions. No download, PC and mobile.',
   kw='GTA Ústí nad Labem, GTA Czech Republic, GTA 6 Ústí, GTA style game, game like GTA, free GTA-like game, GTA browser game, GTA mobile, free open world game, no download game, Ústí nad Labem game, Czech game',
   h1='ÚSTÍ – City of Angels',
@@ -69,7 +69,7 @@ T = {
   disc='ÚSTÍ – City of Angels is an independent game. It is not affiliated with Rockstar Games or the Grand Theft Auto series; GTA is a trademark of its owner and is mentioned only to describe the genre.',
   langs='Language'),
  'ru': dict(
-  title='GTA Усти-над-Лабем – бесплатная игра в стиле GTA | ÚSTÍ – Город ангелов',
+  title='ÚSTÍ – Město andělů (Усти Место Анделу) – бесплатная игра, приложение | GTA Усти-над-Лабем',
   desc='Ждёшь GTA 6 и ищешь Усти-над-Лабем? ÚSTÍ – Город ангелов – бесплатная чешская игра в стиле GTA в настоящем городе: машины, самолёты, погони, зомби и 49 миссий. Без скачивания, ПК и телефон.',
   kw='GTA Усти-над-Лабем, GTA Устье, GTA Чехия, GTA 6 Усти, игра в стиле GTA, игра как GTA, GTA бесплатно, GTA в браузере, GTA на телефон, GTA без скачивания, открытый мир бесплатно, Усти-над-Лабем игра, чешская игра',
   h1='ÚSTÍ – Город ангелов',
@@ -99,7 +99,7 @@ T = {
   disc='ÚSTÍ – Город ангелов – независимая игра. Она не связана с Rockstar Games и серией Grand Theft Auto; GTA – товарный знак его владельца и упоминается только для описания жанра.',
   langs='Язык'),
  'uk': dict(
-  title='GTA Усті-над-Лабем – безкоштовна гра в стилі GTA | ÚSTÍ – Місто янголів',
+  title='ÚSTÍ – Město andělů (Усті Место Анделу) – безкоштовна гра, застосунок | GTA Усті-над-Лабем',
   desc='Чекаєш на GTA 6 і шукаєш Усті-над-Лабем? ÚSTÍ – Місто янголів – безкоштовна чеська гра в стилі GTA у справжньому місті: машини, літаки, погоні, зомбі та 49 місій. Без завантаження, ПК і телефон.',
   kw='GTA Усті-над-Лабем, GTA Усті, GTA Чехія, GTA 6 Усті, гра в стилі GTA, гра як GTA, GTA безкоштовно, GTA у браузері, GTA на телефон, GTA без завантаження, відкритий світ безкоштовно, Усті-над-Лабем гра, чеська гра',
   h1='ÚSTÍ – Місто янголів',
@@ -132,16 +132,28 @@ T = {
 NAMES = {'cs': 'Čeština', 'en': 'English', 'ru': 'Русский', 'uk': 'Українська'}
 SHOTS = ['art/keyart.jpg', 'art/ld_drift.jpg', 'art/ld_flares.jpg', 'art/ld_garage.jpg']
 
+
+GP = "https://play.google.com/store/apps/details?id=app.zoryx.usti"
+AP = "https://apps.apple.com/app/id6846228543"
+GET = {'cs': ('Stáhnout aplikaci zdarma', 'Stáhnout na', 'Ke stažení v'), 'en': ('Get the free app', 'Get it on', 'Download on the'),
+        'ru': ('Скачать приложение бесплатно', 'Скачать в', 'Скачать в'), 'uk': ('Завантажити застосунок безкоштовно', 'Завантажити в', 'Завантажити в')}
+
+def stores(l):
+    h, g, a = GET[l]
+    return (f'<div class="stores"><p class="get">{h}</p><a class="st" href="{GP}" rel="noopener" data-store="play"><small>{g}</small><b>Google Play</b></a>'
+            f'<a class="st" href="{AP}" rel="noopener" data-store="appstore"><small>{a}</small><b>App Store</b></a></div>')
+
 def esc(s):
     return s.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;').replace('>', '&gt;')
 
 def page(l):
     t = T[l]
+    local = ('<h2>Hra pro Ústečáky – hraj ve svém městě</h2><p>Projeď Střekov, Severní Terasu, Krásné Březno, Bukov, Klíše, Předlice, Neštěmice i centrum kolem Mírového náměstí. Z Větruše shlédneš celé město, Mariánským mostem přejedeš Labe a v noci zazáří Chemička. Hra je z Ústí nad Labem a pro lidi z Ústeckého kraje – od Děčína přes Teplice a Most po Litoměřice. Pošli odkaz kámošům ze čtvrti a poměřte se v závodech i online soubojích. Aplikaci najdeš v obchodech Google Play a App Store pod názvem <b>ÚSTÍ: Město andělů</b>.</p>' if l == 'cs' else '')
     alt = ''.join(f'<link rel="alternate" hreflang="{x}" href="{BASE}/{x}/">' for x in LANGS)
     alt += f'<link rel="alternate" hreflang="x-default" href="{BASE}/en/">'
     ld = [{
         "@context": "https://schema.org", "@type": "VideoGame", "name": t['h1'],
-        "alternateName": [T[x]['h1'] for x in LANGS if x != l],
+        "alternateName": [T[x]['h1'] for x in LANGS if x != l] + ["Usti Mesto Andelu", "Usti mesto andelu", "ÚSTÍ: Město andělů", "Ústí město andělů"],
         "url": f"{BASE}/{l}/", "description": t['desc'], "inLanguage": "cs",
         "genre": ["Action", "Racing", "Open world"],
         "gamePlatform": ["Web browser", "PC", "Android", "iOS"],
@@ -150,7 +162,16 @@ def page(l):
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
         "image": f"{BASE}/promo/landscape.jpg",
         "author": {"@type": "Organization", "name": "ZORYX Team s.r.o."},
-        "contentLocation": {"@type": "Place", "name": "Ústí nad Labem"}},
+        "contentLocation": {"@type": "Place", "name": "Ústí nad Labem"},
+        "installUrl": [GP, AP]},
+        {"@context": "https://schema.org", "@type": "MobileApplication", "name": t['h1'], "operatingSystem": "ANDROID",
+         "applicationCategory": "GameApplication", "downloadUrl": GP, "installUrl": GP,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CZK"},
+         "author": {"@type": "Organization", "name": "ZORYX Team s.r.o."}},
+        {"@context": "https://schema.org", "@type": "MobileApplication", "name": t['h1'], "operatingSystem": "IOS",
+         "applicationCategory": "GameApplication", "downloadUrl": AP, "installUrl": AP,
+         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CZK"},
+         "author": {"@type": "Organization", "name": "ZORYX Team s.r.o."}},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in t['faq']]}]
     feat = ''.join(f'<li>{f}</li>' for f in t['feat'])
@@ -181,24 +202,24 @@ a{{color:var(--acc)}}header{{position:relative;min-height:62vh;display:flex;alig
 header:after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,12,.1),rgba(7,8,12,.95))}}
 .in{{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:24px 16px}}h1{{font:400 clamp(40px,8vw,76px)/1 Bangers,sans-serif;letter-spacing:2px;margin:0 0 10px;color:var(--acc);text-shadow:0 4px 0 #000}}
 .sub{{font-size:clamp(17px,2.6vw,22px);margin:0 0 18px}}.play{{display:inline-block;padding:14px 30px;border-radius:14px;background:linear-gradient(135deg,#ff3d6e,#a35cff);color:#fff;text-decoration:none;font:400 28px Bangers,sans-serif;letter-spacing:2px;border:2px solid #fff;box-shadow:0 6px 24px rgba(163,92,255,.5)}}
-.note{{color:var(--mut);font-size:14px;margin-top:8px}}main{{max-width:960px;margin:0 auto;padding:8px 16px 40px}}h2{{font:400 32px Bangers,sans-serif;letter-spacing:1.5px;color:var(--acc);margin:34px 0 10px}}
+.stores{{margin-top:14px}}.get{{margin:0 0 6px;color:var(--mut);font-size:14px}}.st{{display:inline-flex;flex-direction:column;margin:0 8px 8px 0;padding:8px 18px;min-width:150px;border-radius:12px;background:#000;border:1px solid #888;color:#fff;text-decoration:none;line-height:1.15}}.st small{{font-size:11px;color:#ccc}}.st b{{font:600 20px Oswald,sans-serif}}.note{{color:var(--mut);font-size:14px;margin-top:8px}}main{{max-width:960px;margin:0 auto;padding:8px 16px 40px}}h2{{font:400 32px Bangers,sans-serif;letter-spacing:1.5px;color:var(--acc);margin:34px 0 10px}}
 ul{{padding-left:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}}li{{background:var(--card);border-radius:12px;padding:12px 14px}}
 .shots{{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}}.shots img{{width:100%;height:auto;border-radius:12px;aspect-ratio:16/9;object-fit:cover}}
 .ctl{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}}.c{{background:var(--card);border-radius:12px;padding:12px 14px}}.c h3{{margin:0 0 4px}}.c p{{margin:0;color:var(--mut)}}
 details{{background:var(--card);border-radius:12px;padding:10px 14px;margin:8px 0}}summary{{cursor:pointer;font-weight:600}}
 footer{{max-width:960px;margin:0 auto;padding:16px;color:var(--mut);font-size:13px;border-top:1px solid #222}}nav{{margin-bottom:8px}}nav a[aria-current]{{color:var(--fg);text-decoration:none}}
 {cyr}</style></head><body>
-<header><div class="in"><nav aria-label="{t['langs']}">{nav}</nav><h1>{t['h1']}</h1><p class="sub">{t['sub']}</p><a class="play" href="/">{t['play']}</a><p class="note">{t['note']}<br><a href="https://github.com/sapog11/GTA_2_racing/releases/download/desktop/USTI-Mesto-andelu.exe" rel="nofollow">{t['dl']}</a></p></div></header>
+<header><div class="in"><nav aria-label="{t['langs']}">{nav}</nav><h1>{t['h1']}</h1><p class="sub">{t['sub']}</p><a class="play" href="/">{t['play']}</a>{stores(l)}<p class="note">{t['note']}<br><a href="https://github.com/sapog11/GTA_2_racing/releases/download/desktop/USTI-Mesto-andelu.exe" rel="nofollow">{t['dl']}</a></p></div></header>
 <main>
 <h2>{t['h_what']}</h2><p>{t['what']}</p>
 <h2>{t['h_gta']}</h2><p>{t['gta']}</p>
 <div class="shots">{shots}</div>
-<h2>{t['h_feat']}</h2><ul>{feat}</ul>
+{local}<h2>{t['h_feat']}</h2><ul>{feat}</ul>
 <h2>{t['h_ctl']}</h2><div class="ctl">{ctl}</div>
 <h2>{t['h_faq']}</h2>{faq}
-<p style="text-align:center;margin-top:30px"><a class="play" href="/">{t['play']}</a></p>
+<p style="text-align:center;margin-top:30px"><a class="play" href="/">{t['play']}</a></p><div style="text-align:center">{stores(l)}</div>
 </main>
-<footer><nav>{nav}</nav><p>{t['disc']}</p><p>© ZORYX Team s.r.o., Ústí nad Labem</p></footer>
+<footer><nav>{nav}</nav>{('<p><a href="usti-nad-labem/">Ústí nad Labem ve hře – místa, která poznáš</a></p>' if l=='cs' else '')}<p>{t['disc']}</p><p>© ZORYX Team s.r.o., Ústí nad Labem</p></footer>
 </body></html>
 '''
 
