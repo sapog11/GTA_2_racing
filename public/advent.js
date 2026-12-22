@@ -51,14 +51,14 @@ const ADV={
   const mat=new T3.PointsMaterial({size:9,map:new T3.CanvasTexture(cv),transparent:true,depthWrite:false,opacity:.92,color:0xffffff});mat.userData.noTerr=true;const p=new T3.Points(geo,mat);p.frustumCulled=false;p.renderOrder=5;p.userData.N=N;return p},
  // ---------- stopy kol ve sněhu ----------
  trN:2600,trI:0,
- tracks(R,w,dt){try{const T3=THREE,sc=R.scene;if(!this.trM){const g=new T3.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);const m=new T3.MeshBasicMaterial({color:0x3b3f47,transparent:true,opacity:.5,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});m.userData.noTerr=true;const im=new T3.InstancedMesh(g,m,this.trN);im.frustumCulled=false;im.renderOrder=1;const z=new T3.Matrix4().makeScale(0,0,0);for(let i=0;i<this.trN;i++)im.setMatrixAt(i,z);im.instanceMatrix.needsUpdate=true;sc.add(im);this.trM=im;this.trD=new T3.Object3D();this.trL=new Map}
+ tracks(R,w,dt){try{const T3=THREE,sc=R.scene;if(!this.trM){const g=new T3.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);const m=new T3.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.62,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});m.userData.noTerr=true;const im=new T3.InstancedMesh(g,m,this.trN);im.frustumCulled=false;im.renderOrder=1;im.instanceColor=new T3.InstancedBufferAttribute(new Float32Array(this.trN*3).fill(.5),3);this.trC=new T3.Color;const z=new T3.Matrix4().makeScale(0,0,0);for(let i=0;i<this.trN;i++)im.setMatrixAt(i,z);im.instanceMatrix.needsUpdate=true;sc.add(im);this.trM=im;this.trD=new T3.Object3D();this.trL=new Map}
   const cam=R.cam||R.camera,cx=cam?cam.position.x:0,cz=cam?cam.position.z:0;let ch=false;
   for(const[c,g]of R.cars){if(!g||!g.visible)continue;const px=g.position.x,pz=g.position.z;if(Math.abs(px-cx)>520||Math.abs(pz-cz)>520)continue;let l=this.trL.get(c);if(!l){this.trL.set(c,{x:px,z:pz});continue}
    const dx=px-l.x,dz=pz-l.z,d=Math.hypot(dx,dz);if(d>60){l.x=px;l.z=pz;continue}if(d<9)continue;if(c.air||(c.z&&c.z>8))continue;
-   const ux=dx/d,uz=dz/d,W=(c.Wd||20)*.3,L=(c.L||44)*.3,ang=-Math.atan2(uz,ux),y=this.gh(px,pz)+.45,D=this.trD;
-   for(const sd of[-1,1]){const ox=px-ux*L+(-uz)*sd*W,oz=pz-uz*L+ux*sd*W;D.position.set(ox,y,oz);D.rotation.set(0,ang,0);D.scale.set(d*1.15,1,2.4);D.updateMatrix();this.trM.setMatrixAt(this.trI,D.matrix);this.trI=(this.trI+1)%this.trN;ch=true}
+   const ux=dx/d,uz=dz/d,hd=typeof c.a==='number'?c.a:null,slip=hd!==null&&Math.abs(Math.sin(hd-Math.atan2(uz,ux)))>.28&&d>12,W=(c.Wd||20)*.3,L=(c.L||44)*.3,ang=-Math.atan2(uz,ux),y=this.gh(px,pz)+.45,D=this.trD;
+   for(const sd of[-1,1]){const ox=px-ux*L+(-uz)*sd*W,oz=pz-uz*L+ux*sd*W;D.position.set(ox,y,oz);D.rotation.set(0,ang,0);D.scale.set(d*1.15,1,2.4);D.updateMatrix();this.trM.setMatrixAt(this.trI,D.matrix);this.trC.setHex(slip?0x4d4238:0x7d8696);this.trM.setColorAt(this.trI,this.trC);this.trI=(this.trI+1)%this.trN;ch=true}
    l.x=px;l.z=pz}
-  if(ch)this.trM.instanceMatrix.needsUpdate=true}catch(e){if(!this.trW){this.trW=1;console.warn('ADVtr',e)}}},
+  if(ch){this.trM.instanceMatrix.needsUpdate=true;this.trM.instanceColor.needsUpdate=true}}catch(e){if(!this.trW){this.trW=1;console.warn('ADVtr',e)}}},
  whitenFar(){const F=typeof TERR!=='undefined'&&TERR.farG;if(!F||this.far)return;this.far=true;F.traverse(o=>{const c=o.geometry&&o.geometry.attributes&&o.geometry.attributes.color;if(!c)return;for(let i=0;i<c.count;i++){const k=.72;c.setXYZ(i,c.getX(i)*(1-k)+.9*k,c.getY(i)*(1-k)+.94*k,c.getZ(i)*(1-k)+1*k)}c.needsUpdate=true})},
  // ---------- sníh na střechách a ulicích (shader) + sosulky (r3.js) + oblečení lidí ----------
  snowOn:false,
