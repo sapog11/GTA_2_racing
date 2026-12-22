@@ -1,0 +1,65 @@
+/* Vánoční advent (1. 12. – 13. 1.): sněžení, studené vzdušné barvy, ozdobené stromky ve městě a
+   létající Santa na saních s plameny jako ze stíhačky, který shazuje červené pytle s korunami (Kč).
+   Pytle sbíráš autem i z letadla. Santu nelze zasáhnout (není to cíl pro střelbu ani navádění).
+   Vypnutí: SAVE.advent=false nebo ?advent=0, vynucení: ?advent=1. Volá se z index.html (ADV.update) a r3.js (ADV.render). */
+const ADV={
+ snow:null,trees:[],bags:[],santa:null,nextT:10,spT:0,far:false,tm:0,bl:null,mats:null,
+ act(){try{if(typeof SAVE!=='undefined'&&SAVE.advent===false)return false}catch(e){}if(/[?&]advent=0/.test(location.search))return false;if(/[?&]advent=1/.test(location.search))return true;const d=new Date(),m=d.getMonth(),n=d.getDate();return m===11||(m===0&&n<=13)},
+ on(w){return !!(w&&w.player&&G.mode==='roam'&&!G.zombie&&!G.vs&&!G.online&&this.act()&&typeof R3!=='undefined'&&R3.ok&&typeof THREE!=='undefined')},
+ gh(x,y){try{return(typeof TERR!=='undefined'&&TERR.on&&TERR.ready)?TERR.h(x,y):0}catch(e){return 0}},
+ // ---------- logika ----------
+ update(w,dt){if(!this.on(w)){if(this.santa||this.bags.length||this.trees.length)this.clear();return}if(dt>.1)dt=.1;this.tm+=dt;const P=w.player,air=!!P.air;
+  // stromky
+  this.spT-=dt;if(this.spT<=0){this.spT=.9;const mx=(typeof isTouch!=='undefined'&&isTouch)?9:14;if(this.trees.length<mx&&!air){const q=randWalkTile(w,380,1100);if(q&&!this.trees.some(t=>Math.hypot(t.x-q.x,t.y-q.y)<90))this.trees.push({x:q.x,y:q.y,g:null,s:.9+Math.random()*.5,ph:Math.random()*6})}}
+  for(let i=this.trees.length-1;i>=0;i--){const t=this.trees[i];if(Math.hypot(t.x-P.x,t.y-P.y)>1700){this.dropO(t);this.trees.splice(i,1)}}
+  // Santa
+  this.nextT-=dt;if(!this.santa&&this.nextT<=0){const a=Math.random()*6.28,R=1900,off=(Math.random()-.5)*500,ca=Math.cos(a),sa=Math.sin(a);this.santa={x:P.x+ca*R-sa*off,y:P.y+sa*R+ca*off,dx:-ca,dy:-sa,sp:air?260:210,dropT:0,g:null,life:0,n:0};this.nextT=75+Math.random()*50;if(typeof toast==='function')toast('🎅 Santa je nad městem! Sbírej červené pytle s korunami')}
+  const S=this.santa;if(S){S.x+=S.dx*S.sp*dt;S.y+=S.dy*S.sp*dt;S.life+=dt;const d=Math.hypot(S.x-P.x,S.y-P.y);
+   if(d<800){S.dropT-=dt;if(S.dropT<=0){S.dropT=1.7+Math.random()*1.3;this.drop(w,P,air)}}
+   if(S.life>6&&d>2300){this.dropO(S);this.santa=null}}
+  // pytle
+  for(let i=this.bags.length-1;i>=0;i--){const b=this.bags[i];b.t+=dt;const gy=this.gh(b.x,b.y)+9;if(!b.land){b.x+=b.fx*dt;b.y+=b.fy*dt;b.vz+=-70*dt;b.z+=b.vz*dt;if(b.z<=gy){b.z=gy;b.land=1;b.vz=0}}
+   const dist=Math.hypot(b.x-P.x,b.y-P.y);let hit=false;
+   if(air){const pz=P.z||0;hit=dist<85&&Math.abs(pz-(b.z+6))<75}else hit=dist<58&&b.land;
+   if(hit){const n=b.gold?5000:Math.round((300+Math.random()*1200)/50)*50;SAVE.cash+=n;try{save()}catch(e){}if(typeof floatMsg==='function')floatMsg('🎅 +'+n.toLocaleString('cs-CZ')+' Kč',1.6);try{Snd.pb&&Snd.pb('cash',.5)}catch(e){}this.dropO(b);this.bags.splice(i,1);continue}
+   if(b.t>(b.land?42:20)||dist>2600){this.dropO(b);this.bags.splice(i,1)}}},
+ drop(w,P,air){const S=this.santa,fall=3.2,lead=fall+1;const jx=(Math.random()-.5)*260,jy=(Math.random()-.5)*260;let tx=P.x+(P.vx||0)*lead+jx,ty=P.y+(P.vy||0)*lead+jy;
+  if(!air){/* na zem jen tam, kde se dá dojet – v nejhorším těsně u hráče */const ok=(x,y)=>{try{return !isSolid(tileAt(Math.floor(x/T),Math.floor(y/T)))}catch(e){return true}};if(!ok(tx,ty)){tx=P.x+jx*.4;ty=P.y+jy*.4}}
+  S.n++;const gold=S.n%7===0;this.bags.push({x:S.x,y:S.y,tx,ty,z:this.gh(S.x,S.y)+145,vz:0,land:0,t:0,gold,g:null,fx:(tx-S.x)/fall,fy:(ty-S.y)/fall})},
+ clear(){this.dropO(this.santa);this.santa=null;for(const b of this.bags)this.dropO(b);this.bags.length=0;for(const t of this.trees)this.dropO(t);this.trees.length=0;if(this.snow){this.snow.visible=false}},
+ dropO(o){if(o&&o.g){if(o.g.parent)o.g.parent.remove(o.g);o.g=null}},
+ // ---------- modely ----------
+ M(){if(this.mats)return this.mats;const T3=THREE,L=(c,e)=>{const m=new T3.MeshBasicMaterial({color:new T3.Color(c).lerp(new T3.Color(e||0),.35),transparent:true,opacity:1});m.userData.noTerr=true;return m},B=(c,o,add)=>{const m=new T3.MeshBasicMaterial({color:c,transparent:true,opacity:o==null?1:o,blending:add?T3.AdditiveBlending:T3.NormalBlending,depthWrite:false});m.userData.noTerr=true;return m};
+  this.mats={red:L(0xd0201a,0x6a0c08),gold:L(0xf2c230,0x7a5a08),brown:L(0x5a3a20),green:L(0x2a9a48,0x1f7a38),snow:L(0xf2f6ff,0xffffff),skin:L(0xf0b999),white:L(0xffffff,0x707070),bag:L(0xc8102e,0x3a0410),
+   fl1:B(0xff7a1a,.95,1),fl2:B(0x9fd0ff,.9,1),fl3:B(0xffdd88,.6,1),beam:B(0xffd24a,.18,1),lr:B(0xff3030),ly:B(0xffd23a),lb:B(0x4aa8ff),lg:B(0x4aff8a),star:B(0xfff07a)};return this.mats},
+ mkSanta(){const T3=THREE,m=this.M(),g=new T3.Group(),add=(geo,mat,x,y,z,rx,ry,rz)=>{const o=new T3.Mesh(geo,mat);o.position.set(x,y,z);if(rx||ry||rz)o.rotation.set(rx||0,ry||0,rz||0);g.add(o);return o};
+  const box=new T3.BoxGeometry(1,1,1);const s=(sx,sy,sz,mat,x,y,z,r)=>{const o=add(box,mat,x,y,z,0,0,r||0);o.scale.set(sx,sy,sz);return o};
+  s(46,9,20,m.red,0,0,0);s(14,18,20,m.red,-26,9,0);s(8,12,22,m.gold,24,5,0,.5);s(52,2.2,2.4,m.gold,0,-6.5,-8);s(52,2.2,2.4,m.gold,0,-6.5,8);s(2,7,2,m.gold,-12,-3,-8);s(2,7,2,m.gold,12,-3,-8);s(2,7,2,m.gold,-12,-3,8);s(2,7,2,m.gold,12,-3,8);
+  s(14,12,16,m.bag,-17,11,0);/* pytel v saních */ add(new T3.SphereGeometry(7,10,8),m.bag,-17,15,0);
+  add(new T3.CylinderGeometry(4.2,6,13,10),m.red,4,12,0);add(new T3.SphereGeometry(3.6,10,8),m.skin,4,20,0);add(new T3.SphereGeometry(3.2,8,6),m.white,6.2,18,0);add(new T3.ConeGeometry(3.6,7,10),m.red,4,25,0);add(new T3.SphereGeometry(1.3,6,5),m.white,4,29,0);
+  /* trysky jako u stíhačky: plamen + modré jádro */ this.fl=[];for(const z of[-6,0,6]){const a=add(new T3.ConeGeometry(4,38,10,1,true),m.fl1,-37-19,3,z,0,0,Math.PI/2);const b=add(new T3.ConeGeometry(2.2,24,8,1,true),m.fl2,-37-12,3,z,0,0,Math.PI/2);const c=add(new T3.ConeGeometry(6.5,26,10,1,true),m.fl3,-37-13,3,z,0,0,Math.PI/2);this.fl.push(a,b,c)}
+  g.userData.fl=this.fl.slice();g.traverse(o=>{o.frustumCulled=false});return g},
+ mkBag(gold){const T3=THREE,m=this.M(),g=new T3.Group();const b=new T3.Mesh(new T3.SphereGeometry(9,12,9),gold?m.gold:m.bag);b.scale.set(1,1.15,1);b.position.y=9;g.add(b);const n=new T3.Mesh(new T3.CylinderGeometry(2.6,3.4,4,8),m.gold);n.position.y=20;g.add(n);
+  const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle='#ffd23a';x.font='900 64px Oswald,Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.strokeStyle='#5a0410';x.lineWidth=8;x.strokeText('Kč',64,66);x.fillText('Kč',64,66);const tx=new T3.CanvasTexture(cv);tx.colorSpace=T3.SRGBColorSpace;const sp=new T3.Mesh(new T3.PlaneGeometry(13,13),new T3.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));sp.material.userData.noTerr=true;sp.position.set(0,10,9.2);g.add(sp);const sp2=sp.clone();sp2.position.z=-9.2;sp2.rotation.y=Math.PI;g.add(sp2);
+  const bm=new T3.Mesh(new T3.CylinderGeometry(7,7,90,10,1,true),m.beam);bm.position.y=45;g.add(bm);g.userData.beam=bm;g.traverse(o=>{o.frustumCulled=false});return g},
+ mkTree(s){const T3=THREE,m=this.M(),g=new T3.Group();const add=(geo,mat,y)=>{const o=new T3.Mesh(geo,mat);o.position.y=y;g.add(o);return o};
+  add(new T3.CylinderGeometry(2.6,3.2,9,8),m.brown,4.5);[[17,22,18],[13.5,20,33],[9.5,17,47]].forEach(([r,h,y])=>{add(new T3.ConeGeometry(r,h,12),m.green,y);const c=add(new T3.ConeGeometry(r*.78,h*.55,12),m.snow,y+h*.22);c.rotation.y=.4});
+  add(new T3.SphereGeometry(2.4,8,6),m.star,60);const cols=[m.lr,m.ly,m.lb,m.lg];for(let i=0;i<16;i++){const tier=i%3,r=[15,11.5,8][tier],y=[24,38,51][tier]-(i%2)*4,a=i*2.4;const o=add(new T3.SphereGeometry(1.3,6,5),cols[i%4],y);o.position.x=Math.cos(a)*r*(1-(y-24)/90);o.position.z=Math.sin(a)*r*(1-(y-24)/90)}
+  g.scale.setScalar(s);g.traverse(o=>{o.frustumCulled=false});return g},
+ mkSnow(){const T3=THREE,N=(typeof isTouch!=='undefined'&&isTouch)?520:900,pos=new Float32Array(N*3);for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*440;pos[i*3+1]=Math.random()*280-100;pos[i*3+2]=(Math.random()-.5)*440}
+  const geo=new T3.BufferGeometry();geo.setAttribute('position',new T3.BufferAttribute(pos,3));const cv=document.createElement('canvas');cv.width=cv.height=32;const x=cv.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);
+  const mat=new T3.PointsMaterial({size:9,map:new T3.CanvasTexture(cv),transparent:true,depthWrite:false,opacity:.92,color:0xffffff});mat.userData.noTerr=true;const p=new T3.Points(geo,mat);p.frustumCulled=false;p.renderOrder=5;p.userData.N=N;return p},
+ whitenFar(){const F=typeof TERR!=='undefined'&&TERR.farG;if(!F||this.far)return;this.far=true;F.traverse(o=>{const c=o.geometry&&o.geometry.attributes&&o.geometry.attributes.color;if(!c)return;for(let i=0;i<c.count;i++){const k=.72;c.setXYZ(i,c.getX(i)*(1-k)+.9*k,c.getY(i)*(1-k)+.94*k,c.getZ(i)*(1-k)+1*k)}c.needsUpdate=true})},
+ // ---------- vykreslení ----------
+ render(R,w,dt){if(!this.on(w))return;const sc=R.scene,cam=R.cam.position,t=this.tm;
+  if(!this.snow){this.snow=this.mkSnow();sc.add(this.snow)}this.snow.visible=true;
+  {const p=this.snow.geometry.attributes.position,a=p.array,N=this.snow.userData.N,fall=42;for(let i=0;i<N;i++){const k=i*3;a[k]+=Math.sin(t*.8+i)*6*dt+9*dt;a[k+1]-=(fall+(i%7)*5)*dt;a[k+2]+=Math.cos(t*.6+i*1.3)*5*dt;
+    if(a[k]-cam.x>220)a[k]-=440;else if(a[k]-cam.x<-220)a[k]+=440;if(a[k+2]-cam.z>220)a[k+2]-=440;else if(a[k+2]-cam.z<-220)a[k+2]+=440;if(a[k+1]-cam.y<-110)a[k+1]+=290;else if(a[k+1]-cam.y>180)a[k+1]-=290}p.needsUpdate=true}
+  this.whitenFar();
+  const M=this.mats;if(M){const ph=Math.floor(t*1.6)%4;M.lr.color.setHex(ph===0?0xff3030:0x701010);M.ly.color.setHex(ph===1?0xffd23a:0x6a5410);M.lb.color.setHex(ph===2?0x4aa8ff:0x153a66);M.lg.color.setHex(ph===3?0x4aff8a:0x155a30)}
+  for(const tr of this.trees){if(!tr.g){tr.g=this.mkTree(tr.s);sc.add(tr.g)}tr.g.position.set(tr.x,this.gh(tr.x,tr.y),tr.y)}
+  const S=this.santa;if(S){if(!S.g){S.g=this.mkSanta();sc.add(S.g)}const y=this.gh(S.x,S.y)+Math.max(140,(w.player&&w.player.air?(w.player.z||0)-this.gh(S.x,S.y)+40:0))+Math.sin(t*2)*4;S.g.position.set(S.x,y,S.y);S.g.rotation.set(0,-Math.atan2(S.dy,S.dx),Math.sin(t*1.7)*.05);
+   for(const f of S.g.userData.fl){const k=.75+Math.random()*.5;f.scale.set(1,k,1)}}
+  for(const b of this.bags){if(!b.g){b.g=this.mkBag(b.gold);sc.add(b.g)}
+   b.g.position.set(b.x,b.z-9,b.y);b.g.rotation.y=t*1.4;b.g.userData.beam.visible=!!b.land;b.g.scale.setScalar(b.land?1+Math.sin(t*5)*.05:1)}}
+};
