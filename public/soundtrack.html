@@ -45,6 +45,8 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
 .tr .tt small{color:var(--mut);font-size:12px}
 .tr .du{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
 .rt{width:32px;height:32px;flex:none;border-radius:8px;opacity:.45;font-size:15px}.rt.on{opacity:1;background:#262838}#rtB{position:fixed;right:12px;top:12px;z-index:9;background:#ffcc00;color:#111;font-family:Bangers;font-size:16px;padding:6px 12px;border-radius:10px;display:none}
+.tr .of{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--mut);font-size:15px;background:none;position:relative}.tr .of.ok{color:#3ddc84}.tr .of.bz{color:var(--acc)}
+#offM{font-size:13px;color:var(--mut);margin:6px 0}
 .tr .dl{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--mut);text-decoration:none}.tr .dl:hover{background:#262838;color:#fff}
 .rock{font-size:10px;background:var(--red);color:#fff;padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:2px;letter-spacing:.08em}
 .about{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:30px 0}
@@ -103,7 +105,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 16px 30px}
   <div class="sk2"><span id="waE">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Přetáčení"><span id="waD">0:00</span></div>
   <div class="wc"><button id="waV" aria-label="Předchozí">⏮</button><button id="waP" aria-label="Přehrát">▶</button><button id="waX" aria-label="Další">⏭</button><button id="waSh" aria-label="Náhodně" title="Náhodně">🔀</button><button id="waRp" aria-label="Opakovat" title="Opakovat">🔁</button><span class="sp"></span><span style="color:#ffa31a;font-size:14px">🔊</span><input type="range" id="vol" min="0" max="100" value="100" aria-label="Hlasitost"></div></section>
  <div id="waH"></div>
- <div class="cta"><button class="b y" id="all"><span>▶ PUSTIT VŠE</span></button><button class="b r" id="shuf"><span>🔀 NÁHODNĚ</span></button><button class="b d" id="zipAll"><span>⬇ STÁHNOUT VŠE (ZIP)</span></button><a class="b d" href="/"><span>🎮 HRÁT HRU</span></a></div>
+ <div class="cta"><button class="b y" id="all"><span>▶ PUSTIT VŠE</span></button><button class="b r" id="shuf"><span>🔀 NÁHODNĚ</span></button><button class="b d" id="zipAll"><span>⬇ STÁHNOUT VŠE (ZIP)</span></button><button class="b d" id="offAll"><span>📲 OFFLINE VŠE</span></button><a class="b d" href="/"><span>🎮 HRÁT HRU</span></a></div><div id="offM"></div>
  
 </div></header>
 <main>
@@ -136,8 +138,8 @@ const ALL=[];ST.forEach(s=>s.tr.forEach(t=>{t.s=s;ALL.push(t)}));
 const fname=t=>`${String(t.n).padStart(2,'0')} ${t.s.n} - ${t.t}.mp3`.replace(/[\\/:*?"<>|]/g,'');
 $('nav').innerHTML=ST.map(s=>`<a href="#st-${s.k}">${s.i} ${s.n}</a>`).join('');
 $('grid').innerHTML=ST.map(s=>`<article class="st" id="st-${s.k}" style="--c:${s.c}"><div class="hd"><div class="ic">${s.i}</div><div><h2>${s.n}</h2><p>${s.d}</p></div></div>
- <div class="tools"><button data-ps="${s.k}">▶ Pustit stanici</button><button data-zs="${s.k}">⬇ ZIP stanice</button></div>
- ${s.tr.map(t=>`<div class="tr" data-n="${t.n}"><button class="pl" aria-label="Přehrát">▶</button><div class="tt"><b>${t.t}${/Rock verze/.test(t.t)?'<span class="rock">ROCK</span>':''}</b><small>#${t.n}</small></div><span class="du">${fmt(t.d)}</span>${RATE?`<button class="rt" data-r="1" data-f="${t.f}" aria-label="Líbí">👍</button><button class="rt" data-r="-1" data-f="${t.f}" aria-label="Pryč">👎</button>`:''}<a class="dl" href="${t.f}" download="${fname(t)}" aria-label="Stáhnout" title="Stáhnout MP3">⬇</a></div>`).join('')}</article>`).join('');
+ <div class="tools"><button data-ps="${s.k}">▶ Pustit stanici</button><button data-zs="${s.k}">⬇ ZIP stanice</button><button data-os="${s.k}">📲 Uložit offline</button></div>
+ ${s.tr.map(t=>`<div class="tr" data-n="${t.n}"><button class="pl" aria-label="Přehrát">▶</button><div class="tt"><b>${t.t}${/Rock verze/.test(t.t)?'<span class="rock">ROCK</span>':''}</b><small>#${t.n}</small></div><span class="du">${fmt(t.d)}</span>${RATE?`<button class="rt" data-r="1" data-f="${t.f}" aria-label="Líbí">👍</button><button class="rt" data-r="-1" data-f="${t.f}" aria-label="Pryč">👎</button>`:''}<button class="of" data-of="${t.f}" aria-label="Uložit offline" title="Uložit do telefonu pro offline poslech">📲</button><a class="dl" href="${t.f}" download="${fname(t)}" aria-label="Stáhnout" title="Stáhnout MP3">⬇</a></div>`).join('')}</article>`).join('');
 const A=new Audio();A.preload='metadata';
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let AC=null,AN=null,FB=null;
@@ -171,7 +173,14 @@ A.ontimeupdate=()=>{waUp();$('prog').firstChild.style.width=(A.duration?A.curren
 $('pp').onclick=()=>{eqInit();if(qi<0)return play(ALL,0);A.paused?A.play():A.pause()};$('nx').onclick=()=>step(1);$('pv').onclick=()=>step(-1);
 if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1));navigator.mediaSession.setActionHandler('play',()=>A.play());navigator.mediaSession.setActionHandler('pause',()=>A.pause());try{navigator.mediaSession.setActionHandler('seekto',e=>{A.currentTime=e.seekTime})}catch(e){}}
 $('all').onclick=()=>play(ALL,0);$('shuf').onclick=()=>{const s=ALL.slice().sort(()=>Math.random()-.5);play(s,0)};
-$('grid').onclick=e=>{const ps=e.target.closest('[data-ps]'),zs=e.target.closest('[data-zs]'),pl=e.target.closest('.pl');
+const OFF=new Set(),OC='usti-offline-v1',offOK='caches' in window&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost');
+function offMark(f){document.querySelectorAll('[data-of="'+f+'"]').forEach(b=>{b.classList.toggle('ok',OFF.has(f));b.classList.remove('bz');b.textContent=OFF.has(f)?'✅':'📲'})}
+async function offInit(){if(!offOK){$('offAll').style.display='none';document.querySelectorAll('.of,[data-os]').forEach(b=>b.style.display='none');return}try{await navigator.serviceWorker.register('/sw-radio.js');const c=await caches.open(OC);for(const r of await c.keys()){const p=new URL(r.url).pathname.replace(/^\//,'');if(p.startsWith('music/')&&!p.startsWith('music/eq/'))OFF.add(p)}ALL.forEach(t=>offMark(t.f));fetch(location.pathname).then(r=>r.ok&&c.put('/radio',r)).catch(()=>{})}catch(e){}}
+async function offSave(list,note){if(!offOK)return;if(navigator.storage&&navigator.storage.persist)try{await navigator.storage.persist()}catch(e){}const c=await caches.open(OC);const todo=list.filter(t=>!OFF.has(t.f));let k=0;for(const t of todo){const bs=document.querySelectorAll('[data-of="'+t.f+'"]');bs.forEach(b=>{b.classList.add('bz');b.textContent='⏳'});$('offM').textContent=(note||'Ukládám')+' '+(++k)+' / '+todo.length+' …';try{const r=await fetch(t.f);if(!r.ok)throw 0;await c.put('/'+t.f,r);try{const q=await fetch('music/eq/'+t.f.replace(/^.*\//,'').replace(/\.mp3.*$/,'')+'.eq');if(q.ok)await c.put('/music/eq/'+t.f.replace(/^.*\//,'').replace(/\.mp3.*$/,'')+'.eq',q)}catch(e){}OFF.add(t.f)}catch(e){$('offM').textContent='Nepodařilo se uložit (málo místa nebo chyba sítě).';offMark(t.f);return}offMark(t.f)}$('offM').textContent=todo.length?'✅ Uloženo do telefonu – hraje i bez internetu.':'Vše už je uloženo.';setTimeout(()=>{if($('offM').textContent.startsWith('✅')||$('offM').textContent.startsWith('Vše'))$('offM').textContent=''},5000)}
+async function offDel(f){const c=await caches.open(OC);await c.delete('/'+f);OFF.delete(f);offMark(f)}
+$('offAll').onclick=()=>{if(confirm('Uložit všech '+ALL.length+' skladeb do telefonu (cca 140 MB)? Doporučujeme Wi-Fi.'))offSave(ALL,'Ukládám vše')};
+offInit();
+$('grid').onclick=e=>{const of=e.target.closest('[data-of]');if(of){const f=of.dataset.of;if(OFF.has(f))offDel(f);else offSave(ALL.filter(t=>t.f===f));return}const os=e.target.closest('[data-os]');if(os){offSave(ST.find(x=>x.k===os.dataset.os).tr,'Ukládám stanici');return}const ps=e.target.closest('[data-ps]'),zs=e.target.closest('[data-zs]'),pl=e.target.closest('.pl');
  if(ps){const s=ST.find(x=>x.k===ps.dataset.ps);play(s.tr,0)}
  if(zs){const s=ST.find(x=>x.k===zs.dataset.zs);zip(s.tr,'USTI RADIO - '+s.n)}
  if(pl){const n=+pl.closest('.tr').dataset.n,t=ALL.find(x=>x.n===n);if(Q[qi]===t){A.paused?A.play():A.pause()}else{const i=t.s.tr.indexOf(t);play(t.s.tr,i)}}};
