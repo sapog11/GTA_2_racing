@@ -219,7 +219,7 @@ footer{{max-width:960px;margin:0 auto;padding:16px;color:var(--mut);font-size:13
 <h2>{t['h_faq']}</h2>{faq}
 <p style="text-align:center;margin-top:30px"><a class="play" href="/">{t['play']}</a></p><div style="text-align:center">{stores(l)}</div>
 </main>
-<footer><nav>{nav}</nav>{('<p><a href="usti-nad-labem/">Ústí nad Labem ve hře – místa, která poznáš</a></p>' if l=='cs' else '')}<p>{t['disc']}</p><p>© ZORYX Team s.r.o., Ústí nad Labem</p></footer>
+<footer><nav>{nav}</nav>{('<p><a href="usti-nad-labem/">Ústí nad Labem ve hře – místa, která poznáš</a></p>' if l=='cs' else '')}{('<p><a href="guides/">Game guides: free open world, driving, flying, zombie co-op, radio</a></p>' if l=='en' else '')}<p>{t['disc']}</p><p>© ZORYX Team s.r.o., Ústí nad Labem</p></footer>
 </body></html>
 '''
 
