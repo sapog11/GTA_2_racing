@@ -44,6 +44,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
 .tr .tt{flex:1;min-width:0}.tr .tt b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr .tt small{color:var(--mut);font-size:12px}
 .tr .du{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+.rt{width:32px;height:32px;flex:none;border-radius:8px;opacity:.45;font-size:15px}.rt.on{opacity:1;background:#262838}#rtB{position:fixed;right:12px;top:12px;z-index:9;background:#ffcc00;color:#111;font-family:Bangers;font-size:16px;padding:6px 12px;border-radius:10px;display:none}
 .tr .dl{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--mut);text-decoration:none}.tr .dl:hover{background:#262838;color:#fff}
 .rock{font-size:10px;background:var(--red);color:#fff;padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:2px;letter-spacing:.08em}
 .about{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:30px 0}
@@ -101,13 +102,14 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 16px 30px}
 <div id="zipM"><div><h3 id="zT">Balím hudbu…</h3><p id="zP" style="color:#cfd0dc;margin:0">Stahuju skladby do ZIPu. Nech stránku otevřenou.</p><div class="pb"><i id="zB"></i></div><small id="zN" style="color:#9a9cb3"></small><div style="margin-top:14px"><button class="b d" id="zC"><span>ZAVŘÍT</span></button></div></div></div>
 <script>
 const ST=/*DATA*/null;
+const RATE=/[?&]rate/.test(location.search);let RT={};try{RT=JSON.parse(localStorage.getItem('usti_rt')||'{}')}catch(e){}
 const $=id=>document.getElementById(id),fmt=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const ALL=[];ST.forEach(s=>s.tr.forEach(t=>{t.s=s;ALL.push(t)}));
 const fname=t=>`${String(t.n).padStart(2,'0')} ${t.s.n} - ${t.t}.mp3`.replace(/[\\/:*?"<>|]/g,'');
 $('nav').innerHTML=ST.map(s=>`<a href="#st-${s.k}">${s.i} ${s.n}</a>`).join('');
 $('grid').innerHTML=ST.map(s=>`<article class="st" id="st-${s.k}" style="--c:${s.c}"><div class="hd"><div class="ic">${s.i}</div><div><h2>${s.n}</h2><p>${s.d}</p></div></div>
  <div class="tools"><button data-ps="${s.k}">▶ Pustit stanici</button><button data-zs="${s.k}">⬇ ZIP stanice</button></div>
- ${s.tr.map(t=>`<div class="tr" data-n="${t.n}"><button class="pl" aria-label="Přehrát">▶</button><div class="tt"><b>${t.t}${/Rock verze/.test(t.t)?'<span class="rock">ROCK</span>':''}</b><small>#${t.n}</small></div><span class="du">${fmt(t.d)}</span><a class="dl" href="${t.f}" download="${fname(t)}" aria-label="Stáhnout" title="Stáhnout MP3">⬇</a></div>`).join('')}</article>`).join('');
+ ${s.tr.map(t=>`<div class="tr" data-n="${t.n}"><button class="pl" aria-label="Přehrát">▶</button><div class="tt"><b>${t.t}${/Rock verze/.test(t.t)?'<span class="rock">ROCK</span>':''}</b><small>#${t.n}</small></div><span class="du">${fmt(t.d)}</span>${RATE?`<button class="rt" data-r="1" data-f="${t.f}" aria-label="Líbí">👍</button><button class="rt" data-r="-1" data-f="${t.f}" aria-label="Pryč">👎</button>`:''}<a class="dl" href="${t.f}" download="${fname(t)}" aria-label="Stáhnout" title="Stáhnout MP3">⬇</a></div>`).join('')}</article>`).join('');
 const A=new Audio();A.preload='metadata';
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let AC=null,AN=null,FB=null;
@@ -134,6 +136,9 @@ $('grid').onclick=e=>{const ps=e.target.closest('[data-ps]'),zs=e.target.closest
  if(zs){const s=ST.find(x=>x.k===zs.dataset.zs);zip(s.tr,'USTI RADIO - '+s.n)}
  if(pl){const n=+pl.closest('.tr').dataset.n,t=ALL.find(x=>x.n===n);if(Q[qi]===t){A.paused?A.play():A.pause()}else{const i=t.s.tr.indexOf(t);play(t.s.tr,i)}}};
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('pp').click()}});
+function rtUi(){document.querySelectorAll('.rt').forEach(b=>b.classList.toggle('on',RT[b.dataset.f]==+b.dataset.r));const n=Object.values(RT).filter(v=>v<0).length,l=Object.values(RT).filter(v=>v>0).length;const e=$('rtB');if(e){e.style.display=RATE?'block':'none';e.textContent=`📋 ${l}👍 ${n}👎 — zkopírovat`}}
+if(RATE){document.body.insertAdjacentHTML('beforeend','<button id="rtB"></button>');$('rtB').onclick=()=>{const L=Object.entries(RT),out='VYHODIT (👎):\n'+L.filter(([,v])=>v<0).map(([f])=>f).join('\n')+'\n\nOBLÍBENÉ (👍):\n'+L.filter(([,v])=>v>0).map(([f])=>f).join('\n');(navigator.clipboard?navigator.clipboard.writeText(out):Promise.reject()).then(()=>alert('Zkopírováno – vlož to do chatu'),()=>prompt('Zkopíruj:',out))};
+ document.addEventListener('click',e=>{const b=e.target.closest('.rt');if(!b)return;const f=b.dataset.f,v=+b.dataset.r;RT[f]=RT[f]===v?0:v;if(!RT[f])delete RT[f];try{localStorage.setItem('usti_rt',JSON.stringify(RT))}catch(_){}rtUi()});rtUi()}
 let zipStop=false;$('zC').onclick=()=>{zipStop=true;$('zipM').classList.remove('on')};
 function loadZip(){return window.JSZip?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function zip(list,name){zipStop=false;$('zipM').classList.add('on');$('zT').textContent='Balím hudbu…';$('zB').style.width='0';
