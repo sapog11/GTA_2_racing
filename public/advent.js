@@ -63,3 +63,8 @@ const ADV={
   for(const b of this.bags){if(!b.g){b.g=this.mkBag(b.gold);sc.add(b.g)}
    b.g.position.set(b.x,b.z-9,b.y);b.g.rotation.y=t*1.4;b.g.userData.beam.visible=!!b.land;b.g.scale.setScalar(b.land?1+Math.sin(t*5)*.05:1)}}
 };
+/* Zimní pozdrav při vstupu do hry (1× denně během adventu) + vánoční dárek */
+setTimeout(()=>{try{if(!ADV.act()||/[?&]nogreet/.test(location.search))return;const d=new Date().toISOString().slice(0,10);if(typeof SAVE==='undefined'||SAVE.advGreet===d)return;
+ const o=document.createElement('div');o.id='advG';o.style.cssText='position:fixed;inset:0;z-index:200;background:rgba(5,6,14,.88);display:grid;place-items:center;padding:12px;font-family:Bangers,Impact,sans-serif';
+ o.innerHTML='<div style="max-width:min(92vw,56vh);text-align:center"><img src="art/greet_2026.jpg?v=1" alt="Veselé Vánoce" style="width:100%;border-radius:14px;border:3px solid #ffcc1a;box-shadow:0 0 40px #ff2e88aa"><div style="color:#ffcc1a;font-size:22px;letter-spacing:.05em;margin:10px 0 8px">🎁 Vánoční dárek od ZORYX: +2 000 Kč</div><button style="font:inherit;font-size:24px;letter-spacing:.06em;padding:10px 28px;border:2px solid #000;background:#ffcc1a;color:#111;border-radius:10px;box-shadow:3px 3px 0 #000">HRÁT ▶</button></div>';
+ const x=()=>{o.remove();SAVE.advGreet=d;SAVE.cash=(SAVE.cash||0)+2000;try{save()}catch(e){}};o.onclick=x;document.body.appendChild(o)}catch(e){}},1500);
