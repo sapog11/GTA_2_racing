@@ -36,6 +36,7 @@ def cap(n): return ' '.join(w if w in ('FM', 'DnB', 'LO-FI', 'HIP-HOP') else w.c
 def dur(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout or 0)
 stations, num = [], 0
 for k in INFO:
+    if k in ('classic', 'polka', 'chase', 'race'): continue
     n, L = ST[k]; col, ic, d = INFO[k]; tr = []; r = 0
     for f in L:
         b = os.path.basename(f)[:-4]
