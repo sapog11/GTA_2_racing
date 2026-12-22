@@ -49,6 +49,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
 #stP{position:fixed;left:50%;top:44%;width:min(86vw,520px);transform:translate(-50%,-50%) scale(.6) rotate(-3deg);opacity:0;z-index:60;pointer-events:none;border-radius:14px;border:4px solid #000;box-shadow:8px 10px 0 #000b,0 0 40px var(--c,#ffcc00);overflow:hidden;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .25s;background:#000}
 #stP.on{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-1.5deg)}#stP img{display:block;width:100%}
 #stP b{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;background:linear-gradient(transparent,#000d);font:italic 800 34px/1 Bangers,Impact,sans-serif;letter-spacing:.06em;color:#fff;text-shadow:3px 3px 0 #000}
+.gorow{display:flex;justify-content:center;margin:18px 0 6px}#goG{font-size:1.25em;padding-left:34px;padding-right:34px;background:linear-gradient(#fff08a,#ffcc00 55%,#ff9d00);color:#1a0d00;box-shadow:0 0 0 3px #000,6px 8px 0 #000a,0 0 28px #ffcc00aa;animation:gp 1.8s ease-in-out infinite}@keyframes gp{50%{box-shadow:0 0 0 3px #000,6px 8px 0 #000a,0 0 46px #ffcc00}}
 #offM{font-size:13px;color:var(--mut);margin:6px 0}
 .tr .dl{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--mut);text-decoration:none}.tr .dl:hover{background:#262838;color:#fff}
 .rock{font-size:10px;background:var(--red);color:#fff;padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:2px;letter-spacing:.08em}
@@ -108,7 +109,8 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 16px 30px}
   <div class="sk2"><span id="waE">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Přetáčení"><span id="waD">0:00</span></div>
   <div class="wc"><button id="waV" aria-label="Předchozí">⏮</button><button id="waP" aria-label="Přehrát">▶</button><button id="waX" aria-label="Další">⏭</button><button id="waSh" aria-label="Náhodně" title="Náhodně">🔀</button><button id="waRp" aria-label="Opakovat" title="Opakovat">🔁</button><span class="sp"></span><span style="color:#ffa31a;font-size:14px">🔊</span><input type="range" id="vol" min="0" max="100" value="100" aria-label="Hlasitost"></div></section>
  <div id="waH"></div>
- <div class="cta"><button class="b y" id="all"><span>▶ PUSTIT VŠE</span></button><button class="b r" id="shuf"><span>🔀 NÁHODNĚ</span></button><button class="b d" id="offAll"><span>📲 OFFLINE VŠE</span></button><a class="b d" id="goG" href="/?radio=1"><span>🎮 HRÁT HRU</span></a></div><div id="offM"></div>
+ <div class="cta"><button class="b y" id="all"><span>▶ PUSTIT VŠE</span></button><button class="b r" id="shuf"><span>🔀 NÁHODNĚ</span></button><button class="b d" id="offAll"><span>📲 OFFLINE VŠE</span></button></div><div id="offM"></div>
+ <div class="gorow"><a class="b y" id="goG" href="/?radio=1"><span>🎮 HRÁT HRU</span></a></div>
  
 </div></header>
 <main>
