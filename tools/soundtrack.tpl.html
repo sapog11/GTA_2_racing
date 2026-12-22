@@ -58,7 +58,7 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
 .about p{margin:0 0 8px;color:#cfd0dc;font-size:15px}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 16px 30px}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:rgba(14,15,23,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;transform:translateY(110%);transition:transform .25s}
-#bar.on{transform:none}
+#bar,#bar.on{display:none}body{padding-bottom:24px}
 #bar .ic{width:46px;height:46px;border-radius:8px;display:grid;place-items:center;font-size:24px;background:#0006;border:2px solid var(--c,#ffcc00);flex:none}
 #bar .nm{flex:1;min-width:0}#bar .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bar .nm small{color:var(--mut)}
 #bar .ct{display:flex;gap:6px;align-items:center}
