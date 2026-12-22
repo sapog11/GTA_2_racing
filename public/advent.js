@@ -50,12 +50,29 @@ const ADV={
   const geo=new T3.BufferGeometry();geo.setAttribute('position',new T3.BufferAttribute(pos,3));const cv=document.createElement('canvas');cv.width=cv.height=32;const x=cv.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);
   const mat=new T3.PointsMaterial({size:9,map:new T3.CanvasTexture(cv),transparent:true,depthWrite:false,opacity:.92,color:0xffffff});mat.userData.noTerr=true;const p=new T3.Points(geo,mat);p.frustumCulled=false;p.renderOrder=5;p.userData.N=N;return p},
  whitenFar(){const F=typeof TERR!=='undefined'&&TERR.farG;if(!F||this.far)return;this.far=true;F.traverse(o=>{const c=o.geometry&&o.geometry.attributes&&o.geometry.attributes.color;if(!c)return;for(let i=0;i<c.count;i++){const k=.72;c.setXYZ(i,c.getX(i)*(1-k)+.9*k,c.getY(i)*(1-k)+.94*k,c.getZ(i)*(1-k)+1*k)}c.needsUpdate=true})},
+ // ---------- sníh na střechách a ulicích (shader) + sosulky (r3.js) + oblečení lidí ----------
+ snowOn:false,
+ patch(T3){if(!this.act()||this.patched)return;this.patched=true;this.snowOn=true;const code=`
+#ifndef FLAT_SHADED
+{vec3 nS=normalize(vNormal);float upS=dot(nS,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));float sS=smoothstep(.5,.86,upS);float aS=mix(.92,.62,smoothstep(.95,.995,upS));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.94,.97,1.),sS*aS);}
+#endif
+`;for(const k of['lambert','standard','physical']){const L=T3.ShaderLib[k];if(L&&L.fragmentShader.indexOf('#include <color_fragment>')>=0)L.fragmentShader=L.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>'+code)}},
+ dressT:0,dn:0,
+ dress(R,w,dt){this.dressT-=dt;if(this.dressT>0)return;this.dressT=.6;const T3=THREE,m=this.M2||(this.M2=(()=>{const L=(c)=>{const x=new T3.MeshBasicMaterial({color:c,transparent:true,opacity:1});x.userData.noTerr=true;return x};return{red:L(0xd0201a),white:L(0xf4f8ff),cols:[0x2f6bd0,0x2fa05a,0x8a8f9a,0xe05a9a,0xe0a020,0x7a3fc0,0x303640].map(L)}})());
+  for(const[p,g]of R.peds){if(!g||g.userData.advD||!g.visible||g.userData.hid)continue;g.userData.advD=1;if(p.zombie)continue;
+   const bb=new T3.Box3().setFromObject(g),H=bb.max.y-bb.min.y;if(!(H>6&&H<60))continue;const k=H/19.4,top=bb.max.y-g.position.y-(g.userData.skin?0:1.3*k),id=(this.dn++)*7+(p.mi||0);
+   const hat=new T3.Group(),santa=id%3===0,col=santa?m.red:m.cols[id%m.cols.length];
+   const cone=new T3.Mesh(new T3.ConeGeometry(2.5*k,(santa?6.2:3.4)*k,10),col);cone.position.y=(santa?3.1:1.7)*k;hat.add(cone);
+   const brim=new T3.Mesh(new T3.CylinderGeometry(2.7*k,2.7*k,1.1*k,12),m.white);brim.position.y=.3*k;hat.add(brim);
+   const bob=new T3.Mesh(new T3.SphereGeometry(.95*k,8,6),m.white);bob.position.set(santa?1.6*k:0,(santa?6.3:3.7)*k,0);hat.add(bob);
+   hat.position.set(0,top-.6*k,0);hat.traverse(o=>{o.frustumCulled=false});g.add(hat);
+   if(id%10<7){const sc=new T3.Mesh(new T3.TorusGeometry(2.3*k,.75*k,6,12),m.cols[(id+2)%m.cols.length]);sc.rotation.x=Math.PI/2;sc.position.y=top-3.6*k;sc.frustumCulled=false;g.add(sc)}}},
  // ---------- vykreslení ----------
  render(R,w,dt){if(!this.on(w))return;const sc=R.scene,cam=R.cam.position,t=this.tm;
   if(!this.snow){this.snow=this.mkSnow();sc.add(this.snow)}this.snow.visible=true;
   {const p=this.snow.geometry.attributes.position,a=p.array,N=this.snow.userData.N,fall=42;for(let i=0;i<N;i++){const k=i*3;a[k]+=Math.sin(t*.8+i)*6*dt+9*dt;a[k+1]-=(fall+(i%7)*5)*dt;a[k+2]+=Math.cos(t*.6+i*1.3)*5*dt;
     if(a[k]-cam.x>220)a[k]-=440;else if(a[k]-cam.x<-220)a[k]+=440;if(a[k+2]-cam.z>220)a[k+2]-=440;else if(a[k+2]-cam.z<-220)a[k+2]+=440;if(a[k+1]-cam.y<-110)a[k+1]+=290;else if(a[k+1]-cam.y>180)a[k+1]-=290}p.needsUpdate=true}
-  this.whitenFar();
+  this.whitenFar();this.dress(R,w,dt);
   const M=this.mats;if(M){const ph=Math.floor(t*1.6)%4;M.lr.color.setHex(ph===0?0xff3030:0x701010);M.ly.color.setHex(ph===1?0xffd23a:0x6a5410);M.lb.color.setHex(ph===2?0x4aa8ff:0x153a66);M.lg.color.setHex(ph===3?0x4aff8a:0x155a30)}
   for(const tr of this.trees){if(!tr.g){tr.g=this.mkTree(tr.s);sc.add(tr.g)}tr.g.position.set(tr.x,this.gh(tr.x,tr.y),tr.y)}
   const S=this.santa;if(S){if(!S.g){S.g=this.mkSanta();sc.add(S.g)}const y=this.gh(S.x,S.y)+Math.max(140,(w.player&&w.player.air?(w.player.z||0)-this.gh(S.x,S.y)+40:0))+Math.sin(t*2)*4;S.g.position.set(S.x,y,S.y);S.g.rotation.set(0,-Math.atan2(S.dy,S.dx),Math.sin(t*1.7)*.05);

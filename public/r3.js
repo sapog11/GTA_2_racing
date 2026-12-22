@@ -295,6 +295,10 @@ const R3={ok:false,off:/[?&]2d/.test(location.search),chunks:new Map(),CH:16,PX:
     if(band)boxP(X0-2,Z0-2,X1+2,Z1+2,band-1,band+3,C.clone().multiplyScalar(.45));
     for(let f=1;f<nfl;f++){const y=band+f*fh2;boxP(X0-1.3,Z0-1.3,X1+1.3,Z1+1.3,y-1,y+1.6,cc)}
     if((fk==='plaster'||fk==='plaster2'||fk==='baroque'||fk==='stone')&&X1-X0>70&&Z1-Z0>70){const pw=2.4;for(const[cx2,cz2]of[[X0,Z0],[X1,Z0],[X0,Z1],[X1,Z1]])boxP(cx2-pw+(cx2===X0?pw-1:-pw+1+pw-1)*0,cz2-pw,cx2+pw,cz2+pw,band,H-2,cc)}}
+   if(window.ADV&&ADV.snowOn&&H>40&&!b.pylon&&!b.chimney&&!b.tower){/* advent: icicles hanging from the eaves */const o=PB('plain'),ic=new T3.Color(0xcfe6ff);let sd=((b.x*31+b.y*17)|0)&0x7fffffff;const rnd=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff};
+    for(const[ax,az,bx,bz,nx,nz]of[[X0,Z1,X1,Z1,0,1],[X1,Z1,X1,Z0,1,0],[X1,Z0,X0,Z0,0,-1],[X0,Z0,X0,Z1,-1,0]]){const L=Math.hypot(bx-ax,bz-az);if(L<30)continue;const ux=(bx-ax)/L,uz=(bz-az)/L;
+     for(let s=4;s<L-4;s+=5+rnd()*8){const len=3+rnd()*9,wd=1.2,d=2.2,px=ax+ux*s+nx*d,pz=az+uz*s+nz*d,y=H-.5;
+      const A=[px-ux*wd,y,pz-uz*wd],B=[px,y-len,pz],Cc=[px+ux*wd,y,pz+uz*wd];for(const[v1,v2,v3,nn]of[[A,B,Cc,[nx,0,nz]],[Cc,B,A,[-nx,0,-nz]]]){o.pos.push(...v1,...v2,...v3);for(let q=0;q<3;q++){o.nor.push(...nn);o.col.push(ic.r,ic.g,ic.b)}o.uv.push(.5,.5,.5,.5,.5,.5)}}}}
    const pitch=!b.panel&&!b.factory&&!b.chimney&&!b.pylon&&!b.tower&&!b.hotel&&['brick','plaster','baroque','plaster2','brick2','stone'].includes(fk)&&H<420&&Math.min(X1-X0,Z1-Z0)>24;
    if(pitch){/* real pitched roof: hip (or gable), eaves overhang, dormers, chimneys, cornice */
     const e=3.5,w=X1-X0,d=Z1-Z0,ins=Math.min(Math.min(w,d)/2,72),rh=ins*(.72+((hsh>>2)%3)*.14),cx=(X0+X1)/2,cz=(Z0+Z1)/2,slate=fk==='stone'||(fk==='baroque'&&hsh%2===0)||hsh%7===0,gable=!slate&&hsh%3===1&&Math.max(w,d)<420;
