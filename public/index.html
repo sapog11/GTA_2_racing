@@ -1093,7 +1093,10 @@ function progress(w,c){const r=w.route,n=r.length;let best=null;
   for(let i=c.seg;i<=Math.min(c.seg+3,n-2);i++){const A=r[i],B=r[i+1],dx=B.x-A.x,dy=B.y-A.y,L2=dx*dx+dy*dy;const t=L2>1e-6?((c.x-A.x)*dx+(c.y-A.y)*dy)/L2:1,tc=clamp(t,0,1);const d=Math.hypot(c.x-(A.x+dx*tc),c.y-(A.y+dy*tc))+(i-c.seg)*20;
     if(!best||d<best.d)best={i,t,d,L:Math.sqrt(L2)}}
   if(best.i===c.seg&&best.t>1&&c.seg<n-2){const i=c.seg+1,A=r[i],B=r[i+1],dx=B.x-A.x,dy=B.y-A.y,L2=dx*dx+dy*dy;best={i,t:L2>1e-6?((c.x-A.x)*dx+(c.y-A.y)*dy)/L2:1,L:Math.sqrt(L2)}}
-  if(!isFinite(best.t))best.t=1;c.seg=best.i;c.s=w.cum[best.i]+clamp(best.t,0,1)*best.L;c.segT=best.t;
+  if(!isFinite(best.t))best.t=1;
+  /* rescue: shortcut / respawn far from the windowed segments -> search the whole route ahead for a close segment */
+  if(c.kind==='player'&&best.d>140){let bb=null;for(let i=Math.max(0,c.seg-1);i<=n-2;i++){const A=r[i],B=r[i+1],dx=B.x-A.x,dy=B.y-A.y,L2=dx*dx+dy*dy,t=L2>1e-6?clamp(((c.x-A.x)*dx+(c.y-A.y)*dy)/L2,0,1):1,d=Math.hypot(c.x-(A.x+dx*t),c.y-(A.y+dy*t));if(d<110&&(!bb||d<bb.d))bb={i,t,d,L:Math.sqrt(L2)}}if(bb&&bb.i>c.seg)best=bb}
+  c.seg=best.i;c.s=w.cum[best.i]+clamp(best.t,0,1)*best.L;if(!isFinite(c.s))c.s=w.cum[best.i]||0;c.segT=best.t;
   const F=r[n-1];c.atFinish=(c.seg>=n-3||!(c.s<w.total*.4))&&Math.hypot(c.x-F.x,c.y-F.y)<120}
 function routePath(w,lane){const r=w.route,out=[];for(let k=1;k<r.length;k++){const A=r[k-1],B=r[k],L=Math.hypot(B.x-A.x,B.y-A.y),nx=-(B.y-A.y)/L,ny=(B.x-A.x)/L;out.push({x:B.x+nx*lane,y:B.y+ny*lane})}return out}
 function canGo(i,j,ni,nj){if(nj===j&&Math.min(i,ni)===RIVER&&!BRIDGES[j])return false;return true}
@@ -2216,7 +2219,7 @@ function updateRace(dt){if(NET.on&&G.world&&G.world.player){netTick(G.world,G.wo
   Snd.siren(nearP<700?clamp(1-nearP/700,0,1):0,w.t);
   // HUD
   $('hHp').style.width=clamp(p.hp/p.maxhp*100,0,100)+'%';{const on=RS.L&&RS.L.type==='chase'&&p.maxArm>0;$('hArmW').classList.toggle('on',!!on);if(on)$('hArm').style.width=clamp(p.arm/p.maxArm*100,0,100)+'%'}$('hResp').textContent=SAVE.cash.toLocaleString('cs-CZ');spdSet(Math.round(sp*.42));streetHud(p);navUpdate(dt);
-  if(L.type==='chase'){const tl=L.time?Math.max(0,L.time-RS.t):0;$('hMainL').textContent=L.kills?'ZNIČENO':L.time?'ČAS':'DO CÍLE';$('hMain').textContent=L.kills?`${RS.kills}/${L.kills+(L.boss?1:0)} • ${Math.ceil(tl)}s`:L.time?`${Math.ceil(tl)} s • ${((w.total-p.s)*DU/1000).toFixed(1)} km`:((w.total-p.s)*DU/1000).toFixed(1)+' km'}
+  if(L.type==='chase'){const tl=L.time?Math.max(0,L.time-RS.t):0;$('hMainL').textContent=L.kills?'ZNIČENO':L.time?'ČAS':'DO CÍLE';$('hMain').textContent=L.kills?`${RS.kills}/${L.kills+(L.boss?1:0)} • ${Math.ceil(tl)}s`:L.time?`${Math.ceil(tl)} s • ${((w.total-p.s)*DU/1000).toFixed(1)} km`:(Math.max(0,(w.total-(isFinite(p.s)?p.s:0))*DU/1000)).toFixed(1)+' km'}
   else{let rank=1;for(const c of w.cars)if(c.kind==='rival'&&(c.finished||(c.s>p.s&&!p.finished)))rank++;RS.rank=rank;$('hMain').textContent=rank+'/5'}
   drawMinimap();
   // rivals: rubber band + finish
@@ -2226,7 +2229,7 @@ function updateRace(dt){if(NET.on&&G.world&&G.world.player){netTick(G.world,G.wo
   if(!RS.end&&L.kills&&Math.max(RS.kills,G.coop?G.coop.teamKills:0)>=L.kills+(L.boss?1:0)&&(!L.boss||RS.bossDead||(G.coop&&G.coop.teamKills>=L.kills+1))){endRace(true,'HOTOVO!',L.win||(L.gang?'Zlatý řetězy jsou tvoje. Gang je na šrotu.':'Sedm aut gangu na šrotu. Klíše je zase klidná.'))}
   if(!RS.end&&L.gentle&&p.hp<p.maxhp*.55){endRace(false,L.lose?'KONEC JÍZDY':'POBLIL SE!',L.lose||'Pepa ti to pozvracel celý. Smrdí to až do Děčína.')}
   if(!RS.end){if(p.hp<=0){p.hp=0;explode(w,p.x,p.y);endRace(false,'AUTO NA ŠROT','Tvoje kára to nedala. Zkus to znova.')}
-    else if(!L.kills&&(p.atFinish||(p.seg>=w.route.length-2&&p.segT>=.97))){p.finished=RS.t;
+    else if(!L.kills&&(p.atFinish||(p.seg>=w.route.length-2&&p.segT>=.97)||(RS.t>8&&RS.count<=0&&Math.hypot(p.x-w.route[w.route.length-1].x,p.y-w.route[w.route.length-1].y)<70))){p.finished=RS.t;
       if(L.type==='chase')endRace(true,L.win?(L.cops===0||L.pol===0?'DORUČENO!':'UJEL JSI!'):L.gentle?'PEPA JE DOMA!':L.cops===0?'DORUČENO!':'KŠEFT JE TVŮJ!',L.win?L.win:L.gentle?'Pepa ti dal pusu a usnul na schodech.':L.cops===0?'Balík je tam. Nikdo se neptal.':'Ujel jsi policajtům.');
       else{const place=RS.finishOrder.length+1+(G.coop&&CO.lob&&CO.lob.res?Object.values(CO.lob.res).filter(r=>r.win&&r.t<RS.t).length:0);RS.place=place;if(G.coop&&place<=3){endRace(true,place===1?'PRVNÍ!':place+'. MÍSTO',place===1?'Porazil jsi všechny.':'Týmová jízda — bereš podíl.');RS.placeFix=1}else if(place===1)endRace(true,'PRVNÍ!','Předlice ti tleskaj. Prachy a respekt jsou tvoje.');else endRace(false,place+'. MÍSTO','Bere jen první. Místní se ti smějou.')}}
     else if(L.type==='race'&&RS.finishOrder.length>=4)endRace(false,'POSLEDNÍ','Všichni už sou v cíli, vole.')}
