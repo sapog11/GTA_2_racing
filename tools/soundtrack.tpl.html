@@ -50,6 +50,18 @@ main{max-width:1100px;margin:0 auto;padding:0 16px}
 #stP.on{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-1.5deg)}#stP img{display:block;width:100%}
 #stP b{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;background:linear-gradient(transparent,#000d);font:italic 800 34px/1 Bangers,Impact,sans-serif;letter-spacing:.06em;color:#fff;text-shadow:3px 3px 0 #000}
 .gorow{display:flex;justify-content:center;margin:18px 0 6px}#goG{font-size:1.25em;padding-left:34px;padding-right:34px;background:linear-gradient(#fff08a,#ffcc00 55%,#ff9d00);color:#1a0d00;box-shadow:0 0 0 3px #000,6px 8px 0 #000a,0 0 28px #ffcc00aa;animation:gp 1.8s ease-in-out infinite}@keyframes gp{50%{box-shadow:0 0 0 3px #000,6px 8px 0 #000a,0 0 46px #ffcc00}}
+#getApp{max-width:1100px;margin:30px auto 10px;padding:0 16px}#getApp .ga{position:relative;text-align:center;padding:30px 18px 26px;border-radius:22px;border:4px solid #000;background:radial-gradient(circle at 20% 0,#ff2e8855,transparent 55%),radial-gradient(circle at 90% 100%,#ffcc1a44,transparent 55%),#14151f;box-shadow:8px 10px 0 #000b}
+#getApp .gt{display:flex;justify-content:center;align-items:center;gap:10px;font:italic 800 40px/1 Bangers;letter-spacing:.05em;color:#ffcc1a;text-shadow:3px 3px 0 #000}#getApp .gt span{font-size:38px}#getApp p{color:#cfd0dc;max-width:520px;margin:10px auto 18px}
+#getApp .gb{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}.gbtn{display:flex;flex-direction:column;align-items:flex-start;min-width:200px;padding:10px 26px 12px;border-radius:16px;border:3px solid #000;box-shadow:5px 6px 0 #000;text-decoration:none;color:#fff;background:linear-gradient(#3a3f4d,#1b1e27);transition:transform .1s}.gbtn:active{transform:translateY(3px);box-shadow:2px 3px 0 #000}.gbtn small{font:600 12px Oswald;letter-spacing:.14em;opacity:.8}.gbtn b{font:800 28px/1.1 Oswald}
+.gbtn.gp{background:linear-gradient(#2fd78a,#119a5b);color:#04210f}.gbtn.as{background:linear-gradient(#fff,#cfd3dc);color:#111}.gweb{display:inline-block;margin-top:16px;color:#ffcc1a;font-weight:600;text-decoration:none}
+#goF{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:25;display:none;align-items:center;gap:6px;padding:8px 14px;border-radius:22px;border:3px solid #000;background:linear-gradient(#fff08a,#ffcc00 60%,#ff9d00);color:#1a0d00;font:italic 800 20px/1 Bangers;letter-spacing:.05em;text-decoration:none;box-shadow:3px 4px 0 #000,0 0 14px #ffcc1a88}#goF.on{display:inline-flex}#goF span{font-size:20px}
+body.xmas #wa{border-color:#000;box-shadow:0 0 0 1px #7a2a2a inset,6px 8px 0 #000a}
+body.xmas #wa .wt{background:linear-gradient(#e63946,#9b1b2a);color:#fff;position:relative}body.xmas #wa .wt svg path{fill:#fff}
+body.xmas #wa .wt:before{content:'🎅';font-size:20px;margin-right:2px}
+body.xmas #wa:before{content:'';position:absolute;left:-2px;right:-2px;top:-6px;height:14px;z-index:2;pointer-events:none;background:radial-gradient(circle at 10px 8px,#fff 7px,transparent 8px) 0 0/22px 14px repeat-x,radial-gradient(circle at 21px 6px,#eaf4ff 6px,transparent 7px) 0 0/34px 14px repeat-x;border-radius:10px 10px 0 0}
+body.xmas #wa:after{content:'';position:absolute;left:8px;right:8px;top:28px;height:10px;z-index:2;pointer-events:none;background:radial-gradient(circle,#ff3b3b 3px,transparent 4px) 0 4px/26px 10px repeat-x,radial-gradient(circle,#ffd23a 3px,transparent 4px) 13px 4px/52px 10px repeat-x,radial-gradient(circle,#38d9ff 3px,transparent 4px) 26px 4px/52px 10px repeat-x;animation:gl 1.2s steps(2) infinite}
+@keyframes gl{50%{filter:brightness(.45)}}#wa{position:relative}body.xmas #wa.fl:before,body.xmas #wa.fl:after{display:none}
+body.xmas .hero:after{content:'';position:absolute;left:0;right:0;bottom:0;height:34px;background:radial-gradient(circle at 20px 34px,#f4f9ff 22px,transparent 23px) 0 0/40px 34px repeat-x;pointer-events:none}
 #offM{font-size:13px;color:var(--mut);margin:6px 0}
 .tr .dl{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--mut);text-decoration:none}.tr .dl:hover{background:#262838;color:#fff}
 .rock{font-size:10px;background:var(--red);color:#fff;padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:2px;letter-spacing:.08em}
@@ -135,10 +147,12 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 16px 30px}
  </section>
  <section class="about">
   <div><h3>O soundtracku</h3><p>Všechny skladby vznikly přímo pro hru ÚSTÍ – Město andělů. Texty písní jsou napsané pro hru a zvuk produkovalo Zoryx Studio s pomocí AI nástrojů (Lyria).</p><p>Ve hře je přepínáš tlačítkem 📻 (klávesa R), další písnička ⏭ (B).</p></div>
-  <div><h3>Můžu to sdílet?</h3><p>Jasně! Poslouchej, stahuj a pošli kamarádům odkaz na tuhle stránku. Pro vlastní videa a streamy hry použij hudbu klidně taky — jen uveď „Hudba: Zoryx Studio – ÚSTÍ RÁDIO“.</p><p>Komerční použití, prodej nebo nahrávání jako vlastní tvorby jen s naším svolením.</p></div>
+  <div><h3>Můžu to sdílet?</h3><p>Jasně! Poslouchej, ukládej si hudbu offline a pošli kamarádům odkaz na tuhle stránku. Pro vlastní videa a streamy hry použij hudbu klidně taky — jen uveď „Hudba: Zoryx Studio – ÚSTÍ RÁDIO“.</p><p>Komerční použití, prodej nebo nahrávání jako vlastní tvorby jen s naším svolením.</p></div>
  </section>
 </main>
+<section id="getApp"><div class="ga"><div class="gt"><span>📲</span><b>Stáhni si hru ZDARMA</b></div><p>ÚSTÍ – Město andělů: otevřený svět, honičky, mise a celé rádio přímo v telefonu.</p><div class="gb"><a class="gbtn gp" href="https://play.google.com/store/apps/details?id=app.zoryx.usti" target="_blank" rel="noopener"><small>STÁHNOUT NA</small><b>Google Play</b></a><a class="gbtn as" href="https://apps.apple.com/app/id6846228543" target="_blank" rel="noopener"><small>STÁHNOUT V</small><b>App Store</b></a></div><a class="gweb" href="/?radio=1">nebo hraj rovnou v prohlížeči →</a></div></section>
 <footer>℗ &amp; © 2026 Zoryx Studio • ZORYX Team s.r.o., Ústí nad Labem • Všechna práva vyhrazena.<br>Soundtrack ze hry <a href="/">ÚSTÍ – Město andělů</a></footer>
+<a id="goF" href="/?radio=1" aria-label="Hrát hru">🎮 <span>HRÁT</span></a>
 <div id="bar"><div id="prog"><i></i></div><div class="ic" id="bIc">📻</div><div class="nm"><b id="bT">–</b><small id="bS"></small></div><canvas id="eqs" width="74" height="28" aria-hidden="true"></canvas><span id="tm"></span>
  <div class="ct"><button id="pv" class="sm" aria-label="Předchozí">⏮</button><button id="pp" aria-label="Přehrát">▶</button><button id="nx" aria-label="Další">⏭</button></div></div>
 <div id="zipM"><div><h3 id="zT">Balím hudbu…</h3><p id="zP" style="color:#cfd0dc;margin:0">Stahuju skladby do ZIPu. Nech stránku otevřenou.</p><div class="pb"><i id="zB"></i></div><small id="zN" style="color:#9a9cb3"></small><div style="margin-top:14px"><button class="b d" id="zC"><span>ZAVŘÍT</span></button></div></div></div>
@@ -171,7 +185,7 @@ function ui(){const t=Q[qi];if(!t)return;$('bar').classList.add('on');$('bar').s
  if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:'Zoryx Studio',album:'ÚSTÍ RÁDIO – '+t.s.n,artwork:[{src:'art/usti_radio_cover.jpg',sizes:'1000x1000',type:'image/jpeg'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}}
 const step=d=>{if(!Q.length)return;play(Q,(qi+d+Q.length)%Q.length)};
 A.onended=()=>{if(RPT===2){A.currentTime=0;A.play();return}if(RPT===0&&qi===Q.length-1){ui();return}step(1)};A.onplay=A.onpause=ui;A.onloadedmetadata=()=>waUp();
-(()=>{const w=$('wa'),h=$('waH');let ph=0;const f=()=>{const top=h.classList.contains('on')?h.getBoundingClientRect().top:w.getBoundingClientRect().bottom-w.offsetHeight*0+0;const fl=w.classList.contains('fl');if(!fl&&w.getBoundingClientRect().bottom<64){ph=w.offsetHeight;h.style.height=ph+'px';h.classList.add('on');w.classList.add('fl')}else if(fl&&h.getBoundingClientRect().top>=60){w.classList.remove('fl');h.classList.remove('on')}};addEventListener('scroll',f,{passive:true})})();
+(()=>{const w=$('wa'),h=$('waH');let ph=0;const f=()=>{const top=h.classList.contains('on')?h.getBoundingClientRect().top:w.getBoundingClientRect().bottom-w.offsetHeight*0+0;const fl=w.classList.contains('fl');if(!fl&&w.getBoundingClientRect().bottom<64){ph=w.offsetHeight;h.style.height=ph+'px';h.classList.add('on');w.classList.add('fl')}else if(fl&&h.getBoundingClientRect().top>=60){w.classList.remove('fl');h.classList.remove('on')}};addEventListener('scroll',f,{passive:true});const g=$('goF'),gs=()=>g.classList.toggle('on',scrollY>420);addEventListener('scroll',gs,{passive:true});gs()})();
 let REM=false,RPT=0,SHF=false;const rng=(el,v)=>el.style.setProperty('--p',v+'%');
 function waUp(){const d=A.duration||0,c=A.currentTime||0;$('waT').textContent=REM&&d?'-'+fmt(d-c):fmt(c);$('waE').textContent=fmt(c);$('waD').textContent=fmt(d);const sk=$('seek');if(!sk._d){sk.value=d?c/d*1000:0;rng(sk,d?c/d*100:0)}}
 $('seek').oninput=e=>{const sk=e.target;sk._d=1;rng(sk,sk.value/10);if(A.duration)$('waE').textContent=fmt(sk.value/1000*A.duration)};$('seek').onchange=e=>{const sk=e.target;if(A.duration)A.currentTime=sk.value/1000*A.duration;sk._d=0};
@@ -194,7 +208,7 @@ async function offSave(list,note){if(!offOK)return;if(navigator.storage&&navigat
 async function offDel(f){const c=await caches.open(OC);await c.delete('/'+f);OFF.delete(f);offMark(f)}
 $('offAll').onclick=()=>{if(confirm('Uložit všech '+ALL.length+' skladeb do telefonu (cca 140 MB)? Doporučujeme Wi-Fi.'))offSave(ALL,'Ukládám vše')};
 offInit();
-$('goG').addEventListener('click',()=>{try{const t=Q[qi];if(t&&!A.paused)localStorage.setItem('usti_radio_ho',JSON.stringify({k:t.s.k,f:t.f,t:A.currentTime,ts:Date.now()}))}catch(e){}});
+[$('goG'),$('goF')].forEach(el=>el.addEventListener('click',()=>{try{const t=Q[qi];if(t&&!A.paused)localStorage.setItem('usti_radio_ho',JSON.stringify({k:t.s.k,f:t.f,t:A.currentTime,ts:Date.now()}))}catch(e){}}));
 $('grid').onclick=e=>{const of=e.target.closest('[data-of]');if(of){const f=of.dataset.of;if(OFF.has(f))offDel(f);else offSave(ALL.filter(t=>t.f===f));return}const os=e.target.closest('[data-os]');if(os){offSave(ST.find(x=>x.k===os.dataset.os).tr,'Ukládám stanici');return}const ps=e.target.closest('[data-ps]'),pl=e.target.closest('.pl');
  if(ps){const s=ST.find(x=>x.k===ps.dataset.ps);play(s.tr,0)}
  if(pl){const n=+pl.closest('.tr').dataset.n,t=ALL.find(x=>x.n===n);if(Q[qi]===t){A.paused?A.play():A.pause()}else{const i=t.s.tr.indexOf(t);play(t.s.tr,i)}}};
@@ -215,4 +229,5 @@ async function zip(list,name){zipStop=false;$('zipM').classList.add('on');$('zT'
 
 </script><script src="likes.js?v=1"></script>
 <!-- Moje hudba je dočasně vypnutá: <script src="mymusic.js?v=1"></script> -->
+<script src="radio-xmas.js?v=1"></script>
 </body></html>
