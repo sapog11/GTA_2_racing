@@ -5,7 +5,7 @@
 const ADV={
  snow:null,trees:[],bags:[],santa:null,nextT:10,spT:0,far:false,tm:0,bl:null,mats:null,
  act(){try{if(typeof SAVE!=='undefined'&&SAVE.advent===false)return false}catch(e){}if(/[?&]advent=0/.test(location.search))return false;if(/[?&]advent=1/.test(location.search))return true;const d=new Date(),m=d.getMonth(),n=d.getDate();return m===11||(m===0&&n<=13)},
- on(w){return !!(w&&w.player&&G.mode==='roam'&&!G.zombie&&!G.vs&&!G.online&&this.act()&&typeof R3!=='undefined'&&R3.ok&&typeof THREE!=='undefined')},
+ on(w){return !!(w&&w.player&&(G.mode==='roam'||G.mode==='ambient')&&!G.zombie&&!G.vs&&!G.online&&this.act()&&typeof R3!=='undefined'&&R3.ok&&typeof THREE!=='undefined')},
  gh(x,y){try{return(typeof TERR!=='undefined'&&TERR.on&&TERR.ready)?TERR.h(x,y):0}catch(e){return 0}},
  // ---------- logika ----------
  update(w,dt){if(!this.on(w)){if(this.santa||this.bags.length||this.trees.length)this.clear();return}if(dt>.1)dt=.1;this.tm+=dt;const P=w.player,air=!!P.air;

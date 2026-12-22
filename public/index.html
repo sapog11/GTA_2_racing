@@ -408,7 +408,7 @@ body.driving:not(.cock) #tbtn{top:calc(48% + 46px);right:14px}body.arrows.drivin
   <button id="kD" data-k="d" class="stopz">STOP<small>ZPÁTEČKA</small></button>
 </div>
 
-<script src="advent.js?v=5"></script><script src="map/usti.js?v=4"></script><script src="map/poi.js?v=1"></script><script src="map/trolley.js?v=1"></script>
+<script src="advent.js?v=6"></script><script src="map/usti.js?v=4"></script><script src="map/poi.js?v=1"></script><script src="map/trolley.js?v=1"></script>
 <script>
 // native app (Capacitor): music streams from the web host to keep the store package small
 if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.body.classList.add('native');
@@ -2388,7 +2388,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-lvl
 const pv=$('pv');
 if(!location.search.includes('rec')&&!(typeof ADV!=='undefined'&&ADV.act()&&!location.search.includes('promo')&&ADV.nyStart())){const v=innerWidth<innerHeight?'vertical':'landscape';pv.poster='promo/title_'+v+'.jpg?v=1';const go=()=>{pv.src='promo/'+v+'.mp4?v=10';pv.play&&pv.play().catch(()=>{})};const wt=()=>{if(typeof R3!=='undefined'&&R3.core)R3.core.then(go);else if(performance.now()<20000)setTimeout(wt,400);else go()};wt()}
 function pvFade(){if(pv.paused||pv.muted){pv.pause();return}let v=pv.volume;const iv=setInterval(()=>{v-=.06;if(v<=0||pv.paused){clearInterval(iv);pv.pause();pv.volume=1;pv.muted=true}else pv.volume=v},45)}
-$('bStart').onclick=()=>{AN.ev('game_open');Snd.unlock();pvFade();Snd.startMusic(true);showMenu()};
+$('bStart').onclick=()=>{AN.ev('game_open');Snd.unlock();pvFade();Snd.startMusic(true);{const r=SAVE.radio&&SAVE.radio!=='chase'&&SAVE.radio!=='race'?SAVE.radio:'labe';try{Snd.setStyle(r)}catch(e){}}if(!SAVE.hero){ensureAmbient();showHeroes('roam')}else startRoam(SAVE.lastPos||HOME)};
 (()=>{if(!/[?&]radio=1/.test(location.search))return;let ho=null;try{ho=JSON.parse(localStorage.getItem('usti_radio_ho')||'null');localStorage.removeItem('usti_radio_ho')}catch(e){}
  if(!ho||!STY[ho.k]||Date.now()-ho.ts>180000)return;SAVE.radio=ho.k;let did=0;
  const resume=()=>{try{const c=Snd.ctx;if(c&&c.state==='suspended')c.resume();const S=STY[ho.k],L=S.files||[S.file],f=L.find(u=>u.split('?')[0]===ho.f.split('?')[0]);if(Snd.fa&&f&&Snd.fa.src&&!Snd.fa.src.includes(f.split('?')[0])){Snd.fa.src=REMOTE+f}if(Snd.fa&&!did){const seek=()=>{try{Snd.fa.currentTime=Math.max(0,ho.t||0)}catch(e){}};if(Snd.fa.readyState>0)seek();else Snd.fa.addEventListener('loadedmetadata',seek,{once:true});did=1}Snd.fa&&Snd.fa.paused&&Snd.fa.play().catch(()=>{})}catch(e){}};
@@ -2519,7 +2519,7 @@ import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 import {DecalGeometry} from './vendor/jsm/geometries/DecalGeometry.js';
 window.THREE=THREE;try{if(typeof ADV!=='undefined')ADV.patch(THREE)}catch(e){console.warn('ADVp',e)}try{TERR.install(THREE)}catch(e){console.warn('TERR',e)}window.TADD={mergeGeometries,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder,DecalGeometry};
-{const w=document.createElement('script');w.src='winrects.js?v=1';document.body.appendChild(w)}const s=document.createElement('script');s.src='r3.js?v=251';document.body.appendChild(s);
+{const w=document.createElement('script');w.src='winrects.js?v=1';document.body.appendChild(w)}const s=document.createElement('script');s.src='r3.js?v=252';document.body.appendChild(s);
 </script>
 <script src="perf.js?v=2"></script><script src="animals.js?v=2"></script><script src="invest.js?v=2"></script><script src="ambience.js?v=2"></script><script src="gigs.js?v=3"></script><script src="tut.js?v=4"></script><script src="ach.js?v=3"></script><script src="traffic.js?v=1"></script><script src="bots.js?v=11"></script><script src="vs.js?v=1"></script><script src="fly.js?v=47"></script><script src="dogfight.js?v=10"></script><script src="airmis.js?v=2"></script><script src="loader.js?v=4"></script><script src="kraj.js?v=1"></script><script src="world.js?v=2"></script><script src="help.js?v=43"></script><script src="modes.js?v=6"></script><script src="damage.js?v=2"></script>
 </body>
