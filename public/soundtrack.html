@@ -108,7 +108,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 16px 30px}
   <div class="sk2"><span id="waE">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Přetáčení"><span id="waD">0:00</span></div>
   <div class="wc"><button id="waV" aria-label="Předchozí">⏮</button><button id="waP" aria-label="Přehrát">▶</button><button id="waX" aria-label="Další">⏭</button><button id="waSh" aria-label="Náhodně" title="Náhodně">🔀</button><button id="waRp" aria-label="Opakovat" title="Opakovat">🔁</button><span class="sp"></span><span style="color:#ffa31a;font-size:14px">🔊</span><input type="range" id="vol" min="0" max="100" value="100" aria-label="Hlasitost"></div></section>
  <div id="waH"></div>
- <div class="cta"><button class="b y" id="all"><span>▶ PUSTIT VŠE</span></button><button class="b r" id="shuf"><span>🔀 NÁHODNĚ</span></button><button class="b d" id="offAll"><span>📲 OFFLINE VŠE</span></button><a class="b d" href="/"><span>🎮 HRÁT HRU</span></a></div><div id="offM"></div>
+ <div class="cta"><button class="b y" id="all"><span>▶ PUSTIT VŠE</span></button><button class="b r" id="shuf"><span>🔀 NÁHODNĚ</span></button><button class="b d" id="offAll"><span>📲 OFFLINE VŠE</span></button><a class="b d" id="goG" href="/?radio=1"><span>🎮 HRÁT HRU</span></a></div><div id="offM"></div>
  
 </div></header>
 <main>
@@ -191,6 +191,7 @@ async function offSave(list,note){if(!offOK)return;if(navigator.storage&&navigat
 async function offDel(f){const c=await caches.open(OC);await c.delete('/'+f);OFF.delete(f);offMark(f)}
 $('offAll').onclick=()=>{if(confirm('Uložit všech '+ALL.length+' skladeb do telefonu (cca 140 MB)? Doporučujeme Wi-Fi.'))offSave(ALL,'Ukládám vše')};
 offInit();
+$('goG').addEventListener('click',()=>{try{const t=Q[qi];if(t&&!A.paused)localStorage.setItem('usti_radio_ho',JSON.stringify({k:t.s.k,f:t.f,t:A.currentTime,ts:Date.now()}))}catch(e){}});
 $('grid').onclick=e=>{const of=e.target.closest('[data-of]');if(of){const f=of.dataset.of;if(OFF.has(f))offDel(f);else offSave(ALL.filter(t=>t.f===f));return}const os=e.target.closest('[data-os]');if(os){offSave(ST.find(x=>x.k===os.dataset.os).tr,'Ukládám stanici');return}const ps=e.target.closest('[data-ps]'),pl=e.target.closest('.pl');
  if(ps){const s=ST.find(x=>x.k===ps.dataset.ps);play(s.tr,0)}
  if(pl){const n=+pl.closest('.tr').dataset.n,t=ALL.find(x=>x.n===n);if(Q[qi]===t){A.paused?A.play():A.pause()}else{const i=t.s.tr.indexOf(t);play(t.s.tr,i)}}};

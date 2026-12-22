@@ -2389,6 +2389,12 @@ const pv=$('pv');
 if(!location.search.includes('rec')&&!(typeof ADV!=='undefined'&&ADV.act()&&!location.search.includes('promo')&&ADV.nyStart())){const v=innerWidth<innerHeight?'vertical':'landscape';pv.poster='promo/title_'+v+'.jpg?v=1';const go=()=>{pv.src='promo/'+v+'.mp4?v=10';pv.play&&pv.play().catch(()=>{})};const wt=()=>{if(typeof R3!=='undefined'&&R3.core)R3.core.then(go);else if(performance.now()<20000)setTimeout(wt,400);else go()};wt()}
 function pvFade(){if(pv.paused||pv.muted){pv.pause();return}let v=pv.volume;const iv=setInterval(()=>{v-=.06;if(v<=0||pv.paused){clearInterval(iv);pv.pause();pv.volume=1;pv.muted=true}else pv.volume=v},45)}
 $('bStart').onclick=()=>{AN.ev('game_open');Snd.unlock();pvFade();Snd.startMusic(true);showMenu()};
+(()=>{if(!/[?&]radio=1/.test(location.search))return;let ho=null;try{ho=JSON.parse(localStorage.getItem('usti_radio_ho')||'null');localStorage.removeItem('usti_radio_ho')}catch(e){}
+ if(!ho||!STY[ho.k]||Date.now()-ho.ts>180000)return;SAVE.radio=ho.k;let did=0;
+ const resume=()=>{try{const c=Snd.ctx;if(c&&c.state==='suspended')c.resume();const S=STY[ho.k],L=S.files||[S.file],f=L.find(u=>u.split('?')[0]===ho.f.split('?')[0]);if(Snd.fa&&f&&Snd.fa.src&&!Snd.fa.src.includes(f.split('?')[0])){Snd.fa.src=REMOTE+f}if(Snd.fa&&!did){const seek=()=>{try{Snd.fa.currentTime=Math.max(0,ho.t||0)}catch(e){}};if(Snd.fa.readyState>0)seek();else Snd.fa.addEventListener('loadedmetadata',seek,{once:true});did=1}Snd.fa&&Snd.fa.paused&&Snd.fa.play().catch(()=>{})}catch(e){}};
+ const go=()=>{$('bStart').onclick();setTimeout(resume,500);setTimeout(resume,1500)};
+ const wt=()=>{if(typeof R3!=='undefined'&&R3.core)R3.core.then(()=>setTimeout(go,300));else if(performance.now()<20000)setTimeout(wt,300);else go()};wt();
+ const un=()=>{try{Snd.unlock()}catch(e){}resume();removeEventListener('pointerdown',un,true);removeEventListener('keydown',un,true)};addEventListener('pointerdown',un,true);addEventListener('keydown',un,true)})();
 $('bSound').onclick=()=>{AN.ev('promo_sound');Snd.unlock();try{navigator.vibrate&&navigator.vibrate([40,30,60])}catch(e){}pv.loop=false;pv.muted=false;pv.currentTime=0;pv.play().catch(()=>{});$('scr-start').classList.add('full')};
 pv.addEventListener('timeupdate',()=>{if(pv.muted&&pv.currentTime<4.5)pv.currentTime=4.7});
 pv.addEventListener('ended',()=>{$('scr-start').classList.remove('full');pv.muted=true;pv.loop=true;pv.play().catch(()=>{})});
