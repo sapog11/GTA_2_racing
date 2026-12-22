@@ -302,7 +302,7 @@ body.two.driving #twHint{display:flex}
 .res .lines div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #2a2e3d}
 .res .lines div:last-child{border:0}
 .res .lines b{color:var(--acc)}
-.note{color:var(--mut);font-size:13px;margin-top:10px;text-align:center;max-width:520px}
+.note{color:var(--mut);font-size:13px;margin-top:10px;text-align:center;max-width:520px}.getapp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:12px;font:600 13px Oswald,sans-serif;color:var(--mut)}.getapp span{width:100%;text-align:center}.getapp a{padding:7px 16px;border-radius:10px;background:#000;border:1px solid #888;color:#fff;text-decoration:none;font:600 15px Oswald,sans-serif}body.native .getapp{display:none}
 .toggle{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0;font-size:16px}
 .stopz{line-height:1.05}.stopz small{display:block;font-size:8.5px!important;letter-spacing:.5px;opacity:.85;margin-top:1px}
 #menuProg{flex-basis:100%;margin:4px 0 0;width:100%;max-width:240px;text-align:left;font-weight:400;font-family:Oswald,sans-serif;color:#ccd;text-shadow:0 1px 4px #000}#menuProg .pt{font-size:13px;letter-spacing:2px}#menuProg .pt b{font-family:Bangers;font-size:26px;letter-spacing:1px;color:#ffcc1a;margin-right:4px}#menuProg .pb{height:7px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);border-radius:4px;overflow:hidden;margin:3px 0}#menuProg .pb i{display:block;height:100%;background:linear-gradient(90deg,#ff2e63,#ffcc1a)}#menuProg .ps{font-size:11px;color:#aab}
@@ -329,6 +329,7 @@ body.driving:not(.cock) #tbtn{top:calc(48% + 46px);right:14px}body.arrows.drivin
     <div class="logo"><span class="a">ÚSTÍ</span><span class="b">MĚSTO ANDĚLŮ</span></div>
     <button class="btn" id="bStart">HRÁT</button>
     <button class="btn sm dark" id="bSound">🔊 Promo se zvukem</button>
+    <div class="getapp" id="getApp"><span>Stáhni si aplikaci zdarma</span><a href="https://play.google.com/store/apps/details?id=app.zoryx.usti" target="_blank" rel="noopener">Google Play</a><a href="https://apps.apple.com/app/id6846228543" target="_blank" rel="noopener">App Store</a></div>
     <p class="note">Na mobilu nejlíp na výšku • na PC šipky + mezerník</p>
   </div>
 </div>
@@ -410,6 +411,7 @@ body.driving:not(.cock) #tbtn{top:calc(48% + 46px);right:14px}body.arrows.drivin
 <script src="map/usti.js?v=4"></script><script src="map/poi.js?v=1"></script><script src="map/trolley.js?v=1"></script>
 <script>
 // native app (Capacitor): music streams from the web host to keep the store package small
+if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.body.classList.add('native');
 const REMOTE=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?'https://gta-2-racing.web.app/':'';
 'use strict';
 /* =========================================================
