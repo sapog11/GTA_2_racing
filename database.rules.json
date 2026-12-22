@@ -36,6 +36,24 @@
           }
         }
       }
+    },
+    "likes": {
+      ".read": true,
+      "c": {
+        "$k": {
+          ".write": "auth != null",
+          ".validate": "$k.matches(/^[a-z0-9_]{1,40}$/) && newData.isNumber() && newData.val() >= 0 && ((newData.val() === (data.exists() ? data.val() : 0) + 1 && newData.parent().parent().child('u').child(auth.uid).child($k).val() === true) || (newData.val() === (data.exists() ? data.val() : 0) - 1 && !newData.parent().parent().child('u').child(auth.uid).child($k).exists()))"
+        }
+      },
+      "u": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          "$k": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "$k.matches(/^[a-z0-9_]{1,40}$/) && newData.val() === true"
+          }
+        }
+      }
     }
   }
 }
