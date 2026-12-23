@@ -23,13 +23,10 @@ B='Machines are breathing, breathing in the dark'
 N=lambda n:'story/a_'+n
 # techno: 130 BPM, strih presne na doby. 'takt.doba obrazek uroven'; texty maji vlastni casy (CAP); KICK = useky s basovym bubnem (jinak se listuje pomaleji a obraz neposkakuje)
 BEAT=[0.055,60/130];KICK=[[0,12.9],[14.8,57.2],[73.85,116.3],[118.15,123.7]]
-# poradi fazi po osminach: sude = uder bubnu (silna poza: dopad, dupnuti, pest), liche = nadech mezi udery
-SEQ={'jump':[3,0,2,1],'crew':[0,1,2,1,0,1,3,1],'line':[1,0,3,0,1,0,2,0],'robot':[1,1,2,2,3,3,0,0],'break':[3,1,2,0],'spk':[2,3],'jera':[1,0,2,0,1,0,3,3],'crane':[0,0,1,1,2,2,3,3],
-'stomp':[0,1,2,1,0,1,3,1],'rain':[2,0,3,1],'levels':[0,1,2,1,0,1,3,3],'girls':[0,1,2,1],'arms':[0,1,2,1,0,1,3,3],'army':[0,1,3,1],
-# battle holky x kluci
-'face':[0,1,2,1,0,1,3,1],'shuf':[0,1,2,1,0,1,3,3],'shufb':[0,1,3,1],'bboys':[0,1,2,1,0,1,3,3],'duel':[0,1,2,1,0,1,3,1],'sologirl':[0,1,2,1,0,1,3,3],'sologirlb':[0,1,3,1],'soloboy':[0,1,2,2,0,1,3,3],'united':[0,1,3,1,0,1,3,3],
-# druhe vazby (b): kazdy tanec ma 8 ruznych poz misto 4
-'crewb':[0,1,2,1,0,1,3,3],'stompb':[1,0,1,2,1,0,3,3],'girlsb':[0,1,2,1,0,1,3,3],'bboysb':[0,0,1,1,2,2,3,3],'unitedb':[0,1,2,1,0,1,3,3]}
+# jedna poza = jeden uder bubnu (130 za minutu); rychleji jen skok a reproduktor. V SEQ jsou osminy, proto se kazda poza zdvojuje
+D2=lambda s:[int(c) for c in s for _ in(0,1)]
+SEQ={'jump':[3,0,2,1],'spk':[2,3],'robot':D2('1230'),'girls':D2('0121'),'army':D2('0131'),'stompb':D2('0131'),'shufb':D2('0131'),'sologirlb':D2('0131'),'united':D2('0131')}
+for _n in 'crew crewb line break jera crane stomp rain levels girlsb arms face shuf bboys bboysb duel sologirl soloboy unitedb'.split():SEQ[_n]=D2('0123')
 TE="""0 5 0;2 11 0;4 9 1;6 24 0;7 31 0
 8 spk 2;9 22 1;10 2 1;12 line 1;14 arms 1;16 17 1;18 20 1;19 16 1;19.2 26 1
 20 jump 2;21 spk 2;22 crew 2;23 crewb 2;24 jera 2;25 12 2;26 stomp 2;27 stompb 2;28 girls 2;29 girlsb 2;30 21 2
