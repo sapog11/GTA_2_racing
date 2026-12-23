@@ -21,14 +21,27 @@ M='Machines are breathing in the dark';S='Steel and fire, every spark'
 B='Machines are breathing, breathing in the dark'
 # a_* = list 2x2 se 4 fazemi pohybu, listuje se do rytmu (beat = [posun, delka doby])
 N=lambda n:'story/a_'+n
-BEAT=[0.05,60/130]
-te=[[0,T(5),'',0],[4.2,T(11),'',0],[6.8,T(30),'',0],[9.0,T(17),'',0],[11.9,T(31),'',1],[13.4,N('spk'),'',1],[14.8,T(22),M,0],[18.1,T(2),S,1],[20.0,T(19),S,1],[22.4,N('line'),'',1],
-[25.8,T(28),'',1],[29.2,T(24),B,0],[31.6,T(4),B,0],[33.0,T(20),S,1],[34.9,T(16),S,1],[36.5,N('jump'),'MOVE YOUR BODY!',2],[39.0,T(27),'FEEL THE FACTORY!',2],[40.4,N('crew'),'FEEL THE FACTORY!',2],[43.0,T(18),'',2],[44.8,N('jera'),'WE ARE THE RHYTHM',2],
-[46.4,T(12),'WE ARE THE ENERGY!',2],[48.0,T(26),'WE ARE THE ENERGY!',2],[49.4,T(3),'FACTORY!',2],[50.8,N('robot'),'MOVE YOUR BODY!',2],[53.7,T(21),'FEEL THE FACTORY!',2],[55.3,N('line'),'WE ARE THE RHYTHM',2],[57.5,T(25),'WE ARE THE ENERGY!',2],[59.0,N('break'),'',2],[61.6,N('spk'),'',2],[62.9,T(29),'',2],
-[64.2,N('crane'),'',2],[67.0,T(10),'',1],[68.6,T(23),'',1],[70.0,T(11),'',0],[72.8,T(17),M,0],[75.2,T(30),M,0],[77.7,T(19),S,1],[79.2,T(31),S,1],[81.4,N('line'),'',1],[85.0,T(14),'',1],
-[86.7,T(1),'',1],[88.4,T(24),B,0],[90.8,T(22),B,0],[92.6,T(20),S,1],[94.3,T(16),S,1],[95.7,N('crew'),'MOVE YOUR BODY!',2],[98.0,T(29),'FEEL THE FACTORY!',2],[99.4,T(26),'FEEL THE FACTORY!',2],[100.9,T(23),'',2],[102.5,N('jera'),'WE ARE THE RHYTHM',2],
-[105.6,T(12),'WE ARE THE ENERGY!',2],[107.3,T(8),'FACTORY!',2],[108.5,N('spk'),'',2],[109.7,N('break'),'MOVE YOUR BODY!',2],[112.9,T(27),'FEEL THE FACTORY!',2],[114.3,N('robot'),'WE ARE THE RHYTHM',2],[116.7,T(25),'WE ARE THE ENERGY!',2],[118.1,N('crane'),'WE ARE THE RHYTHM',2],[120.4,T(13),'WE ARE THE ENERGY!',2],[121.8,N('jump'),'',2],
-[123.4,T(11),'FACTORY',0]]
+# techno: 130 BPM, strih presne na doby. 'takt.doba obrazek uroven'; texty maji vlastni casy (CAP); KICK = useky s basovym bubnem (jinak se listuje pomaleji a obraz neposkakuje)
+BEAT=[0.05,60/130];KICK=[[0,12.9],[14.8,57.2],[73.85,116.3],[118.15,123.7]]
+TE="""0 5 0;1 9 0;2 11 0;3 24 0;4 30 0;5 line 1;6 28 1;6.2 14 1;7 31 0
+8 spk 2;9 22 1;10 2 1;11 19 1;11.2 16 1;11.3 14 1
+12 line 1;13 9 1;14 23 1;15 1 1;15.2 19 1;15.3 31 1
+16 24 1;17 4 1;18 20 1;19 16 1;19.2 27 1;19.3 26 1
+20 jump 2;21 27 2;21.2 26 2;22 crew 2;23 18 2;23.2 8 2;23.3 15 2
+24 jera 2;25 12 2;26 break 2;27 3 2;27.2 13 2;27.3 10 2
+28 robot 2;29 21 2;29.2 29 2;30 line 2;31 25 0;32 crane 0;34 30 0;35 28 0;36 4 0;37 22 0;38 17 0;39 11 0;39.2 31 1
+40 crew 2;41 spk 2;42 2 1;43 20 1;43.2 16 1;43.3 19 1
+44 line 1;45 14 1;46 23 1;47 1 1;47.2 9 1;47.3 31 1
+48 24 1;49 22 1;50 19 1;51 20 1;51.2 10 1;51.3 26 1
+52 jump 2;53 29 2;53.2 27 2;54 break 2;55 8 2;55.2 18 2;55.3 13 2
+56 jera 2;57 12 2;58 spk 2;59 3 2;59.2 15 2;59.3 10 2
+60 robot 2;61 21 2;61.2 29 2;62 crew 2;63 25 0;64 jump 2;65 crane 2;66 11 0"""
+te=[]
+for q in TE.replace('\n',';').split(';'):
+    k,f,l=q.split();a,_,c=k.partition('.');te.append([round(BEAT[0]+(int(a)*4+int(c or 0))*BEAT[1],3) if k!='0' else 0,T(int(f)) if f.isdigit() else N(f),'',int(l)])
+mv,fe,rh,en,fa='MOVE YOUR BODY!','FEEL THE FACTORY!','WE ARE THE RHYTHM','WE ARE THE ENERGY!','FACTORY!'
+CAP=[[14.8,18.1,M,1],[18.14,21.7,S,1],[29.24,32.95,B,1],[33,36.5,S,1],[36.56,38.9,mv,2],[39,42.3,fe,2],[43.2,46.3,rh,2],[46.44,48.6,en,2],[49.4,50.6,fa,2],[50.66,53.6,mv,2],[53.74,55.2,fe,2],[55.26,57.4,rh,2],[57.52,59.6,en,2],
+[72.76,77.6,M,1],[77.72,81.2,S,1],[88.36,92.4,B,1],[92.56,95.6,S,1],[95.68,97.9,mv,2],[98.04,100.9,fe,2],[102.46,105.5,rh,2],[105.62,107.2,en,2],[107.26,108.6,fa,2],[109.74,112.8,mv,2],[112.88,114.3,fe,2],[114.34,116.6,rh,2],[116.7,118,en,2],[118.1,120.3,rh,2],[120.4,121.7,en,2],[123.4,125.2,fa,2]]
 G='Grinding in the gears while the pavement starts to peel';W='WATCH US TILL THE BREAK OF DAWN!'
 ph=[[0,P(1),'',0],[4,'ld_garage','',0],[7.6,'panel_start2','',1],[10.9,P(3),'Sliding through the night, smoke behind the wheels',2],[14.8,'ld_drift','',2],[18.4,P(1),G,1],[22.0,'racestart',G,1],
 [25.7,'bridge','Midnight on the bridge, you know how it feels',1],[29.3,P(4),'Static in the brain and the engine is the healer',1],[33.7,P(2),'NIGHT SHIFT, SHADOW IN THE FOG',2],[37.7,'ld_drift','DRIFTING!',2],[40.4,P(3),'SLIDE TILL THE SUN IS GONE',2],[44.0,'panel_cutoff',W,2],[46.2,'panel_chase2',W,2],[48.6,'racestart','',2],
@@ -55,7 +68,7 @@ st={
 'labe':[F('st_labe','panel_river','plane_jet'),F('m_labe','bridge','m_zamek'),F('m_labe','panel_chase2','m_decin','keyart')],
 'synth':[F('st_synth','street'),F('panel_car','ld_garage','ld_lock'),F('ld_drift','ld_lock','m_dcnoc','ld_flares')],
 'tramp':[F('panel_plaza','m_trmice'),F('st_tramp','m_taxi','m_vanov'),F('st_tramp','m_zamek','bridge')]}
-json.dump({'songs':{'rock_alt':rock,'techno_v1':te,'phonk_v1':ph},'beat':{'techno_v1':BEAT},'st':st},open('public/clips/tl.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+json.dump({'songs':{'rock_alt':rock,'techno_v1':te,'phonk_v1':ph},'beat':{'techno_v1':BEAT},'kick':{'techno_v1':KICK},'cap':{'techno_v1':CAP},'st':st},open('public/clips/tl.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 import os
 al={x[1] for s in(rock,te,ph) for x in s}|{f for s in st.values() for l in s for f in l}
 print([a for a in al if not os.path.exists('public/art/'+a+('.webp' if a.startswith('story/') else '.jpg'))]);print(sorted(st))

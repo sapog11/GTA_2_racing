@@ -11,7 +11,7 @@ OUT = sys.argv[1]; ONLY = sys.argv[2:]
 os.makedirs(OUT, exist_ok=True)
 W, H, FPS = 720, 1280, 30
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
-TL = json.load(open(os.path.join(R, 'clips', 'tl.json'), encoding='utf-8')); BEAT = TL.get('beat', {}); TL = TL['songs']
+TL = json.load(open(os.path.join(R, 'clips', 'tl.json'), encoding='utf-8')); BEAT, KICK, CAP = (TL.get(k, {}) for k in ('beat', 'kick', 'cap')); TL = TL['songs']
 S = {'rock_alt': ('ROCK RÁDIO', '#ff2e3b'), 'techno_v1': ('TECHNO TOVÁRNA', '#00d0ff'), 'phonk_v1': ('PHONK DRIFT', '#b04dff')}
 
 def hexrgb(h): h = h.lstrip('#'); return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))
@@ -68,21 +68,38 @@ def build(key):
         n = round(t1 * FPS) - round(t0 * FPS); z = 1.16 if l == 2 else 1.09; up = i % 2 == 0
         za, zb = (1.0, z) if up else (z, 1.0); fx = (.35, .65, .5)[i % 3]
         vf = (f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,zoompan=z='{za}+({zb}-{za})*on/{n}':x='(iw-iw/zoom)*{fx}':y='(ih-ih/zoom)*0.45':d={n}:s={W}x{H}:fps={FPS}"
-              + (",fade=t=in:st=0:d=0.1:color=white" if l == 2 else ",fade=t=in:st=0:d=0.2") + ",setsar=1[b]")
+              + (",fade=t=in:st=0:d=0.1:color=white" if l == 2 else ",fade=t=in:st=0:d=0.2" if i else "") + ",setsar=1[b]")
         flip = '/a_' in f; inp0 = ['-loop', '1', '-i', path(f)]
-        if flip:  # 2x2 sheet of motion phases flipped on the beat, previous drawing shines through for 3 frames
-            im = Image.open(path(f)).convert('RGB'); w2, h2 = im.width // 2, im.height // 2; o0, bt = BEAT.get(key, [0, .46]); sp = 1 if 'crane' in f or 'jera' in f else 2
-            ps = [im.crop((k % 2 * w2, k // 2 * h2, k % 2 * w2 + w2, k // 2 * h2 + h2)).resize((W, H), Image.LANCZOS) for k in range(4)]
-            fr = f'{tmp}/f{i:03}.mp4'; pr = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '12', fr], stdin=subprocess.PIPE)
-            base = round(t0 * FPS); q0 = None; age = 9; pv = None
+        if key in BEAT:  # every frame is drawn here: 2x2 sheets flip on the beat (previous drawing shines through 3 frames), stills zoom, all punch on the kick, captions follow the words
+            im = Image.open(path(f)).convert('RGB'); o0, bt = BEAT[key]; sl = 1 if 'crane' in f or 'jera' in f else 2; kk = KICK[key]
+            if flip:
+                w2, h2 = im.width // 2, im.height // 2
+                ps = [im.crop((k % 2 * w2, k // 2 * h2, k % 2 * w2 + w2, k // 2 * h2 + h2)).resize((W, H), Image.LANCZOS) for k in range(4)]
+            else:
+                s0 = max(1080 / im.width, 1920 / im.height); g0 = im.resize((round(im.width * s0), round(im.height * s0)), Image.LANCZOS)
+                ox, oy = (g0.width - 1080) // 2, (g0.height - 1920) // 2; g0 = g0.crop((ox, oy, ox + 1080, oy + 1920))
+            fr = f'{tmp}/s{i:03}.mp4'; pr = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-vf', 'setsar=1', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', '-threads', '2', fr], stdin=subprocess.PIPE)
+            base = round(t0 * FPS); q0 = None; age = 9; pv = None; white = Image.new('RGB', (W, H), 'white'); cc = {}
             for j in range(n):
-                q = int(((base + j) / FPS - o0) / bt * sp + .04)
-                if q != q0: pv, q0, age = (None if q0 is None else ps[q0 % 4]), q, 0
-                g = ps[q % 4]; g = Image.blend(g, pv, (.5, .3, .12)[age]) if pv and age < 3 else g; age += 1
-                # small bounce with every beat
-                z1 = 1 + .035 * max(0, 1 - (((base + j) / FPS - o0) / bt % 1) * 2.5); dx, dy = W * (1 - 1 / z1) / 2, H * (1 - 1 / z1) / 2
-                pr.stdin.write(g.resize((W, H), Image.BILINEAR, box=(dx, dy, W - dx, H - dy)).tobytes())
-            pr.stdin.close(); pr.wait(); inp0 = ['-i', fr]; vf = 'fps=%d' % FPS + (',fade=t=in:st=0:d=0.1:color=white' if l == 2 else '') + ',setsar=1[b]'
+                t = (base + j) / FPS; b = (t - o0) / bt; ki = any(x <= t < y for x, y in kk); hit = max(0, 1 - (b + .04) % 1 * 2.4) ** 2 if ki else 0
+                zz = 1 + (.07 if l == 2 else .035) * hit; dxs = (.008 if int(b + .04) % 2 else -.008) * W * hit if l == 2 else 0
+                if flip:
+                    q = int(b * sl * (1 if ki else .5) + .04)
+                    if q != q0: pv, q0, age = (None if q0 is None else ps[q0 % 4]), q, 0
+                    g = ps[q % 4]; g = Image.blend(g, pv, (.5, .3, .12)[age]) if pv and age < 3 else g; age += 1; gw, gh, ax = W, H, .5
+                else:
+                    k = j / n; zz *= za + (zb - za) * k; g = g0; gw, gh, ax = 1080, 1920, fx
+                bw, bh = gw / zz, gh / zz; dx = min(max(0, (gw - bw) * ax + dxs * gw / W), gw - bw); dy = (gh - bh) * .47
+                g = g.resize((W, H), Image.BILINEAR, box=(dx, dy, dx + bw, dy + bh))
+                if l == 2 and j < 3: g = Image.blend(g, white, (.45, .28, .12)[j])
+                for ci, (c0, c1, ct, cl) in enumerate(CAP.get(key, [])):
+                    if c0 <= t < c1:
+                        if ci not in cc: c = f'{tmp}/c{i}_{ci}.png'; caption(ct, c, cl == 2); cc[ci] = Image.open(c).convert('RGBA')
+                        m = cc[ci]; u = 1 + .35 * max(0, 1 - (t - c0) / .14)
+                        if u > 1: m = m.resize((round(m.width * u), round(m.height * u)), Image.BILINEAR)
+                        g.paste(m, ((W - m.width) // 2, int(H * .84) - m.height // 2), m)
+                pr.stdin.write(g.tobytes())
+            pr.stdin.close(); assert pr.wait() == 0; return fr
         a = ['ffmpeg', '-v', 'error', '-y'] + inp0; fc = '[0:v]' + vf; out = '[b]'
         if txt:
             c = f'{tmp}/c{i}.png'; caption(txt, c, l == 2); a += ['-loop', '1', '-framerate', FPS, '-i', c]
@@ -94,11 +111,12 @@ def build(key):
     sh('ffmpeg', '-v', 'error', '-y', '-loop', '1', '-i', path(tl[-1][1]), '-vf', f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=12:2,eq=brightness=-0.3,setsar=1,fps={FPS}", '-t', D - end0, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', e)
     files.append(e); open(f'{tmp}/l.txt', 'w').write(''.join(f"file '{f}'\n" for f in files))
     card(title, 104, (255, 204, 26), f'{tmp}/t1.png', sub='ÚSTÍ RÁDIO'); card('LISTEN FREE', 80, acc, f'{tmp}/e1.png', sub='andelyusti.cz/radio', subsize=46); card('ÚSTÍ – CITY OF ANGELS', 56, (255, 204, 26), f'{tmp}/e2.png', sub='game + radio • free', subsize=36)
-    ov = [('t1', .3, 3.4, .2), ('e1', end0 + .1, D, .3), ('e2', end0 + 1, D, .62)]; inp = ['-f', 'concat', '-safe', '0', '-i', f'{tmp}/l.txt']; fc = []; last = '[0:v]'
+    ov = [('t1', 0, 3.4, .2)  # title from frame 0: it is the preview picture in messengers
+          , ('e1', end0 + .1, D, .3), ('e2', end0 + 1, D, .62)]; inp = ['-f', 'concat', '-safe', '0', '-i', f'{tmp}/l.txt']; fc = []; last = '[0:v]'
     for k, (p, a, b, y) in enumerate(ov, 1):
         inp += ['-i', f'{tmp}/{p}.png']; fc.append(f"{last}[{k}:v]overlay=x=(W-w)/2:y={int(H * y)}-h/2:enable='between(t,{a:.2f},{b:.2f})'[o{k}]"); last = f'[o{k}]'
     out = os.path.join(OUT, f'clip_{key}.mp4')
-    sh('ffmpeg', '-v', 'error', '-y', *inp, '-i', mp3, '-filter_complex', ';'.join(fc), '-map', last, '-map', '4:a', '-t', f'{D:.2f}', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-maxrate', '3M', '-bufsize', '6M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out)
+    sh('ffmpeg', '-v', 'error', '-y', *inp, '-i', mp3, '-filter_complex', ';'.join(fc), '-map', last, '-map', '4:a', '-t', f'{D:.2f}', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '26', '-maxrate', '1800k', '-bufsize', '4M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out)
     print(key, len(tl), 'shots ->', out)
 
 for k in S:
