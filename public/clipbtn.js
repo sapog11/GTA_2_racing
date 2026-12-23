@@ -6,7 +6,7 @@ const v=m.querySelector('video');
 function close(){m.classList.remove('on');v.pause();v.removeAttribute('src');v.load()}
 m.addEventListener('click',e=>{if(e.target===m||e.target.classList.contains('x'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-function open(){const t=Q[qi];const k=t&&t.s&&t.s.k;const kk=CL.includes(k)?k:CL[Math.floor(Math.random()*CL.length)];m.querySelector('.bx').style.setProperty('--c',(t&&t.s&&t.s.c)||'#ffcc00');v.src='clips/'+kk+'.mp4?v=1';v.play().catch(()=>{});m.classList.add('on');try{rEv('radio_clip',{station:k||''})}catch(e){}}
+function open(){const t=Q[qi];const k=t&&t.s&&t.s.k;const kk=CL.includes(k)?k:CL[Math.floor(Math.random()*CL.length)];m.querySelector('.bx').style.setProperty('--c',(t&&t.s&&t.s.c)||'#ffcc00');v.src='clips/'+kk+'.mp4?v=2';v.play().catch(()=>{});m.classList.add('on');try{rEv('radio_clip',{station:k||''})}catch(e){}}
 function add(){const w=document.querySelector('#wa .wc');if(!w||document.getElementById('waClp'))return;const b=document.createElement('button');b.id='waClp';b.setAttribute('aria-label','Klip');b.title='Klip';b.textContent='🎬';b.onclick=open;w.appendChild(b)}
 add();setInterval(add,1500);
 })();
