@@ -61,7 +61,8 @@ def caption(text, path, loud):
 def build(key):
     title, col = S[key]; tmp = tempfile.mkdtemp(); acc = hexrgb(col); mp3 = os.path.join(R, 'music', key + '.mp3')
     D = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp3], capture_output=True, text=True).stdout)
-    tl = TL[key]; end0 = D - 4.5; tl = [s for s in tl if s[0] < end0 - .8]  # last 4.5 s = end card
+    tl = TL[key]; story = key in BEAT; end0 = D if story else D - 4.5  # story clips end on their own last picture, titles go over its sky
+    tl = [s for s in tl if s[0] < end0 - .8]  # last 4.5 s = end card
     path = lambda f: os.path.join(R, 'art', f + ('.webp' if f.startswith('story/') else '.jpg'))
     def shot(i):
         t0, f, txt, l = tl[i]; t1 = tl[i + 1][0] if i + 1 < len(tl) else end0
@@ -108,11 +109,12 @@ def build(key):
         sh(*a, '-filter_complex', fc, '-map', out, '-frames:v', n, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', '-threads', '2', o); return o
     with ThreadPoolExecutor(3) as ex: files = list(ex.map(shot, range(len(tl))))
     e = f'{tmp}/end.mp4'
-    sh('ffmpeg', '-v', 'error', '-y', '-loop', '1', '-i', path([s[1] for s in tl if '/a_' not in s[1]][-1]), '-vf', f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=12:2,eq=brightness=-0.3,setsar=1,fps={FPS}", '-t', D - end0, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', e)
-    files.append(e); open(f'{tmp}/l.txt', 'w').write(''.join(f"file '{f}'\n" for f in files))
+    if not story: sh('ffmpeg', '-v', 'error', '-y', '-loop', '1', '-i', path([s[1] for s in tl if '/a_' not in s[1]][-1]), '-vf', f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=12:2,eq=brightness=-0.3,setsar=1,fps={FPS}", '-t', D - end0, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', e)
+    if not story: files.append(e)
+    open(f'{tmp}/l.txt', 'w').write(''.join(f"file '{f}'\n" for f in files))
     card(title, 104, (255, 204, 26), f'{tmp}/t1.png', sub='ÚSTÍ RÁDIO'); card('LISTEN FREE', 80, acc, f'{tmp}/e1.png', sub='andelyusti.cz/radio', subsize=46); card('ÚSTÍ – CITY OF ANGELS', 56, (255, 204, 26), f'{tmp}/e2.png', sub='game + radio • free', subsize=36)
     ov = [('t1', 0, 3.4, .2)  # title from frame 0: it is the preview picture in messengers
-          , ('e1', end0 + .1, D, .3), ('e2', end0 + 1, D, .62)]; inp = ['-f', 'concat', '-safe', '0', '-i', f'{tmp}/l.txt']; fc = []; last = '[0:v]'
+          , *([('e1', D - 2.9, D, .12), ('e2', D - 2.3, D, .29)] if story else [('e1', end0 + .1, D, .3), ('e2', end0 + 1, D, .62)])]; inp = ['-f', 'concat', '-safe', '0', '-i', f'{tmp}/l.txt']; fc = []; last = '[0:v]'
     for k, (p, a, b, y) in enumerate(ov, 1):
         inp += ['-i', f'{tmp}/{p}.png']; fc.append(f"{last}[{k}:v]overlay=x=(W-w)/2:y={int(H * y)}-h/2:enable='between(t,{a:.2f},{b:.2f})'[o{k}]"); last = f'[o{k}]'
     out = os.path.join(OUT, f'clip_{key}.mp4')

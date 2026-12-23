@@ -13,9 +13,9 @@ const mk=()=>{const d=document.createElement('div');d.innerHTML='<div class="clp
 const inl=document.createElement('div');inl.id='clp';inl.append(...mk());{const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Skrýt klip');inl.appendChild(x)}
 const m=document.createElement('div');m.id='clpM';m.innerHTML='<div class="bx"></div>';const bx=m.firstChild;bx.append(...mk());{const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Zavřít');bx.appendChild(x)}document.body.appendChild(m);
 const full=()=>m.classList.contains('on'),box=()=>full()?bx:inl,trk=()=>Q[qi],tk=t=>t.f.replace(/^.*\//,'').replace(/\.mp3.*$/,'');
-const url=f=>'art/'+f+(f.startsWith('story/')?'.webp?v=4':'.jpg?v=5'),IM={};
+const url=f=>'art/'+f+(f.startsWith('story/')?'.webp?v=5':'.jpg?v=5'),IM={};
 const pic=f=>{if(!IM[f]){const i=new Image();i.decoding='async';i.src=url(f);IM[f]=i}return IM[f]};
-function load(){if(TL||tLoad)return;tLoad=1;fetch('clips/tl.json?v=7').then(r=>r.json()).then(j=>{TL=j;key=''}).catch(()=>{setTimeout(()=>{tLoad=0},8000)})}
+function load(){if(TL||tLoad)return;tLoad=1;fetch('clips/tl.json?v=8').then(r=>r.json()).then(j=>{TL=j;key=''}).catch(()=>{setTimeout(()=>{tLoad=0},8000)})}
 // střih podle hlasitosti: tichá část → klidné obrázky, hlasitá → akce
 function autoShots(t){const S=TL.st[t.s.k];if(!S)return null;const D=A.duration||t.d||120,E=[],seed=t.n||1;
  if(EQD){const n=Math.floor(EQD.length/24/12);for(let s=0;s<n;s++){let v=0;for(let i=s*288;i<(s+1)*288;i++)v+=EQD[i];E.push(v/288)}}
@@ -39,7 +39,7 @@ function draw(i,ct){FL=null;const s=shots[i],b=box(),W=b.clientWidth,H=b.clientH
  const T=b.querySelector('.clpT');if(!caps()){T.textContent=s[2];T.classList.toggle('l',L===2)}else CI=-2;
  const put=()=>{if(cur!==i||box()!==b)return;const iw=el.naturalWidth,ih=el.naturalHeight;if(!iw)return;if(s[1].includes('/a_')){flip(b,h,s,el,W,H);if(L===2&&!A.paused&&ct-s[0]<.3)fl(b);return}const im=el.cloneNode();const z=L===2?1.16:1.09,k0=Math.max(W/iw,H/ih),up=i%2===0,tall=(k0*ih-H)>H*.4;
   const pos=(k,p)=>{const ox=k*iw-W,oy=k*ih-H,fy=tall?p:.45,fx=i%3===0?.35:i%3===1?.65:.5;return`translate(${-ox*fx}px,${-oy*fy}px) scale(${k})`};
-  const a=up?k0:k0*z,c=up?k0*z:k0,r=tall?(L===2?[.08,.6]:L===1?[.12,.5]:[.15,.42]):[.45,.45],p=up?r:[r[1],r[0]];
+  const a=up?k0:k0*z,c=up?k0*z:k0,r=tall?(L===2?[.08,.6]:L===1?[.12,.5]:[.15,.42]):[.45,.45],p=s[1].endsWith('techno32')?[.35,.68]:up?r:[r[1],r[0]];
   im.style.width=iw+'px';im.style.height=ih+'px';im.style.transform=pos(a,p[0]);h.replaceChildren(im);an=[];
   if(im.animate){const q=im.animate([{transform:pos(a,p[0])},{transform:pos(c,p[1])}],{duration:dur*1000,easing:'linear',fill:'forwards'});q.currentTime=Math.max(0,(A.currentTime-s[0])*1000);if(A.paused)q.pause();an.push(q);
    if(L===2&&!A.paused&&ct-s[0]<.3)fl(b)}};
