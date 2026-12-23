@@ -2,7 +2,7 @@
 // and fails on JS errors, shader errors, black/empty frames or a missing terrain. Usage:
 //   cd public && python3 -m http.server 8123 &   then   node tools/smoke.js [http://localhost:8123/index.html]
 const {chromium}=require('playwright');
-const URL=process.argv[2]||'http://localhost:8123/index.html';
+const URL=process.argv[2]||'http://localhost:8123/index.html?nogreet=1';
 (async()=>{
   const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
   const pg=await(await b.newContext({viewport:{width:480,height:270}})).newPage();

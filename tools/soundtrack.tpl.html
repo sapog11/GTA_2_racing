@@ -125,6 +125,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:20px 16px 30px}
 #eqs{width:74px;height:28px;flex:none}.seo{margin:34px 0}.seo h2{font-family:Bangers;font-weight:400;font-size:30px;color:var(--acc);margin:0 0 8px}.seo p,.seo li{color:#c9cadb}.seo details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}.seo summary{cursor:pointer;font-weight:600}
 @media (max-width:560px){.grid{grid-template-columns:1fr}#tm{display:none}#bar .ct button.sm{display:none}.hero{min-height:56vh}}
 #wa.fl .wc{flex-wrap:nowrap}@media(max-width:640px){#wa .wc{flex-wrap:nowrap;gap:4px;padding:4px 8px 8px}#wa .wc .sp{display:none}#wa .wc button{flex:1 1 0;min-width:0!important;padding:0 2px;height:44px!important;font-size:17px}#wa .wc #waP{min-width:0;flex:1.4 1 0;font-size:21px}#wa .wc>span,#wa .wc #vol{display:none}#wa .wc #waLk{flex:1.35 1 0;gap:2px;font-size:14px}#wa .wc #waLk span{display:inline}}
+#shC{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;width:100%;max-width:640px;margin:10px 0;padding:12px 14px;text-align:left;border-radius:12px;border:3px solid #000;background:#14151f;box-shadow:0 0 0 2px var(--c,#ffcc00),0 0 24px var(--c,#ffcc00)}#shC small{flex:1 0 100%;color:#cfd0dc;font-size:14px}#shC b{flex:1;font-size:19px;min-width:0}#shC span{background:#ffcc00;color:#111;font:400 22px/1 Bangers,sans-serif;padding:10px 16px;border-radius:9px;border:2px solid #000}
 </style></head><body>
 <header class="hero"><div class="in">
  <span class="kick">Zoryx Studio uvádí</span>
@@ -247,12 +248,20 @@ async function zip(list,name){zipStop=false;$('zipM').classList.add('on');$('zT'
 
 
 /* automatický start: hudba hraje hned po vstupu (když to prohlížeč zakáže, začne při prvním dotyku/kliknutí) */
-(function(){if(/[?&]auto=0/.test(location.search))return;let done=false;const ev=['pointerdown','touchend','keydown','click'];
+/* sdílená skladba: /radio?s=<soubor> otevře a pustí přesně tuhle písničku */
+const tKey=t=>t.f.replace(/^.*\//,'').replace(/\.mp3.*$/,'');
+const SHT=(()=>{const m=location.search.match(/[?&]s=([\w-]+)/);return m?ALL.find(t=>tKey(t)===m[1])||null:null})();
+if(SHT)(()=>{Q=SHT.s.tr;qi=Q.indexOf(SHT);A.src=SHT.f;LSK=SHT.s.k;try{eqLoad(SHT.f)}catch(e){}ui();
+ const c=document.createElement('button');c.id='shC';c.innerHTML='<small>🎧 Někdo ti posílá písničku</small><b></b><span>▶ PUSTIT</span>';c.querySelector('b').textContent=SHT.t+' — '+SHT.s.n;c.style.setProperty('--c',SHT.s.c);
+ const w=$('waH');c.onclick=()=>{eqInit();A.play().catch(()=>{})};w.parentNode.insertBefore(c,w.nextSibling);A.addEventListener('playing',()=>c.remove(),{once:true});
+ try{rEv('radio_shared_open',{track:SHT.t,station:SHT.s.k})}catch(e){}
+ const p=A.play();if(p&&p.catch)p.then(()=>{try{eqInit()}catch(e){}ui()}).catch(()=>{const f=e=>{if(e.target.closest&&e.target.closest('#wa,#shC,.tr,.cta,.nav,.gorow,a,[data-ps]'))return;removeEventListener('click',f,true);if(A.paused&&Q[qi]===SHT){eqInit();A.play().catch(()=>{})}};addEventListener('click',f,true)})})();
+(function(){if(SHT||/[?&]auto=0/.test(location.search))return;let done=false;const ev=['pointerdown','touchend','keydown','click'];
  const go=()=>{if(done||qi>=0)return;done=true;const s=ALL.slice().sort(()=>Math.random()-.5);SHF=true;try{$('waSh').classList.add('on')}catch(e){}Q=s;qi=0;const tr=Q[0];A.src=tr.f;stPromo(tr);try{eqInit()}catch(e){}return A.play()};
  const arm=()=>{const f=e=>{if(e.target&&e.target.closest&&e.target.closest('#bar,#wa,.tr,.pl,[data-ps],[data-of],[data-os]')&&qi>=0)return;ev.forEach(n=>removeEventListener(n,f,true));if(qi<0)go()};ev.forEach(n=>addEventListener(n,f,true))};
  const s=ALL.slice().sort(()=>Math.random()-.5);SHF=true;try{$('waSh').classList.add('on')}catch(e){}Q=s;qi=0;A.src=Q[0].f;stPromo(Q[0]);
  const pr=A.play();if(pr&&pr.then)pr.then(()=>{try{eqInit()}catch(e){}ui()}).catch(()=>{qi=-1;Q=ALL.slice();SHF=false;try{$('waSh').classList.remove('on')}catch(e){}A.removeAttribute('src');arm()});else ui()})();
-</script><script src="likes.js?v=2"></script><script src="clipbtn.js?v=5"></script>
+</script><script src="likes.js?v=2"></script><script src="clipbtn.js?v=6"></script>
 <!-- Moje hudba je dočasně vypnutá: <script src="mymusic.js?v=1"></script> -->
 <script src="radio-xmas.js?v=1"></script>
 </body></html>
