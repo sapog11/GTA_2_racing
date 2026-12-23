@@ -189,8 +189,8 @@ function eqVal(i,n){if(!EQD)return null;const fr=Math.min(Math.floor(A.currentTi
 function eqDraw(cv,n){if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height,bw=W/n,on=!A.paused;if(AN&&on){if(AC.state==='suspended')AC.resume();AN.getByteFrequencyData(FB)}
  c.clearRect(0,0,W,H);const t=performance.now()/1000;for(let i=0;i<n;i++){let v,ev=on&&!AN?eqVal(i,n):null;if(ev!==null)v=ev;else if(AN&&on){v=(FB[Math.floor(Math.pow(i/n,1.25)*(FB.length-6))+1]||0)/255}else if(on){v=.25+.55*Math.abs(Math.sin(t*3.1+i*.9)*Math.sin(t*1.7+i*.37))}else v=.04;
   const h=Math.max(2,v*H),g=c.createLinearGradient(0,H,0,0);g.addColorStop(0,'#ffcc1a');g.addColorStop(.6,'#ff2e88');g.addColorStop(1,'#b25cff');c.fillStyle=g;c.fillRect(i*bw+1,H-h,bw-2,h)}}
-(function loop(){eqDraw($('eqb'),48);eqDraw($('eqs'),10);requestAnimationFrame(loop)})();let Q=ALL.slice(),qi=-1,LSK='',stT=0;const STA=['chem174','jungle','oldschool','rock','disco'];
-function stPromo(t){const k=t.s.k;if(k===LSK)return;LSK=k;if(!STA.includes(k))return;let e=$('stP');if(!e){e=document.createElement('div');e.id='stP';document.body.appendChild(e)}e.style.setProperty('--c',t.s.c);e.innerHTML='<img src="art/st_'+k+'.jpg?v=2" alt="'+t.s.n+'"><b>'+t.s.i+' '+t.s.n+'</b>';clearTimeout(stT);requestAnimationFrame(()=>e.classList.add('on'));stT=setTimeout(()=>e.classList.remove('on'),2600)}
+(function loop(){eqDraw($('eqb'),48);eqDraw($('eqs'),10);requestAnimationFrame(loop)})();let Q=ALL.slice(),qi=-1,LSK='',stT=0;const STA=ST.map(s=>s.k);
+function stPromo(t){const k=t.s.k;if(k===LSK)return;LSK=k;if(!STA.includes(k))return;let e=$('stP');if(!e){e=document.createElement('div');e.id='stP';document.body.appendChild(e)}e.style.setProperty('--c',t.s.c);e.innerHTML='<img src="art/st_'+k+'.jpg?v=3" alt="'+t.s.n+'"><b>'+t.s.i+' '+t.s.n+'</b>';clearTimeout(stT);requestAnimationFrame(()=>e.classList.add('on'));stT=setTimeout(()=>e.classList.remove('on'),2600)}
 function play(list,i){eqInit();Q=list;qi=i;const t=Q[qi];A.src=t.f;eqLoad(t.f);stPromo(t);A.play().catch(()=>{});ui();try{rEv('radio_play',{track:t.t,station:t.s.k})}catch(e){}}
 function ui(){const t=Q[qi];if(!t)return;$('bar').classList.add('on');$('bar').style.setProperty('--c',t.s.c);$('bIc').textContent=t.s.i;$('bT').textContent=t.t;$('bS').textContent=t.s.n+' • Zoryx Studio';
  document.querySelectorAll('.tr.on').forEach(e=>e.classList.remove('on'));const r=document.querySelector(`.tr[data-n="${t.n}"]`);
@@ -248,7 +248,7 @@ async function zip(list,name){zipStop=false;$('zipM').classList.add('on');$('zT'
  const arm=()=>{const f=e=>{if(e.target&&e.target.closest&&e.target.closest('#bar,#wa,.tr,.pl,[data-ps],[data-of],[data-os]')&&qi>=0)return;ev.forEach(n=>removeEventListener(n,f,true));if(qi<0)go()};ev.forEach(n=>addEventListener(n,f,true))};
  const s=ALL.slice().sort(()=>Math.random()-.5);SHF=true;try{$('waSh').classList.add('on')}catch(e){}Q=s;qi=0;A.src=Q[0].f;stPromo(Q[0]);
  const pr=A.play();if(pr&&pr.then)pr.then(()=>{try{eqInit()}catch(e){}ui()}).catch(()=>{qi=-1;Q=ALL.slice();SHF=false;try{$('waSh').classList.remove('on')}catch(e){}A.removeAttribute('src');arm()});else ui()})();
-</script><script src="likes.js?v=1"></script>
+</script><script src="likes.js?v=1"></script><script src="clipbtn.js?v=1"></script>
 <!-- Moje hudba je dočasně vypnutá: <script src="mymusic.js?v=1"></script> -->
 <script src="radio-xmas.js?v=1"></script>
 </body></html>
