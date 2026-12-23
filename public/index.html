@@ -2457,7 +2457,7 @@ DJ.init();
 
 /* ---------------- ANALYTICS (Firebase / Google Analytics 4) ---------------- */
 const AN={on:false,q:[],
- host:/(\.web\.app|\.firebaseapp\.com)$/.test(location.hostname),
+ host:/(\.web\.app|\.firebaseapp\.com|(^|\.)andelyusti\.cz)$/.test(location.hostname),
  init(){if(!this.host)return;if(/souhlas/.test(location.search)){SAVE.consent=null;save()}if(SAVE.consent===undefined||SAVE.consent===null){$('consent').classList.add('on');return}if(SAVE.consent)this.load()},
  answer(yes){SAVE.consent=!!yes;save();$('consent').classList.remove('on');{const k=document.createElement('div');k.className='kingmsg';k.textContent=yes?'👑 KRÁL! VÍTEJ V ÚSTÍ':'TAK JO, K*KOTE 😏';document.body.appendChild(k);setTimeout(()=>k.remove(),2200)}if(yes)this.load();else this.q=[]},
  load(){if(this.loading)return;this.loading=1;const ID='G-YRJ7GVJ567';window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};

@@ -33,6 +33,7 @@
 - [ ] **P3** Меню крупнее и контрастнее для проектора (если после настройки фокуса всё ещё плохо читается)
 
 ## ✅ Сделано недавно
+- Аналитика игры (GA4) раньше работала только на *.web.app — теперь и на andelyusti.cz (иначе Realtime пустой).
 - /radio: кнопка 🎬 «Клип» в плеере (public/clipbtn.js) — комикс-клип станции в окне, музыка играет дальше; 7 клипов public/clips/*.mp4 (ffmpeg, без кредитов); картинки-вылетайки теперь у всех 17 станций. Топ-песни: store/top_songs.md.
 - Топ песен собираем по одной от пользователя: store/top_songs.md (№1 Alternative / Rock Rádio). Клипы: tools/clips/build_clips.py (ffmpeg, без кредитов), картинки станций: tools/clips/station_art.py (все 17 станций, popup в радио).
 - /radio: аналитика GA4 (тот же G-YRJ7GVJ567, что в игре) с Consent Mode v2 — без согласия cookies не ставятся; плашка «Анонимные статистики? Ano/Ne»; события radio_play (трек, станция), radio_to_game, radio_store_click. SEO: hreflang cs↔en (/en/lofi-phonk-radio-free-offline/), twitter title/desc/image, og:image:alt, ссылки в футере на англ. страницу и /cs/usti-nad-labem/. TODO пользователя: в GA4 пометить radio_play как ключевое событие/включить отчёты; Search Console «Запросить индексацию» для /radio.
