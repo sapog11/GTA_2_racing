@@ -15,7 +15,7 @@ const m=document.createElement('div');m.id='clpM';m.innerHTML='<div class="bx"><
 const full=()=>m.classList.contains('on'),box=()=>full()?bx:inl,trk=()=>Q[qi],tk=t=>t.f.replace(/^.*\//,'').replace(/\.mp3.*$/,'');
 const url=f=>'art/'+f+(f.startsWith('story/')?'.webp?v=4':'.jpg?v=5'),IM={};
 const pic=f=>{if(!IM[f]){const i=new Image();i.decoding='async';i.src=url(f);IM[f]=i}return IM[f]};
-function load(){if(TL||tLoad)return;tLoad=1;fetch('clips/tl.json?v=5').then(r=>r.json()).then(j=>{TL=j;key=''}).catch(()=>{setTimeout(()=>{tLoad=0},8000)})}
+function load(){if(TL||tLoad)return;tLoad=1;fetch('clips/tl.json?v=6').then(r=>r.json()).then(j=>{TL=j;key=''}).catch(()=>{setTimeout(()=>{tLoad=0},8000)})}
 // střih podle hlasitosti: tichá část → klidné obrázky, hlasitá → akce
 function autoShots(t){const S=TL.st[t.s.k];if(!S)return null;const D=A.duration||t.d||120,E=[],seed=t.n||1;
  if(EQD){const n=Math.floor(EQD.length/24/12);for(let s=0;s<n;s++){let v=0;for(let i=s*288;i<(s+1)*288;i++)v+=EQD[i];E.push(v/288)}}
