@@ -263,9 +263,9 @@ if(SHT)(()=>{Q=SHT.s.tr;qi=Q.indexOf(SHT);A.src=SHT.f;LSK=SHT.s.k;try{eqLoad(SHT
  SHF=true;try{$('waSh').classList.add('on')}catch(e){}Q=mix();qi=0;A.src=Q[0].f;LSK=Q[0].s.k;try{eqLoad(Q[0].f)}catch(e){}ui();
  /* telefon zvuk sám nepustí: klip čeká s velkým tlačítkem a zkouší se to při každém klepnutí, dokud hudba opravdu nehraje */
  const ev=['touchend','click','keydown'],off=()=>{ev.forEach(n=>removeEventListener(n,f,true));A.removeEventListener('playing',off);window.CLP_COVER=0;const t=Q[qi];if(t){LSK='';stPromo(t)}},
- f=e=>{if(!A.paused)return off();if(e.target&&e.target.closest&&e.target.closest('button,a,input,.tr,.pl,.cta,.nav,#bar,#clp,[data-ps],[data-of],[data-os]'))return;try{eqInit()}catch(e){}A.play().catch(()=>{})};
+ f=e=>{if(!A.paused)return off();if(e.target&&e.target.closest&&e.target.closest('button,a,input,.tr,.pl,.cta,.nav,#bar,#clp,#clpM,[data-ps],[data-of],[data-os]'))return;try{eqInit()}catch(e){}A.play().catch(()=>{})};
  A.addEventListener('playing',off);const pr=A.play();if(pr&&pr.then)pr.then(()=>{try{eqInit()}catch(e){}ui()}).catch(()=>{window.CLP_COVER=1;ui();ev.forEach(n=>addEventListener(n,f,true))})})();
-</script><script src="likes.js?v=2"></script><script src="clipbtn.js?v=18"></script>
+</script><script src="likes.js?v=2"></script><script src="clipbtn.js?v=19"></script>
 <!-- Moje hudba je dočasně vypnutá: <script src="mymusic.js?v=1"></script> -->
 <script src="radio-xmas.js?v=1"></script>
 </body></html>

@@ -9,13 +9,15 @@ const css=document.createElement('style');css.textContent=`#clp{position:relativ
 #clp .x{position:absolute;right:4px;top:4px;z-index:3;width:32px;height:32px;border:0;border-radius:50%;background:#000a;color:#fff;font-size:15px;cursor:pointer}
 #clpM{position:fixed;inset:0;z-index:120;background:#000e;display:none;align-items:center;justify-content:center}#clpM.on{display:flex}#clpM .bx{position:relative;height:min(88vh,860px);height:min(88dvh,860px);aspect-ratio:9/16;max-width:96vw;border:4px solid #000;border-radius:12px;overflow:hidden;background:#05060c;box-shadow:0 0 0 3px var(--c,#ffcc00),0 0 40px var(--c,#ffcc00)}
 #clpM .clpT{bottom:7%;font-size:clamp(20px,6vw,30px)}#clpM .clpT.l{font-size:clamp(26px,8vw,40px)}#clpM .x{position:absolute;right:8px;top:8px;z-index:3;width:44px;height:44px;border-radius:50%;border:2px solid #000;background:#ffcc00;font-size:20px;cursor:pointer}
+#clpM .tap{display:none;position:absolute;inset:0;z-index:2;cursor:pointer;font-family:Bangers,Impact,sans-serif;text-align:center}#clpM.cov .tap{display:block}#clpM.cov .clpT{display:none}
+#clpM .tap b{position:absolute;left:0;right:0;top:16px;font-weight:400;font-size:clamp(34px,11vw,54px);line-height:1;color:#ffcc00;letter-spacing:.03em;-webkit-text-stroke:7px #000;paint-order:stroke fill}#clpM .tap i{position:absolute;left:50%;bottom:8%;transform:translateX(-50%) rotate(-2deg);animation:clpGo .92s ease-in-out infinite;white-space:nowrap;font-style:normal;font-size:clamp(23px,7.2vw,36px);line-height:1;color:#111;background:#ffcc00;border:4px solid #000;border-radius:14px;padding:13px 18px;box-shadow:4px 5px 0 #000}#clpM.cov .x{top:62px;background:#000a;color:#fff}
 /* telefon: klip přes celou šířku, v plovoucím přehrávači místo ekvalizéru */
 @media(max-width:640px){#clp{margin:2px 0 0;border-width:3px 0 0;border-radius:0 0 8px 8px;height:min(92vw,52vh);height:min(92vw,54svh)}#clp .go{bottom:auto;top:14px}#clp .x{width:40px;height:40px}
 #wa.fl{left:0;right:0}#wa.fl .wm>:not(#waT){flex:1 1 100%;width:100%;box-sizing:border-box}#wa.fl #waT,#wa.fl .wv{display:none}#wa.fl #clp{margin:0;height:min(60vw,36vh);height:min(60vw,36svh)}#wa.fl .clpT{font-size:17px;padding:3px 10px;bottom:7px}#wa.fl .clpT.l{font-size:20px}}
 @media(max-height:520px){#wa.fl #clp{display:none}}`;document.head.appendChild(css);
 const mk=()=>{const d=document.createElement('div');d.innerHTML='<div class="clpI"></div><div class="clpF"></div><div class="clpT"></div>';return[...d.children]};
 const inl=document.createElement('div');inl.id='clp';inl.append(...mk());{const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Skrýt klip');inl.appendChild(x);const g=document.createElement('button');g.className='go';g.textContent='🔊 PUSTIT SE ZVUKEM';inl.appendChild(g)}
-const m=document.createElement('div');m.id='clpM';m.innerHTML='<div class="bx"></div>';const bx=m.firstChild;bx.append(...mk());{const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Zavřít');bx.appendChild(x)}document.body.appendChild(m);
+const m=document.createElement('div');m.id='clpM';m.innerHTML='<div class="bx"></div>';const bx=m.firstChild;bx.append(...mk());{const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Zavřít');bx.appendChild(x);const g=document.createElement('div');g.className='tap';g.innerHTML='<b>ÚSTÍ RÁDIO</b><i>🔊 KLEPNI A HRAJEME</i>';bx.appendChild(g)}document.body.appendChild(m);
 const full=()=>m.classList.contains('on'),box=()=>full()?bx:inl,trk=()=>Q[qi],tk=t=>t.f.replace(/^.*\//,'').replace(/\.mp3.*$/,'');
 const url=f=>'art/'+f+(f.startsWith('story/')?'.webp?v=5':'.jpg?v=5'),IM={};
 const pic=f=>{if(!IM[f]){const i=new Image();i.decoding='async';i.src=url(f);IM[f]=i}return IM[f]};
@@ -52,8 +54,8 @@ function draw(i,ct){FL=null;const s=shots[i],b=box(),W=b.clientWidth,H=b.clientH
    if(L===2&&!PZ()&&ct-s[0]<.3)fl(b)}};
  if(el.complete&&el.naturalWidth)put();else{el.addEventListener('load',put,{once:true});el.addEventListener('error',()=>{delete IM[s[1]]},{once:true})}
  for(let j=1;j<3;j++)if(shots[i+j])pic(shots[i+j][1])}
-function mount(){const w=document.getElementById('wa');if(w&&!inl.isConnected)w.appendChild(inl);const cov=!!window.CLP_COVER&&qi>=0&&A.paused&&!A.currentTime,on=!hid&&qi>=0&&(cov||!A.paused||A.currentTime>0);inl.classList.toggle('cov',cov);if(inl.classList.contains('on')!==on){inl.classList.toggle('on',on);cur=-1}return on}
-let lw=0,lp=null;
+function mount(){const w=document.getElementById('wa');if(w&&!inl.isConnected)w.appendChild(inl);const cov=!!window.CLP_COVER&&qi>=0&&A.paused&&!A.currentTime,on=!hid&&qi>=0&&(cov||!A.paused||A.currentTime>0);inl.classList.toggle('cov',cov);m.classList.toggle('cov',cov);if(cov&&on&&!cvO){cvO=1;m.classList.add('on');cur=-1} /* zvuk je blokovaný: stránka začne klipem přes celou obrazovku, klepnutí kamkoli pustí písničku */if(inl.classList.contains('on')!==on){inl.classList.toggle('on',on);cur=-1}return on}
+let lw=0,lp=null,cvO=0;
 function tick(){if(document.hidden)return;const on=mount();if(!on&&!full())return;load();setup();if(!shots||!shots.length)return;
  const ct=CT();let i=0;while(i+1<shots.length&&shots[i+1][0]<=ct+.03)i++;const w=box().clientWidth*1e4+box().clientHeight;
  if(i!==cur||w!==lw){cur=i;lw=w;draw(i,ct)}
@@ -66,7 +68,7 @@ function close(){m.classList.remove('on');cur=-1}
 function openF(){m.classList.add('on');cur=-1;load();tick();const t=trk();try{rEv('radio_clip',{station:t&&t.s&&t.s.k||'',track:t&&t.t||''})}catch(e){}}
 function setHid(v){hid=v;try{sessionStorage.setItem('usti_clip_off',v?'1':'0')}catch(e){}cur=-1;tick()}
 inl.addEventListener('click',e=>{if(e.target.classList.contains('x'))setHid(true);else if(inl.classList.contains('cov')){try{eqInit()}catch(e){}A.play().catch(()=>{})}else openF()});
-m.addEventListener('click',e=>{if(e.target===m||e.target.classList.contains('x'))close()});
+m.addEventListener('click',e=>{if(m.classList.contains('cov')&&!e.target.classList.contains('x')){try{eqInit()}catch(e){}A.play().catch(()=>{});return}if(e.target===m||e.target.classList.contains('x'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 function btn(){if(hid){setHid(false);if(qi>=0)return}openF()}
 function add(){const w=document.querySelector('#wa .wc');if(!w||document.getElementById('waClp'))return;const b=document.createElement('button');b.id='waClp';b.setAttribute('aria-label','Klip');b.title='Klip';b.textContent='🎬';b.onclick=btn;w.appendChild(b)}
