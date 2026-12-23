@@ -6,7 +6,12 @@ const v=m.querySelector('video');
 function close(){m.classList.remove('on');v.pause();v.removeAttribute('src');v.load()}
 m.addEventListener('click',e=>{if(e.target===m||e.target.classList.contains('x'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-function open(){const t=Q[qi];const k=t&&t.s&&t.s.k;const kk=CL.includes(k)?k:CL[Math.floor(Math.random()*CL.length)];m.querySelector('.bx').style.setProperty('--c',(t&&t.s&&t.s.c)||'#ffcc00');v.src='clips/'+kk+'.mp4?v=3';v.play().catch(()=>{});m.classList.add('on');try{rEv('radio_clip',{station:k||''})}catch(e){}}
+function open(){const t=Q[qi];const k=t&&t.s&&t.s.k;const kk=CL.includes(k)?k:CL[Math.floor(Math.random()*CL.length)];m.querySelector('.bx').style.setProperty('--c',(t&&t.s&&t.s.c)||'#ffcc00');v.src='clips/'+kk+'.mp4?v=4';v.play().catch(()=>{});m.classList.add('on');try{rEv('radio_clip',{station:k||''})}catch(e){}}
 function add(){const w=document.querySelector('#wa .wc');if(!w||document.getElementById('waClp'))return;const b=document.createElement('button');b.id='waClp';b.setAttribute('aria-label','Klip');b.title='Klip';b.textContent='🎬';b.onclick=open;w.appendChild(b)}
-add();setInterval(add,1500);
+function share(){const t=Q[qi];const k=t&&t.s&&t.s.k;const url='https://andelyusti.cz/radio'+(k?'#st-'+k:'');const txt=(t?'🎧 '+t.t+' — '+t.s.n+'\n':'🎧 ÚSTÍ RÁDIO\n')+'andelyusti.cz/radio';try{rEv('radio_share',{station:k||''})}catch(e){}
+ if(navigator.share){navigator.share({title:'ÚSTÍ RÁDIO',text:txt,url}).catch(()=>{});return}
+ const done=()=>{const e=document.createElement('div');e.textContent='Odkaz zkopírován ✔';e.style.cssText='position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#000d;color:#fff;padding:8px 16px;border-radius:20px;z-index:130;font:15px Oswald,sans-serif';document.body.appendChild(e);setTimeout(()=>e.remove(),1800)};
+ if(navigator.clipboard)navigator.clipboard.writeText(txt.replace('andelyusti.cz/radio',url)).then(done,()=>prompt('Zkopíruj odkaz:',url));else prompt('Zkopíruj odkaz:',url)}
+function addS(){const w=document.querySelector('#wa .wc');if(!w||document.getElementById('waSr'))return;const b=document.createElement('button');b.id='waSr';b.setAttribute('aria-label','Sdílet');b.title='Sdílet';b.textContent='📤';b.onclick=share;w.appendChild(b)}
+add();addS();setInterval(()=>{add();addS()},1500);
 })();
