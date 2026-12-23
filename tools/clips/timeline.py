@@ -22,20 +22,16 @@ B='Machines are breathing, breathing in the dark'
 # a_* = list 2x2 se 4 fazemi pohybu, listuje se do rytmu (beat = [posun, delka doby])
 N=lambda n:'story/a_'+n
 # techno: 130 BPM, strih presne na doby. 'takt.doba obrazek uroven'; texty maji vlastni casy (CAP); KICK = useky s basovym bubnem (jinak se listuje pomaleji a obraz neposkakuje)
-BEAT=[0.05,60/130];KICK=[[0,12.9],[14.8,57.2],[73.85,116.3],[118.15,123.7]]
-TE="""0 5 0;1 9 0;2 11 0;3 24 0;4 30 0;5 line 1;6 28 1;6.2 14 1;7 31 0
-8 spk 2;9 22 1;10 2 1;11 19 1;11.2 16 1;11.3 14 1
-12 line 1;13 9 1;14 23 1;15 1 1;15.2 19 1;15.3 31 1
-16 24 1;17 4 1;18 20 1;19 16 1;19.2 27 1;19.3 26 1
-20 jump 2;21 27 2;21.2 26 2;22 crew 2;23 18 2;23.2 8 2;23.3 15 2
-24 jera 2;25 12 2;26 break 2;27 3 2;27.2 13 2;27.3 10 2
-28 robot 2;29 21 2;29.2 29 2;30 line 2;31 25 0;32 crane 0;34 30 0;35 28 0;36 4 0;37 22 0;38 17 0;39 11 0;39.2 31 1
-40 crew 2;41 spk 2;42 2 1;43 20 1;43.2 16 1;43.3 19 1
-44 line 1;45 14 1;46 23 1;47 1 1;47.2 9 1;47.3 31 1
-48 24 1;49 22 1;50 19 1;51 20 1;51.2 10 1;51.3 26 1
-52 jump 2;53 29 2;53.2 27 2;54 break 2;55 8 2;55.2 18 2;55.3 13 2
-56 jera 2;57 12 2;58 spk 2;59 3 2;59.2 15 2;59.3 10 2
-60 robot 2;61 21 2;61.2 29 2;62 crew 2;63 25 0;64 jump 2;65 crane 2;66 11 0"""
+BEAT=[0.055,60/130];KICK=[[0,12.9],[14.8,57.2],[73.85,116.3],[118.15,123.7]]
+# poradi fazi po osminach: sude = uder bubnu (silna poza: dopad, dupnuti, pest), liche = nadech mezi udery
+SEQ={'jump':[3,0,2,1],'crew':[0,1,2,1,0,1,3,1],'line':[1,0,3,0,1,0,2,0],'robot':[1,1,2,2,3,3,0,0],'break':[3,1,2,0],'spk':[2,3],'jera':[1,0,2,0,1,0,3,3],'crane':[0,0,1,1,2,2,3,3]}
+TE="""0 5 0;2 11 0;4 9 1;6 24 0;7 31 0
+8 spk 2;9 22 1;10 2 1;12 line 1;14 23 1;16 17 1;18 20 1;19 16 1;19.2 26 1
+20 jump 2;22 crew 2;24 jera 2;25 12 2;26 break 2;28 robot 2;29 21 2;30 13 2
+31 25 0;32 crane 0;35 28 0;37 4 0;39 30 0;39.2 31 1
+40 crew 2;42 19 1;43 14 1;44 line 1;46 1 1;48 24 1;50 20 1;51 27 1
+52 jump 2;54 break 2;55 18 2;56 jera 2;57 12 2;58 spk 2;59 3 2;59.2 15 2
+60 robot 2;61 29 2;62 crew 2;63 10 0;64 8 2;65 jump 2;66 11 0"""
 te=[]
 for q in TE.replace('\n',';').split(';'):
     k,f,l=q.split();a,_,c=k.partition('.');te.append([round(BEAT[0]+(int(a)*4+int(c or 0))*BEAT[1],3) if k!='0' else 0,T(int(f)) if f.isdigit() else N(f),'',int(l)])
@@ -68,7 +64,7 @@ st={
 'labe':[F('st_labe','panel_river','plane_jet'),F('m_labe','bridge','m_zamek'),F('m_labe','panel_chase2','m_decin','keyart')],
 'synth':[F('st_synth','street'),F('panel_car','ld_garage','ld_lock'),F('ld_drift','ld_lock','m_dcnoc','ld_flares')],
 'tramp':[F('panel_plaza','m_trmice'),F('st_tramp','m_taxi','m_vanov'),F('st_tramp','m_zamek','bridge')]}
-json.dump({'songs':{'rock_alt':rock,'techno_v1':te,'phonk_v1':ph},'beat':{'techno_v1':BEAT},'kick':{'techno_v1':KICK},'cap':{'techno_v1':CAP},'st':st},open('public/clips/tl.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+json.dump({'songs':{'rock_alt':rock,'techno_v1':te,'phonk_v1':ph},'beat':{'techno_v1':BEAT},'kick':{'techno_v1':KICK},'cap':{'techno_v1':CAP},'seq':{'story/a_'+k:v for k,v in SEQ.items()},'st':st},open('public/clips/tl.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 import os
 al={x[1] for s in(rock,te,ph) for x in s}|{f for s in st.values() for l in s for f in l}
 print([a for a in al if not os.path.exists('public/art/'+a+('.webp' if a.startswith('story/') else '.jpg'))]);print(sorted(st))
