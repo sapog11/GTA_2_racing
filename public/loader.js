@@ -35,7 +35,9 @@ function ldrEl(){let e=$('ldr');if(e)return e;ldrCss();e=document.createElement(
  e.querySelector('.card').onclick=ev=>{ev.stopPropagation();ldrSlide(LDR.i+1)};document.body.appendChild(e);return e}
 function ldrSlide(i){const e=ldrEl();LDR.i=(i+LDRS.length)%LDRS.length;LDR.t=0;const s=LDRS[LDR.i];{const im=new Image();im.src=LDRS[(LDR.i+1)%LDRS.length].img}e.querySelector('.im').style.backgroundImage=`url(${s.img})`;e.querySelector('.im b').textContent=s.h;e.querySelector('.p').innerHTML=s.p;e.querySelector('.ks').innerHTML=s.k.map(k=>`<span>${k}</span>`).join('');e.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j===LDR.i))}
 /* progress 0..1 */
-function ldrProg(){if(typeof R3==='undefined')return 0;let p=0;if(R3.ok)p+=.25;if(R3.pkDone)p+=.2;p+=.2*Math.min(1,((R3.aiPeople&&R3.aiPeople.length)||0)/6);
+const LDRC=['golfik','civka','bavorak','felda','traffic_kombi','traffic_taxi'];
+function ldrCars(){if(typeof R3==='undefined'||!R3.aiCar)return 1;let n=0;for(const id of LDRC){try{R3.aiCar(id)}catch(e){}if(R3.aiCars&&R3.aiCars[id])n++}return n/LDRC.length}
+function ldrProg(){if(typeof R3==='undefined')return 0;let p=0;if(R3.ok)p+=.2;if(R3.pkDone)p+=.15;p+=.15*Math.min(1,((R3.aiPeople&&R3.aiPeople.length)||0)/6);p+=.15*ldrCars();
  const w=typeof G!=='undefined'&&G.world,q=w&&(w.player||w.cam);if(q&&R3.chunks&&R3.CH){const S=R3.CH*T,cx=Math.floor(q.x/S),cy=Math.floor(q.y/S),nx=Math.ceil(MAPPX/S),ny=Math.ceil(MAPPY/S);let want=0,have=0;for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++){if(x<0||y<0||x>=nx||y>=ny)continue;want++;if(R3.chunks.has(R3.chunkKey(x,y)))have++}p+=.35*(want?have/want:1)}
  return Math.min(1,p)}
 function ldrShow(){if(typeof R3!=='undefined'&&R3.off)return;const e=ldrEl();if(LDR.on)return;LDR.on=true;LDR.since=performance.now();if(!LDR.shown)ldrSlide(Math.random()*LDRS.length|0);else ldrSlide(LDR.i+1);LDR.shown++;e.classList.add('on');requestAnimationFrame(()=>e.classList.add('vis'))}
