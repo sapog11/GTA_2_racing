@@ -13,9 +13,9 @@ const mk=()=>{const d=document.createElement('div');d.innerHTML='<div class="clp
 const inl=document.createElement('div');inl.id='clp';inl.append(...mk());{const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Skrýt klip');inl.appendChild(x)}
 const m=document.createElement('div');m.id='clpM';m.innerHTML='<div class="bx"></div>';const bx=m.firstChild;bx.append(...mk());{const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Zavřít');bx.appendChild(x)}document.body.appendChild(m);
 const full=()=>m.classList.contains('on'),box=()=>full()?bx:inl,trk=()=>Q[qi],tk=t=>t.f.replace(/^.*\//,'').replace(/\.mp3.*$/,'');
-const url=f=>'art/'+f+(f.startsWith('story/')?'.webp?v=2':'.jpg?v=5'),IM={};
+const url=f=>'art/'+f+(f.startsWith('story/')?'.webp?v=3':'.jpg?v=5'),IM={};
 const pic=f=>{if(!IM[f]){const i=new Image();i.decoding='async';i.src=url(f);IM[f]=i}return IM[f]};
-function load(){if(TL||tLoad)return;tLoad=1;fetch('clips/tl.json?v=1').then(r=>r.json()).then(j=>{TL=j;key=''}).catch(()=>{setTimeout(()=>{tLoad=0},8000)})}
+function load(){if(TL||tLoad)return;tLoad=1;fetch('clips/tl.json?v=2').then(r=>r.json()).then(j=>{TL=j;key=''}).catch(()=>{setTimeout(()=>{tLoad=0},8000)})}
 // střih podle hlasitosti: tichá část → klidné obrázky, hlasitá → akce
 function autoShots(t){const S=TL.st[t.s.k];if(!S)return null;const D=A.duration||t.d||120,E=[],seed=t.n||1;
  if(EQD){const n=Math.floor(EQD.length/24/12);for(let s=0;s<n;s++){let v=0;for(let i=s*288;i<(s+1)*288;i++)v+=EQD[i];E.push(v/288)}}

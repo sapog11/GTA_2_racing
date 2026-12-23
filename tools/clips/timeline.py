@@ -1,3 +1,4 @@
+"""Storyboards for the radio clips -> public/clips/tl.json. Run from the repo root."""
 import json
 R=lambda n:'story/r_'+n;T=lambda n:'story/techno%d'%n;P=lambda n:'story/phonk%d'%n
 # [start, frame, caption, level 0 calm / 1 verse / 2 chorus action]
@@ -17,12 +18,13 @@ rock=[[0,R('sky'),'',0],[3.8,R('black'),'',0],[7.4,'bridge','',1],
 [93.9,R('hammer'),"I WON'T FALL!",2],[96.4,R('gate'),"I'LL FIND MY WAY TO THIS PLACE!",2],[98.4,R('drift'),"I'LL FIND MY WAY",2],[100.2,R('jump'),'TO THIS PLACE!',2],
 [102.6,R('leave'),"I won't fall... I won't fade...",0],[106.7,R('gone'),"I'm gone.",0]]
 M='Machines are breathing in the dark';S='Steel and fire, every spark'
-te=[[0,T(4),'',0],[5,T(1),'',0],[10.4,T(9),'',1],[14.8,T(4),M,0],[18.1,T(2),S,1],[21.7,T(1),'',1],[25.4,T(9),'',1],[29.2,T(4),'Machines are breathing, breathing in the dark',0],[33.0,T(2),S,1],
-[36.5,T(10),'MOVE YOUR BODY!',2],[39.0,T(9),'FEEL THE FACTORY!',2],[42.8,T(3),'',2],[44.8,T(10),'WE ARE THE RHYTHM',2],[46.4,T(8),'WE ARE THE ENERGY!',2],[48.6,T(6),'FACTORY!',2],
-[51.6,T(10),'MOVE YOUR BODY!',2],[53.7,T(9),'FEEL THE FACTORY!',2],[55.8,T(3),'WE ARE THE RHYTHM',2],[57.5,T(10),'WE ARE THE ENERGY!',2],[60.4,T(8),'',2],[63.4,T(1),'',1],[66.4,T(9),'',1],[69.4,T(4),'',0],
-[72.8,T(4),M,0],[77.7,T(2),S,1],[81.2,T(1),'',1],[84.8,T(9),'',1],[88.4,T(4),'Machines are breathing, breathing in the dark',0],[92.6,T(2),S,1],
-[95.7,T(10),'MOVE YOUR BODY!',2],[98.0,T(9),'FEEL THE FACTORY!',2],[100.4,T(8),'',2],[102.5,T(3),'WE ARE THE RHYTHM',2],[105.6,T(10),'WE ARE THE ENERGY!',2],[108.0,T(9),'',2],[109.7,T(6),'MOVE YOUR BODY!',2],[112.9,T(8),'FEEL THE FACTORY!',2],
-[114.6,T(10),'WE ARE THE RHYTHM',2],[116.7,T(9),'WE ARE THE ENERGY!',2],[118.5,T(3),'WE ARE THE RHYTHM',2],[120.4,T(10),'WE ARE THE ENERGY!',2],[123.0,T(5),'FACTORY',1]]
+te=[[0,T(5),'',0],[4.2,T(11),'',0],[9.0,T(17),'',0],[11.9,T(1),'',1],[14.8,T(17),M,0],[18.1,T(2),S,1],[20.0,T(16),S,1],[22.4,T(9),'',1],[25.8,T(1),'',1],
+[29.2,T(17),'Machines are breathing, breathing in the dark',0],[31.6,T(4),'Machines are breathing, breathing in the dark',0],[33.0,T(2),S,1],[34.9,T(16),S,1],
+[36.5,T(10),'MOVE YOUR BODY!',2],[37.8,T(13),'MOVE YOUR BODY!',2],[39.0,T(9),'FEEL THE FACTORY!',2],[40.4,T(15),'FEEL THE FACTORY!',2],[41.7,T(16),'',2],[43.0,T(14),'',2],[44.8,T(15),'WE ARE THE RHYTHM',2],[46.4,T(12),'WE ARE THE ENERGY!',2],[48.0,T(5),'WE ARE THE ENERGY!',2],[49.4,T(3),'FACTORY!',2],
+[50.8,T(13),'MOVE YOUR BODY!',2],[52.2,T(10),'MOVE YOUR BODY!',2],[53.7,T(14),'FEEL THE FACTORY!',2],[55.3,T(9),'WE ARE THE RHYTHM',2],[56.4,T(15),'WE ARE THE RHYTHM',2],[57.5,T(12),'WE ARE THE ENERGY!',2],[59.0,T(10),'',2],[60.3,T(16),'',2],[61.6,T(3),'',2],[62.9,T(13),'',2],[64.2,T(8),'',2],[65.5,T(15),'',2],[67.0,T(11),'',1],[70.0,T(4),'',0],
+[72.8,T(17),M,0],[77.7,T(2),S,1],[79.2,T(16),S,1],[81.4,T(1),'',1],[85.0,T(9),'',1],[88.4,T(17),'Machines are breathing, breathing in the dark',0],[90.8,T(4),'Machines are breathing, breathing in the dark',0],[92.6,T(2),S,1],[94.3,T(16),S,1],
+[95.7,T(13),'MOVE YOUR BODY!',2],[96.9,T(10),'MOVE YOUR BODY!',2],[98.0,T(15),'FEEL THE FACTORY!',2],[99.4,T(14),'FEEL THE FACTORY!',2],[100.9,T(16),'',2],[102.5,T(9),'WE ARE THE RHYTHM',2],[104.1,T(3),'WE ARE THE RHYTHM',2],[105.6,T(12),'WE ARE THE ENERGY!',2],[107.3,T(5),'FACTORY!',2],[108.5,T(8),'',2],
+[109.7,T(10),'MOVE YOUR BODY!',2],[111.3,T(13),'MOVE YOUR BODY!',2],[112.9,T(14),'FEEL THE FACTORY!',2],[114.3,T(15),'WE ARE THE RHYTHM',2],[115.5,T(9),'WE ARE THE RHYTHM',2],[116.7,T(12),'WE ARE THE ENERGY!',2],[118.1,T(3),'WE ARE THE RHYTHM',2],[119.3,T(10),'WE ARE THE RHYTHM',2],[120.4,T(12),'WE ARE THE ENERGY!',2],[121.8,T(13),'',2],[123.4,T(11),'FACTORY',0]]
 G='Grinding in the gears while the pavement starts to peel';W='WATCH US TILL THE BREAK OF DAWN!'
 ph=[[0,P(1),'',0],[4,'ld_garage','',0],[7.6,'panel_start2','',1],[10.9,P(3),'Sliding through the night, smoke behind the wheels',2],[14.8,'ld_drift','',2],[18.4,P(1),G,1],[22.0,'racestart',G,1],
 [25.7,'bridge','Midnight on the bridge, you know how it feels',1],[29.3,P(4),'Static in the brain and the engine is the healer',1],[33.7,P(2),'NIGHT SHIFT, SHADOW IN THE FOG',2],[37.7,'ld_drift','DRIFTING!',2],[40.4,P(3),'SLIDE TILL THE SUN IS GONE',2],[44.0,'panel_cutoff',W,2],[46.2,'panel_chase2',W,2],[48.6,'racestart','',2],
@@ -36,7 +38,7 @@ st={
 'macht':[F('st_macht','m_vanov'),F('panel_start2','ld_garage','m_dcnoc'),F('st_macht','ld_drift','panel_cutoff','racestart','m_zamek')],
 'phonk':[F(P(1),P(5),'ld_garage'),F(P(4),'st_phonk','bridge'),F(P(3),'ld_drift','panel_cutoff','panel_chase2','racestart')],
 'disco':[F('st_disco','m_dcnoc'),F('st_disco','panel_start2','street'),F('st_disco','m_zamek','end_zavod')],
-'techno':[F(T(4),T(1)),F(T(9),T(2),T(1)),F(T(10),T(9),T(3),T(8),T(6))],
+'techno':[F(T(17),T(4),T(11)),F(T(9),T(2),T(1),T(14)),F(T(10),T(13),T(15),T(3),T(12),T(16),T(8),T(5))],
 'chem174':[F('st_chem174',T(4)),F('ld_garage','panel_chase2','keyart'),F('st_chem174','shootout','panel_cutoff','ld_drift')],
 'dnb':[F('bridge','street'),F('st_dnb','m_decin','keyart'),F('panel_chase2','st_dnb','m_konvoj','ld_drift','m_sky')],
 'liquid':[F('st_liquid','m_labe','plane_jet'),F('st_liquid','m_zamek','bridge'),F('st_liquid','m_vanov','m_labe','ld_flares')],
