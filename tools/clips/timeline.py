@@ -25,14 +25,16 @@ N=lambda n:'story/a_'+n
 BEAT=[0.055,60/130];KICK=[[0,12.9],[14.8,57.2],[73.85,116.3],[118.15,123.7]]
 # poradi fazi po osminach: sude = uder bubnu (silna poza: dopad, dupnuti, pest), liche = nadech mezi udery
 SEQ={'jump':[3,0,2,1],'crew':[0,1,2,1,0,1,3,1],'line':[1,0,3,0,1,0,2,0],'robot':[1,1,2,2,3,3,0,0],'break':[3,1,2,0],'spk':[2,3],'jera':[1,0,2,0,1,0,3,3],'crane':[0,0,1,1,2,2,3,3],
-'stomp':[0,1,2,1,0,1,3,1],'rain':[2,0,3,1],'levels':[0,1,2,1,0,1,3,3],'girls':[0,1,2,1,0,1,3,1],'arms':[0,1,2,1,0,1,3,3],'army':[0,1,3,1]}
+'stomp':[0,1,2,1,0,1,3,1],'rain':[2,0,3,1],'levels':[0,1,2,1,0,1,3,3],'girls':[0,1,2,1,0,1,3,1],'arms':[0,1,2,1,0,1,3,3],'army':[0,1,3,1],
+# battle holky x kluci
+'face':[0,1,2,1,0,1,3,1],'shuf':[0,1,2,1,0,1,3,1],'bboys':[0,1,2,1,0,1,3,3],'duel':[0,1,2,1,0,1,3,1],'sologirl':[1,0,2,0,1,0,3,0],'soloboy':[0,1,2,2,0,1,3,3],'united':[0,1,3,1]}
 TE="""0 5 0;2 11 0;4 9 1;6 24 0;7 31 0
 8 spk 2;9 22 1;10 2 1;12 line 1;14 robot 1;16 17 1;18 20 1;19 16 1;19.2 26 1
 20 jump 2;22 crew 2;24 jera 2;25 12 2;26 stomp 2;28 girls 2;30 rain 2
 31 25 0;32 crane 0;35 28 0;37 4 0;39 30 0;39.2 31 1
-40 army 2;42 19 1;43 14 1;44 levels 1;46 23 1;48 24 1;50 20 1;51 27 1
-52 jump 2;54 arms 2;56 jera 2;57 12 2;58 break 2;59 stomp 2
-60 crew 2;61 29 2;62 girls 2;63 10 0;64 army 2;65 rain 2;66 11 0"""
+40 army 2;42 19 1;43 14 1;44 levels 1;46 arms 2;48 24 1;50 20 1;51 27 1
+52 face 2;54 shuf 2;56 bboys 2;58 duel 2
+60 sologirl 2;62 soloboy 2;64 united 2;66 11 0"""
 te=[]
 for q in TE.replace('\n',';').split(';'):
     k,f,l=q.split();a,_,c=k.partition('.');te.append([round(BEAT[0]+(int(a)*4+int(c or 0))*BEAT[1],3) if k!='0' else 0,T(int(f)) if f.isdigit() else N(f),'',int(l)])
@@ -52,7 +54,7 @@ st={
 'macht':[F('st_macht','m_vanov'),F('panel_start2','ld_garage','m_dcnoc'),F('st_macht','ld_drift','panel_cutoff','racestart','m_zamek')],
 'phonk':[F(P(1),P(5),'ld_garage'),F(P(4),'st_phonk','bridge'),F(P(3),'ld_drift','panel_cutoff','panel_chase2','racestart')],
 'disco':[F('st_disco','m_dcnoc'),F('st_disco','panel_start2','street'),F('st_disco','m_zamek','end_zavod')],
-'techno':[F(T(17),T(4),T(11),T(24),T(30),T(22)),F(T(9),T(2),T(1),T(14),N('line'),T(19),T(20),T(28)),F(N('jump'),T(10),T(26),N('crew'),T(12),T(27),N('robot'),T(29),N('spk'),T(15),N('break'),T(18),N('jera'),N('stomp'),N('rain'),N('levels'),N('girls'),N('arms'),N('army'),T(21),N('crane'),T(25))],
+'techno':[F(T(17),T(4),T(11),T(24),T(30),T(22)),F(T(9),T(2),T(1),T(14),N('line'),T(19),T(20),T(28)),F(N('jump'),T(10),T(26),N('crew'),T(12),T(27),N('robot'),T(29),N('spk'),T(15),N('break'),T(18),N('jera'),N('stomp'),N('rain'),N('levels'),N('girls'),N('arms'),N('army'),N('face'),N('shuf'),N('bboys'),N('duel'),N('sologirl'),N('soloboy'),N('united'),T(21),N('crane'),T(25))],
 'chem174':[F('st_chem174',T(4)),F('ld_garage','panel_chase2','keyart'),F('st_chem174','shootout','panel_cutoff','ld_drift')],
 'dnb':[F('bridge','street'),F('st_dnb','m_decin','keyart'),F('panel_chase2','st_dnb','m_konvoj','ld_drift','m_sky')],
 'liquid':[F('st_liquid','m_labe','plane_jet'),F('st_liquid','m_zamek','bridge'),F('st_liquid','m_vanov','m_labe','ld_flares')],
