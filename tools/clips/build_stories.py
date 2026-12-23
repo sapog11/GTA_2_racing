@@ -82,7 +82,7 @@ def build(key):
             fr = f'{tmp}/s{i:03}.mp4'; pr = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-vf', 'setsar=1', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', '-threads', '2', fr], stdin=subprocess.PIPE)
             base = round(t0 * FPS); q0 = None; age = 9; pv = None; white = Image.new('RGB', (W, H), 'white'); cc = {}
             for j in range(n):
-                t = (base + j) / FPS; b = (t + .02 - o0) / bt; ki = any(x <= t < y for x, y in kk); hit = max(0, 1 - b % 1 * 2.4) ** 2 if ki else 0
+                t = (base + j) / FPS; b = (t + .02 - o0) / bt; ki = any(x <= t < y for x, y in kk); hit = max(0, 1 - b % 1 * 2.4) ** 2 if ki or f.endswith('a_lever') else 0
                 zz = 1 + (.07 if l == 2 else .035) * hit; dxs = (.008 if int(b) % 2 else -.008) * W * hit if l == 2 else 0
                 if flip:
                     qq = max(0, int(b * (2 if ki else 1))); q = sq[qq % len(sq)]

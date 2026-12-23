@@ -25,15 +25,15 @@ N=lambda n:'story/a_'+n
 BEAT=[0.055,60/130];KICK=[[0,12.9],[14.8,57.2],[73.85,116.3],[118.15,123.7]]
 # jedna poza = jeden uder bubnu (130 za minutu); rychleji jen skok a reproduktor. V SEQ jsou osminy, proto se kazda poza zdvojuje
 D2=lambda s:[int(c) for c in s for _ in(0,1)]
-SEQ={'jump':[3,0,2,1],'spk':[2,3],'robot':D2('1230'),'girls':D2('0121'),'army':D2('0131'),'stompb':D2('0131'),'shufb':D2('0131'),'sologirlb':D2('0131'),'united':D2('0131')}
-for _n in 'crew crewb line break jera crane stomp rain levels girlsb arms face shuf bboys bboysb duel sologirl soloboy unitedb'.split():SEQ[_n]=D2('0123')
-TE="""0 5 0;2 11 0;4 9 1;6 24 0;7 31 0
-8 spk 2;9 22 1;10 2 1;12 line 1;14 arms 1;16 17 1;18 20 1;19 16 1;19.2 26 1
-20 jump 2;21 spk 2;22 crew 2;23 crewb 2;24 jera 2;25 12 2;26 stomp 2;27 stompb 2;28 girls 2;29 girlsb 2;30 21 2
-31 25 0;32 crane 0;35 28 0;37 4 0;39 30 0;39.2 31 1
-40 army 2;41 23 2;42 19 1;43 robot 1;44 levels 1;45 10 1;46 rain 2;48 24 1;50 20 1;51 spk 1
-52 face 2;53 29 2;54 shuf 2;55 shufb 2;56 bboys 2;57 bboysb 2;58 duel 2;59 21 2;59.2 spk 2
-60 sologirl 2;61 sologirlb 2;62 soloboy 2;64 united 2;65 unitedb 2;66 32 0"""
+SEQ={'jump':[3,0,2,1],'spk':[2,3],'lever':[0,1,2,3],'robot':D2('1230'),'girls':D2('0121'),'army':D2('0131'),'stompb':D2('0131'),'shufb':D2('0131'),'sologirlb':D2('0131'),'united':D2('0131')}
+for _n in 'crew crewb line break jera crane stomp rain levels girlsb arms face shuf bboys bboysb duel sologirl soloboy unitedb mirror press valve lathe conv'.split():SEQ[_n]=D2('0123')
+TE="""0 5 0;2 11 0;4 9 1;6 24 0;7 lever 2
+8 spk 2;9 22 1;10 mirror 1;12 line 1;14 lathe 1;16 valve 1;18 2 1;19 16 1;19.2 26 1
+20 jump 2;21 spk 2;22 crew 2;23 crewb 2;24 press 2;25 jera 2;26 stomp 2;27 stompb 2;28 girls 2;29 girlsb 2;30 21 2
+31 25 0;32 crane 0;35 28 0;37 4 0;39 lever 2
+40 army 2;41 23 2;42 mirror 1;44 conv 1;46 arms 1;48 24 1;49 lathe 1;50 valve 1;51 spk 1
+52 face 2;53 29 2;54 shuf 2;55 press 2;56 bboys 2;57 bboysb 2;58 duel 2;59 21 2;59.2 spk 2
+60 sologirl 2;61 sologirlb 2;62 soloboy 2;63 lever 2;64 united 2;65 unitedb 2;66 32 0"""
 te=[]
 for q in TE.replace('\n',';').split(';'):
     k,f,l=q.split();a,_,c=k.partition('.');te.append([round(BEAT[0]+(int(a)*4+int(c or 0))*BEAT[1],3) if k!='0' else 0,T(int(f)) if f.isdigit() else N(f),'',int(l)])
@@ -53,7 +53,7 @@ st={
 'macht':[F('st_macht','m_vanov'),F('panel_start2','ld_garage','m_dcnoc'),F('st_macht','ld_drift','panel_cutoff','racestart','m_zamek')],
 'phonk':[F(P(1),P(5),'ld_garage'),F(P(4),'st_phonk','bridge'),F(P(3),'ld_drift','panel_cutoff','panel_chase2','racestart')],
 'disco':[F('st_disco','m_dcnoc'),F('st_disco','panel_start2','street'),F('st_disco','m_zamek','end_zavod')],
-'techno':[F(T(17),T(4),T(11),T(24),T(30),T(22)),F(T(9),T(2),T(1),T(14),N('line'),T(19),T(20),T(28)),F(N('jump'),T(10),T(26),N('crew'),T(12),T(27),N('robot'),T(29),N('spk'),T(15),N('break'),T(18),N('jera'),N('stomp'),N('rain'),N('levels'),N('girls'),N('girlsb'),N('crewb'),N('stompb'),N('bboysb'),N('unitedb'),N('arms'),N('army'),N('face'),N('shuf'),N('shufb'),N('bboys'),N('duel'),N('sologirl'),N('sologirlb'),N('soloboy'),N('united'),T(21),N('crane'),T(25))],
+'techno':[F(T(17),T(4),T(11),T(24),T(30),T(22)),F(T(9),T(2),T(1),T(14),N('line'),T(19),T(20),T(28)),F(N('jump'),T(10),T(26),N('crew'),T(12),T(27),N('robot'),T(29),N('spk'),T(15),N('break'),T(18),N('jera'),N('stomp'),N('rain'),N('levels'),N('girls'),N('girlsb'),N('mirror'),N('lever'),N('press'),N('valve'),N('lathe'),N('conv'),N('crewb'),N('stompb'),N('bboysb'),N('unitedb'),N('arms'),N('army'),N('face'),N('shuf'),N('shufb'),N('bboys'),N('duel'),N('sologirl'),N('sologirlb'),N('soloboy'),N('united'),T(21),N('crane'),T(25))],
 'chem174':[F('st_chem174',T(4)),F('ld_garage','panel_chase2','keyart'),F('st_chem174','shootout','panel_cutoff','ld_drift')],
 'dnb':[F('bridge','street'),F('st_dnb','m_decin','keyart'),F('panel_chase2','st_dnb','m_konvoj','ld_drift','m_sky')],
 'liquid':[F('st_liquid','m_labe','plane_jet'),F('st_liquid','m_zamek','bridge'),F('st_liquid','m_vanov','m_labe','ld_flares')],
