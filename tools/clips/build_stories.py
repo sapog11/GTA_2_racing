@@ -11,7 +11,7 @@ OUT = sys.argv[1]; ONLY = sys.argv[2:]
 os.makedirs(OUT, exist_ok=True)
 W, H, FPS = 720, 1280, 30
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
-TL = json.load(open(os.path.join(R, 'clips', 'tl.json'), encoding='utf-8'))['songs']
+TL = json.load(open(os.path.join(R, 'clips', 'tl.json'), encoding='utf-8')); BEAT = TL.get('beat', {}); TL = TL['songs']
 S = {'rock_alt': ('ROCK RÁDIO', '#ff2e3b'), 'techno_v1': ('TECHNO TOVÁRNA', '#00d0ff'), 'phonk_v1': ('PHONK DRIFT', '#b04dff')}
 
 def hexrgb(h): h = h.lstrip('#'); return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))
@@ -69,7 +69,21 @@ def build(key):
         za, zb = (1.0, z) if up else (z, 1.0); fx = (.35, .65, .5)[i % 3]
         vf = (f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,zoompan=z='{za}+({zb}-{za})*on/{n}':x='(iw-iw/zoom)*{fx}':y='(ih-ih/zoom)*0.45':d={n}:s={W}x{H}:fps={FPS}"
               + (",fade=t=in:st=0:d=0.1:color=white" if l == 2 else ",fade=t=in:st=0:d=0.2") + ",setsar=1[b]")
-        a = ['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-i', path(f)]; fc = '[0:v]' + vf; out = '[b]'
+        flip = '/a_' in f; inp0 = ['-loop', '1', '-i', path(f)]
+        if flip:  # 2x2 sheet of motion phases flipped on the beat, previous drawing shines through for 3 frames
+            im = Image.open(path(f)).convert('RGB'); w2, h2 = im.width // 2, im.height // 2; o0, bt = BEAT.get(key, [0, .46]); sp = 1 if 'crane' in f or 'jera' in f else 2
+            ps = [im.crop((k % 2 * w2, k // 2 * h2, k % 2 * w2 + w2, k // 2 * h2 + h2)).resize((W, H), Image.LANCZOS) for k in range(4)]
+            fr = f'{tmp}/f{i:03}.mp4'; pr = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '12', fr], stdin=subprocess.PIPE)
+            base = round(t0 * FPS); q0 = None; age = 9; pv = None
+            for j in range(n):
+                q = int(((base + j) / FPS - o0) / bt * sp + .04)
+                if q != q0: pv, q0, age = (None if q0 is None else ps[q0 % 4]), q, 0
+                g = ps[q % 4]; g = Image.blend(g, pv, (.5, .3, .12)[age]) if pv and age < 3 else g; age += 1
+                # small bounce with every beat
+                z1 = 1 + .035 * max(0, 1 - (((base + j) / FPS - o0) / bt % 1) * 2.5); dx, dy = W * (1 - 1 / z1) / 2, H * (1 - 1 / z1) / 2
+                pr.stdin.write(g.resize((W, H), Image.BILINEAR, box=(dx, dy, W - dx, H - dy)).tobytes())
+            pr.stdin.close(); pr.wait(); inp0 = ['-i', fr]; vf = 'fps=%d' % FPS + (',fade=t=in:st=0:d=0.1:color=white' if l == 2 else '') + ',setsar=1[b]'
+        a = ['ffmpeg', '-v', 'error', '-y'] + inp0; fc = '[0:v]' + vf; out = '[b]'
         if txt:
             c = f'{tmp}/c{i}.png'; caption(txt, c, l == 2); a += ['-loop', '1', '-framerate', FPS, '-i', c]
             fc += f";[b][1:v]overlay=x=(W-w)/2:y={int(H * .84)}-h/2[v]"; out = '[v]'
