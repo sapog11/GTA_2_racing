@@ -1,54 +1,79 @@
 /* Vánoční advent (1. 12. – 13. 1.): sněžení, studené vzdušné barvy, ozdobené stromky ve městě a
-   létající Santa na saních s plameny jako ze stíhačky, který shazuje červené pytle s korunami (Kč).
+   Santa se soby a plameny jako ze stíhačky letí před hráčem a shazuje červené pytle s korunami (Kč), další dva krouží nad městem.
    Pytle sbíráš autem i z letadla. Santu nelze zasáhnout (není to cíl pro střelbu ani navádění).
    Vypnutí: SAVE.advent=false nebo ?advent=0, vynucení: ?advent=1. Volá se z index.html (ADV.update) a r3.js (ADV.render). */
 const ADV={
- snow:null,trees:[],bags:[],santa:null,nextT:10,spT:0,far:false,tm:0,bl:null,mats:null,
+ snow:null,trees:[],bags:[],santa:null,nextT:6,fleet:[],spT:0,far:false,tm:0,bl:null,mats:null,
  act(){try{if(typeof SAVE!=='undefined'&&SAVE.advent===false)return false}catch(e){}if(/[?&]advent=0/.test(location.search))return false;if(/[?&]advent=1/.test(location.search))return true;const d=new Date(),m=d.getMonth(),n=d.getDate();return m===11||(m===0&&n<=13)},
  on(w){return !!(w&&w.player&&(G.mode==='roam'||G.mode==='ambient')&&!G.zombie&&!G.vs&&!G.online&&this.act()&&typeof R3!=='undefined'&&R3.ok&&typeof THREE!=='undefined')},
  gh(x,y){try{return(typeof TERR!=='undefined'&&TERR.on&&TERR.ready)?TERR.h(x,y):0}catch(e){return 0}},
  // ---------- logika ----------
  update(w,dt){if(!this.on(w)){if(this.santa||this.bags.length||this.trees.length)this.clear();return}if(dt>.1)dt=.1;this.tm+=dt;const P=w.player,air=!!P.air;
   // stromky
-  this.spT-=dt;if(this.spT<=0){this.spT=.9;const mx=(typeof isTouch!=='undefined'&&isTouch)?9:14;if(this.trees.length<mx&&!air){const q=randWalkTile(w,380,1100);if(q&&!this.trees.some(t=>Math.hypot(t.x-q.x,t.y-q.y)<90))this.trees.push({x:q.x,y:q.y,g:null,s:.9+Math.random()*.5,ph:Math.random()*6})}}
+  this.spT-=dt;if(this.spT<=0){this.spT=.9;const mx=(typeof isTouch!=='undefined'&&isTouch)?9:14;if(this.trees.length<mx&&!air){let q=null;/* velký stromeček: jen tam, kde kolem není silnice ani dům */for(let i=0;i<14&&!q;i++){const c=randWalkTile(w,380,1100);if(!c||this.trees.some(t=>Math.hypot(t.x-c.x,t.y-c.y)<240))continue;let ok=1;for(let a=0;a<8&&ok;a++){const X=Math.floor((c.x+Math.cos(a*.785)*46)/T),Y=Math.floor((c.y+Math.sin(a*.785)*46)/T),k=tileAt(X,Y);if(k===ROAD||k===BRIDGE||isSolid(k))ok=0}if(ok)q=c}if(q)this.trees.push({x:q.x,y:q.y,g:null,s:.9+Math.random()*.35,ph:Math.random()*6})}}
   for(let i=this.trees.length-1;i>=0;i--){const t=this.trees[i];if(Math.hypot(t.x-P.x,t.y-P.y)>1700){this.dropO(t);this.trees.splice(i,1)}}
-  // Santa
-  this.nextT-=dt;if(!this.santa&&this.nextT<=0){const a=Math.random()*6.28,R=1900,off=(Math.random()-.5)*500,ca=Math.cos(a),sa=Math.sin(a);this.santa={x:P.x+ca*R-sa*off,y:P.y+sa*R+ca*off,dx:-ca,dy:-sa,sp:air?260:210,dropT:0,g:null,life:0,n:0};this.nextT=75+Math.random()*50;if(typeof toast==='function')toast('🎅 Santa je nad městem! Sbírej červené pytle s korunami')}
-  const S=this.santa;if(S){S.x+=S.dx*S.sp*dt;S.y+=S.dy*S.sp*dt;S.life+=dt;const d=Math.hypot(S.x-P.x,S.y-P.y);
-   if(d<800){S.dropT-=dt;if(S.dropT<=0){S.dropT=1.7+Math.random()*1.3;this.drop(w,P,air)}}
-   if(S.life>6&&d>2300){this.dropO(S);this.santa=null}}
+  // Santa: přiletí a krouží před autem, shazuje pytle na silnici před námi; další dva létají nad městem v dálce
+  this.nextT-=dt;const spd=Math.hypot(P.vx||0,P.vy||0),pa=typeof P.a==='number'?P.a:0;
+  if(!this.santa&&this.nextT<=0){const s=Math.random()<.5?-1:1,ca=Math.cos(pa),sa=Math.sin(pa);this.santa={x:P.x+ca*900-sa*s*1100,y:P.y+sa*900+ca*s*1100,vx:0,vy:0,dx:sa*s,dy:-ca*s,s,h:260,bk:0,dropT:2.5,g:null,life:0,n:this.sn||0};this.nextT=22+Math.random()*14;if(typeof toast==='function')toast('🎅 Santa letí před tebou! Sbírej pytle s korunami')}
+  const S=this.santa;if(S){S.life+=dt;const go=S.life>34;let f=pa,tx,ty;if(go){tx=S.x+S.dx*900;ty=S.y+S.dy*900}else{const L=(air?620:430)+90*Math.sin(S.life*.7),q=(air?300:170)*Math.sin(S.life*.42+S.s);tx=P.x+Math.cos(f)*L-Math.sin(f)*q;ty=P.y+Math.sin(f)*L+Math.cos(f)*q}
+   const ex=tx-S.x,ey=ty-S.y,mx=spd+420,k=Math.min(1,mx/(Math.hypot(ex,ey)*1.6+1))*1.6;S.vx+=(ex*k+(go?0:(P.vx||0)*.85)-S.vx)*Math.min(1,dt*2.2);S.vy+=(ey*k+(go?0:(P.vy||0)*.85)-S.vy)*Math.min(1,dt*2.2);S.x+=S.vx*dt;S.y+=S.vy*dt;
+   const v=Math.hypot(S.vx,S.vy);if(v>25){const a0=Math.atan2(S.dy,S.dx);let d=Math.atan2(S.vy,S.vx)-a0;d=Math.atan2(Math.sin(d),Math.cos(d));const a=a0+d*Math.min(1,dt*3);S.dx=Math.cos(a);S.dy=Math.sin(a);S.bk+=(Math.max(-.5,Math.min(.5,d*.9))-S.bk)*Math.min(1,dt*3)}
+   let hi=go?300:air?Math.max(120,(P.z||0)-this.gh(S.x,S.y)+20):88;if(!air&&!go)try{for(const o of[0,140])if(tileAt(Math.floor((S.x+S.dx*o)/T),Math.floor((S.y+S.dy*o)/T))===BUILD)hi=165}catch(e){}S.h+=(hi-S.h)*Math.min(1,dt*(hi>S.h?2.4:.9));
+   const d=Math.hypot(S.x-P.x,S.y-P.y);if(!go&&d<900){S.dropT-=dt;if(S.dropT<=0){S.dropT=(air?1.8:4.2)+Math.random()*1.6;this.drop(w,P,air);this.sn=S.n}}
+   if(go&&d>1900){this.dropO(S);this.santa=null}}
+  while(this.fleet.length<2)this.fleet.push({x:P.x,y:P.y,a:this.fleet.length*3.1+.6,R:this.fleet.length?1050:760,h:this.fleet.length?330:250,w:this.fleet.length?-.1:.13,g:null});
+  for(const F of this.fleet){F.a+=F.w*dt;const k=Math.min(1,dt*.7);F.x+=(P.x-F.x)*k;F.y+=(P.y-F.y)*k}
   // pytle
-  for(let i=this.bags.length-1;i>=0;i--){const b=this.bags[i];b.t+=dt;const gy=this.gh(b.x,b.y)+9;if(!b.land){b.x+=b.fx*dt;b.y+=b.fy*dt;b.vz+=-70*dt;b.z+=b.vz*dt;if(b.z<=gy){b.z=gy;b.land=1;b.vz=0}}
+  for(let i=this.bags.length-1;i>=0;i--){const b=this.bags[i];b.t+=dt;const gy=this.gh(b.x,b.y)+9;if(!b.land){b.x+=b.fx*dt;b.y+=b.fy*dt;b.vz+=-26*dt;b.z+=b.vz*dt;if(b.z<=gy){b.z=gy;b.land=1;b.vz=0}}
    const dist=Math.hypot(b.x-P.x,b.y-P.y);let hit=false;
    if(air){const pz=P.z||0;hit=dist<85&&Math.abs(pz-(b.z+6))<75}else hit=dist<58&&b.land;
    if(hit){const n=b.gold?5000:Math.round((300+Math.random()*1200)/50)*50;SAVE.cash+=n;try{save()}catch(e){}if(typeof floatMsg==='function')floatMsg('🎅 +'+n.toLocaleString('cs-CZ')+' Kč',1.6);try{Snd.pb&&Snd.pb('cash',.5)}catch(e){}this.dropO(b);this.bags.splice(i,1);continue}
    if(b.t>(b.land?42:20)||dist>2600){this.dropO(b);this.bags.splice(i,1)}}},
- drop(w,P,air){const S=this.santa,fall=3.2,lead=fall+1;const jx=(Math.random()-.5)*260,jy=(Math.random()-.5)*260;let tx=P.x+(P.vx||0)*lead+jx,ty=P.y+(P.vy||0)*lead+jy;
-  if(!air){/* na zem jen tam, kde se dá dojet – v nejhorším těsně u hráče */const ok=(x,y)=>{try{return !isSolid(tileAt(Math.floor(x/T),Math.floor(y/T)))}catch(e){return true}};if(!ok(tx,ty)){tx=P.x+jx*.4;ty=P.y+jy*.4}}
-  S.n++;const gold=S.n%7===0;this.bags.push({x:S.x,y:S.y,tx,ty,z:this.gh(S.x,S.y)+145,vz:0,land:0,t:0,gold,g:null,fx:(tx-S.x)/fall,fy:(ty-S.y)/fall})},
- clear(){this.dropO(this.santa);this.santa=null;for(const b of this.bags)this.dropO(b);this.bags.length=0;for(const t of this.trees)this.dropO(t);this.trees.length=0;if(this.snow){this.snow.visible=false}},
+ /* bod na nejbližší silnici (aby pytel spadl tam, kde se jede) */
+ road(x,y){try{AP.prep();const n=AP.near(x,y);if(!n)return null;let b=null,bd=1e18;const Q=n.E.pts;for(let i=1;i<Q.length;i++){const A=Q[i-1],B=Q[i],vx=B.x-A.x,vy=B.y-A.y,u=Math.max(0,Math.min(1,((x-A.x)*vx+(y-A.y)*vy)/(vx*vx+vy*vy||1))),px=A.x+vx*u,py=A.y+vy*u,d=(px-x)**2+(py-y)**2;if(d<bd){bd=d;b={x:px,y:py,a:Math.atan2(vy,vx),E:n.E}}}return b}catch(e){return null}},
+ drop(w,P,air){const S=this.santa,fall=2.6;let tx,ty;const q=!air&&typeof AP!=='undefined'&&AP.live&&AP.smp.length>8?AP.smp[AP.smp.length-1]:null;
+  if(q){tx=q.x;ty=q.y}else{const lead=fall+1.2;tx=P.x+(P.vx||0)*lead+Math.cos(P.a||0)*220;ty=P.y+(P.vy||0)*lead+Math.sin(P.a||0)*220;if(!air){const r=this.road(tx,ty);if(r){tx=r.x;ty=r.y}}else{tx+=(Math.random()-.5)*160;ty+=(Math.random()-.5)*160}}
+  S.n++;const gold=S.n%7===0;this.bags.push({x:S.x,y:S.y,tx,ty,z:this.gh(S.x,S.y)+S.h,vz:0,land:0,t:0,gold,g:null,fx:(tx-S.x)/fall,fy:(ty-S.y)/fall})},
+ clear(){for(const F of this.fleet)this.dropO(F);this.fleet.length=0;if(this.trIM)for(const m of this.trIM)m.count=0;if(this.dk)for(const m of this.dk)m.count=0;this.dropO(this.santa);this.santa=null;for(const b of this.bags)this.dropO(b);this.bags.length=0;for(const t of this.trees)this.dropO(t);this.trees.length=0;if(this.snow){this.snow.visible=false}},
  dropO(o){if(o&&o.g){if(o.g.parent)o.g.parent.remove(o.g);o.g=null}},
  // ---------- modely ----------
  M(){if(this.mats)return this.mats;const T3=THREE,L=(c,e)=>{const m=new T3.MeshBasicMaterial({color:new T3.Color(c).lerp(new T3.Color(e||0),.35),transparent:true,opacity:1});m.userData.noTerr=true;return m},B=(c,o,add)=>{const m=new T3.MeshBasicMaterial({color:c,transparent:true,opacity:o==null?1:o,blending:add?T3.AdditiveBlending:T3.NormalBlending,depthWrite:false});m.userData.noTerr=true;return m};
   this.mats={red:L(0xd0201a,0x6a0c08),gold:L(0xf2c230,0x7a5a08),brown:L(0x5a3a20),green:L(0x2a9a48,0x1f7a38),snow:L(0xf2f6ff,0xffffff),skin:L(0xf0b999),white:L(0xffffff,0x707070),bag:L(0xc8102e,0x3a0410),
    fl1:B(0xff7a1a,.95,1),fl2:B(0x9fd0ff,.9,1),fl3:B(0xffdd88,.6,1),beam:B(0xffd24a,.18,1),lr:B(0xff3030),ly:B(0xffd23a),lb:B(0x4aa8ff),lg:B(0x4aff8a),star:B(0xfff07a)};return this.mats},
- /* sloučí nehybné díly se stejným materiálem do jednoho meshe (míň vykreslovacích volání) */
- pack(g,keep){const MG=window.TADD&&TADD.mergeGeometries;if(!MG)return g;const by=new Map();for(const o of g.children.slice()){if(!o.isMesh||(keep&&keep.includes(o)))continue;let a=by.get(o.material);if(!a)by.set(o.material,a=[]);a.push(o)}
-  for(const[mt,a]of by){if(a.length<2)continue;const L=a.map(o=>{o.updateMatrix();return o.geometry.clone().applyMatrix4(o.matrix)});const G=MG(L);if(!G)continue;for(const o of a)g.remove(o);const m=new THREE.Mesh(G,mt);m.frustumCulled=false;g.add(m)}return g},
- mkSanta(){const T3=THREE,m=this.M(),g=new T3.Group(),add=(geo,mat,x,y,z,rx,ry,rz)=>{const o=new T3.Mesh(geo,mat);o.position.set(x,y,z);if(rx||ry||rz)o.rotation.set(rx||0,ry||0,rz||0);g.add(o);return o};
-  const box=new T3.BoxGeometry(1,1,1);const s=(sx,sy,sz,mat,x,y,z,r)=>{const o=add(box,mat,x,y,z,0,0,r||0);o.scale.set(sx,sy,sz);return o};
-  s(46,9,20,m.red,0,0,0);s(14,18,20,m.red,-26,9,0);s(8,12,22,m.gold,24,5,0,.5);s(52,2.2,2.4,m.gold,0,-6.5,-8);s(52,2.2,2.4,m.gold,0,-6.5,8);s(2,7,2,m.gold,-12,-3,-8);s(2,7,2,m.gold,12,-3,-8);s(2,7,2,m.gold,-12,-3,8);s(2,7,2,m.gold,12,-3,8);
-  s(14,12,16,m.bag,-17,11,0);/* pytel v saních */ add(new T3.SphereGeometry(7,10,8),m.bag,-17,15,0);
-  add(new T3.CylinderGeometry(4.2,6,13,10),m.red,4,12,0);add(new T3.SphereGeometry(3.6,10,8),m.skin,4,20,0);add(new T3.SphereGeometry(3.2,8,6),m.white,6.2,18,0);add(new T3.ConeGeometry(3.6,7,10),m.red,4,25,0);add(new T3.SphereGeometry(1.3,6,5),m.white,4,29,0);
-  /* trysky jako u stíhačky: plamen + modré jádro */ this.fl=[];for(const z of[-6,0,6]){const a=add(new T3.ConeGeometry(4,38,10,1,true),m.fl1,-37-19,3,z,0,0,Math.PI/2);const b=add(new T3.ConeGeometry(2.2,24,8,1,true),m.fl2,-37-12,3,z,0,0,Math.PI/2);const c=add(new T3.ConeGeometry(6.5,26,10,1,true),m.fl3,-37-13,3,z,0,0,Math.PI/2);this.fl.push(a,b,c)}
-  g.userData.fl=this.fl.slice();g.traverse(o=>{o.frustumCulled=false});return this.pack(g,this.fl)},
- mkBag(gold){const T3=THREE,m=this.M(),g=new T3.Group();const b=new T3.Mesh(new T3.SphereGeometry(9,12,9),gold?m.gold:m.bag);b.scale.set(1,1.15,1);b.position.y=9;g.add(b);const n=new T3.Mesh(new T3.CylinderGeometry(2.6,3.4,4,8),m.gold);n.position.y=20;g.add(n);
-  const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle='#ffd23a';x.font='900 64px Oswald,Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.strokeStyle='#5a0410';x.lineWidth=8;x.strokeText('Kč',64,66);x.fillText('Kč',64,66);const tx=new T3.CanvasTexture(cv);tx.colorSpace=T3.SRGBColorSpace;const sp=new T3.Mesh(new T3.PlaneGeometry(13,13),new T3.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));sp.material.userData.noTerr=true;sp.position.set(0,10,9.2);g.add(sp);const sp2=sp.clone();sp2.position.z=-9.2;sp2.rotation.y=Math.PI;g.add(sp2);
-  const bm=new T3.Mesh(new T3.CylinderGeometry(7,7,90,10,1,true),m.beam);bm.position.y=45;g.add(bm);g.userData.beam=bm;g.traverse(o=>{o.frustumCulled=false});return g},
- mkTree(s){const T3=THREE,m=this.M(),g=new T3.Group();const add=(geo,mat,y)=>{const o=new T3.Mesh(geo,mat);o.position.y=y;g.add(o);return o};
-  add(new T3.CylinderGeometry(2.6,3.2,9,8),m.brown,4.5);[[17,22,18],[13.5,20,33],[9.5,17,47]].forEach(([r,h,y])=>{add(new T3.ConeGeometry(r,h,12),m.green,y);const c=add(new T3.ConeGeometry(r*.78,h*.55,12),m.snow,y+h*.22);c.rotation.y=.4});
-  add(new T3.SphereGeometry(2.4,8,6),m.star,60);const cols=[m.lr,m.ly,m.lb,m.lg];for(let i=0;i<16;i++){const tier=i%3,r=[15,11.5,8][tier],y=[24,38,51][tier]-(i%2)*4,a=i*2.4;const o=add(new T3.SphereGeometry(1.3,6,5),cols[i%4],y);o.position.x=Math.cos(a)*r*(1-(y-24)/90);o.position.z=Math.sin(a)*r*(1-(y-24)/90)}
-  g.scale.setScalar(s);g.traverse(o=>{o.frustumCulled=false});return this.pack(g)},
+ /* modely z Blenderu (tools/blender/xmas.py): 'M' = svítí se scénou, 'L' = blikající žárovky */
+ load(){if(this.ld)return;this.ld=1;this.mdl={};const T3=THREE,GL=new TADD.GLTFLoader();for(const n of['tree','bag','gold','santa'])GL.load('models/xmas/'+n+'.glb?v=2',g=>{const o={};g.scene.updateMatrixWorld(true);g.scene.traverse(q=>{if(q.isMesh){const e=q.geometry.clone().applyMatrix4(q.matrixWorld);e.computeBoundingSphere();o[/L/.test(q.material.name)?'L':'M']=e}});this.mdl[n]=o},undefined,()=>{});
+  this.uT={value:0};
+  this.mM=new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide});this.mM.userData.noTerr=true;this.mM.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('sS*aS','0.').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*.3;')};this.mM.customProgramCacheKey=()=>'xmM';
+  this.mL=new T3.MeshBasicMaterial({vertexColors:true,toneMapped:false});this.mL.userData.noTerr=true;this.mL.onBeforeCompile=sh=>{sh.uniforms.uT=this.uT;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb*=.5+.75*smoothstep(-.35,.5,sin(uT*3.2+color.r*7.+color.g*13.+color.b*4.));')};this.mL.customProgramCacheKey=()=>'xmL'},
+ mk(n){const m=this.mdl&&this.mdl[n];if(!m)return null;const g=new THREE.Group();for(const k of['M','L'])if(m[k]){const o=new THREE.Mesh(m[k],k==='M'?this.mM:this.mL);o.frustumCulled=false;g.add(o)}return g},
+ mkSanta(){const T3=THREE,g=this.mk('santa');if(!g)return null;const m=this.M(),fl=[];for(const z of[-6,0,6])for(const[r,l,mt]of[[3.2,34,m.fl1],[1.9,22,m.fl2],[5,24,m.fl3]]){const a=new T3.Mesh(new T3.ConeGeometry(r,l,9,1,true),mt);a.position.set(-33-l/2,8.5,z);a.rotation.z=Math.PI/2;a.frustumCulled=false;g.add(a);fl.push(a)}g.userData.fl=fl;return g},
+ mkBag(gold){const g=this.mk(gold?'gold':'bag');if(!g)return null;const bm=new THREE.Mesh(new THREE.CylinderGeometry(9,9,150,12,1,true),this.M().beam);bm.position.y=75;bm.frustumCulled=false;g.add(bm);g.userData.beam=bm;return g},
+ // ---------- vánoční osvětlení ulic: motivy na lampách a světelné řetězy přes hlavní silnice ----------
+ decTex(){const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d'),bulb=(px,py,r,col)=>{const g=x.createRadialGradient(px,py,0,px,py,r*3.2);g.addColorStop(0,'#fff');g.addColorStop(.22,col);g.addColorStop(.4,col+'88');g.addColorStop(1,col+'00');x.fillStyle=g;x.fillRect(px-r*4,py-r*4,r*8,r*8)},line=(P,n,r,col)=>{let L=0;const d=[0];for(let i=1;i<P.length;i++){L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);d.push(L)}for(let k=0;k<=n;k++){const s=L*k/n;let i=1;while(i<P.length-1&&d[i]<s)i++;const u=(s-d[i-1])/(d[i]-d[i-1]||1);bulb(P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u,r,Array.isArray(col)?col[k%col.length]:col)}},
+   star=(cx,cy,R,n,r,col)=>{const P=[];for(let i=0;i<=10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?R*.42:R;P.push([cx+Math.cos(a)*q,cy+Math.sin(a)*q])}line(P,n,r,col)};
+  /* horní řada 4×256: hvězda, vločka, kometa, stromeček */
+  star(128,128,104,60,4.6,'#ffd27a');star(128,128,58,34,3.6,'#ffffff');
+  for(let k=0;k<6;k++){const a=k*Math.PI/3,cx=384,cy=128,e=(r,da)=>[cx+Math.cos(a+da)*r,cy+Math.sin(a+da)*r];line([[cx,cy],e(108,0)],13,4.4,'#a8dcff');for(const[r0,r1]of[[52,78],[78,102]])for(const s of[-1,1])line([e(r0,0),e(r1,s*.27)],4,3.6,'#ffffff')}
+  star(716,84,52,34,4.2,'#ffe08a');for(const o of[-26,0,26])line([[668,104+o*.4],[600,150+o*.8],[536,216+o]],20,3.8,['#ffd27a','#fff4d8']);
+  line([[896,26],[960,110],[926,110],[984,206],[808,206],[866,110],[832,110],[896,26]],62,4.2,'#58ff9a');star(896,30,22,16,3.4,'#ffd23a');for(const[u,v]of[[896,86],[872,150],[918,140],[850,184],[902,182],[944,184]])bulb(u,v,6.5,['#ff4a4a','#4aa8ff','#ffd23a'][(u+v)%3]);
+  /* dolní řady 1024×128: řetěz s hvězdou, nápis */
+  const cat=(y0,sag,n,col)=>{const P=[];for(let i=0;i<=40;i++){const u=i/40;P.push([8+u*1008,y0+sag*4*u*(1-u)])}x.strokeStyle='rgba(20,22,28,.9)';x.lineWidth=2;x.beginPath();P.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.stroke();line(P,n,3.4,col)};
+  cat(266,54,62,['#ffd27a','#fff4d8']);cat(262,24,48,['#ff5a4a','#4aa8ff','#58ff9a','#ffd23a']);star(512,338,40,30,3.6,'#ffe08a');for(const o of[230,794])star(o,326,24,18,3.2,'#a8dcff');
+  cat(394,16,60,['#ffd27a','#fff4d8']);x.font='700 74px Oswald,Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor='#ffb02a';x.shadowBlur=16;x.fillStyle='#ffe9a8';x.fillText('✶ ŠŤASTNÝ NOVÝ ROK ✶',512,462);x.shadowBlur=0;
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t},
+ decInit(sc){if(this.dk)return;const T3=THREE,tx=this.decTex();const mk=(N)=>{const g=new T3.PlaneGeometry(1,1),a=new T3.InstancedBufferAttribute(new Float32Array(N*4),4);g.setAttribute('aU',a);const m=new T3.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,side:T3.DoubleSide,toneMapped:false,forceSinglePass:true});m.onBeforeCompile=sh=>{sh.uniforms.uT=this.uT;sh.vertexShader='attribute vec4 aU;varying vec2 vLt;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=aU.xy+uv*aU.zw;vLt=vec2(uv.x*aU.z*40.,instanceMatrix[3].x*.01);');sh.vertexShader=sh.vertexShader.replace('varying vec2 vLt;','varying vec2 vLt;varying vec4 vAU;').replace('vMapUv=aU','vAU=aU;vMapUv=aU');sh.fragmentShader='uniform float uT;varying vec2 vLt;varying vec4 vAU;\n'+sh.fragmentShader.replace('#include <map_fragment>','vec2 mU=vMapUv;if(!gl_FrontFacing)mU.x=2.*vAU.x+vAU.z-mU.x;diffuseColor*=texture2D(map,mU);\ndiffuseColor.rgb*=.95+.3*sin(uT*3.+floor(vLt.x*3.)*2.1+vLt.y);')};m.customProgramCacheKey=()=>'xmD';const M=new T3.InstancedMesh(g,m,N);M.count=0;M.frustumCulled=false;M.renderOrder=3;M.userData.noCast=1;sc.add(M);return M};
+  this.dk=[mk(70),mk(34)];
+  /* místa pro řetězy: hlavní ulice mezi domy, každých ~300 px */
+  const G2=this.gar=[];try{AP.prep();for(const E of RG.edges){if(E.w<1.55||E.w>3.3||E.ring)continue;let acc=0,nx=150;for(let i=1;i<E.pts.length;i++){const A=E.pts[i-1],B=E.pts[i],L=Math.hypot(B.x-A.x,B.y-A.y);if(L<1)continue;while(nx<acc+L){const u=(nx-acc)/L,x=A.x+(B.x-A.x)*u,y=A.y+(B.y-A.y)*u,dx=(B.x-A.x)/L,dy=(B.y-A.y)/L;let h=0;for(const s of[-1,1])for(const o of[1,2,3])if(tileAt(Math.floor((x-dy*s*(E.w*30+o*50))/T),Math.floor((y+dx*s*(E.w*30+o*50))/T))===BUILD){h++;break}if(h===2||h&&E.w>2.4)G2.push({x,y,a:Math.atan2(dy,dx),w:E.w*60+44,k:G2.length});nx+=300}acc+=L}}}catch(e){console.warn('dec',e)}},
+ deco(sc,f){if(!TERR||(this.dkT=(this.dkT||0)+1)%14!==1&&this.dkOk)return;this.decInit(sc);this.dkOk=1;const D=this.dO||(this.dO=new THREE.Object3D()),[A,B]=this.dk,R1=1150*1150,near=(L,R2,n)=>{const q=[];for(const l of L){const d=(l.x-f.x)**2+(l.y-f.y)**2;if(d<R2)q.push([d,l])}q.sort((a,b)=>a[0]-b[0]);return q.slice(0,n)};
+  let i=0;for(const[,l]of near(lamps,R1,70)){if(l.xa===undefined){const r=this.road(l.x,l.y);l.xa=r?r.a:null;l.xs=r?Math.sign((r.x-l.x)*-Math.sin(r.a)+(r.y-l.y)*Math.cos(r.a))||1:1}if(l.xa===null)continue;const s=l.xs*13,k=(Math.round(l.x*.13+l.y*.07)&3);D.position.set(l.x-Math.sin(l.xa)*s,36,l.y+Math.cos(l.xa)*s);D.rotation.set(0,Math.PI/2-l.xa,0);D.scale.set(27,27,1);D.updateMatrix();A.setMatrixAt(i,D.matrix);A.geometry.attributes.aU.setXYZW(i++,k*.25,.5,.25,.5)}
+  A.count=i;i=0;for(const[,q]of near(this.gar,1300*1300,34)){const tx=q.k%4===1;D.position.set(q.x,82,q.y);D.rotation.set(0,Math.PI/2-q.a,0);D.scale.set(q.w,q.w*.125*1.25,1);D.updateMatrix();B.setMatrixAt(i,D.matrix);B.geometry.attributes.aU.setXYZW(i++,0,tx?0:.25,1,.25)}
+  B.count=i;for(const m of this.dk){m.instanceMatrix.needsUpdate=true;m.geometry.attributes.aU.needsUpdate=true}},
+ /* svítící řetězy na trolejbusech */
+ busLights(R){if(!this.blG){const T3=THREE,P=[],C=[[1,.75,.35],[1,.95,.8],[1,.25,.2],[.3,.65,1],[.35,1,.6]],o=new T3.OctahedronGeometry(1),src=o.attributes.position,N=[],add=(x,y,z,i)=>{for(let k=0;k<src.count;k++){P.push(src.getX(k)*.95+x,src.getY(k)*.95+y,src.getZ(k)*.95+z);N.push(...C[i%5])}};
+   for(const s of[-1,1])for(let i=0;i<=26;i++){const x=-54+i*4.15;add(x,36.4-1.9*Math.abs(Math.sin(i*Math.PI/4)),s*13.4,i);if(i%2===0)add(x,14.6,s*14.3,i+2)}for(const x of[-57,58.2])for(let i=0;i<=8;i++)add(x,35.2,-11+i*2.75,i);
+   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('color',new T3.Float32BufferAttribute(N,3));this.blG=g;this.blM=this.mL.clone();this.blM.userData={};this.blM.onBeforeCompile=this.mL._obc;this.blM.customProgramCacheKey=()=>'xmB'}
+  for(const[c,g]of R.cars)if(c.bus&&!g.userData.xl){g.userData.xl=1;if(c.bus.trol?(+c.bus.ref)%3!==0:(+c.bus.ref)%4===0){const m=new THREE.Mesh(this.blG,this.blM);m.scale.x=(c.L||112)/112;(g.userData.ch||g).add(m)}}},
  mkSnow(){const T3=THREE,N=(typeof isTouch!=='undefined'&&isTouch)?520:900,pos=new Float32Array(N*3);for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*440;pos[i*3+1]=Math.random()*280-100;pos[i*3+2]=(Math.random()-.5)*440}
   const geo=new T3.BufferGeometry();geo.setAttribute('position',new T3.BufferAttribute(pos,3));const cv=document.createElement('canvas');cv.width=cv.height=32;const x=cv.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);
   const mat=new T3.PointsMaterial({size:9,map:new T3.CanvasTexture(cv),transparent:true,depthWrite:false,opacity:.92,color:0xffffff});mat.userData.noTerr=true;const p=new T3.Points(geo,mat);p.frustumCulled=false;p.renderOrder=5;p.userData.N=N;return p},
@@ -90,12 +115,14 @@ const ADV={
   {const p=this.snow.geometry.attributes.position,a=p.array,N=this.snow.userData.N,fall=42;for(let i=0;i<N;i++){const k=i*3;a[k]+=Math.sin(t*.8+i)*6*dt+9*dt;a[k+1]-=(fall+(i%7)*5)*dt;a[k+2]+=Math.cos(t*.6+i*1.3)*5*dt;
     if(a[k]-cam.x>220)a[k]-=440;else if(a[k]-cam.x<-220)a[k]+=440;if(a[k+2]-cam.z>220)a[k+2]-=440;else if(a[k+2]-cam.z<-220)a[k+2]+=440;if(a[k+1]-cam.y<-110)a[k+1]+=290;else if(a[k+1]-cam.y>180)a[k+1]-=290}p.needsUpdate=true}
   this.whitenFar();this.dress(R,w,dt);this.tracks(R,w,dt);
-  const M=this.mats;if(M){const ph=Math.floor(t*1.6)%4;M.lr.color.setHex(ph===0?0xff3030:0x701010);M.ly.color.setHex(ph===1?0xffd23a:0x6a5410);M.lb.color.setHex(ph===2?0x4aa8ff:0x153a66);M.lg.color.setHex(ph===3?0x4aff8a:0x155a30)}
-  for(const tr of this.trees){if(!tr.g){tr.g=this.mkTree(tr.s);sc.add(tr.g)}tr.g.position.set(tr.x,this.gh(tr.x,tr.y),tr.y)}
-  const S=this.santa;if(S){if(!S.g){S.g=this.mkSanta();sc.add(S.g)}const y=this.gh(S.x,S.y)+Math.max(140,(w.player&&w.player.air?(w.player.z||0)-this.gh(S.x,S.y)+40:0))+Math.sin(t*2)*4;S.g.position.set(S.x,y,S.y);S.g.rotation.set(0,-Math.atan2(S.dy,S.dx),Math.sin(t*1.7)*.05);
-   for(const f of S.g.userData.fl){const k=.75+Math.random()*.5;f.scale.set(1,k,1)}}
-  for(const b of this.bags){if(!b.g){b.g=this.mkBag(b.gold);sc.add(b.g)}
-   b.g.position.set(b.x,b.z-9,b.y);b.g.rotation.y=t*1.4;b.g.userData.beam.visible=!!b.land;b.g.scale.setScalar(b.land?1+Math.sin(t*5)*.05:1)}}
+  this.load();this.uT.value=t;const L=this.mdl;
+  if(L.tree){if(!this.trIM){this.trIM=['M','L'].map(k=>{const m=new THREE.InstancedMesh(L.tree[k],k==='M'?this.mM:this.mL,16);m.frustumCulled=false;m.count=0;sc.add(m);return m})}const D=this.trO||(this.trO=new THREE.Object3D());let i=0;for(const tr of this.trees){if(i>15)break;D.position.set(tr.x,this.gh(tr.x,tr.y),tr.y);D.rotation.y=tr.ph;D.scale.setScalar(tr.s*1.9);D.updateMatrix();for(const m of this.trIM)m.setMatrixAt(i,D.matrix);i++}for(const m of this.trIM){m.count=i;m.instanceMatrix.needsUpdate=true}}
+  const S=this.santa;if(S&&(S.g||(S.g=this.mkSanta())&&sc.add(S.g))){S.g.position.set(S.x,this.gh(S.x,S.y)+S.h+Math.sin(t*2)*3,S.y);S.g.rotation.set(S.bk,-Math.atan2(S.dy,S.dx),Math.sin(t*1.7)*.05,'YXZ')}
+  for(const F of this.fleet)if(F.g||(F.g=this.mkSanta())&&sc.add(F.g)){const x=F.x+Math.cos(F.a)*F.R,y=F.y+Math.sin(F.a)*F.R;F.g.position.set(x,this.gh(F.x,F.y)+F.h+Math.sin(t+F.R)*12,y);F.g.rotation.set(F.w>0?.25:-.25,-(F.a+(F.w>0?1:-1)*Math.PI/2),0,'YXZ');F.g.scale.setScalar(1.7)}
+  for(const F of[S,...this.fleet])if(F&&F.g)for(const f of F.g.userData.fl){const k=.75+Math.random()*.5;f.scale.set(1,k,1)}
+  try{this.deco(sc,R.focus);this.busLights(R)}catch(e){if(!this.dW){this.dW=1;console.warn('ADVd',e)}}
+  for(const b of this.bags){if(!b.g){b.g=this.mkBag(b.gold);if(!b.g)continue;sc.add(b.g)}
+   b.g.position.set(b.x,b.z-9,b.y);b.g.rotation.y=t*1.4;b.g.userData.beam.visible=!!b.land;b.g.scale.setScalar((b.land?1+Math.sin(t*5)*.05:1)*1.15)}}
 };
 /* Zimní pozdrav při vstupu do hry (1× denně během adventu) + vánoční dárek */
 window.ADV=ADV;
