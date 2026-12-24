@@ -20,5 +20,5 @@ update(w,dt){if(!this.on(w)){if(this.ok){const t=Snd.ctx.currentTime;for(const k
  this.hum.g.gain.setTargetAtTime((.012+.05*(s.b+s.rd))*day*mask,t,.8);this.hum.fl.frequency.setTargetAtTime(200+260*s.rd,t,1);
  this.wat.g.gain.setTargetAtTime(Math.min(1,s.wt*3)*.035*mask,t,.8);
  this.leaf.g.gain.setTargetAtTime(Math.min(1,s.gr*1.8)*(rain?.01:.022)*mask,t,.8);
- this.tN-=dt;if(this.tN<=0){this.tN=rr(2.5,6);if(!rain){if(!night&&s.gr>.25){if(SAVE.ambBirds===true)this.bird()}else if(night&&s.gr>.2)this.cricket()}}
+ this.tN-=dt;if(this.tN<=0){this.tN=rr(2.5,6);if(!rain){if(!night&&s.gr>.25){if(SAVE.ambBirds===true)this.bird()}else if(night&&s.gr>.2&&!(typeof ADV!=='undefined'&&ADV.act()))this.cricket()}}
  this.tB-=dt;if(this.tB<=0){this.tB=rr(25,60);const r=R();if(s.b+s.rd>.5){if(r<.35&&!night)this.tram();else if(r<.5)this.bell();else if(r<.62)this.farSiren()}}}};
