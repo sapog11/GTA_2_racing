@@ -90,8 +90,8 @@ const ADV={
  whitenFar(){const F=typeof TERR!=='undefined'&&TERR.farG;if(!F||this.far)return;this.far=true;F.traverse(o=>{const c=o.geometry&&o.geometry.attributes&&o.geometry.attributes.color;if(!c)return;for(let i=0;i<c.count;i++){const k=.72;c.setXYZ(i,c.getX(i)*(1-k)+.9*k,c.getY(i)*(1-k)+.94*k,c.getZ(i)*(1-k)+1*k)}c.needsUpdate=true})},
  // ---------- sníh na střechách a ulicích (shader) + sosulky (r3.js) + oblečení lidí ----------
  snowOn:false,
- patch(T3){if(!this.act()||this.patched)return;this.patched=true;this.snowOn=true;const code=`
-#ifndef FLAT_SHADED
+ patch(T3){if(!this.act()||this.patched)return;this.patched=true;this.snowOn=true;for(const K of[T3.MeshStandardMaterial,T3.MeshPhysicalMaterial]){const c0=K.prototype.copy;K.prototype.copy=function(s){c0.call(this,s);if(s.defines&&s.defines.NOSNOW!==undefined)this.defines.NOSNOW='';return this}}/* clone() drops custom defines */const code=`
+#if !defined(FLAT_SHADED)&&!defined(NOSNOW)
 {vec3 nS=normalize(vNormal);float upS=dot(nS,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));float sS=smoothstep(.5,.86,upS);float aS=mix(.92,.62,smoothstep(.95,.995,upS));float lS=dot(diffuseColor.rgb,vec3(.3,.59,.11));float cS=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));float asS=(1.-smoothstep(.16,.4,lS))*(1.-smoothstep(.1,.26,cS));vec3 snC=mix(vec3(.94,.97,1.),vec3(.56,.59,.64),asS*.9);diffuseColor.rgb=mix(diffuseColor.rgb,snC,sS*aS);}
 #endif
 `;for(const k of['lambert','standard','physical']){const L=T3.ShaderLib[k];if(L&&L.fragmentShader.indexOf('#include <color_fragment>')>=0)L.fragmentShader=L.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>'+code)}},

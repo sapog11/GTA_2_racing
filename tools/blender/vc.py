@@ -36,12 +36,12 @@ def tube(col, pts, r, seg=7, k='M'):
             for t in range(seg): b.faces.new((A[t], A[(t + 1) % seg], B[(t + 1) % seg], B[t]))
         b.faces.new(rows[0][::-1]); b.faces.new(rows[-1])
     put(f, Matrix.Identity(4), col, k)
-def lathe(col, prof, seg=20, mat=None, bump=0, k='M'):
+def lathe(col, prof, seg=20, mat=None, bump=0, k='M', cap=True):
     def f(b):
         rows = [[b.verts.new((max(r, .001) * math.cos(t / seg * math.tau) * (1 + bump * math.sin(t * 2.4 + z)), max(r, .001) * math.sin(t / seg * math.tau) * (1 + bump * math.sin(t * 1.7 + z * 2)), z)) for t in range(seg)] for r, z in prof]
         for A, B in zip(rows, rows[1:]):
             for t in range(seg): b.faces.new((A[t], A[(t + 1) % seg], B[(t + 1) % seg], B[t]))
-        b.faces.new(rows[0][::-1]); b.faces.new(rows[-1])
+        if cap: b.faces.new(rows[0][::-1]); b.faces.new(rows[-1])
     put(f, mat or Matrix.Identity(4), col, k)
 WHT, RED, GOLD, SKIN = '#f4f5f2', '#c4161c', '#e8b030', '#e9b08c'
 

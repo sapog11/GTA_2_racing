@@ -93,6 +93,26 @@ def santa():
     for y in (-6, 0, 6): put(lambda b: bmesh.ops.create_cone(b, cap_ends=False, segments=14, radius1=3.1, radius2=2.2, depth=9), TM(-29.5, y, 8.5, ry=PI / 2), '#8d949c'); cone('#ffb040', -31.6, y, 8.5, 2.3, 2.3, .4, 'L', ry=PI / 2)
     for i, (x, y) in enumerate(((50, -9), (50, 9), (86, -9), (86, 9))): deer(x, y, i > 1, i)
 
+def cut_arches(axles, hw, r=8.3, z=6.6, deep=6.5):
+    """real wheel arches: boolean out of everything built so far (dark inside)"""
+    me = bpy.data.meshes.new('body'); BM['M'].to_mesh(me); o = bpy.data.objects.new('body', me); sc.collection.objects.link(o); b = bmesh.new()
+    for ax in axles:
+        for s in (-1, 1): bmesh.ops.create_cone(b, cap_ends=True, segments=28, radius1=r, radius2=r, depth=deep + 3, matrix=TM(ax, s * (hw + 3 - (deep + 3) / 2), z, rx=PI / 2))
+    b.loops.layers.float_color.new('Col'); bmesh.ops.recalc_face_normals(b, faces=b.faces)
+    for f in b.faces:
+        for l in f.loops: l[b.loops.layers.float_color['Col']] = (.012, .013, .015, 1)
+    cm = bpy.data.meshes.new('cut'); b.to_mesh(cm); co = bpy.data.objects.new('cut', cm); sc.collection.objects.link(co); m = o.modifiers.new('b', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.object = co; m.solver = 'EXACT'; m.use_self = True; bpy.context.view_layer.update()
+    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); BM['M'] = bmesh.new(); BM['M'].from_mesh(ev); CL['M'] = BM['M'].loops.layers.float_color['Col']; bpy.data.objects.remove(o); bpy.data.objects.remove(co)
+def wheel():
+    """bus wheel, axis Y, both faces finished: tyre with shoulder grooves, steel disc with holes, hub and nuts"""
+    X = Matrix.Rotation(PI / 2, 4, 'X')
+    lathe('#1b1c1e', [(4.1, -1.7), (5.5, -1.95), (6.1, -1.75), (6.4, -1.2), (6.4, -.25), (6.18, -.2), (6.18, .2), (6.4, .25), (6.4, 1.2), (6.1, 1.75), (5.5, 1.95), (4.1, 1.7)], 28, X, cap=False)
+    lathe('#8d9399', [(4.15, -1.75), (4.25, -1.95), (3.9, -1.9), (3.5, -1.0), (2.6, -.7), (1.9, -1.3), (1.9, 1.3), (2.6, .7), (3.5, 1.0), (3.9, 1.9), (4.25, 1.95), (4.15, 1.75)], 24, X, cap=False)
+    for s in (-1, 1):
+        cone('#6d7378', 0, s * 1.5, 0, 1.25, 1.0, 1.1, seg=14, rx=-s * PI / 2)
+        for i in range(10): a = i / 10 * math.tau; cone('#e4e7ea', math.cos(a) * 2.2, s * 1.1, math.sin(a) * 2.2, .24, .24, .6, seg=6, rx=PI / 2)
+        for i in range(8): a = (i + .5) / 8 * math.tau; ball('#101113', math.cos(a) * 3.05, s * .84, math.sin(a) * 3.05, .44, s=(1, .5, 1), u=8, v=5)
+        for i in range(24): a = i / 24 * math.tau; box('#101113', math.cos(a) * 6.33, s * .85, math.sin(a) * 6.33, .32, .9, .22, ry=-a)
 def bus(tr=False):
     L, W = (112, 27) if tr else (104, 27); hl, hw = L / 2, W / 2; BODY = '#f2f3f0'; C1 = '#c8102e' if tr else '#1d5fb4'; DK = '#17191c'; GL = '#0d141b'
     # body shell: rounded cross section swept with softened ends
@@ -110,22 +130,26 @@ def bus(tr=False):
         if co.z < 6: return lin('#2a2d31')
         if co.z < 13.2: return lin(C1)
         return lin(BODY)
+    AX = (hl - 25, -hl + 33)
     put(shell, TM(), BODY)
+    for s in (-1, 1): y = s * (hw + .06); box(C1, 0, y, 9.6, L - 5.5, .5, 6.6); box('#ffffff', 0, y, 13.5, L - 5.5, .55, .5); box(DK, 0, y, 5.6, L - 6, .5, 1.6)
+    cut_arches(AX, hw)
     for s in (-1, 1):
-        y = s * (hw + .06); box(C1, 0, y, 9.6, L - 5.5, .5, 6.6); box('#ffffff', 0, y, 13.5, L - 5.5, .55, .5); box(DK, 0, y, 5.6, L - 6, .5, 1.6)
+        y = s * (hw + .06)
+        for x in (hl - 40, 14, -8, -hl + 46): box('#c9ccce' if x != 14 else '#9da2a7', x, y + s * .28, 9.4, 8, .1, 4.6) if s > 0 else None  # service flaps
         box(GL, -1.5, y, 23.4, L - 9, .55, 15.6, k='G'); box(C1, 0, s * (hw - .4), 34.2, L - 10, 1, 1.2)
         # sweep in the livery
-        for k in range(6): box('#ffc21a' if not tr else '#ffffff', -hl + 14 + k * 2.6, y + s * .06, 9.6, 1.1, .5, 6.6, ry=.5)
+        for k in range(6): box('#ffc21a' if not tr else '#ffffff', (hl - 60 if s > 0 else -hl + 45) + k * 2.6, y + s * .06, 9.6, 1.1, .5, 6.6, ry=.5)
         n = 7
         for i in range(n + 1): x = -hl + 5 + i * (L - 14) / n; box('#0a0d10', x, y + s * .18, 23.4, .8, .5, 15.6)
         for i in range(n): x = -hl + 5 + (i + .5) * (L - 14) / n; box('#2c3a46', x, y + s * .2, 27.8, (L - 14) / n - 2, .35, .35)
         # wheels, arches
-        for ax in (hl - 22, -hl + 25):
-            put(lambda b: bmesh.ops.create_cone(b, cap_ends=True, segments=24, radius1=8.1, radius2=8.1, depth=.7), TM(ax, y + s * .05, 7, rx=PI / 2), DK)
+        for ax in AX:
+            tube(DK, [(ax + math.cos(t / 14 * PI * 1.1 - .16) * 8.45, y + s * .15, 6.6 + math.sin(t / 14 * PI * 1.1 - .16) * 8.45) for t in range(15)], .42, 5)
         # mirrors
         tube(DK, [(hl - 1, s * (hw - 1), 32), (hl + 3.4, s * (hw + 1.6), 31.6), (hl + 3.8, s * (hw + 1.8), 28)], .45, 6); rbox(DK, hl + 3.8, s * (hw + 1.9), 25.4, 1.6, 2.4, 5.6, .5)
     y = -(hw + .3)  # doors on the right side (blender -y = game +z)
-    for dx in ((hl - 11, 4, -hl * .62) if tr else (hl - 11, 2, -hl * .58)):
+    for dx in (hl - 10.4, 4, -hl + 17.4):
         box('#0a0c0e', dx, y, 17.6, 11.4, .6, 26.6); 
         for q in (-2.7, 2.7): box('#33424e', dx + q, y - .22, 18.4, 4.6, .5, 23.4, k='G'); tube('#f0c020', [(dx + q * .42, y - .7, 12), (dx + q * .42, y - .7, 22)], .28, 5)
     # front
@@ -151,7 +175,7 @@ def bus(tr=False):
         rbox('#dcdfe2', L * .14, 0, 37.9, 26, W * .68, 3.4, 1); rbox('#c6cacf', -L * .28, 0, 37.5, 16, W * .5, 2.4, .8)
         for k in range(6): box('#8c9298', L * .14 - 10 + k * 4, 0, 39.7, .8, W * .55, .3)
         for x in (-8, 34): box('#3a3e44', x, 0, 36.9, 7, 7, 1)
-{'tree': tree, 'bag': bag, 'gold': lambda: bag(True), 'santa': santa, 'bus': bus, 'trolley': lambda: bus(True)}[KIND]()
+{'tree': tree, 'bag': bag, 'gold': lambda: bag(True), 'santa': santa, 'bus': bus, 'trolley': lambda: bus(True), 'wheel': wheel}[KIND]()
 MT = {}
 for k, b in BM.items():
     if not b.faces: continue
@@ -165,5 +189,5 @@ bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_vertex_color
 if PRE:
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.35, .42, .55, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .8
     s = bpy.data.objects.new('s', bpy.data.lights.new('s', 'SUN')); s.data.energy = 3; s.rotation_euler = (.7, .35, 0); sc.collection.objects.link(s); c = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(c); sc.camera = c
-    sz, zz, a = {'tree': (90, 33, -.9), 'bag': (48, 11, -1.2), 'gold': (48, 11, -1.2), 'santa': (165, 14, -.95), 'bus': (125, 19, -.75), 'trolley': (150, 26, -.75)}[KIND]; ctr = Vector((38 if KIND == 'santa' else -10 if KIND == 'trolley' else 0, 0, zz)); d = Vector((math.cos(a), math.sin(a), .32)).normalized(); c.data.type = 'ORTHO'; c.data.ortho_scale = sz; c.location = ctr + d * 300; c.data.clip_end = 900; c.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    sz, zz, a = {'tree': (90, 33, -.9), 'bag': (48, 11, -1.2), 'gold': (48, 11, -1.2), 'santa': (165, 14, -.95), 'bus': (125, 19, -.75), 'trolley': (150, 26, -.75), 'wheel': (17, 0, -1.1)}[KIND]; ctr = Vector((38 if KIND == 'santa' else -10 if KIND == 'trolley' else 0, 0, zz)); d = Vector((math.cos(a), math.sin(a), .32)).normalized(); c.data.type = 'ORTHO'; c.data.ortho_scale = sz; c.location = ctr + d * 300; c.data.clip_end = 900; c.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
     r = sc.render; r.engine = 'CYCLES'; sc.cycles.samples = 20; r.resolution_x = 800; r.resolution_y = 560 if KIND not in ('tree', 'bag', 'gold') else 800; r.filepath = PRE; sc.view_settings.view_transform = 'Standard'; r.threads_mode = 'FIXED'; r.threads = 2; bpy.ops.render.render(write_still=True)
