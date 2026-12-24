@@ -22,10 +22,9 @@ const YARD={c:new Map(),C:600,n:0,K:['laundry','klepadlo','sandbox','slide','swi
    const S=[[X0,Z1,1,0,0,1],[X1,Z1,0,-1,1,0],[X1,Z0,-1,0,0,-1],[X0,Z0,0,1,-1,0]].map(([x,y,ux,uy,nx,ny])=>{const L=ux?b.w:b.h,t=tileAt(Math.floor((x+ux*L/2+nx*30)/T),Math.floor((y+uy*L/2+ny*30)/T));return{x,y,ux,uy,nx,ny,L,a:Math.atan2(nx,ny),t,ok:t!==BUILD&&t!==WATER}});
    const P=(s,d,o)=>[s.x+s.ux*d+s.nx*o,s.y+s.uy*d+s.ny*o];
    const fr=(p,s)=>{const q=tileAt(Math.floor((p[0]+s.nx*20)/T),Math.floor((p[1]+s.ny*20)/T));return q!==BUILD&&q!==WATER};
-   const bay=(s,d)=>{const nf=Math.max(1,Math.round((H-band)/40)),bw=s.L/Math.max(1,Math.round(s.L/((H-band)/nf*.78)));return(Math.floor(d/bw)+.5)*bw};
    const F=S.filter(s=>s.ok&&s.L>=50&&s.t!==ROAD).sort((p,q)=>(q.L-p.L)||0);
-   if(b.panel){const s=F[0];if(s){const n=Math.max(1,Math.round(s.L/170));for(let i=0;i<n;i++){const p=P(s,bay(s,(i+.5)*s.L/n),0);if(fr(p,s))this.add('door_panel',p[0],p[1],0,s.a)}}}
-   else if(!band&&!b.factory&&!b.hotel){const s=F[0];if(s){const p=P(s,bay(s,s.L*(.35+.3*hs(b.x,b.y))),0);if(fr(p,s))this.add('door_old',p[0],p[1],0,s.a)}}
+   /* dveře jsou na fasádě namalované vždy ve druhém ze čtyř okenních polí -> skutečný vchod přijde přesně na ně */
+   if(b.panel||!band&&!b.factory&&!b.hotel){const s=F[0];if(s){const nf=Math.max(1,Math.round(H/40)),nb=Math.max(1,Math.round(s.L/(H/nf*.78))),bw=s.L/nb;for(let i=1,n=0;i<nb&&n<4;i+=4){const p=P(s,(i+(b.panel?.56:.53))*bw,0);if(fr(p,s)){this.add(b.panel?'door_panel':'door_old',p[0],p[1],0,s.a,1,b.panel?1:1.12);n++}}}}
    if(!b.panel&&!b.hotel)for(const s of S){if(!s.ok||s.L<60)continue;const p=P(s,4,band?1:0);this.add('pipe',p[0],p[1],0,s.a,(H-5)/100)}
    /* satelity a klimatizace mezi okny */
    const m=hsh%5;if(H>75&&m<3&&!b.factory)for(const s of F.slice(0,2)){const nf=Math.max(1,Math.round((H-band)/40)),fh=(H-band)/nf,nb=Math.max(1,Math.round(s.L/(fh*.78))),bw=s.L/nb,k=1+(hsh>>2)%2;for(let i=0;i<k&&nf>1;i++){const c=1+((hs(b.x+i*7,b.y+s.a*3)*(nb-1))|0),f=1+((hs(b.y+i,b.x)*(nf-1))|0),p=P(s,Math.min(s.L-6,c*bw),0);this.add(m===1?'ac':'dish',p[0],p[1],band+f*fh+(m===1?1:fh*.5),s.a)}}
