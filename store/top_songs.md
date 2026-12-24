@@ -12,7 +12,7 @@
 - Rap-metal — ROCK RÁDIO (оценка пришла сразу после скриншота, без подписи)
 - Phonk Drift I
 - Noční Ústí (Rock verze)
-- Techno Továrna (Rock verze) — лайк
+- Old Factory at Night (Techno Továrna, rock) — лайк
 
 ## Хорошая / норм
 - Macht FM (Rock verze) — «хорошая»

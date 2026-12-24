@@ -41,6 +41,7 @@ for k in INFO:
     for f in L:
         b = os.path.basename(f)[:-4]
         if k == 'rock': t = ROCKN.get(b, b)
+        elif b == 'techno_rock': t = 'Old Factory at Night'
         elif b.endswith('_rock'): t = cap(n) + ' (Rock verze)'
         else: t = cap(n) + ' ' + ROM[r]; r += 1
         num += 1; tr.append({'f': f, 't': t, 'd': round(dur(os.path.join(ROOT, f))), 'n': num})
