@@ -118,7 +118,8 @@ function flyCkPose(C,p,on){const ck=FLY.ck&&FLY.ck[p.air];for(const k in FLY.ck|
  if(U.thr)U.thr.rotation.z=-((p.boost?1:0)*.35+.12)}
 /* ---------- helpers ---------- */
 function flyDim(type){FLY.dim=FLY.dim||{};if(FLY.dim[type])return FLY.dim[type];const m=flyModel(type);m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m),P=PLANES[type];return FLY.dim[type]={foot:Math.max(0,-b.min.y),l:b.max.x-b.min.x||P.len,w:b.max.z-b.min.z||P.len}}
-function flyGround(x,y){return flyGround0(x,y)+TERR.h(x,y)}
+/* heights here are above the local terrain: the terrain shader and R3.camFor lift everything, planes and shots too. Adding TERR.h again put an invisible floor in the air */
+function flyGround(x,y){return flyGround0(x,y)}
 function flyGround0(x,y){const R=R3;if(!R||!R.chunks)return 0;const S=R.CH*T,k=R.chunkKey(Math.floor(x/S),Math.floor(y/S)),c=R.chunks.get(k);if(!c||!c.grp)return 0;
  const rc=FLY.rc||(FLY.rc=new THREE.Raycaster());FLY.v0=FLY.v0||new THREE.Vector3();FLY.v1=FLY.v1||new THREE.Vector3(0,-1,0);rc.set(FLY.v0.set(x,3000,y),FLY.v1);rc.far=3200;
  const h=rc.intersectObject(c.grp,true);for(const q of h){if(q.object.material&&q.object.material.transparent)continue;if(q.object.isInstancedMesh&&q.point.y<40)continue;return Math.max(0,q.point.y)}return 0}
@@ -129,7 +130,7 @@ function flyCanHit(c){return !(c.st&&c.st.police&&!c.st.gang)&&c.kind!=='police'
 /* ---------- enter / leave ---------- */
 function flySwitch(){const w=G.world,p=w&&w.player;if(!FLY.on||!p)return;const o=flyOwned(),i=o.indexOf(p.air),t=o[(i+1)%o.length];if(!t||t===p.air)return;const z=p.z,pi=p.pitch,sp=p.spd;flyStart(t);p.z=z;p.pitch=pi;p.spd=Math.min(sp,PLANES[t].max);SAVE.plane=t;try{save()}catch(e){}Snd.click&&Snd.click()}
 function flyStart(type){const w=G.world,p=w&&w.player;if(!p||!(G.mode==='roam'||(G.mode==='race'&&G.flyMis))||G.zombie||G.vs)return;const P=PLANES[type];FLY.ap=true;try{localStorage.flyAp='1'}catch(e){}
- Object.assign(p,{air:type,z:Math.max(260,(p.z||0)+260),pitch:.08,roll:0,spd:P.cruise,vz:0});p.v=P.cruise*.3;FLY.on=true;FLY.wi=0;FLY.shots.length=0;FLY.lock=null;FLY.mesh&&R3.scene.remove(FLY.mesh)&&R3.scene.remove(FLY.mesh.userData.sh);
+ Object.assign(p,{air:type,z:Math.max(260,(p.z||0)+260),pitch:.08,roll:0,spd:P.cruise,vz:0});p.v=P.cruise*.3;FLY.on=true;FLY.gnd=false;FLY.hold=undefined;FLY.lkU=false;FLY.wi=0;FLY.shots.length=0;FLY.lock=null;FLY.mesh&&R3.scene.remove(FLY.mesh)&&R3.scene.remove(FLY.mesh.userData.sh);
  flyLoadGlb(type);FLY.mesh=flyModel(type);R3.scene.add(FLY.mesh);R3.scene.add(FLY.mesh.userData.sh);R3.cp=null;FLY.cam=null;document.body.classList.add('flying');FLY.open=false;flyDraw();$('flyTouch').classList.toggle('on',!!isTouch);
  const a=$('area');a.textContent=P.ic+' '+P.name;a.classList.add('on');areaT=2.5;FLY.tip=8;if(!SAVE.helpFly&&typeof helpOpen==='function'){SAVE.helpFly=1;save();setTimeout(()=>helpOpen('letadla'),500)}}
 function flyEnd(){if(typeof DF!=='undefined'&&DF.on)dfEnd(1);if(typeof AM!=='undefined'&&AM.on)airEnd(1);const w=G.world,p=w&&w.player;FLY.on=false;if(FLY.ck)for(const k in FLY.ck){const o=FLY.ck[k];if(o&&o.isObject3D)o.visible=false}FLY.las=null;if(FLY.lz)FLY.lz.visible=FLY.lzH.visible=false;document.body.classList.remove('flying');if(FLY.mesh){R3.scene.remove(FLY.mesh);R3.scene.remove(FLY.mesh.userData.sh);FLY.mesh=null}
@@ -144,16 +145,21 @@ function flyPhys(w,p,ctl,dt){const P=PLANES[p.air],K=FLY.k,J=FLY.joy;
  const boost=K.Space||K.ShiftLeft||K.ShiftRight||FLY.tboost||(gp&&GP.ba),brake=FLY.tbrake||(gp&&GP.bb);if(boost)thr=1;if(brake)thr=-1;
  p.roll+=((roll*1.15)-p.roll)*Math.min(1,dt*P.roll*.8);
  const free=!pit&&Math.abs(roll)<.05;FLY.apAct=FLY.ap&&free;
- if(pit)p.pitch+=pit*P.pitch*dt;else if(FLY.ap){const alt=p.z-(FLY.gH||0),tp=alt<160?clamp((160-alt)/300,0,.35):alt>900?-.12:0;p.pitch+=(tp-p.pitch)*Math.min(1,dt*1.8)}else p.pitch*=1-dt*.6;
+ if(pit){p.pitch+=pit*P.pitch*dt;FLY.hold=Math.max(0,p.z-(FLY.gH||0))}else if(FLY.ap){/* autopilot keeps the height the player chose and climbs only over a house ahead */const alt=p.z-(FLY.gH||0),want=Math.min(160,FLY.hold===undefined?160:FLY.hold);
+  FLY.lkT=(FLY.lkT||0)-dt;if(FLY.lkT<=0){FLY.lkT=.25;FLY.lkU=!FLY.gnd&&alt<400&&Math.max(flyGround(p.x+p.vx*.45,p.y+p.vy*.45),flyGround(p.x+p.vx*.9,p.y+p.vy*.9))+30>p.z}
+  const tp=FLY.gnd?0:FLY.lkU?.5:alt<want-4?clamp((want-alt)/300,0,.35):alt>900?-.12:0;p.pitch+=(tp-p.pitch)*Math.min(1,dt*1.8)}else p.pitch*=1-dt*.6;
  if(FLY.apAct)p.roll*=1-Math.min(1,dt*2.5);p.pitch=clamp(p.pitch,-1.25,1.25);
  p.a+=P.turn*Math.sin(p.roll)*dt*(.55+.45*Math.cos(p.pitch));
- const tgt=thr>0?(boost&&P.ab?P.max:P.cruise+(P.max-P.cruise)*.55):thr<0?P.min:P.cruise;p.spd+=(tgt-p.spd)*Math.min(1,dt*.7);p.spd-=Math.sin(p.pitch)*180*dt;p.spd=clamp(p.spd,P.min*.85,P.max*1.05);
+ const tgt=thr>0?(boost&&P.ab?P.max:P.cruise+(P.max-P.cruise)*.55):thr<0?(FLY.gnd?40:P.min):P.cruise;p.spd+=(tgt-p.spd)*Math.min(1,dt*.7);p.spd-=Math.sin(p.pitch)*180*dt;p.spd=clamp(p.spd,FLY.gnd&&thr<0?50:Math.min(P.min*.85,Math.max(50,p.spd)+260*dt),P.max*1.05);
  const h=p.spd*Math.cos(p.pitch);p.vx=Math.cos(p.a)*h;p.vy=Math.sin(p.a)*h;p.vz=p.spd*Math.sin(p.pitch);
  if(typeof WLD!=='undefined'&&WLD.bb){const B=WLD.bb;p.x=clamp(p.x+p.vx*dt,B[0]-3000,B[2]+3000);p.y=clamp(p.y+p.vy*dt,B[1]-3000,B[3]+3000)}else{p.x=clamp(p.x+p.vx*dt,200,MAPPX-200);p.y=clamp(p.y+p.vy*dt,200,MAPPY-200);if(p.x<=200||p.x>=MAPPX-200||p.y<=200||p.y>=MAPPY-200){p.a+=Math.PI*dt*1.5}}
  p.z+=p.vz*dt;p.z=Math.min(p.z,3400);p.v=Math.min(260,p.spd*.32);p.boost=!!(boost&&P.ab);p.hp=p.maxhp;p.steer=roll;
  // indestructible: ground & roofs push the plane up (sampled ahead of the nose)
  FLY.gT-=dt;if(FLY.gT<=0||p.z<FLY.gH+60){FLY.gT=.12;const la=Math.min(.06,16/Math.max(1,p.spd));FLY.gH=Math.max(flyGround(p.x,p.y),flyGround(p.x+p.vx*la,p.y+p.vy*la))}
- const fl=FLY.gH+flyDim(p.air).foot+1.5;if(p.z<fl){const hard=p.vz<-120||FLY.gH>12,dz=fl-p.z;p.z+=dz<30?dz:Math.min(dz,Math.max(900*dt,dz*.3));if(p.pitch<.05)p.pitch=hard?.32:.05;if(hard){shake(6);if(!FLY.bumpT||w.t-FLY.bumpT>.6){FLY.bumpT=w.t;Snd.crash&&Snd.crash(.45,'plane');sparks(w,p.x,p.y,10,'#ffd27a')}}}
+ const fl=FLY.gH+flyDim(p.air).foot+1.5,dz=fl-p.z,was=FLY.gnd;if(dz>0){const wall=FLY.gH>12&&dz>22,fresh=!FLY.bumpT||w.t<FLY.bumpT||w.t-FLY.bumpT>1.1,snd=(n,v)=>{if(!fresh)return;FLY.bumpT=w.t;Snd.pb&&Snd.pb(n,v,.94+Math.random()*.12)};
+  if(wall){p.z+=Math.min(dz,Math.max(900*dt,dz*.3));if(p.pitch<.32)p.pitch=.32;FLY.gnd=false;shake(6);if(fresh)sparks(w,p.x,p.y,10,'#ffd27a');snd('pwall',.75)}
+  else{/* touch down: roll on the wheels, no bounce */p.z=fl;p.pitch=Math.max(p.pitch,0);if(!was){if(p.vz<-420){shake(5);sparks(w,p.x,p.y,8,'#ffd27a');snd('pslam',.7)}else if(p.vz<-15)snd('pland',.5)}FLY.gnd=true}}
+ else if(was){if(dz>-7&&pit<=0&&p.pitch<.02)p.z=fl;else if(dz<-10)FLY.gnd=false}if(FLY.gnd)p.roll=clamp(p.roll,-.22,.22);
  // weapons
  FLY.cd-=dt;const L=P.wpn;if(L.length){const wk=L[FLY.wi%L.length];if(/^(rocket|laser|mg|cannon|rpg)$/.test(wk)||gp&&L.some(k=>/^(rocket|laser|mg|cannon|rpg)$/.test(k)))flyLockScan(w,p,dt);else FLY.lock=null;
   const fire=K.ControlLeft||K.ControlRight||K.KeyF||K.KeyK||FLY.tfire||(typeof ZG!=='undefined'&&ZG.mfire);if(fire&&FLY.cd<=0){flyShoot(w,p,wk);if(SAVE.hero==='marek')FLY.cd*=.5}
