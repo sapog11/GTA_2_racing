@@ -46,6 +46,23 @@ RCAP=[[10.86,13.2,'I keep running through the broken streets',1],[13.28,16.1,'Li
 [56.74,59.4,'I keep running through the broken streets',1],[59.48,61.78,'Light goes out when the sirens meet',1],[61.82,64.14,'Searching for the exit while the walls start to bleed',1],[64.18,68.16,"Everything I'm missing is the only thing I need",1],
 [68.2,70.46,'Gravity is heavy on a spirit made of lead',1],[70.5,72.82,'Walking through the graveyard of the secrets in my head',1],[72.86,75.4,'Systematic failure in a systematic mind',1],[75.68,78.6,'Leaving every single bit of innocence behind',1],
 [80.32,83.2,_f,2],[83.38,86.7,_d,2],[86.88,89.8,_w,2],[93.94,95.6,_f,2],[95.64,98.3,_w,2],[98.36,101.2,_w,2],[102.6,105.1,"I won't fall...",0],[105.22,106.8,"I won't fade...",0],[106.94,109.4,"I'm gone.",0]]
+# macht (Macht FM I): presne 150 BPM, takt 0 v 0.06 s; 20 / 32 / 50 / 68 = nastup basu, 28 a 64 = ticho, 72 konec. Deje (dvere, zabrana, skok) maji 16 osmin = 2 takty a zacinaji na sudem taktu
+MBEAT=[0.06,60/150];MKICK=[[6.4,25.6],[32,44.8],[48,102.4],[107.2,115.2]]
+D4=lambda s:[int(c) for c in s for _ in range(4)]
+MQ="""0 vol 0;4 garage 1;6 face 1;8 city 1;10 tunnel 1;12 crew 1;14 bass 1;15 drift 1;16 wheel 0
+20 drift 2;22 fly 2;24 race 2;26 crowd 2;27 bass 2;28 face 1;30 barrier 1
+32 crowd 2;34 city 2;36 dance 2;38 bass 2;39 drift 2
+40 tunnel 1;42 vol 1;44 crew 1;46 barrier 1;48 face 1;49 bass 1
+50 race 2;52 crowd 2;54 fly 2;56 dance 2;58 crew 2;59 drift 2;60 barrier 2;62 tunnel 2
+64 city 0;67 face 1;68 crowd 2;70 race 2;72 dawn 0"""
+macht=[]
+for q in MQ.replace('\n',';').split(';'):
+    k,f,l=q.split();macht.append([round(MBEAT[0]+int(k)*4*MBEAT[1],3) if k!='0' else 0,'story/m_dawn' if f=='dawn' else N('m_'+f),'',int(l)])
+SEQ.update({'m_'+k:D4('0123') for k in 'vol garage city race barrier crew dance wheel'.split()})
+SEQ.update({'m_drift':D2('0123'),'m_tunnel':D2('0123'),'m_face':D2('0123'),'m_bass':[1,2,1,2,1,2,1,3],'m_crowd':D4('0123'),'m_fly':[0,0,0,1,1,1,2,2,2,2,2,2,3,3,3,3]})
+_t,_h,_c,_n,_b='TURN IT UP!',"WE'RE FLYING HIGH!",'City lights across the sky','NOTHING STOPS US IN THE STREET!','FEEL THE FIRE, FEEL THE BEAT!'
+MCAP=[[12.9,14.4,'Turn it up...',1],[14.45,17.2,"we're flying high",1],[19.2,23.6,_c,1],[25.9,29.8,'Nothing stops us in the street',1],[32.1,33.5,_t,2],[35.2,38.4,_h,2],[41.7,44.8,_b,2],[45.05,48.7,'Nothing stops us in the street',1],[55.6,59.2,_c,2],
+[64.4,68.4,_c,1],[70.6,72,'Turn it up...',1],[72.05,74.8,"we're flying high",1],[76.8,80.05,_n,1],[83.2,85.6,'TURN IT UP, YEAH!',2],[86.5,90,_h,2],[92.8,95.7,_b,2],[96.2,100,_n,2],[100.9,103.4,'Nothing stops us...',1],[115.2,117.6,'Nothing stops us.',0]]
 G='Grinding in the gears while the pavement starts to peel';W='WATCH US TILL THE BREAK OF DAWN!'
 ph=[[0,P(1),'',0],[4,'ld_garage','',0],[7.6,'panel_start2','',1],[10.9,P(3),'Sliding through the night, smoke behind the wheels',2],[14.8,'ld_drift','',2],[18.4,P(1),G,1],[22.0,'racestart',G,1],
 [25.7,'bridge','Midnight on the bridge, you know how it feels',1],[29.3,P(4),'Static in the brain and the engine is the healer',1],[33.7,P(2),'NIGHT SHIFT, SHADOW IN THE FOG',2],[37.7,'ld_drift','DRIFTING!',2],[40.4,P(3),'SLIDE TILL THE SUN IS GONE',2],[44.0,'panel_cutoff',W,2],[46.2,'panel_chase2',W,2],[48.6,'racestart','',2],
@@ -56,7 +73,7 @@ ph=[[0,P(1),'',0],[4,'ld_garage','',0],[7.6,'panel_start2','',1],[10.9,P(3),'Sli
 F=lambda *a:list(a)
 st={
 'rock':[F(R('sky'),R('black'),R('grave'),N('r_lights'),N('r_shade'),N('r_chain')),F(N('r_run'),N('r_gauge'),N('r_car'),N('r_heart'),N('r_gtr'),N('r_bass'),N('r_walls'),N('r_mon'),'st_rock',R('run'),R('nomercy')),F(N('r_mic'),N('r_band'),N('r_drum'),N('r_v8'),N('r_gate'),N('r_gtr'),N('r_crowd'),N('r_bass'),N('r_car'),N('r_pedal'),R('gate'),R('jump'),R('roof'))],
-'macht':[F('st_macht','m_vanov'),F('panel_start2','ld_garage','m_dcnoc'),F('st_macht','ld_drift','panel_cutoff','racestart','m_zamek')],
+'macht':[F(N('m_vol'),N('m_city'),N('m_wheel'),'st_macht'),F(N('m_garage'),N('m_face'),N('m_tunnel'),N('m_crew'),N('m_bass'),'ld_garage'),F(N('m_drift'),N('m_race'),N('m_crowd'),N('m_dance'),N('m_fly'),N('m_barrier'),N('m_bass'),'st_macht')],
 'phonk':[F(P(1),P(5),'ld_garage'),F(P(4),'st_phonk','bridge'),F(P(3),'ld_drift','panel_cutoff','panel_chase2','racestart')],
 'disco':[F('st_disco','m_dcnoc'),F('st_disco','panel_start2','street'),F('st_disco','m_zamek','end_zavod')],
 'techno':[F(T(17),T(4),T(11),T(24),T(30),T(22)),F(T(9),T(2),T(1),T(14),N('line'),T(19),T(20),T(28)),F(N('jump'),T(10),T(26),N('crew'),T(12),T(27),N('robot'),T(29),N('spk'),T(15),N('break'),T(18),N('jera'),N('stomp'),N('rain'),N('levels'),N('girls'),N('girlsb'),N('mirror'),N('lever'),N('press'),N('valve'),N('lathe'),N('conv'),N('crewb'),N('stompb'),N('bboysb'),N('unitedb'),N('arms'),N('army'),N('face'),N('shuf'),N('shufb'),N('bboys'),N('duel'),N('sologirl'),N('sologirlb'),N('soloboy'),N('united'),T(21),N('crane'),T(25))],
@@ -72,7 +89,7 @@ st={
 'labe':[F('st_labe','panel_river','plane_jet'),F('m_labe','bridge','m_zamek'),F('m_labe','panel_chase2','m_decin','keyart')],
 'synth':[F('st_synth','street'),F('panel_car','ld_garage','ld_lock'),F('ld_drift','ld_lock','m_dcnoc','ld_flares')],
 'tramp':[F('panel_plaza','m_trmice'),F('st_tramp','m_taxi','m_vanov'),F('st_tramp','m_zamek','bridge')]}
-json.dump({'songs':{'rock_alt':rock,'techno_v1':te,'phonk_v1':ph},'beat':{'techno_v1':BEAT,'rock_alt':RBEAT},'kick':{'techno_v1':KICK,'rock_alt':RKICK},'cap':{'techno_v1':CAP,'rock_alt':RCAP},'seq':{'story/a_'+k:v for k,v in SEQ.items()},'st':st},open('public/clips/tl.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+json.dump({'songs':{'rock_alt':rock,'techno_v1':te,'phonk_v1':ph,'macht_v1':macht},'beat':{'techno_v1':BEAT,'rock_alt':RBEAT,'macht_v1':MBEAT},'kick':{'techno_v1':KICK,'rock_alt':RKICK,'macht_v1':MKICK},'cap':{'techno_v1':CAP,'rock_alt':RCAP,'macht_v1':MCAP},'seq':{'story/a_'+k:v for k,v in SEQ.items()},'st':st},open('public/clips/tl.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 import os
-al={x[1] for s in(rock,te,ph) for x in s}|{f for s in st.values() for l in s for f in l}
+al={x[1] for s in(rock,te,ph,macht) for x in s}|{f for s in st.values() for l in s for f in l}
 print([a for a in al if not os.path.exists('public/art/'+a+('.webp' if a.startswith('story/') else '.jpg'))]);print(sorted(st))
