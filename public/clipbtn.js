@@ -21,7 +21,7 @@ const m=document.createElement('div');m.id='clpM';m.innerHTML='<div class="bx"><
 const full=()=>m.classList.contains('on'),box=()=>full()?bx:inl,trk=()=>Q[qi],tk=t=>t.f.replace(/^.*\//,'').replace(/\.mp3.*$/,'');
 const url=f=>'art/'+f+(f.startsWith('story/')?'.webp?v=5':'.jpg?v=5'),IM={};
 const pic=f=>{if(!IM[f]){const i=new Image();i.decoding='async';i.src=url(f);IM[f]=i}return IM[f]};
-function load(){if(TL||tLoad)return;tLoad=1;fetch('clips/tl.json?v=12').then(r=>r.json()).then(j=>{TL=j;key=''}).catch(()=>{setTimeout(()=>{tLoad=0},8000)})}
+function load(){if(TL||tLoad)return;tLoad=1;fetch('clips/tl.json?v=13').then(r=>r.json()).then(j=>{TL=j;key=''}).catch(()=>{setTimeout(()=>{tLoad=0},8000)})}
 // střih podle hlasitosti: tichá část → klidné obrázky, hlasitá → akce
 function autoShots(t){const S=TL.st[t.s.k];if(!S)return null;const D=A.duration||t.d||120,E=[],seed=t.n||1;
  if(EQD){const n=Math.floor(EQD.length/24/12);for(let s=0;s<n;s++){let v=0;for(let i=s*288;i<(s+1)*288;i++)v+=EQD[i];E.push(v/288)}}
@@ -37,7 +37,7 @@ let FL=null,CI=-2,BT=null;
 const caps=()=>TL&&TL.cap&&trk()&&TL.cap[tk(trk())],kick=ct=>{const K=TL.kick&&TL.kick[tk(trk())];return!K||K.some(k=>ct>=k[0]&&ct<k[1])};
 // text podle slov, obraz poskočí s každým úderem bubnu
 function beat(ct){const b=box(),C=caps();if(C){const i=C.findIndex(c=>ct>=c[0]&&ct<c[1]);if(i!==CI){CI=i;const T=b.querySelector('.clpT');T.textContent=i<0?'':C[i][2];T.classList.toggle('l',i>=0&&C[i][3]===2);if(i>=0&&T.animate)T.animate([{scale:'1.35'},{scale:'1'}],{duration:140,easing:'ease-out'})}}
- const t=trk(),B=t&&(TL.beat||{})[tk(t)];if(!B||!shots||!shots[cur])return;const q=Math.floor((ct+.02-B[0])/B[1]);if(q===BT)return;BT=q;const L=shots[cur][3];if(!kick(ct)&&!/a_lever/.test(shots[cur][1]))return; /* páka: tah v tichu před dropem */const h=b.querySelector('.clpI'),z=L===2?1.07:1.035,x=L===2?(q%2?.8:-.8):0;if(h.animate)h.animate([{transform:`scale(${z}) translateX(${x}%)`},{transform:'none'}],{duration:210,easing:'ease-out'})}
+ const t=trk(),B=t&&(TL.beat||{})[tk(t)];if(!B||!shots||!shots[cur])return;const q=Math.floor((ct+.02-B[0])/B[1]);if(q===BT)return;BT=q;const L=shots[cur][3];if(!kick(ct)&&!/a_(lever|r_pedal)/.test(shots[cur][1]))return; /* páka: tah v tichu před dropem */const h=b.querySelector('.clpI'),z=L===2?1.07:1.035,x=L===2?(q%2?.8:-.8):0;if(h.animate)h.animate([{transform:`scale(${z}) translateX(${x}%)`},{transform:'none'}],{duration:210,easing:'ease-out'})}
 function flip(b,h,s,el,W,H){an=[];const pw=el.naturalWidth/2,ph=el.naturalHeight/2,k=Math.max(H/ph,W/pw>1.05*H/ph?0:W/pw),w=pw*k,n=Math.max(1,Math.ceil(W/w-.05)),x0=(W-n*w)/2,y0=(H-ph*k)/2,cs=[];h.replaceChildren();
  for(let i=0;i<n;i++){const c=document.createElement('div');c.style.cssText=`position:absolute;overflow:hidden;left:${x0+i*w}px;top:${y0}px;width:${w+.5}px;height:${ph*k}px`+(i%2?';transform:scaleX(-1)':'');const L=[0,1].map(()=>{const m=el.cloneNode();m.style.width=pw*2*k+'px';m.style.height=ph*2*k+'px';c.appendChild(m);return m});h.appendChild(c);cs.push(L)}
  FL={cs,s,w,h:ph*k,p:-1,f:-1};step2(CT())}
