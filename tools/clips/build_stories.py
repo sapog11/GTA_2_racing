@@ -12,7 +12,7 @@ os.makedirs(OUT, exist_ok=True)
 W, H, FPS = 720, 1280, 30
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 TL = json.load(open(os.path.join(R, 'clips', 'tl.json'), encoding='utf-8')); BEAT, KICK, CAP, SEQ = (TL.get(k, {}) for k in ('beat', 'kick', 'cap', 'seq')); TL = TL['songs']
-S = {'rock_alt': ('ROCK RÁDIO', '#ff2e3b'), 'techno_v1': ('TECHNO TOVÁRNA', '#00d0ff'), 'phonk_v1': ('PHONK DRIFT', '#b04dff'), 'macht_v1': ('MACHT FM', '#ff8a00')}
+S = {'rock_alt': ('ROCK RÁDIO', '#ff2e3b'), 'techno_v1': ('TECHNO TOVÁRNA', '#00d0ff'), 'phonk_v1': ('PHONK DRIFT', '#b04dff'), 'macht_v1': ('MACHT FM', '#ff8a00'), 'techno_rock': ('OLD FACTORY AT NIGHT', '#ff8a00')}
 
 def hexrgb(h): h = h.lstrip('#'); return tuple(int(h[i:i+2], 16) for i in (0, 2, 4))
 def sh(*a): subprocess.run(list(map(str, a)), check=True)

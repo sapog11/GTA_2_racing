@@ -63,6 +63,25 @@ SEQ.update({'m_drift':D2('0123'),'m_tunnel':D2('0123'),'m_face':D2('0123'),'m_ba
 _t,_h,_c,_n,_b='TURN IT UP!',"WE'RE FLYING HIGH!",'City lights across the sky','NOTHING STOPS US IN THE STREET!','FEEL THE FIRE, FEEL THE BEAT!'
 MCAP=[[12.9,14.4,'Turn it up...',1],[14.45,17.2,"we're flying high",1],[19.2,23.6,_c,1],[25.9,29.8,'Nothing stops us in the street',1],[32.1,33.5,_t,2],[35.2,38.4,_h,2],[41.7,44.8,_b,2],[45.05,48.7,'Nothing stops us in the street',1],[55.6,59.2,_c,2],
 [64.4,68.4,_c,1],[70.6,72,'Turn it up...',1],[72.05,74.8,"we're flying high",1],[76.8,80.05,_n,1],[83.2,85.6,'TURN IT UP, YEAH!',2],[86.5,90,_h,2],[92.8,95.7,_b,2],[96.2,100,_n,2],[100.9,103.4,'Nothing stops us...',1],[115.2,117.6,'Nothing stops us.',0]]
+# old factory (Techno Tovarna Rock verze): presne 132 BPM, takt 0 v 0.065 s; kazda radka textu = 2 takty; 4 nastup, 28 a 64 refren, 56-64 ticho, 76 konec
+FBEAT=[0.065,60/132];FKICK=[[7.3,101.8],[116.4,138.2]]
+FQ="""0 view 0;4 hall 1;6 band 2;8 hammer 2;10 gears 1
+12 gate 1;14 hall 1;16 heart 1;18 stomp 1;20 belt 1;22 ghosts 1;24 view 1;26 pist 1
+28 band 2;30 view 2;32 stomp 2;34 gears 2;36 curtain 2;38 hammer 2
+40 pist 1;42 pour 1;44 giant 1;46 heart 1;48 clock 1;50 hammer 1;52 ghosts 1;54 stomp 1
+56 gears 0;58 clock 0;60 giant 0;62 curtain 0
+64 band 2;66 view 2;68 stomp 2;70 gears 2;72 curtain 2;74 pour 2;76 morn 0"""
+fac=[]
+for q in FQ.replace('\n',';').split(';'):
+    k,f,l=q.split();fac.append([round(FBEAT[0]+int(k)*4*FBEAT[1],3) if k!='0' else 0,'story/f_morn' if f=='morn' else N('f_'+f),'',int(l)])
+SEQ.update({'f_'+k:D4('0123') for k in 'gate hall belt ghosts view gears curtain giant clock pour'.split()})
+SEQ.update({'f_'+k:D2('0123') for k in 'heart pist band stomp'.split()});SEQ['f_hammer']=[0,0,1,2,2,3,3,0]
+_o,_w='OLD FACTORY AT NIGHT!','WATCH THE IRON CURTAIN FALL!'
+FCAP=[[21.7,25.1,'The gates are chained, the lights are low',1],[25.7,28.5,'Inside the steam begins to flow',1],[29.2,32.4,'A heartbeat made of rust and grease',1],[32.7,35.8,'A midnight rhythm that will not cease',1],[36.2,39.3,'The conveyor waits for the heavy hand',1],[40.2,43.4,'Ghost machines across the land',1],[43.9,46.9,'Cold steel groans against the night',1],[47.5,50.4,'Hidden away from the city light',1],
+[51.0,53.6,_o,2],[54.6,57.4,'BREATHING IN THE SULFUR LIGHT!',2],[58.2,60.9,_o,2],[61.7,64.9,'Grind and feel the pulse within the wall',2],[65.1,67.8,_w,2],[68.1,71.6,_w,2],
+[73.2,75.9,'Pistons hiss a final prayer',1],[76.8,79.5,'Thick with smoke and heavy air',1],[80.4,83.5,'Copper veins and silver bone',1],[83.9,86.9,'A kingdom built of slag and stone',1],[87.6,90.4,'Nobody watches the clock rotate',1],[91.2,94.3,'Forging the hour, sealing the fate',1],[94.8,97.9,'The ghost of labor in the heat',1],[98.4,101.3,'Matching the pulse of the driving beat',1],
+[101.9,103.4,'Grind the gears...',0],[103.6,105.3,'Grind the gears...',0],[105.5,106.9,'Burn the years...',0],[107.2,108.9,'Burn the years...',0],[109.2,110.7,'Steel and bone...',0],[110.9,112.5,'Steel and bone...',0],[112.7,114.4,'All alone.',0],
+[116.4,119.2,_o,2],[120.1,123,'BREATHING IN THE SULFUR LIGHT!',2],[123.7,126.5,_o,2],[127.3,130.4,'Grind and feel the pulse within the wall',2],[130.6,133.4,_w,2],[134.1,137.1,_w,2],[138.0,140.4,'Shift ends.',0],[145.3,147.2,'Sleep now.',0]]
 G='Grinding in the gears while the pavement starts to peel';W='WATCH US TILL THE BREAK OF DAWN!'
 ph=[[0,P(1),'',0],[4,'ld_garage','',0],[7.6,'panel_start2','',1],[10.9,P(3),'Sliding through the night, smoke behind the wheels',2],[14.8,'ld_drift','',2],[18.4,P(1),G,1],[22.0,'racestart',G,1],
 [25.7,'bridge','Midnight on the bridge, you know how it feels',1],[29.3,P(4),'Static in the brain and the engine is the healer',1],[33.7,P(2),'NIGHT SHIFT, SHADOW IN THE FOG',2],[37.7,'ld_drift','DRIFTING!',2],[40.4,P(3),'SLIDE TILL THE SUN IS GONE',2],[44.0,'panel_cutoff',W,2],[46.2,'panel_chase2',W,2],[48.6,'racestart','',2],
@@ -89,7 +108,7 @@ st={
 'labe':[F('st_labe','panel_river','plane_jet'),F('m_labe','bridge','m_zamek'),F('m_labe','panel_chase2','m_decin','keyart')],
 'synth':[F('st_synth','street'),F('panel_car','ld_garage','ld_lock'),F('ld_drift','ld_lock','m_dcnoc','ld_flares')],
 'tramp':[F('panel_plaza','m_trmice'),F('st_tramp','m_taxi','m_vanov'),F('st_tramp','m_zamek','bridge')]}
-json.dump({'songs':{'rock_alt':rock,'techno_v1':te,'phonk_v1':ph,'macht_v1':macht},'beat':{'techno_v1':BEAT,'rock_alt':RBEAT,'macht_v1':MBEAT},'kick':{'techno_v1':KICK,'rock_alt':RKICK,'macht_v1':MKICK},'cap':{'techno_v1':CAP,'rock_alt':RCAP,'macht_v1':MCAP},'seq':{'story/a_'+k:v for k,v in SEQ.items()},'st':st},open('public/clips/tl.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+json.dump({'songs':{'rock_alt':rock,'techno_v1':te,'phonk_v1':ph,'macht_v1':macht,'techno_rock':fac},'beat':{'techno_v1':BEAT,'rock_alt':RBEAT,'macht_v1':MBEAT,'techno_rock':FBEAT},'kick':{'techno_v1':KICK,'rock_alt':RKICK,'macht_v1':MKICK,'techno_rock':FKICK},'cap':{'techno_v1':CAP,'rock_alt':RCAP,'macht_v1':MCAP,'techno_rock':FCAP},'seq':{'story/a_'+k:v for k,v in SEQ.items()},'st':st},open('public/clips/tl.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 import os
-al={x[1] for s in(rock,te,ph,macht) for x in s}|{f for s in st.values() for l in s for f in l}
+al={x[1] for s in(rock,te,ph,macht,fac) for x in s}|{f for s in st.values() for l in s for f in l}
 print([a for a in al if not os.path.exists('public/art/'+a+('.webp' if a.startswith('story/') else '.jpg'))]);print(sorted(st))
