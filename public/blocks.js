@@ -7,7 +7,7 @@ const BLK={L:[],on:false,
  /* pevná překážka přesně v bodě (postavy, střely) */
  solid(x,y){if(BRG.solid(x,y))return true;const t=tileAt(Math.floor(x/T),Math.floor(y/T));if(this.on){const b=this.reg(x,y);if(b)return !!this.house(b,x,y)||(t!==BUILD&&t!==FOREST&&isSolid(t))}return t!==FOREST&&isSolid(t)},
  /* auto: kruh proti venkovním zdem; vrací [nx,ny,hloubka] */
- push(x,y,r){if(!this.on)return null;{const q=BRG.push(x,y,r);if(q)return q}for(const b of this.L)if(x>b.x0-r&&x<b.x1+r&&y>b.y0-r&&y<b.y1+r){const q=this.push1(b,x,y,r);if(q)return q}return null},
+ push(x,y,r){if(!this.on)return null;{const q=BRG.push(x,y,r)||SQ.push(x,y,r);if(q)return q}for(const b of this.L)if(x>b.x0-r&&x<b.x1+r&&y>b.y0-r&&y<b.y1+r){const q=this.push1(b,x,y,r);if(q)return q}return null},
  push1(b,x,y,r){let bd=1e9,B=null;const inside=this.house(b,x,y),R=inside?200:r;
   for(const h of b.h){if(x<h.x-R||x>h.x+h.w+R||y<h.y-R||y>h.y+h.h+R)continue;for(const e of h.e){if(e[4]==='p')continue;const dx=e[2]-e[0],dy=e[3]-e[1],L2=dx*dx+dy*dy,t=Math.max(0,Math.min(1,((x-e[0])*dx+(y-e[1])*dy)/L2)),qx=x-e[0]-dx*t,qy=y-e[1]-dy*t,d=Math.hypot(qx,qy);if(d<bd){bd=d;B=[e,qx,qy]}}}
   if(!B||!inside&&bd>=r)return null;const e=B[0],L=Math.hypot(e[2]-e[0],e[3]-e[1]),nx=(e[3]-e[1])/L,ny=-(e[2]-e[0])/L;if(inside)return[nx,ny,bd+r];return bd<.01?[nx,ny,r]:[B[1]/bd,B[2]/bd,r-bd]},
