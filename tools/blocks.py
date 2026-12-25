@@ -105,12 +105,14 @@ def build(fn):
     for i,h in enumerate(H):
         p=P[i]
         if p.area<250:continue
-        small=h['b'] in('garage','garages') or(not h.get('o') and h['b']=='yes')
+        small=h['b'] in('garage','garages') or(not h.get('o') and h['b']=='yes' and(p.area<5200 or not S.get('d')))
         lv=h['lv'] or(1 if small else 0)
+        if S.get('d') in('terasa','brezno') and not lv and not small and h['b'] in('yes','apartments','residential'):lv=8 if p.area>(5000 if S['d']=='terasa' else 8200) else 2
+        if S.get('d')=='predlice' and h['b'] in('yes','ruins') and p.area>9500:h['b']='industrial';lv=lv or 2
         if not lv:# bez údaje: průměr sousedů
             nb=[H[j]['lv'] for j in range(len(H)) if j!=i and H[j]['lv'] and P[j].distance(p)<3];lv=round(sum(nb)/len(nb)) if nb else 3
         mr=p.minimum_rotated_rectangle;c=list(mr.exterior.coords);wd=min(math.dist(c[0],c[1]),math.dist(c[1],c[2]));ch=h['b']=='church'
-        h['flat']=not ch and not small and(lv>=7 or wd>125 or h['b'] in('commercial','retail','industrial','warehouse','transportation','parking'));h['ch']=ch
+        h['flat']=not ch and not small and(lv>=7 or wd>125 or S.get('d') in('terasa','brezno') and lv>3 or h['b'] in('commercial','retail','industrial','warehouse','transportation','parking'));h['ch']=ch
         if ch:lv=4
         if h['flat'] and lv<2:lv=2
         if lv>=7 and wd<60 and p.area<2500:lv=6
@@ -181,8 +183,9 @@ def build(fn):
             if q.intersection(reg).area<.5*T*T:continue
             if min(r.distance(c)-w*T/2 for r,w in roads)<4:tl.append([tx,ty,0]);continue # vozovka
             cov=q.intersection(U).area/T/T;tl.append([tx,ty,2 if cov>.55 else 3 if cov<.04 and core.contains(q) and not S.get('paved') else 1])
-    d={'n':S['name'],'g':[r1(v) for p in S['region'] for v in p],'t':tl,'h':out};print(S['name'],'domů',len(out),'dlaždic',len(tl),{k:sum(t[2]==k for t in tl) for k in range(4)});return d
+    d={'n':S['name'],'d':S.get('d',''),'g':[r1(v) for p in S['region'] for v in p],'t':tl,'h':out};print(S['name'],'domů',len(out),'dlaždic',len(tl),{k:sum(t[2]==k for t in tl) for k in range(4)});return d
 if __name__=='__main__':
-    D=[build(f) for f in sorted(glob.glob(HERE+'/blocks/*.json'))]
+    from multiprocessing import Pool
+    with Pool(min(4,os.cpu_count())) as q:D=q.map(build,sorted(glob.glob(HERE+'/blocks/*.json')),1)
     s='/* vygenerováno: tools/blocks.py; data © OpenStreetMap contributors (ODbL) */\nwindow.BLOCKS='+json.dumps(D,ensure_ascii=False,separators=(',',':'))+';\n'
     open(HERE+'/../public/map/blocks.js','w').write(s);print(len(s),'B')
