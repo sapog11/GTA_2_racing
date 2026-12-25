@@ -5,7 +5,7 @@ const BLK={L:[],on:false,
  reg(x,y){for(const b of this.L)if(x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1&&this.inP(b.g,x,y))return b;return null},
  house(b,x,y){for(const h of b.h)if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h&&this.inP(h.p,x,y))return h;return null},
  /* pevná překážka přesně v bodě (postavy, střely) */
- solid(x,y){const t=tileAt(Math.floor(x/T),Math.floor(y/T));if(this.on){const b=this.reg(x,y);if(b)return !!this.house(b,x,y)||(t!==BUILD&&isSolid(t))}return isSolid(t)},
+ solid(x,y){const t=tileAt(Math.floor(x/T),Math.floor(y/T));if(this.on){const b=this.reg(x,y);if(b)return !!this.house(b,x,y)||(t!==BUILD&&t!==FOREST&&isSolid(t))}return t!==FOREST&&isSolid(t)},
  /* auto: kruh proti venkovním zdem; vrací [nx,ny,hloubka] */
  push(x,y,r){if(!this.on)return null;for(const b of this.L)if(x>b.x0-r&&x<b.x1+r&&y>b.y0-r&&y<b.y1+r){const q=this.push1(b,x,y,r);if(q)return q}return null},
  push1(b,x,y,r){let bd=1e9,B=null;const inside=this.house(b,x,y),R=inside?200:r;
@@ -20,6 +20,8 @@ const BLK={L:[],on:false,
    for(const a of[signs,blades,DECO.cafe])cut(a,q=>old(q.x,q.y));cut(awn,q=>old(q.x+q.w/2,q.y));
    for(const[x,y,t]of s.t){const i=y*MAPW+x,o=tiles[i];/* náměstí, parkoviště a trávník zůstanou, mění se jen domy */tiles[i]=t===0?(o===BRIDGE?o:ROAD):t===2?BUILD:o===PLAZA||o===LOT?o:t===3?(o===WALK?o:GRASS):WALK}
    let i=0;for(const h of b.h){const id=(h.s||'')+' '+(h.o||''),k=((h.c|0)*7+i*3+(h.x|0))>>>0;i++;h.poly=1;h.ht=h.H/620;h.hsh=k;h.fk=h.small?'plaster2':K[k%K.length];h.col=PAL[(k*5+i)%PAL.length];h.shop=!h.small&&!h.church&&h.lv>1&&(h.civ||k%4===0)?1:0;if(h.flat)h.fk=h.lv>=7?(k%2?'panel':'panel2'):h.civ?['modern','func','stone'][k%3]:'func';if(h.church){h.fk=/červen/.test(h.n||'')?'brick':'stone';h.col='#b0563c'}Object.assign(h,this.LOOK[id]||{});h.det=[];h.win=[];if(h.shop)this.sign(h)}}
+  /* dlaždice "dům", na které žádný dům nestojí = neviditelná zeď -> chodník */
+  const cv=new Uint8Array(MAPW*MAPH);for(const q of buildings)for(let y=Math.floor(q.y/T+.02);y<Math.ceil((q.y+q.h)/T-.02);y++)cv.fill(1,y*MAPW+Math.floor(q.x/T+.02),y*MAPW+Math.ceil((q.x+q.w)/T-.02));for(let k=0;k<cv.length;k++)if(tiles[k]===BUILD&&!cv[k]&&!this.reg((k%MAPW+.5)*T,(Math.floor(k/MAPW)+.5)*T))tiles[k]=WALK;
   this.on=true},
  /* vývěsní štít nad výlohou, natočený podle zdi; u části obchodů i výstrč */
  sign(h){let s=null,m=0;for(const e of h.e)if(e[4]==='s'){const L=Math.hypot(e[2]-e[0],e[3]-e[1]);if(L>m){m=L;s=e}}if(!s||m<34)return;const nx=(s[3]-s[1])/m,ny=-(s[2]-s[0])/m,k=h.hsh,bar=k%5===0,L=bar?BARS:SHOPS,txt=L[(k>>2)%L.length],f=.5;signs.push({x:s[0]+(s[2]-s[0])*f+nx*1,y:s[1]+(s[3]-s[1])*f+ny*1,text:txt,col:bar?NEON[k%NEON.length]:'#f4f1e6',ht:h.ht,a:Math.atan2(nx,ny),mw:Math.min(m-10,64)});if(k%3===0&&h.H>90)blades.push({x:s[0]+(s[2]-s[0])*.12,y:s[1]+(s[3]-s[1])*.12,nx,ny,ht:h.ht,hi:true,txt,k,bar,shop:1})},
