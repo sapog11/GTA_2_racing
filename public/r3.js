@@ -405,12 +405,12 @@ if(sIn>0.){totalEmissiveRadiance=totalEmissiveRadiance*.55+diffuseColor.rgb*(.12
   {const SM=this.shadeMats(),pt=(p,c,m,ro)=>{if(!p.length)return;const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(p,3));g.setAttribute('color',new T3.Float32BufferAttribute(c,4));const q=new T3.Mesh(g,m);q.userData.flat=1;q.renderOrder=ro;grp.add(q)};pt(SH,SC,SM.sh,1);pt(SPp,SPc,SM.sp,2)}
   if(this._xl&&this._xl.length){const XL=this._xl;this._xl=null;const pos=[],col=[],s=1.9,V=[[s,0,0],[-s,0,s*.6],[-s,0,-s*.6],[0,s*1.5,0]],F=[[0,1,2],[0,3,1],[1,3,2],[2,3,0]];for(let i=0;i<XL.length;i+=6)for(const f of F)for(const q of f){pos.push(XL[i]+V[q][0],XL[i+1]+V[q][1]-s*.4,XL[i+2]+V[q][2]);col.push(XL[i+3],XL[i+4],XL[i+5])}
    const bg=new T3.BufferGeometry();bg.setAttribute('position',new T3.Float32BufferAttribute(pos,3));bg.setAttribute('color',new T3.Float32BufferAttribute(col,3));if(!this.xmasM){this.xmasM=new T3.MeshBasicMaterial({vertexColors:true,toneMapped:false,side:T3.DoubleSide});this.xmasM.color.setScalar(1.35)}const xm=new T3.Mesh(bg,this.xmasM);xm.frustumCulled=false;grp.add(xm)}
-  if(this._num)BLK.plates(this,grp);
+  if(this._num)BLK.plates(this,grp);BRG.build(this,grp,x0,y0,x1,y1);
   mk(W,this.wallMat);for(const k in WF){mk(WF[k],this.facMats[k]);yield}for(const k in RF){mk(RF[k],this.roofMats[k]);yield}
   {const WP=[],RL={pos:[]},PO={pos:[]},tx0=Math.floor(x0/T),ty0=Math.floor(y0/T),isW=t=>t===WATER,bx=(o,a0,b0,a1,b1,h0,h1)=>{const v=[[a0,h0,b0],[a1,h0,b0],[a1,h0,b1],[a0,h0,b1],[a0,h1,b0],[a1,h1,b0],[a1,h1,b1],[a0,h1,b1]],f=[[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];for(const q of f)o.pos.push(...v[q[0]],...v[q[1]],...v[q[2]],...v[q[0]],...v[q[2]],...v[q[3]])};
    const rail=(a0,b0,a1,b1,horiz)=>{const r=.7;if(horiz){bx(RL,a0,b0-r,a1,b0+r,11,13);bx(RL,a0,b0-.4,a1,b0+.4,6,7);for(let x=a0;x<a1;x+=12)bx(PO,x-.8,b0-.8,x+.8,b0+.8,0,13)}else{bx(RL,a0-r,b0,a0+r,b1,11,13);bx(RL,a0-.4,b0,a0+.4,b1,6,7);for(let z=b0;z<b1;z+=12)bx(PO,a0-.8,z-.8,a0+.8,z+.8,0,13)}};
    for(let ty=ty0;ty<ty0+CH;ty++)for(let tx=tx0;tx<tx0+CH;tx++){if(tx===tx0&&ty%4===0)yield;const t0=tileAt(tx,ty),X=tx*T,Y=ty*T;
-    if(isW(t0)){WP.push(X,Y);continue}
+    if(isW(t0)){WP.push(X,Y);continue}if(BRG.near(X+T/2,Y+T/2,65))continue;
     if(t0===BRIDGE||t0===WALK||t0===ROAD||t0===PLAZA||t0===GRASS){const e=t0===BRIDGE?1.5:3;
      if(isW(tileAt(tx,ty-1)))rail(X,Y+e,X+T,Y+e,1);if(isW(tileAt(tx,ty+1)))rail(X,Y+T-e,X+T,Y+T-e,1);if(isW(tileAt(tx-1,ty)))rail(X+e,Y,X+e,Y+T,0);if(isW(tileAt(tx+1,ty)))rail(X+T-e,Y,X+T-e,Y+T,0)}}
    if(WP.length){const pos=[],uv=[];for(let i=0;i<WP.length;i+=2){const X=WP[i],Y=WP[i+1],h=.6;pos.push(X,h,Y,X+T,h,Y+T,X+T,h,Y,X,h,Y,X,h,Y+T,X+T,h,Y+T);uv.push(X,Y,X+T,Y+T,X+T,Y,X,Y,X,Y+T,X+T,Y+T)}

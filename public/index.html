@@ -411,7 +411,7 @@ body.driving:not(.cock) #tbtn{top:calc(48% + 46px);right:14px}body.arrows.drivin
   <button id="kD" data-k="d" class="stopz">STOP<small>ZPÁTEČKA</small></button>
 </div>
 
-<script src="advent.js?v=15"></script><script src="yards.js?v=2"></script><script src="map/usti.js?v=4"></script><script src="map/blocks.js?v=3"></script><script src="blocks.js?v=3"></script><script src="map/poi.js?v=1"></script><script src="map/trolley.js?v=1"></script>
+<script src="advent.js?v=15"></script><script src="yards.js?v=2"></script><script src="map/usti.js?v=4"></script><script src="map/blocks.js?v=4"></script><script src="blocks.js?v=4"></script><script src="bridges.js?v=1"></script><script src="map/poi.js?v=1"></script><script src="map/trolley.js?v=1"></script>
 <script>
 // native app (Capacitor): music streams from the web host to keep the store package small
 if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.body.classList.add('native');
@@ -528,7 +528,6 @@ function genCityOSM(){const r=rng(20260124),rp=a=>a[Math.floor(r()*a.length)];
     if(ind&&tw*th>=6&&r()<.12)addB(x+w-T*.8,y+T*.2,T*.6,T*.6,.75,'#8a3d2c',{chimney:1})}
   {const STN=[481,1624];// Hlavní nádraží: výpravní budova s věží, hodinami a nástupištní stříškou
    addB(STN[0]*T,STN[1]*T,T*4,T*10,.22,'#dccfa6',{});addB((STN[0]-.2)*T,(STN[1]+4)*T,T*1.2,T*2,.3,'#c9b98a',{});addB((STN[0]+1.2)*T,(STN[1]+4.2)*T,T*1.6,T*1.6,.55,'#e8dcb4',{tower:1});
-   addB((STN[0]+4.6)*T,(STN[1]-1)*T,T*1.4,T*13,.09,'#7d848f',{});addB((STN[0]+6.4)*T,(STN[1]-1)*T,T*1.4,T*13,.09,'#7d848f',{});
    signs.push({x:(STN[0]-.1)*T,y:(STN[1]+5)*T,text:'HLAVNÍ NÁDRAŽÍ',col:'#2ef0ff',ht:.3,big:1})}
   try{BLK.apply()}catch(e){console.warn('BLK',e)}
   const H=(x,y)=>{let h=(x*374761393+y*668265263)>>>0;h=(h^(h>>>13))*1274126177>>>0;return((h^(h>>>16))>>>0)/4294967296};
@@ -586,7 +585,7 @@ function buildDeco(){if(!U0||!RG)return;rgPrep();const hsh=(x,y)=>{let h=((x|0)*
    if(tw*th>=12&&hsh(tx*2.2,ty*.9)<.25&&DECO.chim.length<120)DECO.chim.push({x:(tx+tw-.7)*T,y:(ty+.7)*T,a:0});
    const SG=40,o=T*1.2,E=1.2;for(const [x0,y0,x1,y1,cx,cy] of[[tx-E,ty,tx+tw+E,ty,0,-1],[tx-E,ty+th,tx+tw+E,ty+th,0,1],[tx,ty-E,tx,ty+th+E,-1,0],[tx+tw,ty-E,tx+tw,ty+th+E,1,0]]){
     const L=Math.hypot(x1-x0,y1-y0)*T,n=Math.floor(L/SG),hz=y0===y1;for(let k=0;k<n;k++){const f=(k+.5)/n,px=(x0+(x1-x0)*f)*T+cx*o,py=(y0+(y1-y0)*f)*T+cy*o,t=tileAt(Math.floor(px/T),Math.floor(py/T));if(t!==GRASS&&t!==LOT)continue;if(DECO.fence.length<40000)DECO.fence.push({x:px,y:py,a:hz?0:Math.PI/2})}}}
-  if(typeof YARD!=='undefined')try{YARD.place(hsh,free,take);BLK.decor()}catch(e){console.warn('YARD',e)}
+  if(typeof YARD!=='undefined')try{YARD.place(hsh,free,take);BLK.decor()}catch(e){console.warn('YARD',e)}try{BRG.apply()}catch(e){console.warn('BRG',e)}
   // courtyard trees: lawns next to houses (two per tile, jittered), skipping playgrounds/containers
   for(let ty=1;ty<MAPH-1;ty++)for(let tx=1;tx<MAPW-1;tx++){if(tileAt(tx,ty)!==GRASS||used.has(tx+','+ty)||hsh(tx*.71,ty*1.37)>.8)continue;let nb=false;for(let j=-2;j<=2&&!nb;j++)for(let i=-2;i<=2;i++)if(tileAt(tx+i,ty+j)===BUILD){nb=true;break}if(!nb)continue;
    for(let k=0;k<2;k++){if(k&&hsh(tx+k*9.1,ty-k*3.3)>.4)continue;trees.push({x:(tx+.15+hsh(tx*3+k,ty)*.7)*T,y:(ty+.15+hsh(tx,ty*3+k)*.7)*T,r:17+hsh(ty+k,tx)*12,c:'#2f5a2c'})}}
@@ -1428,7 +1427,7 @@ function drawGround(c2,x0,y0,x1,y1,t,wet){
   const tx0=Math.max(-1,Math.floor(x0/T)),tx1=Math.min(MAPW,Math.floor(x1/T)),ty0=Math.max(-1,Math.floor(y0/T)),ty1=Math.min(MAPH,Math.floor(y1/T));
   for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){const k=tileAt(tx,ty),X=tx*T,Y=ty*T,mx=((tx%8)+8)%8,my=((ty%8)+8)%8,h=((tx*73856093)^(ty*19349663))>>>0;
     if(tx<0||ty<0||tx>=MAPW||ty>=MAPH){c2.fillStyle='#10200f';c2.fillRect(X,Y,T+.5,T+.5);continue}
-    if(U0&&(k===ROAD||k===BRIDGE||k===WALK)){if(k===BRIDGE){c2.fillStyle='#1c4a60';c2.fillRect(X,Y,T+.5,T+.5)}else{let urb=0;for(let d=1;d<=2&&!urb;d++)urb=tileAt(tx+d,ty)===BUILD||tileAt(tx-d,ty)===BUILD||tileAt(tx,ty+d)===BUILD||tileAt(tx,ty-d)===BUILD;const pp=pat(urb?'walk':'grass');c2.fillStyle=pp||(urb?'#57565c':'#22391f');c2.fillRect(X,Y,T+.5,T+.5);c2.fillStyle=urb?'rgba(20,20,28,.35)':'rgba(0,10,0,.25)';c2.fillRect(X,Y,T+.5,T+.5)}continue}
+    if(U0&&(k===ROAD||k===BRIDGE||k===WALK)){if(k===BRIDGE){c2.fillStyle=BRG.near(X+T/2,Y+T/2,260)&&pat('grass')||'#1c4a60';c2.fillRect(X,Y,T+.5,T+.5)}else{let urb=0;for(let d=1;d<=2&&!urb;d++)urb=tileAt(tx+d,ty)===BUILD||tileAt(tx-d,ty)===BUILD||tileAt(tx,ty+d)===BUILD||tileAt(tx,ty-d)===BUILD;const pp=pat(urb?'walk':'grass');c2.fillStyle=pp||(urb?'#57565c':'#22391f');c2.fillRect(X,Y,T+.5,T+.5);c2.fillStyle=urb?'rgba(20,20,28,.35)':'rgba(0,10,0,.25)';c2.fillRect(X,Y,T+.5,T+.5)}continue}
     switch(k){
     case ROAD:case BRIDGE:{const pa=pat('asphalt');c2.fillStyle=pa||(k===ROAD?(wet?'#24262b':'#2b2c31'):'#34363c');c2.fillRect(X,Y,T+.5,T+.5);if(pa){c2.fillStyle=k===BRIDGE?'rgba(90,90,100,.25)':wet?'rgba(10,14,22,.35)':'rgba(0,0,0,.18)';c2.fillRect(X,Y,T+.5,T+.5)}
       else if(h%7===0){c2.fillStyle='rgba(0,0,0,.18)';c2.fillRect(X+(h%30),Y+(h>>5)%30,10,6)}
@@ -2500,8 +2499,8 @@ import {MeshoptDecoder} from './vendor/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from './vendor/jsm/utils/SkeletonUtils.js';
 import {DecalGeometry} from './vendor/jsm/geometries/DecalGeometry.js';
 window.THREE=THREE;try{if(typeof ADV!=='undefined')ADV.patch(THREE)}catch(e){console.warn('ADVp',e)}try{AA.install(THREE)}catch(e){console.warn('AA',e)}try{TERR.install(THREE)}catch(e){console.warn('TERR',e)}window.TADD={mergeGeometries,UnrealBloomPass,GTAOPass,SMAAPass,GLTFLoader,RGBELoader,SkeletonUtils,DRACOLoader,KTX2Loader,MeshoptDecoder,DecalGeometry};
-{const w=document.createElement('script');w.src='winrects.js?v=1';document.body.appendChild(w)}const s=document.createElement('script');s.src='r3.js?v=279';const go3=()=>document.body.appendChild(s);{const g=window.ADV&&ADV.gate;if(g){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=s.src;document.head.appendChild(l);g.then(go3)}else go3()}
+{const w=document.createElement('script');w.src='winrects.js?v=1';document.body.appendChild(w)}const s=document.createElement('script');s.src='r3.js?v=280';const go3=()=>document.body.appendChild(s);{const g=window.ADV&&ADV.gate;if(g){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=s.src;document.head.appendChild(l);g.then(go3)}else go3()}
 </script>
-<script src="autopilot.js?v=1"></script><script src="fx.js?v=1"></script><script src="aa.js?v=2"></script><script src="perf.js?v=2"></script><script src="animals.js?v=2"></script><script src="invest.js?v=2"></script><script src="ambience.js?v=3"></script><script src="gigs.js?v=4"></script><script src="tut.js?v=4"></script><script src="ach.js?v=3"></script><script src="traffic.js?v=1"></script><script src="bots.js?v=12"></script><script src="vs.js?v=1"></script><script src="fly.js?v=49"></script><script src="dogfight.js?v=10"></script><script src="airmis.js?v=2"></script><script src="loader.js?v=5"></script><script src="kraj.js?v=1"></script><script src="world.js?v=2"></script><script src="help.js?v=49"></script><script src="modes.js?v=6"></script><script src="damage.js?v=2"></script>
+<script src="autopilot.js?v=2"></script><script src="fx.js?v=1"></script><script src="aa.js?v=2"></script><script src="perf.js?v=2"></script><script src="animals.js?v=2"></script><script src="invest.js?v=2"></script><script src="ambience.js?v=3"></script><script src="gigs.js?v=4"></script><script src="tut.js?v=4"></script><script src="ach.js?v=3"></script><script src="traffic.js?v=1"></script><script src="bots.js?v=12"></script><script src="vs.js?v=1"></script><script src="fly.js?v=49"></script><script src="dogfight.js?v=10"></script><script src="airmis.js?v=2"></script><script src="loader.js?v=5"></script><script src="kraj.js?v=1"></script><script src="world.js?v=2"></script><script src="help.js?v=49"></script><script src="modes.js?v=6"></script><script src="damage.js?v=2"></script>
 </body>
 </html>
