@@ -4,7 +4,7 @@ Object.assign(AP,{live:0,plan:[],seen:new Map(),smp:[],
  // ---------- kam jet, když hráč nic nevybral: pytle od Santy, rozjetá zakázka, nejbližší mise ----------
  tgt:null,skip:new Map(),hold2:0,
  want(w,p){const now=performance.now(),L=[];for(const[k,t]of this.skip)if(now>t)this.skip.delete(k);const add=(k,x,y,name,c,o)=>{if(!this.skip.has(k))L.push(Object.assign({k,x,y,name,s:Math.hypot(x-p.x,y-p.y)*c},o))};
-  if(typeof ADV!=='undefined')for(const b of ADV.bags){if(!b.land&&!b.tx)continue;const x=b.land?b.x:b.tx,y=b.land?b.y:b.ty,d=Math.hypot(x-p.x,y-p.y);if(!b.id)b.id='b'+(this.bn=(this.bn||0)+1);if(d<(this.tgt&&this.tgt.k===b.id?1900:1000)){add(b.id,x,y,'🎅 Pytel od Santy',.12,{bag:b})}}
+  if(typeof ADV!=='undefined')for(const b of ADV.bags){if(!b.land&&!b.tx)continue;const x=b.land?b.x:b.tx,y=b.land?b.y:b.ty,d=Math.hypot(x-p.x,y-p.y);if(!b.id)b.id='b'+(this.bn=(this.bn||0)+1);/* pytel za autem nechat být, kvůli němu se neotáčí */if((x-p.x)*Math.cos(p.a)+(y-p.y)*Math.sin(p.a)<d*.3)continue;if(d<(this.tgt&&this.tgt.k===b.id?1900:1600)){add(b.id,x,y,'🎅 Pytel od Santy',.12,{bag:b})}}
   if(typeof GIG!=='undefined'&&(GIG.ph==='ride'||GIG.ph==='wait'&&/taxi|kuryr/.test(GIG.k))){const m=GIG.markers()[0];if(m)add('g'+GIG.ph+Math.round(m.x),m.x,m.y,m.L.name,GIG.ph==='ride'?.05:.5,{gig:1})}
   for(const m of MARKERS())if(m.open)add('m:'+m.L.id,m.x,m.y,(m.main?'★ ':'')+m.L.name,m.main?.6:1,{mis:1});
   L.sort((a,b)=>a.s-b.s);const T0=this.tgt,B=L[0]||null;if(!T0)return B;const C=L.find(q=>q.k===T0.k);if(!C||!B)return B;return B.k!==C.k&&B.s<C.s*.55?B:C},
@@ -57,7 +57,7 @@ Object.assign(AP,{live:0,plan:[],seen:new Map(),smp:[],
   if(this.i>60){this.path=P.slice(this.i-1);this.i=1}},
  snap(p){const n=this.near(p.x,p.y,p.a);this.plan=[];this.uq=null;if(!n){this.path=null;return}this.E=n.E;this.dir=n.dir;this.node=n.dir>0?n.E.b:n.E.a;this.path=lanePts(n.E,n.dir).map(q=>({x:q.x,y:q.y}));if(this.path.length<2){this.path=null;return}this.i=0;this.track(p,1e9);
   /* cíl je za námi: otočit hned, když je to výrazně kratší */
-  if(this.D&&!n.E.ow&&n.E.w>=1.6&&performance.now()-(this.uT||-1e5)>9000){const f=this.D[n.E.i*2+(n.dir>0?0:1)],b=this.D[n.E.i*2+(n.dir>0?1:0)];if(b<1e14&&b+900<f){this.uq={x:p.x,y:p.y,a:this.head(n.E,-n.dir),now:1};this.uT=performance.now()}}
+  if(this.D&&!n.E.ow&&n.E.w>=1.6&&performance.now()-(this.uT||-1e5)>9000&&!(typeof ADV!=='undefined'&&(ADV.santa||ADV.bags.length))){const f=this.D[n.E.i*2+(n.dir>0?0:1)],b=this.D[n.E.i*2+(n.dir>0?1:0)];if(b<1e14&&b+900<f){this.uq={x:p.x,y:p.y,a:this.head(n.E,-n.dir),now:1};this.uT=performance.now()}}
   this.extend()},
  /* nejbližší místo na trase před námi; vrací odchylku */
  track(p,far){const P=this.path;let bd=1e18,bi=this.i,bt=0,s=0;for(let i=this.i;i<P.length-1&&s<far;i++){const A=P[i],B=P[i+1],vx=B.x-A.x,vy=B.y-A.y,L=Math.hypot(vx,vy)||1,t=clamp(((p.x-A.x)*vx+(p.y-A.y)*vy)/(L*L),0,1),d=Math.hypot(A.x+vx*t-p.x,A.y+vy*t-p.y);if(d<bd-.5){bd=d;bi=i;bt=t}s+=L}this.i=bi;this.t=bt;return bd},
@@ -87,6 +87,11 @@ AP.jamTick=function(p,wait){if(!this.mv||Math.hypot(p.x-this.mv.x,p.y-this.mv.y)
  /* po několika marných pokusech zpátky do nejbližšího pruhu */if(n>5&&!wait)this.rescue(p)};
 AP.rescue=function(p){let b=null,bd=1e9;const cx=Math.floor(p.x/600),cy=Math.floor(p.y/600);for(let R=1;R<4&&!b;R++)for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++)for(const E of this.cell.get((cx+i)+','+(cy+j))||[]){if(E.w<1)continue;const L=lanePts(E,1);for(let q=0;q<L.length-1;q++)for(let f=0;f<1;f+=.1){const x=L[q].x+(L[q+1].x-L[q].x)*f,y=L[q].y+(L[q+1].y-L[q].y)*f,d=Math.hypot(x-p.x,y-p.y);if(d<bd&&!apSol(x,y)&&!BLK.push(x,y,14)&&!G.world.cars.some(o=>o!==p&&Math.hypot(o.x-x,o.y-y)<60)){bd=d;b={x,y,a:Math.atan2(L[q+1].y-L[q].y,L[q+1].x-L[q].x)}}}}
  if(!b)return;p.x=b.x;p.y=b.y;p.a=b.a;p.v=p.vx=p.vy=0;this.path=this.esc=this.st0=null;this.rev=0;this.out=false;this.resc=(this.resc||0)+1;toast('🚋 Autopilot: zpátky na silnici')};
+/* bod na silnici před autem ve vzdálenosti len: po trase autopilota, jinak nejrovnějším směrem dál */
+AP.ahead=function(p,len){this.prep();const walk=(P,i,len)=>{for(;i<P.length-1;i++){const l=Math.hypot(P[i+1].x-P[i].x,P[i+1].y-P[i].y);if(l>=len)return{x:P[i].x+(P[i+1].x-P[i].x)*len/l,y:P[i].y+(P[i+1].y-P[i].y)*len/l};len-=l}return len};
+ if(this.live===1&&this.path&&this.path.length>this.i+2){const r=walk(this.path,this.i+1,len);if(typeof r==='object')return r;if(r<len*.45)return this.path[this.path.length-1]}
+ const n=this.near(p.x,p.y,p.a);if(!n)return null;let E=n.E,dir=n.dir,L=lanePts(E,dir),b=0,bd=1e18;for(let i=0;i<L.length;i++){const d=Math.hypot(L[i].x-p.x,L[i].y-p.y)-((L[i].x-p.x)*Math.cos(p.a)+(L[i].y-p.y)*Math.sin(p.a)>0?60:0);if(d<bd){bd=d;b=i}}
+ for(let g=0;g<14;g++){const r=walk(L,b,len);if(typeof r==='object')return r;const end=L[L.length-1];len=r;const a=this.head(E,dir,true),C=this.cand(dir>0?E.b:E.a,E).filter(o=>o.E!==E&&!(o.E.ow&&o.dir<0));if(!C.length)return end;let o=null,s=9;for(const c of C){const q=Math.abs(wrapA(this.head(c.E,c.dir)-a))+(c.E.w<E.w-.2?.25:0);if(q<s){s=q;o=c}}E=o.E;dir=o.dir;L=lanePts(E,dir);b=0}return L[0]};
 function apOn(){return isTouch&&SAVE.autopilot!==false&&U0&&RG&&RG.edges.length}
 function autopilot(p,c,A){const now=performance.now(),man=(A.r?1:0)-(A.l?1:0);AP.live=0;if(p.air)return c;AP.prep();
  for(const k of['l','r']){if(A[k]){if(!AP.hold[k])AP.hold[k]=now}else if(AP.hold[k]){const dur=now-AP.hold[k];AP.hold[k]=0;AP.path=null;if(dur<200){AP.pref=k==='r'?1:-1;AP.prefT=now;const h=$('apHint');h.textContent=k==='r'?'➡ Na další křižovatce DOPRAVA':'⬅ Na další křižovatce DOLEVA';h.classList.add('on')}}}

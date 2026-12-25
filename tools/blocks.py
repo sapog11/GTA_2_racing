@@ -187,5 +187,15 @@ def build(fn):
 if __name__=='__main__':
     from multiprocessing import Pool
     with Pool(min(4,os.cpu_count())) as q:D=q.map(build,sorted(glob.glob(HERE+'/blocks/*.json')),1)
+    # mimo historické jádro stačí celé px (16 cm): menší soubor
+    R=lambda v:int(round(v))
+    for d in D:
+        if not d['d']:continue
+        d['g']=[R(v) for v in d['g']]
+        for h in d['h']:
+            h['p']=[R(v) for v in h['p']];h['e']=[[R(v) for v in e[:4]]+e[4:] for e in h['e']];h['e']=[e for e in h['e'] if e[:2]!=e[2:4]]
+            for k in 'xywh':h[k]=R(h[k])
+            h['x']-=1;h['y']-=1;h['w']+=2;h['h']+=2
+            for f in h.get('r',[]):f[0]=[v if i%3==2 else R(v) for i,v in enumerate(f[0])]
     s='/* vygenerováno: tools/blocks.py; data © OpenStreetMap contributors (ODbL) */\nwindow.BLOCKS='+json.dumps(D,ensure_ascii=False,separators=(',',':'))+';\n'
     open(HERE+'/../public/map/blocks.js','w').write(s);print(len(s),'B')
