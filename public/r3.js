@@ -359,7 +359,7 @@ if(sIn>0.){totalEmissiveRadiance=totalEmissiveRadiance*.55+diffuseColor.rgb*(.12
      for(let s=4;s<L-4;s+=5+rnd()*8){const len=3+rnd()*9,wd=1.2,d=2.2,px=ax+ux*s+nx*d,pz=az+uz*s+nz*d,y=H-.5;
       const A=[px-ux*wd,y,pz-uz*wd],B=[px,y-len,pz],Cc=[px+ux*wd,y,pz+uz*wd];for(const[v1,v2,v3,nn]of[[A,B,Cc,[nx,0,nz]],[Cc,B,A,[-nx,0,-nz]]]){o.pos.push(...v1,...v2,...v3);for(let q=0;q<3;q++){o.nor.push(...nn);o.col.push(ic.r,ic.g,ic.b)}o.uv.push(.5,.5,.5,.5,.5,.5)}}}}
    const pitch=!b.panel&&!b.factory&&!b.chimney&&!b.pylon&&!b.tower&&!b.hotel&&['brick','plaster','baroque','plaster2','brick2','stone'].includes(fk)&&H<420&&Math.min(X1-X0,Z1-Z0)>24;
-   if(b.poly)BLK.build(this,b,{quad,PB,acc,tc,wc,band,H,SH});else if(pitch){/* real pitched roof: hip (or gable), eaves overhang, dormers, chimneys, cornice */
+   if(b.poly)BLK.build(this,b,{quad,PB,acc,tc,wc,band,H,SH,ring});else if(pitch){/* real pitched roof: hip (or gable), eaves overhang, dormers, chimneys, cornice */
     const e=3.5,w=X1-X0,d=Z1-Z0,ins=Math.min(Math.min(w,d)/2,72),rh=ins*(.72+((hsh>>2)%3)*.14),cx=(X0+X1)/2,cz=(Z0+Z1)/2,slate=fk==='stone'||(fk==='baroque'&&hsh%2===0)||hsh%7===0,gable=!slate&&hsh%3===1&&Math.max(w,d)<420;
     const tk=slate?'roof_slate':'roof_pitch',ro=PB(tk),tint=(b.church||b.castle)?[.55,.95,.78]:slate?[1,1,1]:[[1,1,1],[.86,.8,.78],[1.06,.94,.88],[.95,.9,.9]][hsh%4],yE=H-e*rh/ins,yR=H+rh;
     let tx0=X0+ins,tx1=X1-ins,tz0=Z0+ins,tz1=Z1-ins;if(tx1<tx0)tx0=tx1=cx;if(tz1<tz0)tz0=tz1=cz;
@@ -399,7 +399,7 @@ if(sIn>0.){totalEmissiveRadiance=totalEmissiveRadiance*.55+diffuseColor.rgb*(.12
     if(b.panel){/* lift machine rooms, stair heads, aerials */const mc=wc.clone().multiplyScalar(.85),nm=Math.max(1,Math.round(Math.max(X1-X0,Z1-Z0)/160)),lx=(X1-X0)>=(Z1-Z0);for(let k=0;k<nm;k++){const t=(k+.5)/nm,sx=lx?X0+(X1-X0)*t:(X0+X1)/2,sz=lx?(Z0+Z1)/2:Z0+(Z1-Z0)*t;box(sx-16,sz-11,sx+16,sz+11,H,H+18,mc);box(sx-17,sz-12,sx+17,sz+12,H+18,H+20,new T3.Color(0x55575c));box(sx+6,sz-2,sx+7.2,sz-.8,H+20,H+48,new T3.Color(0x9aa0a8));box(sx-4,sz+3,sx+14,sz+3.6,H+38,H+39,new T3.Color(0x9aa0a8))}}
     const n=1+(hsh%3),gc=new T3.Color(0x8a8a90);for(let k=0;k<n;k++){const u=((hsh*37+k*53)%70)/100+.12,v=((hsh*19+k*71)%70)/100+.12,sx=X0+(X1-X0)*u,sz=Z0+(Z1-Z0)*v,w=k===0?14:9;box(sx-w,sz-w*.7,sx+w,sz+w*.7,H,H+(k===0?12:8),gc)}}
    }
-   if(!pitch&&(b.tower||b.hotel||fk==='modern')&&X1-X0>50&&Z1-Z0>50){const ix=(X1-X0)*.22,iz=(Z1-Z0)*.22,gc2=new T3.Color(0x2a3440),rc2=new T3.Color(0xd8dde2);boxP(X0+ix,Z0+iz,X1-ix,Z1-iz,H,H+16,gc2);boxP(X0+ix-2,Z0+iz-2,X1-ix+2,Z1-iz+2,H+16,H+18.5,rc2);boxP((X0+X1)/2-1,(Z0+Z1)/2-1,(X0+X1)/2+1,(Z0+Z1)/2+1,H+18,H+40,new T3.Color(0x9aa0a8));boxP((X0+X1)/2-2,(Z0+Z1)/2-2,(X0+X1)/2+2,(Z0+Z1)/2+2,H+40,H+43,new T3.Color(0xff2a2a))}
+   if(!pitch&&!b.poly&&(b.tower||b.hotel||fk==='modern')&&X1-X0>50&&Z1-Z0>50){const ix=(X1-X0)*.22,iz=(Z1-Z0)*.22,gc2=new T3.Color(0x2a3440),rc2=new T3.Color(0xd8dde2);boxP(X0+ix,Z0+iz,X1-ix,Z1-iz,H,H+16,gc2);boxP(X0+ix-2,Z0+iz-2,X1-ix+2,Z1-iz+2,H+16,H+18.5,rc2);boxP((X0+X1)/2-1,(Z0+Z1)/2-1,(X0+X1)/2+1,(Z0+Z1)/2+1,H+18,H+40,new T3.Color(0x9aa0a8));boxP((X0+X1)/2-2,(Z0+Z1)/2-2,(X0+X1)/2+2,(Z0+Z1)/2+2,H+40,H+43,new T3.Color(0xff2a2a))}
    if(b.chimney){const sm=new T3.Mesh(new T3.CylinderGeometry(b.w*.3,b.w*.3,4,8),new T3.MeshBasicMaterial({color:0x1a1010}));sm.position.set(mx,H+2,my);grp.add(sm)}}
   yield;const mk=(o,mat)=>{if(!o.pos.length)return;const bg=new T3.BufferGeometry();bg.setAttribute('position',new T3.Float32BufferAttribute(o.pos,3));bg.setAttribute('normal',new T3.Float32BufferAttribute(o.nor,3));bg.setAttribute('uv',new T3.Float32BufferAttribute(o.uv,2));bg.setAttribute('color',new T3.Float32BufferAttribute(o.col,3));grp.add(new T3.Mesh(bg,mat))};
   {const SM=this.shadeMats(),pt=(p,c,m,ro)=>{if(!p.length)return;const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(p,3));g.setAttribute('color',new T3.Float32BufferAttribute(c,4));const q=new T3.Mesh(g,m);q.userData.flat=1;q.renderOrder=ro;grp.add(q)};pt(SH,SC,SM.sh,1);pt(SPp,SPc,SM.sp,2)}
@@ -447,7 +447,7 @@ if(sIn>0.){totalEmissiveRadiance=totalEmissiveRadiance*.55+diffuseColor.rgb*(.12
    for(const k in NE){if(!NE[k].pos.length)continue;const bg=new T3.BufferGeometry();bg.setAttribute('position',new T3.Float32BufferAttribute(NE[k].pos,3));bg.computeVertexNormals();grp.add(new T3.Mesh(bg,this.neonM[k]))}}
   yield;this.chunkWires(grp,x0,y0,x1,y1);yield;if(window.BLADES)for(const bd of BLADES){if(bd.x<x0||bd.x>=x1+1||bd.y<y0||bd.y>=y1+1)continue;const m=this.bladeMesh(bd);if(m)grp.add(m)}
   // neon signs on facades
-  for(const sg of signs){if(sg.x<x0||sg.x>x1||sg.y<y0||sg.y>y1+2)continue;yield;const m=this.signMesh(sg);if(m)grp.add(m)}yield;
+  for(const sg of signs){/* velké nápisy (FORUM…) jen na mapě */if(sg.big||sg.x<x0||sg.x>x1||sg.y<y0||sg.y>y1+2)continue;yield;const m=this.signMesh(sg);if(m)grp.add(m)}yield;
   try{yield*this.mergeChunk(grp,gm)}catch(e){console.warn('merge',e)}yield;
   const hg=yield*this.heightGrid(grp,x0,y0,S);try{this.renderer.initTexture(tex)}catch(e){}this.scene.add(grp);return{grp,tex,gm,hg}},
  /* výšková mapa čtvrti pro letadla: 96×96 polí, jen plné plochy. Dřív se při každém dotazu procházely všechny trojúhelníky */
@@ -459,7 +459,7 @@ if(sIn>0.){totalEmissiveRadiance=totalEmissiveRadiance*.55+diffuseColor.rgb*(.12
      const u0=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),u1=Math.min(N-1,Math.floor(Math.max(ax,bx,cx))),v0=Math.max(0,Math.ceil(Math.min(az,bz,cz))),v1=Math.min(N-1,Math.floor(Math.max(az,bz,cz)));
      for(let v=v0;v<=v1;v++)for(let u=u0;u<=u1;u++){const s=((u-ax)*(cz-az)-(cx-ax)*(v-az))/D,t=((bx-ax)*(v-az)-(u-ax)*(bz-az))/D;if(s<-.001||t<-.001||s+t>1.001)continue;const h=ay+s*(by-ay)+t*(cy-ay),w=v*N+u;if(h>G[w])G[w]=h}}}}
   return G},
- WPATCH:{plaster:[0.4883,0.4531,0.0195],brick:[0.1289,0.5312,0.0195],panel:[0.4023,0.4375,0.0195],modern:[0.0039,0.4375,0.0195],industrial:[0.0039,0.5156,0.0195],stone:[0.9727,0.6172,0.0195],baroque:[0.4941,0.6680,0.0195],plaster2:[0.5117,0.6016,0.0195],func:[0.0039,0.5547,0.0195],panel2:[0.6055,0.4141,0.0195],brick2:[0.5664,0.5547,0.0195]},
+ WPATCH:{plaster:[0.4883,0.4531,0.0195],brick:[0.1094,0.2969,0.0195],panel:[0.4023,0.4375,0.0195],modern:[0.0039,0.4375,0.0195],industrial:[0.0039,0.5156,0.0195],stone:[0.9727,0.6172,0.0195],baroque:[0.4941,0.6680,0.0195],plaster2:[0.5117,0.6016,0.0195],func:[0.0039,0.5547,0.0195],panel2:[0.6055,0.4141,0.0195],brick2:[0.4492,0.4551,0.0195]},
  signCache:{},
  *mergeChunk(grp,gm){const T3=THREE,MG=window.TADD&&TADD.mergeGeometries;if(!MG||/[?&]nomerge/.test(location.search))return;grp.updateMatrixWorld(true);const inv=new T3.Matrix4().copy(grp.matrixWorld).invert(),B={},OB=T3.Object3D.prototype.onBeforeRender;
   grp.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o===gm||!o.visible||Array.isArray(o.material)||o.onBeforeRender!==OB||Object.keys(o.userData).length||(o.geometry.morphAttributes&&Object.keys(o.geometry.morphAttributes).length))return;for(let p=o.parent;p&&p!==grp;p=p.parent)if(!p.visible||Object.keys(p.userData).length)return;
@@ -508,20 +508,20 @@ if(sIn>0.){totalEmissiveRadiance=totalEmissiveRadiance*.55+diffuseColor.rgb*(.12
    const halo=new T3.MeshBasicMaterial({map:ht,transparent:true,blending:T3.AdditiveBlending,depthWrite:false,opacity:.5});(this.signHalo=this.signHalo||[]).push(halo);
    e=this.signCache[key]={mat:new T3.MeshBasicMaterial({map:t}),halo,w:c.width,h:c.height}}
   if(!this.signBoxM){this.signBoxM=new T3.MeshStandardMaterial({color:0x22252b,metalness:.7,roughness:.4});this.signIronM=new T3.MeshStandardMaterial({color:0x15171a,metalness:.6,roughness:.5})}
-  let sc=(sg.big?.9:.55);{const hb=!sg.big&&buildings.find(q=>sg.x>q.x&&sg.x<q.x+q.w&&Math.abs(sg.y-(sg.top?q.y:q.y+q.h))<10);if(hb&&e.w*sc>hb.w-12)sc=Math.max(.25,(hb.w-12)/e.w)}
+  let sc=(sg.big?.9:.55);{const hb=!sg.big&&buildings.find(q=>sg.x>q.x&&sg.x<q.x+q.w&&Math.abs(sg.y-(sg.top?q.y:q.y+q.h))<10);if(hb&&e.w*sc>hb.w-12)sc=Math.max(.25,(hb.w-12)/e.w)}if(sg.mw&&e.w*sc>sg.mw)sc=Math.max(.2,sg.mw/e.w);
   const W=e.w*sc,Hh=e.h*sc,m=new T3.Group(),D=sg.big?5:3,z0=2;
   const bx=new T3.Mesh(new T3.BoxGeometry(W+1.6,Hh+1.6,D),this.signBoxM);bx.position.z=z0+D/2;m.add(bx);
   const pf=new T3.Mesh(new T3.PlaneGeometry(W,Hh),e.mat);pf.position.z=z0+D+.06;m.add(pf);
   const hl=new T3.Mesh(new T3.PlaneGeometry(W*1.9,Hh*3.2),e.halo);hl.position.z=.3;m.add(hl);
   for(const sx of[-.38,.38])for(const sy of[-.32,.32]){const br=new T3.Mesh(new T3.BoxGeometry(.8,.8,z0),this.signIronM);br.position.set(sx*W,sy*Hh,z0/2);m.add(br)}
-  const H=Math.max(14,Math.min((sg.ht||.1)*this.HK*.8,sg.big?120:34)),bxX=sg.x+W/2+16,host=!sg.big&&!sg.top&&((sg.x*7+sg.y*3)|0)%2===0&&buildings.find(q=>bxX-12>q.x&&bxX+12<q.x+q.w&&sg.y-6>q.y&&sg.y-6<q.y+q.h&&q.ht*this.HK>H+Hh+30);
+  const H=Math.max(14,Math.min((sg.ht||.1)*this.HK*.8,sg.big?120:34)),bxX=sg.x+W/2+16,host=sg.a===undefined&&!sg.big&&!sg.top&&((sg.x*7+sg.y*3)|0)%2===0&&buildings.find(q=>bxX-12>q.x&&bxX+12<q.x+q.w&&sg.y-6>q.y&&sg.y-6<q.y+q.h&&q.ht*this.HK>H+Hh+30);
   if(host){/* projecting blade sign */const bk='b_'+key;let be=this.signCache[bk];
    if(!be){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#14121b';g.fillRect(0,0,128,128);g.strokeStyle=sg.col;g.lineWidth=5;g.shadowColor=sg.col;g.shadowBlur=12;g.beginPath();g.arc(64,64,52,0,6.28);g.stroke();const wd=sg.text.split(/[\s,.]+/)[0].slice(0,7);g.fillStyle=sg.col;g.font='700 '+Math.min(44,Math.floor(150/Math.max(3,wd.length)))+'px Oswald, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(wd,64,66);g.shadowBlur=0;g.globalAlpha=.5;g.fillStyle='#fff';g.fillText(wd,64,66);
     const t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSpace;be=this.signCache[bk]=new T3.MeshBasicMaterial({map:t})}
    const S=20,bl=new T3.Group(),cb=new T3.Mesh(new T3.BoxGeometry(2,S+1,S+1),this.signBoxM);bl.add(cb);for(const sd of[-1,1]){const f=new T3.Mesh(new T3.PlaneGeometry(S,S),be);f.rotation.y=sd*Math.PI/2;f.position.x=sd*1.05;bl.add(f)}
    const arm=new T3.Mesh(new T3.BoxGeometry(.9,.9,S+8),this.signIronM);arm.position.set(0,S/2+2.5,-1);bl.add(arm);for(const z of[-S/3,S/3]){const ch=new T3.Mesh(new T3.BoxGeometry(.3,2.4,.3),this.signIronM);ch.position.set(0,S/2+1.2,z);bl.add(ch)}
    bl.position.set(W/2+16,Hh/2+S*.2,S/2+5);m.add(bl)}
-  m.position.set(sg.x,H+Hh/2,sg.y+(sg.top?-.2:.2));if(sg.top)m.rotation.y=Math.PI;return m},
+  m.position.set(sg.x,H+Hh/2,sg.y+(sg.a!==undefined?0:sg.top?-.2:.2));if(sg.a!==undefined){m.rotation.y=sg.a;return m}if(sg.top)m.rotation.y=Math.PI;return m},
  updChunks(cx,cy,rad){const CH=this.CH,S=CH*T,ncx=Math.ceil(MAPPX/S),ncy=Math.ceil(MAPPY/S);const want=[];
   const c0x=Math.floor(cx/S),c0y=Math.floor(cy/S),r=Math.ceil(rad/S);
   for(let y=c0y-r;y<=c0y+r;y++)for(let x=c0x-r;x<=c0x+r;x++){if(x<0||y<0||x>=ncx||y>=ncy)continue;const d=Math.hypot((x+.5)*S-cx,(y+.5)*S-cy);if(d>rad+S)continue;want.push([d,x,y])}

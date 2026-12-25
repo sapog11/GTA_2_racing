@@ -10,30 +10,28 @@ from shapely.ops import unary_union
 from shapely import coverage_simplify,set_precision
 HERE=os.path.dirname(os.path.abspath(__file__));T=60;WALKW=27;FL=38
 r1=lambda v:round(float(v),1)
+ri=lambda v:int(round(float(v)))
 def polys(g):
     if g.is_empty:return[]
     if g.geom_type=='Polygon':return[g]
     return[p for q in getattr(g,'geoms',[]) for p in polys(q)]
-def fit(P,roads,reg):
-    """p' = c + A(p-c) + t ; maximalizuje plochu, drží odstup od silnic, tlumí zkosení"""
-    pts=np.array(unary_union(P).convex_hull.exterior.coords[:-1]);c=pts.mean(0);C=[]
-    for w,l in roads:
-        for a,b in zip(l,l[1:]):
-            a,b=np.array(a),np.array(b);L=np.hypot(*(b-a))
-            if L<40:continue
-            n=np.array([-(b-a)[1],(b-a)[0]])/L
-            if n@(c-a)<0:n=-n
-            if n@(c-a)>700 or not LineString([a,b]).distance(Polygon(reg).exterior)<12:continue
-            C.append((n,n@a+w*T/2+WALKW))
-    N=np.array([q[0] for q in C]);D=np.array([q[1] for q in C])
-    def tr(x):A=np.array([[x[0],x[1]],[x[2],x[3]]]);return c+(pts-c)@A.T+x[4:]*100
-    f=lambda x:-(x[0]*x[3]-x[1]*x[2])+3*(x[1]+x[2])**2+1.2*(x[0]-x[3])**2+3*(x[1]-x[2])**2
-    # silnice je zakřivená: omezení platí jen pro body poblíž daného úseku -> kontrola přes skutečnou vzdálenost
-    R=[(LineString(l),w*T/2+WALKW) for w,l in roads]
-    def con(x):q=tr(x);return np.array([min(l.distance(Point(p))-m for l,m in R) for p in q])/100
-    s=minimize(f,[.7,0,0,.7,0,0],constraints={'type':'ineq','fun':con},method='SLSQP',options={'maxiter':300})
-    A=s.x[:4].reshape(2,2);print('fit',s.success,A.round(3).tolist(),(s.x[4:]*100).round(1),'min odstup',round(con(s.x).min()*100,1))
-    return lambda p:(c+(np.array(p)-c)@A.T+s.x[4:]*100)
+def fit(P,free):
+    """jedna skupina domů: p' = c + A(p-c) + t, co nejblíž skutečnosti, celá uvnitř volné plochy (bez vozovky a chodníku)"""
+    U=unary_union([p.buffer(1.5,join_style=2) for p in P]);pts=[]
+    for g in polys(U):
+        e=g.simplify(6).exterior;pts+=[e.interpolate(d).coords[0] for d in np.arange(0,e.length,34)]+list(e.coords[:-1])
+    pts=np.array(pts);c=np.array(U.centroid.coords[0]);bd=free.boundary
+    def tr(x,q):A=np.array([[x[0],x[1]],[x[2],x[3]]]);return c+(q-c)@A.T+x[4:]*100
+    def con(x):return np.array([(1 if free.contains(Point(p)) else -1)*bd.distance(Point(p)) for p in tr(x,pts)])/100
+    I=np.array([1,0,0,1,0,0.])
+    if con(I).min()>=-.01:return (lambda q:np.array(q)),1,0
+    f=lambda x:4*((x[0]-1)**2+(x[3]-1)**2)+6*(x[0]-x[3])**2+9*(x[1]**2+x[2]**2)+.6*(x[4]**2+x[5]**2)
+    best=None
+    for s0 in(.95,.85,.72):
+        s=minimize(f,[s0,0,0,s0,0,0],constraints={'type':'ineq','fun':con},method='SLSQP',options={'maxiter':80,'ftol':1e-5})
+        if con(s.x).min()>-.03 and min(s.x[0],s.x[3])>.55 and(best is None or s.fun<best.fun):best=s
+    if best is None:return None,0,0
+    x=best.x;return (lambda q:tr(x,np.array(q))),round(float((x[0]+x[3])/2),2),round(float(np.hypot(*x[4:])*100))
 def roof(P,streets,lv,H):
     """valby nad uličními hranami; vrací [(polygon, normála roviny, (bod,normála))] a funkci výšky"""
     pl=[]
@@ -64,12 +62,45 @@ def roof(P,streets,lv,H):
     hf=lambda x:min([cap]+[max(-6,(np.array(x)-p)@n*sl) for p,n in pl])
     return out,hf
 def build(fn):
-    S=json.load(open(fn));H=S['houses'];P=[set_precision(Polygon(h['p']).buffer(0),.1) for h in H];mv=fit(P,S['roads'],S['region'])
-    P=[Polygon(mv(np.array(p.exterior.coords))) for p in P]
-    try:P=list(coverage_simplify(P,5))
-    except Exception as e:print('cov',e);P=[p.simplify(2.5) for p in P]
-    P=[max(polys(p.buffer(0)),key=lambda q:q.area) for p in P]
-    allu=unary_union([p.buffer(1.2,join_style=2) for p in P]);roads=[(LineString(l),w) for w,l in S['roads']]
+    S=json.load(open(fn));H=S['houses'];P=[set_precision(Polygon(h['p']).buffer(0),.1) for h in H];reg0=Polygon(S['region']).buffer(0)
+    ok=[max(polys(p),key=lambda q:q.area) if polys(p) else None for p in P];H=[h for h,p in zip(H,ok) if p is not None and p.area>300];P=[p for p in ok if p is not None and p.area>300]
+    asph=unary_union([LineString(l).buffer(w*T/2,cap_style=2) for w,l in S['roads']]);free=reg0.difference(asph.buffer(S.get('walk',WALKW)))
+    # skupiny domů, které se dotýkají
+    grp=[];left=set(range(len(P)))
+    while left:
+        st=[left.pop()];g=list(st)
+        while st:
+            a=st.pop()
+            for b in [b for b in left if P[b].distance(P[a])<4]:left.discard(b);st.append(b);g.append(b)
+        grp.append(g)
+    keep=[];placed=[];todo=sorted(grp,key=lambda g:-sum(P[i].area for i in g));wd2=free.buffer(8)
+    def put(g):
+        a=fit([P[i] for i in g],free)
+        if a[0] is None or a[1]<.76:
+            b=fit([P[i] for i in g],wd2)
+            if b[0] is not None:a=b
+        return a
+    done=[]
+    while todo:
+        g=todo.pop(0);mv,sc,sh=put(g)
+        if mv is None:print('  vynecháno',[H[i].get('n') or (H[i].get('s'),H[i].get('o')) for i in g][:6],round(sum(P[i].area for i in g)));continue
+        U=unary_union([Polygon(mv(np.array(P[i].exterior.coords))).buffer(0) for i in g]);hit=[k for k,d in enumerate(done) if U.intersection(d[3]).area>.01*U.area]
+        if hit:# po přimknutí se skupiny překryly -> posunout společně
+            m=g+[i for k in hit for i in done[k][0]];b=put(m)
+            if b[0] is not None:
+                done=[d for k,d in enumerate(done) if k not in hit];todo.insert(0,m) if any(unary_union([Polygon(b[0](np.array(P[i].exterior.coords))).buffer(0) for i in m]).intersection(d[3]).area>50 for d in done) else done.append((m,b[0],b[1],unary_union([Polygon(b[0](np.array(P[i].exterior.coords))).buffer(0) for i in m]),b[2]));continue
+            print('  překryv',[(H[i].get('s'),H[i].get('o')) for i in g][:4]);continue
+        done.append((g,mv,sc,U,sh))
+    for g,mv,sc,U,sh in done:
+        q=[Polygon(mv(np.array(P[i].exterior.coords))).buffer(0) for i in g]
+        if len(g)>1 or U.area>9000:print('  skupina',len(g),'měřítko',sc,'posun',sh)
+        try:q=list(coverage_simplify(q,5)) if len(q)>1 else [q[0].simplify(4)]
+        except Exception as e:print('cov',e);q=[p.simplify(2.5) for p in q]
+        for i,p in zip(g,q):
+            pp=polys(p.buffer(-1.6,join_style=2).buffer(1.6,join_style=2))
+            if pp:keep.append((H[i],max(pp,key=lambda q:q.area)))
+    H=[h for h,_ in keep];P=[p for _,p in keep]
+    allu=unary_union([p.buffer(1.2,join_style=2) for p in P]);roads=[(LineString(l),w) for w,l in S['roads'] if len(l)>1]
     out=[]
     for i,h in enumerate(H):
         p=P[i]
@@ -78,6 +109,11 @@ def build(fn):
         lv=h['lv'] or(1 if small else 0)
         if not lv:# bez údaje: průměr sousedů
             nb=[H[j]['lv'] for j in range(len(H)) if j!=i and H[j]['lv'] and P[j].distance(p)<3];lv=round(sum(nb)/len(nb)) if nb else 3
+        mr=p.minimum_rotated_rectangle;c=list(mr.exterior.coords);wd=min(math.dist(c[0],c[1]),math.dist(c[1],c[2]));ch=h['b']=='church'
+        h['flat']=not ch and not small and(lv>=7 or wd>125 or h['b'] in('commercial','retail','industrial','warehouse','transportation','parking'));h['ch']=ch
+        if ch:lv=4
+        if h['flat'] and lv<2:lv=2
+        if lv>=7 and wd<60 and p.area<2500:lv=6
         h['L']=lv;h['H']=(26 if small else lv*FL+4);h['small']=small
     for i,h in enumerate(H):
         p=P[i]
@@ -107,7 +143,7 @@ def build(fn):
                 E.append([q[0],q[1],k,h0])
                 if k=='s' and s.length>24:st.append((s.length,q))
         st=[q for _,q in sorted(st,key=lambda z:-z[0])];R=None;fc=[];gb=[]
-        if not h['small']:
+        if not h['small'] and not h['flat']:
             if not st:# dům ve dvoře: hřeben podél nejdelší hrany
                 e=max(E,key=lambda e:math.dist(e[0],e[1]));st=[(e[0],e[1])]
             ov=p.buffer(3.6,join_style=2)
@@ -128,19 +164,23 @@ def build(fn):
         b=p.bounds;o={'x':r1(b[0]),'y':r1(b[1]),'w':r1(b[2]-b[0]),'h':r1(b[3]-b[1]),'H':h['H'],'lv':h['L'],'p':[r1(v) for q in co[:-1] for v in q],'e':[[r1(e[0][0]),r1(e[0][1]),r1(e[1][0]),r1(e[1][1]),e[2],e[3]] for e in E]}
         if h.get('o'):o['s'],o['o'],o['c']=h['s'],h['o'],h.get('c')
         if h['small']:o['small']=1
-        if h['b']=='civic':o['civ']=1
+        if h['b'] in('civic','commercial','retail'):o['civ']=1
+        if h['flat']:o['flat']=1
+        if h['ch']:o['church']=1
+        if h.get('n'):o['n']=h['n']
         if fc:o['r']=fc
         if gb:o['g']=gb
         out.append(o)
-    U=unary_union([P[i] for i in range(len(H)) if 'H' in H[i]]);reg=Polygon(S['region']);tl=[]
-    core=polys(U.buffer(45,join_style=2).buffer(-45,join_style=2));core=max(core,key=lambda q:q.area);core=Polygon(core.exterior)
+    U=unary_union([P[i] for i in range(len(H)) if 'H' in H[i]]);reg=reg0;tl=[]
+    core=free.buffer(-20)
+    old=set(map(tuple,S.get('keep',[])))
     x0,y0,x1,y1=reg.bounds
     for ty in range(int(y0//T),int(y1//T)+1):
         for tx in range(int(x0//T),int(x1//T)+1):
             q=box(tx*T,ty*T,tx*T+T,ty*T+T);c=q.centroid
             if q.intersection(reg).area<.5*T*T:continue
             if min(r.distance(c)-w*T/2 for r,w in roads)<4:tl.append([tx,ty,0]);continue # vozovka
-            cov=q.intersection(U).area/T/T;tl.append([tx,ty,2 if cov>.55 else 3 if cov<.04 and core.contains(q) else 1])
+            cov=q.intersection(U).area/T/T;tl.append([tx,ty,2 if cov>.55 else 3 if cov<.04 and core.contains(q) and not S.get('paved') else 1])
     d={'n':S['name'],'g':[r1(v) for p in S['region'] for v in p],'t':tl,'h':out};print(S['name'],'domů',len(out),'dlaždic',len(tl),{k:sum(t[2]==k for t in tl) for k in range(4)});return d
 if __name__=='__main__':
     D=[build(f) for f in sorted(glob.glob(HERE+'/blocks/*.json'))]
