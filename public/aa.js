@@ -40,10 +40,10 @@ float v=dot(c,vec3(.299,.587,.114));gl_FragColor=vec4(c*smoothstep(th,th+.01,v),
   const size=()=>{const w=W(),h=H();sc.setSize(w,h);if(mid)mid.setSize(w,h);if(ldr)ldr.setSize(w,h);if(P.smaa)P.smaa.setSize(w,h);if(P.ao)P.ao.setSize(w,h);
    /* záře má stálou velikost v bodech displeje: vypadá stejně při každém rozlišení */if(P.bloom)P.bloom.setSize(Math.round(P.w*1.2),Math.round(P.h*1.2))};
   P.setPixelRatio=p=>{P.pr=p;size()};P.setSize=(w,h)=>{P.w=w;P.h=h;size()};size();
-  const glow=src=>{const b=P.bloom,H0=b.renderTargetsHorizontal,V0=b.renderTargetsVertical,B=A.UnrealBloomPass;mBr.uniforms.tDiffuse.value=src;mBr.uniforms.th.value=b.threshold;mBr.uniforms.px.value.set(.5/b.renderTargetBright.width,.5/b.renderTargetBright.height);draw(mBr,b.renderTargetBright);let q=b.renderTargetBright;
+  const glow=src=>{const b=P.bloom,H0=b.renderTargetsHorizontal,V0=b.renderTargetsVertical,B=A.UnrealBloomPass;mBr.uniforms.tDiffuse.value=src;/* ve dne nesmí zářit každá zasněžená plocha (bílý závoj, hlavně z letadla) */mBr.uniforms.th.value=!R.lampOn&&window.ADV&&ADV.snowOn?1.7:b.threshold;mBr.uniforms.px.value.set(.5/b.renderTargetBright.width,.5/b.renderTargetBright.height);draw(mBr,b.renderTargetBright);let q=b.renderTargetBright;
    for(let i=0;i<b.nMips;i++){const m=b.separableBlurMaterials[i],u=m.uniforms;u.colorTexture.value=q.texture;u.direction.value=B.BlurDirectionX;draw(m,H0[i]);u.colorTexture.value=H0[i].texture;u.direction.value=B.BlurDirectionY;draw(m,V0[i]);q=V0[i]}
    const u=b.compositeMaterial.uniforms;u.bloomStrength.value=b.strength;u.bloomRadius.value=b.radius;u.bloomTintColors.value=b.bloomTintColors;draw(b.compositeMaterial,H0[0]);return H0[0].texture};
-  const last=(src,bl,rt)=>{const m=bl?mFB:mF,u=m.uniforms;u.tDiffuse.value=src;u.tBloom.value=bl;u.toneMappingExposure.value=r.toneMappingExposure;draw(m,rt)};
+  const last=(src,bl,rt)=>{const m=bl?mFB:mF,u=m.uniforms;u.tDiffuse.value=src;u.tBloom.value=bl;{const p=G.world&&G.world.player;u.toneMappingExposure.value=r.toneMappingExposure*(p&&p.air&&!R.lampOn&&window.ADV&&ADV.snowOn?.8:1)}draw(m,rt)};
   /* hloubka se po MSAA nikde nečte, tak se ani nepřevádí */
   const scene=(rt,c)=>{r.properties.get(rt).__ignoreDepthValues=true;AA.on=rt.samples>0;r.setRenderTarget(rt);r.render(R.scene,c);AA.on=false};
   P.render=()=>{const au=r.shadowMap.autoUpdate;scene(sc,R.cam);let src=sc;if(P.ao&&P.ao.enabled){P.ao.render(r,mid,sc);src=mid}
