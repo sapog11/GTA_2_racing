@@ -40,14 +40,7 @@ mvPosition=instanceMatrix*mvPosition;
 #endif
 vec4 tWp=modelMatrix*mvPosition;vec3 tg0=tHG(tWp.xz);tWp.y+=tg0.x*uTD.w;vTS=length(tg0.yz)*uTD.w;mvPosition=viewMatrix*tWp;gl_Position=projectionMatrix*mvPosition;`);
    v=v.replace(WV,`#if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0
-vec4 worldPosition=vec4(transformed,1.0);
-#ifdef USE_BATCHING
-worldPosition=batchingMatrix*worldPosition;
-#endif
-#ifdef USE_INSTANCING
-worldPosition=instanceMatrix*worldPosition;
-#endif
-worldPosition=modelMatrix*worldPosition;worldPosition.y+=tHG(worldPosition.xz).x*uTD.w;
+vec4 worldPosition=tWp;
 #endif`);
    v=v.replace(DN,DN+`
 {vec4 tNp=vec4(position,1.);
@@ -61,7 +54,7 @@ tNp=modelMatrix*tNp;vec3 tg=tHG(tNp.xz);vec3 tWn=transpose(mat3(viewMatrix))*tra
   {const SP=new T3.Sphere(),self=this;T3.Frustum.prototype.intersectsObject=function(o){if(o.boundingSphere!==undefined){if(o.boundingSphere===null)o.computeBoundingSphere();SP.copy(o.boundingSphere).applyMatrix4(o.matrixWorld)}else{const g=o.geometry;if(g.boundingSphere===null)g.computeBoundingSphere();SP.copy(g.boundingSphere).applyMatrix4(o.matrixWorld)}
     if(self.on&&!self.off&&self.d&&o.parent&&!(o.material&&o.material.userData&&o.material.userData.noTerr)){const r=SP.radius;const cx=SP.center.x,cz=SP.center.z;let th;if(o._tx===cx&&o._tz===cz)th=o._th;else{th=self.h(cx,cz);o._tx=cx;o._tz=cz;o._th=th}SP.center.y+=th;SP.radius=r+12+r*.5}return this.intersectsSphere(SP)}}
   const MP=T3.Material.prototype;
-  Object.defineProperty(MP,'onBeforeCompile',{configurable:true,get(){const f=this._obc,o=function(sh,r){if(f)f.call(this,sh,r);if(!this.userData||!this.userData.noTerr)patch(sh,this)};o.toString=()=>(f?f.toString():'')+'#terr';return o},set(f){this._obc=f}});
+  Object.defineProperty(MP,'onBeforeCompile',{configurable:true,get(){const f=this._obc,o=function(sh,r){if(f)f.call(this,sh,r);if(!this.userData||!this.userData.noTerr)patch(sh,this)};o.toString=()=>(f?f.toString():'')+'#terr'+(typeof AA!=='undefined'?AA.v:'');return o},set(f){this._obc=f}});
   // own PNG decoder (RGBA8, non-interlaced): browsers with canvas fingerprint protection return noise from getImageData
   const pngDec=async buf=>{const u=new Uint8Array(buf),dv=new DataView(buf);let p=8,w=0,h=0,ct=0;const idat=[];while(p<u.length){const len=dv.getUint32(p),ty=String.fromCharCode(u[p+4],u[p+5],u[p+6],u[p+7]);if(ty==='IHDR'){w=dv.getUint32(p+8);h=dv.getUint32(p+12);ct=u[p+17]}else if(ty==='IDAT')idat.push(u.subarray(p+8,p+8+len));p+=12+len}
    if(ct!==6)throw new Error('png type');const raw=new Uint8Array(await new Response(new Blob(idat).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),st=w*4,out=new Uint8Array(w*h*4);
