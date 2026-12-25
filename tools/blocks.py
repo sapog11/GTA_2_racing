@@ -9,6 +9,7 @@ from shapely.geometry import Polygon,LineString,Point,MultiPolygon,box
 from shapely.ops import unary_union
 from shapely import coverage_simplify,set_precision
 HERE=os.path.dirname(os.path.abspath(__file__));T=60;WALKW=27;FL=38
+PANEL=('terasa','brezno','nestemice','mojzir','dobetice')
 r1=lambda v:round(float(v),1)
 ri=lambda v:int(round(float(v)))
 def polys(g):
@@ -107,12 +108,12 @@ def build(fn):
         if p.area<250:continue
         small=h['b'] in('garage','garages') or(not h.get('o') and h['b']=='yes' and(p.area<5200 or not S.get('d')))
         lv=h['lv'] or(1 if small else 0)
-        if S.get('d') in('terasa','brezno') and not lv and not small and h['b'] in('yes','apartments','residential'):lv=8 if p.area>(5000 if S['d']=='terasa' else 8200) else 2
-        if S.get('d')=='predlice' and h['b'] in('yes','ruins') and p.area>9500:h['b']='industrial';lv=lv or 2
+        if S.get('d') in PANEL and not lv and not small and h['b'] in('yes','apartments','residential'):lv=8 if p.area>(8200 if S['d']=='brezno' else 6000 if S['d']!='terasa' else 5000) else 2
+        if S.get('d') in('predlice','trmice') and h['b'] in('yes','ruins') and p.area>9500:h['b']='industrial';lv=lv or 2
         if not lv:# bez údaje: průměr sousedů
             nb=[H[j]['lv'] for j in range(len(H)) if j!=i and H[j]['lv'] and P[j].distance(p)<3];lv=round(sum(nb)/len(nb)) if nb else 3
         mr=p.minimum_rotated_rectangle;c=list(mr.exterior.coords);wd=min(math.dist(c[0],c[1]),math.dist(c[1],c[2]));ch=h['b']=='church'
-        h['flat']=not ch and not small and(lv>=7 or wd>125 or S.get('d') in('terasa','brezno') and lv>3 or h['b'] in('commercial','retail','industrial','warehouse','transportation','parking'));h['ch']=ch
+        h['flat']=not ch and not small and(lv>=7 or wd>125 or S.get('d') in PANEL and lv>3 or h['b'] in('commercial','retail','industrial','warehouse','transportation','parking'));h['ch']=ch
         if ch:lv=4
         if h['flat'] and lv<2:lv=2
         if lv>=7 and wd<60 and p.area<2500:lv=6
@@ -188,6 +189,13 @@ if __name__=='__main__':
     from multiprocessing import Pool
     with Pool(min(4,os.cpu_count())) as q:D=q.map(build,sorted(glob.glob(HERE+'/blocks/*.json')),1)
     # mimo historické jádro stačí celé px (16 cm): menší soubor
+    # dlaždice po řádcích: [y,x0,"0112…"]
+    for d in D:
+        o=[]
+        for x,y,k in sorted(d['t'],key=lambda q:(q[1],q[0])):
+            if o and o[-1][0]==y and o[-1][1]+len(o[-1][2])==x:o[-1][2]+=str(k)
+            else:o.append([y,x,str(k)])
+        d['t']=o
     R=lambda v:int(round(v))
     for d in D:
         if not d['d']:continue
