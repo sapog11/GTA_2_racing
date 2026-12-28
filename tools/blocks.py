@@ -129,7 +129,7 @@ def build(fn):
         if not lv:# bez údaje: průměr sousedů
             nb=[H[j]['lv'] for j in range(len(H)) if j!=i and H[j]['lv'] and P[j].distance(p)<3];lv=round(sum(nb)/len(nb)) if nb else 3
         mr=p.minimum_rotated_rectangle;c=list(mr.exterior.coords);wd=min(math.dist(c[0],c[1]),math.dist(c[1],c[2]));ch=h['b']=='church'
-        h['flat']=not ch and not small and(lv>=7 or wd>125 or S.get('d') in PANEL and lv>3 or h['b'] in('commercial','retail','industrial','warehouse','transportation','parking'));h['ch']=ch
+        h['flat']=not ch and not small and(lv>=7 or wd>125 and not S.get('sikma') or S.get('d') in PANEL and lv>3 or h['b'] in('commercial','retail','industrial','warehouse','transportation','parking'));h['ch']=ch
         if ch:lv=4
         if h['flat'] and lv<2:lv=2
         if lv>=7 and wd<60 and p.area<2500:lv=6
@@ -165,6 +165,8 @@ def build(fn):
         if not h['small'] and not h['flat']:
             if not st:# dům ve dvoře: hřeben podél nejdelší hrany
                 e=max(E,key=lambda e:math.dist(e[0],e[1]));st=[(e[0],e[1])]
+            if S.get('sikma'):# valba do všech čtyř stran
+                q=list(p.minimum_rotated_rectangle.exterior.coords);st=sorted([(q[k],q[k+1]) for k in range(4)],key=lambda e:-math.dist(*e))
             ov=p.buffer(3.6,join_style=2)
             for g,_ in nb:ov=ov.difference(g.buffer(-1.6,join_style=2))
             ov=max(polys(ov),key=lambda q:q.area).union(p);ov=max(polys(ov),key=lambda q:q.area).simplify(.6)
