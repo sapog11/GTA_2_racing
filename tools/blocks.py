@@ -66,6 +66,8 @@ def build(fn):
     S=json.load(open(fn));H=S['houses'];P=[set_precision(Polygon(h['p']).buffer(0),.1) for h in H];reg0=Polygon(S['region']).buffer(0)
     ok=[max(polys(p),key=lambda q:q.area) if polys(p) else None for p in P];H=[h for h,p in zip(H,ok) if p is not None and p.area>300];P=[p for p in ok if p is not None and p.area>300]
     asph=unary_union([LineString(l).buffer(w*T/2,cap_style=2) for w,l in S['roads']]);free=reg0.difference(asph.buffer(S.get('walk',WALKW)))
+    WMIN=S.get('walk',WALKW);FREE={}
+    fr=lambda w:FREE.setdefault(w,reg0.difference(asph.buffer(w)))
     # skupiny domů, které se dotýkají
     grp=[];left=set(range(len(P)))
     while left:
@@ -75,15 +77,29 @@ def build(fn):
             for b in [b for b in left if P[b].distance(P[a])<4]:left.discard(b);st.append(b);g.append(b)
         grp.append(g)
     keep=[];placed=[];todo=sorted(grp,key=lambda g:-sum(P[i].area for i in g));wd2=free.buffer(8)
-    def put(g):
-        a=fit([P[i] for i in g],free)
-        if a[0] is None or a[1]<.76:
+    def put(g,w=None):
+        a=fit([P[i] for i in g],fr(w) if w else free)
+        if not w and(a[0] is None or a[1]<.76):
             b=fit([P[i] for i in g],wd2)
             if b[0] is not None:a=b
         return a
+    # prostor před domem: zkouší se největší odstup od vozovky, který dům skoro nezmenší a nikam daleko neposune
+    def steps(g):
+        n=S.get('d');A=sum(P[i].area for i in g);w=[80,64,50,38] if n in PANEL and A>2500 else [38,32] if n in(None,'centrum') else [74,60,48,38,30] if len(g)<4 and A<14000 else [48,38,30]
+        return [x for x in w if x>WMIN] if S.get('walk')!=12 else []
+    def wide(g,done):
+        base=None
+        for w in steps(g):
+            a=put(g,w)
+            if a[0] is None or a[1]<.88 or a[2]>70:continue
+            if clash(U_(g,a[0]),done):continue
+            return a
+        return put(g)
+    U_=lambda g,mv:unary_union([Polygon(mv(np.array(P[i].exterior.coords))).buffer(0) for i in g])
+    clash=lambda U,done:any(U.intersection(d[3]).area>.01*U.area for d in done)
     done=[]
     while todo:
-        g=todo.pop(0);mv,sc,sh=put(g)
+        g=todo.pop(0);mv,sc,sh=wide(g,done)
         if mv is None:print('  vynecháno',[H[i].get('n') or (H[i].get('s'),H[i].get('o')) for i in g][:6],round(sum(P[i].area for i in g)));continue
         U=unary_union([Polygon(mv(np.array(P[i].exterior.coords))).buffer(0) for i in g]);hit=[k for k,d in enumerate(done) if U.intersection(d[3]).area>.01*U.area]
         if hit:# po přimknutí se skupiny překryly -> posunout společně
@@ -175,7 +191,7 @@ def build(fn):
         if gb:o['g']=gb
         out.append(o)
     U=unary_union([P[i] for i in range(len(H)) if 'H' in H[i]]);reg=reg0;tl=[]
-    core=free.buffer(-20)
+    core=free.buffer(-20 if S.get('d') in(None,'centrum') else -4)
     old=set(map(tuple,S.get('keep',[])))
     x0,y0,x1,y1=reg.bounds
     for ty in range(int(y0//T),int(y1//T)+1):
@@ -183,7 +199,7 @@ def build(fn):
             q=box(tx*T,ty*T,tx*T+T,ty*T+T);c=q.centroid
             if q.intersection(reg).area<.5*T*T:continue
             if min(r.distance(c)-w*T/2 for r,w in roads)<4:tl.append([tx,ty,0]);continue # vozovka
-            cov=q.intersection(U).area/T/T;tl.append([tx,ty,2 if cov>.55 else 3 if cov<.04 and core.contains(q) and not S.get('paved') else 1])
+            cov=q.intersection(U).area/T/T;tl.append([tx,ty,2 if cov>.55 else 3 if (cov<.04 and core.contains(q) if S.get('d') in(None,'centrum') else cov<.4 and core.contains(c)) and not S.get('paved') else 1])
     d={'n':S['name'],'d':S.get('d',''),'g':[r1(v) for p in S['region'] for v in p],'t':tl,'h':out};print(S['name'],'domů',len(out),'dlaždic',len(tl),{k:sum(t[2]==k for t in tl) for k in range(4)});return d
 if __name__=='__main__':
     from multiprocessing import Pool
