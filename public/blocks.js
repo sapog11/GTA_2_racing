@@ -2,31 +2,37 @@
    BLK.apply() po vytvoření města vymění staré krychle za skutečné domy, r3.js z nich staví 3D. */
 const BLK={L:[],on:false,
  inP(p,x,y){let c=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){if((p[i+1]>y)!==(p[j+1]>y)&&x<(p[j]-p[i])*(y-p[i+1])/(p[j+1]-p[i+1])+p[i])c=!c}return c},
- reg(x,y){for(const b of this.L)if(x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1&&this.inP(b.g,x,y))return b;return null},
+ /* bloky po čtvercích 960 px: vesnic jsou stovky */
+ ix(x,y){if(this.gN!==this.L.length){this.gN=this.L.length;this.gr=new Map();for(const b of this.L)for(let i=Math.floor((b.x0-60)/960);i<=(b.x1+60)/960;i++)for(let j=Math.floor((b.y0-60)/960);j<=(b.y1+60)/960;j++){const k=j*4096+i;(this.gr.get(k)||this.gr.set(k,[]).get(k)).push(b)}}return this.gr.get(Math.floor(y/960)*4096+Math.floor(x/960))||[]},
+ reg(x,y){for(const b of this.ix(x,y))if(x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1&&this.inP(b.g,x,y))return b;return null},
  house(b,x,y){for(const h of b.h)if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h&&this.inP(h.p,x,y))return h;return null},
  /* pevná překážka přesně v bodě (postavy, střely) */
  solid(x,y){if(BRG.solid(x,y))return true;const t=tileAt(Math.floor(x/T),Math.floor(y/T));if(this.on){const b=this.reg(x,y);if(b)return !!this.house(b,x,y)||(t!==BUILD&&t!==FOREST&&isSolid(t))}return t!==FOREST&&isSolid(t)},
  /* auto: kruh proti venkovním zdem; vrací [nx,ny,hloubka] */
- push(x,y,r){if(!this.on)return null;{const q=BRG.push(x,y,r)||SQ.push(x,y,r);if(q)return q}for(const b of this.L)if(x>b.x0-r&&x<b.x1+r&&y>b.y0-r&&y<b.y1+r){const q=this.push1(b,x,y,r);if(q)return q}return null},
+ push(x,y,r){if(!this.on)return null;{const q=BRG.push(x,y,r)||SQ.push(x,y,r);if(q)return q}for(const b of this.ix(x,y))if(x>b.x0-r&&x<b.x1+r&&y>b.y0-r&&y<b.y1+r){const q=this.push1(b,x,y,r);if(q)return q}return null},
  push1(b,x,y,r){let bd=1e9,B=null;const inside=this.house(b,x,y),R=inside?200:r;
   for(const h of b.h){if(x<h.x-R||x>h.x+h.w+R||y<h.y-R||y>h.y+h.h+R)continue;for(const e of h.e){if(e[4]==='p')continue;const dx=e[2]-e[0],dy=e[3]-e[1],L2=dx*dx+dy*dy,t=Math.max(0,Math.min(1,((x-e[0])*dx+(y-e[1])*dy)/L2)),qx=x-e[0]-dx*t,qy=y-e[1]-dy*t,d=Math.hypot(qx,qy);if(d<bd){bd=d;B=[e,qx,qy]}}}
   if(!B||!inside&&bd>=r)return null;const e=B[0],L=Math.hypot(e[2]-e[0],e[3]-e[1]),nx=(e[3]-e[1])/L,ny=-(e[2]-e[0])/L;if(inside)return[nx,ny,bd+r];return bd<.01?[nx,ny,r]:[B[1]/bd,B[2]/bd,r-bd]},
  /* vzhled domu: h.k / h.col / h.shop z ručního nastavení LOOK podle adresy, jinak podle čísla */
  LOOK:{},
- apply(){if(!window.BLOCKS||!window.USTI||this.on)return;const K=['plaster','baroque','brick','plaster2','baroque','plaster','func','brick2'],PAL=['#d9c49a','#c9a37a','#b8c0a8','#d8d0c0','#c48a72','#a9b4bd','#e0cfa0','#b99c86','#cbb7a8','#9fae9a'];
+ apply(){if(!window.BLOCKS||!window.USTI||this.on)return;this.vs0=new Set([...signs,...blades,...DECO.cafe]);/* nápisy starých krychlí */const K=['plaster','baroque','brick','plaster2','baroque','plaster','func','brick2'],PAL=['#d9c49a','#c9a37a','#b8c0a8','#d8d0c0','#c48a72','#a9b4bd','#e0cfa0','#b99c86','#cbb7a8','#9fae9a'];
   for(const s of BLOCKS){const xs=s.g.filter((_,i)=>!(i%2)),ys=s.g.filter((_,i)=>i%2),b={n:s.n,d:s.d,g:s.g,h:s.h,x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)};this.L.push(b);
    const cut=(a,f)=>{let n=0;for(const q of a)if(!f(q))a[n++]=q;a.length=n};
-   const nw=[];cut(buildings,q=>{const x=q.x+q.w/2,y=q.y+q.h/2;return x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1&&this.inP(b.g,x,y)&&nw.push(q)});const old=(x,y)=>nw.some(q=>x>=q.x-40&&x<=q.x+q.w+40&&y>=q.y-40&&y<=q.y+q.h+40);
-   for(const a of[signs,blades,DECO.cafe])cut(a,q=>old(q.x,q.y));cut(awn,q=>old(q.x+q.w/2,q.y));
+   const nw=[];if(s.d!=='vesnice')cut(buildings,q=>{const x=q.x+q.w/2,y=q.y+q.h/2;return x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1&&this.inP(b.g,x,y)&&nw.push(q)});const old=(x,y)=>nw.some(q=>x>=q.x-40&&x<=q.x+q.w+40&&y>=q.y-40&&y<=q.y+q.h+40);
+   if(nw.length){for(const a of[signs,blades,DECO.cafe])cut(a,q=>old(q.x,q.y));cut(awn,q=>old(q.x+q.w/2,q.y))}
    for(const[y,x0,R]of s.t)for(let q=0;q<R.length;q++){const t=+R[q],i=y*MAPW+x0+q,o=tiles[i];/* náměstí, parkoviště a trávník zůstanou, mění se jen domy */if(s.d&&s.d!=='centrum'&&t===1&&o!==PLAZA&&o!==LOT&&this.far((x0+q+.5)*T,(y+.5)*T)>50){tiles[i]=GRASS;continue}tiles[i]=t===0?(o===BRIDGE?o:ROAD):t===2?BUILD:o===PLAZA||o===LOT?o:t===3?(o===WALK?o:GRASS):WALK}
    let i=0;for(const h of b.h){const id=(h.s||'')+' '+(h.o||''),k=((h.c|0)*7+i*3+(h.x|0))>>>0;i++;h.poly=1;h.ht=h.H/620;h.hsh=k;h.fk=h.small?'plaster2':K[k%K.length];h.col=PAL[(k*5+i)%PAL.length];h.shop=!h.small&&!h.church&&h.lv>1&&(h.civ||k%4===0)?1:0;if(h.flat)h.fk=h.lv>=7?(k%2?'panel':'panel2'):h.civ?['modern','func','stone'][k%3]:'func';if(s.d&&!h.small){/* čtvrti mimo centrum: vily a domky omítnuté, paneláky, málo obchodů */h.shop=h.civ&&h.lv>1&&k%3===0||h.lv>2&&!h.flat&&k%9===0?1:0;if(h.lv<3)h.fk=k%7===0?'brick2':k%2?'plaster':'plaster2';else if(h.lv<7&&h.flat&&!h.civ)h.fk=/terasa|brezno|nestemice|mojzir|dobetice|skorotice/.test(s.d)?(k%2?'panel':'panel2'):'plaster2';if(/predlice|trmice/.test(s.d)&&h.flat&&h.lv<4)h.fk=k%3?'brick2':'plaster2'}if(h.church){h.fk=/červen/.test(h.n||'')?'brick':'stone';h.col='#b0563c'}if(/hlavní nádraží/i.test(h.n||'')){h.shop=0;h.fk='stone';h.sg='HLAVNÍ NÁDRAŽÍ'}Object.assign(h,this.LOOK[id]||{});h.det=[];h.win=[];if(h.shop||h.sg)this.sign(h)}}
+  /* vesnic jsou stovky: staré krychle vyřadit jedním průchodem přes mřížku bloků */
+  {const cut=(a,f)=>{let n=0;for(const q of a)if(!f(q))a[n++]=q;a.length=n},G=new Map(),K=(x,y)=>Math.floor(x/600)+','+Math.floor(y/600);cut(buildings,q=>{const b=this.reg(q.x+q.w/2,q.y+q.h/2);if(!b||b.d!=='vesnice')return false;const k=K(q.x+q.w/2,q.y+q.h/2);(G.get(k)||G.set(k,[]).get(k)).push(q);return true});
+   const old=(x,y)=>{for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const L=G.get(K(x+i*600,y+j*600));if(L&&L.some(q=>x>=q.x-40&&x<=q.x+q.w+40&&y>=q.y-40&&y<=q.y+q.h+40))return true}return false};
+   if(G.size){for(const a of[signs,blades,DECO.cafe])cut(a,q=>this.vs0.has(q)&&old(q.x,q.y));cut(awn,q=>old(q.x+q.w/2,q.y))}}
   /* dlaždice "dům", na které žádný dům nestojí = neviditelná zeď -> chodník */
   const cv=new Uint8Array(MAPW*MAPH);for(const q of buildings)for(let y=Math.floor(q.y/T+.02);y<Math.ceil((q.y+q.h)/T-.02);y++)cv.fill(1,y*MAPW+Math.floor(q.x/T+.02),y*MAPW+Math.ceil((q.x+q.w)/T-.02));for(let k=0;k<cv.length;k++)if(tiles[k]===BUILD&&!cv[k]&&!this.reg((k%MAPW+.5)*T,(Math.floor(k/MAPW)+.5)*T))tiles[k]=WALK;
-  this.on=true},
+  this.vs0=null;this.on=true},
  /* vývěsní štít nad výlohou, natočený podle zdi; u části obchodů i výstrč */
  sign(h){let s=null,m=0;for(const e of h.e)if(e[4]==='s'){const L=Math.hypot(e[2]-e[0],e[3]-e[1]);if(L>m){m=L;s=e}}if(!s||m<34)return;const nx=(s[3]-s[1])/m,ny=-(s[2]-s[0])/m,k=h.hsh,bar=k%5===0,L=bar?BARS:SHOPS,txt=h.sg||L[(k>>2)%L.length],f=.5;signs.push({x:s[0]+(s[2]-s[0])*f+nx*1,y:s[1]+(s[3]-s[1])*f+ny*1,text:txt,col:bar?NEON[k%NEON.length]:'#f4f1e6',ht:h.ht,a:Math.atan2(nx,ny),mw:Math.min(m-10,h.sg?120:64)});if(!h.sg&&k%3===0&&h.H>90)blades.push({x:s[0]+(s[2]-s[0])*.12,y:s[1]+(s[3]-s[1])*.12,nx,ny,ht:h.ht,hi:true,txt,k,bar,shop:1})},
  /* domy do chunku (střed uvnitř) */
- *near(x0,y0,x1,y1){for(const b of this.L)for(const h of b.h){const x=h.x+h.w/2,y=h.y+h.h/2;if(x>=x0&&x<x1+1&&y>=y0&&y<y1+1)yield h}},
+ *near(x0,y0,x1,y1){for(const b of this.L)if(b.x1>=x0&&b.x0<=x1+1&&b.y1>=y0&&b.y0<=y1+1)for(const h of b.h){const x=h.x+h.w/2,y=h.y+h.h/2;if(x>=x0&&x<x1+1&&y>=y0&&y<y1+1)yield h}},
  ground(g,x0,y0,x1,y1){for(const b of this.L){if(b.x1<x0-60||b.x0>x1+60||b.y1<y0-60||b.y0>y1+60)continue;for(const h of b.h){g.beginPath();for(let i=0;i<h.p.length;i+=2)i?g.lineTo(h.p[i],h.p[i+1]):g.moveTo(h.p[i],h.p[i+1]);g.closePath();g.fill()}}},
  /* předzahrádky: trávník od fasády k chodníku, cestička ke dveřím, plot nebo živý plot (jen kde je místo) */
  Y:[],

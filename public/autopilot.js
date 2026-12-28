@@ -22,9 +22,9 @@ Object.assign(AP,{live:0,plan:[],seen:new Map(),smp:[],
   for(const S of RG.edges){if(!S.ow||S.ring||S.L>700)continue;const best=new Map([[S.b,S.L]]),st=[[S.b,S.L,[S]]];let hit=null;
    while(st.length){st.sort((a,b)=>b[1]-a[1]);const[n,l,P]=st.pop();if(n===S.a){hit=P;break}for(const E of out.get(n)||[]){const q=l+E.L;if(q>1500||q>=(best.get(E.b)??1e9))continue;best.set(E.b,q);st.push([E.b,q,P.concat(E)])}}
    if(!hit&&S.a!==S.b)continue;const R=hit||[S];let A=0,L=0;const pt=R.flatMap(E=>E.pts.slice(1));pt.forEach((q,i)=>{const r=pt[(i+1)%pt.length];A+=q.x*r.y-r.x*q.y;L+=Math.hypot(r.x-q.x,r.y-q.y)});if(R.length<2&&S.a!==S.b||Math.abs(A)/2*4*Math.PI/(L*L||1)<.62)continue;this.ringN++;for(const E of R)E.ring=this.ringN}},
- near(x,y,a){let best=null,bs=1e9;const cx=Math.floor(x/600),cy=Math.floor(y/600),seen=new Set();for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)for(const E of this.cell.get((cx+i)+','+(cy+j))||[]){if(E.w<1||seen.has(E))continue;seen.add(E);
+ near(x,y,a){let best=null,bs=1e9;const cx=Math.floor(x/600),cy=Math.floor(y/600),seen=new Set();for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)for(const E of this.cell.get((cx+i)+','+(cy+j))||[]){if(E.w<1&&!E.nr||seen.has(E))continue;seen.add(E);
    for(let k=1;k<E.pts.length;k++){const A=E.pts[k-1],B=E.pts[k],vx=B.x-A.x,vy=B.y-A.y,L2=vx*vx+vy*vy;if(L2<.01)continue;const t=clamp(((x-A.x)*vx+(y-A.y)*vy)/L2,0,1),d=Math.hypot(A.x+vx*t-x,A.y+vy*t-y);if(d>190)continue;let s=d,dir=1;if(a!==undefined){let e=wrapA(Math.atan2(vy,vx)-a);if(!E.ow&&Math.abs(e)>Math.PI/2){dir=-1;e=wrapA(e+Math.PI)}s+=Math.abs(e)*55}if(s<bs){bs=s;best={E,dir}}}}return best},
- cand(n,E){const L=(RG.und.get(n)||[]).filter(o=>this.D||!(o.E.ow&&o.dir<0)&&o.E.w>=1);const q=L.filter(o=>o.E!==E);return q.length?q:L},
+ cand(n,E){const L=(RG.und.get(n)||[]).filter(o=>this.D||!(o.E.ow&&o.dir<0)&&(o.E.w>=1||o.E.nr));const q=L.filter(o=>o.E!==E);return q.length?q:L},
  head(E,dir,end){const P=E.pts,n=P.length;let i=(dir>0)===!end?0:n-1;const st=i?-1:1,O=P[i];let Q=O;while(i+st>=0&&i+st<n){i+=st;Q=P[i];if(Math.hypot(Q.x-O.x,Q.y-O.y)>45)break}return end?Math.atan2(O.y-Q.y,O.x-Q.x):Math.atan2(Q.y-O.y,Q.x-O.x)},
  // ---------- cena do cíle pro každou orientovanou hranu (bez otáčení a bez protisměru) ----------
  route(tg){const k=tg?Math.round(tg.x)+','+Math.round(tg.y):'';if(k===this.goal)return;this.goal=k;this.D=null;this.plan=[];this.path=null;if(!tg)return;const g=this.near(tg.x,tg.y);if(!g)return;
@@ -33,7 +33,7 @@ Object.assign(AP,{live:0,plan:[],seen:new Map(),smp:[],
   for(const dir of g.E.ow?[1]:[1,-1]){const o={E:g.E,dir};D[id(o)]=0;push(0,o)}
   while(H.length){const[d,o]=pop();if(d>D[id(o)])continue;const c=d+this.cost(o.E,o.dir),st=o.dir>0?o.E.a:o.E.b;for(const q of this.inn.get(st)||[]){const u=q.E===o.E?2500:0,n=c+u;if(n<D[id(q)]){D[id(q)]=n;push(n,q)}}}
   this.D=D},
- cost(E,dir){return E.L*(E.w<1?3:E.w<2.2?1.12:1)*(E.ow&&dir<0?14:1)+18+(E.ow&&dir<0?1500:0)},
+ cost(E,dir){return E.L*(E.nr?1.35:E.w<1?3:E.w<2.2?1.12:1)*(E.ow&&dir<0?14:1)+18+(E.ow&&dir<0?1500:0)},
  // ---------- průjezd kruhem: seznam hran až k výjezdu ----------
  lap(X,a0,want){const plan=[],opt=[];let E=X,n=E.b;for(let g=0;g<14;g++){const L=this.cand(n,E),nx=L.find(o=>o.E.ring===X.ring&&o.dir>0);for(const o of L)if(o.E.ring!==X.ring&&!(o.E.ow&&o.dir<0))opt.push({plan:plan.concat(o),s:Math.abs(wrapA(this.head(o.E,o.dir)-a0-want))+(o.E.w<X.w?.25:0)});if(!nx||nx.E===X)break;plan.push(nx);E=nx.E;n=E.b}
   opt.sort((a,b)=>a.s-b.s);return opt.length?opt[0].plan:[]},
@@ -85,7 +85,7 @@ AP.flee=function(p,c,now){if(!(c.thr>0)&&!(this.rev>0))return false;if(this.rev>
 AP.jamTick=function(p,wait){if(!this.mv||Math.hypot(p.x-this.mv.x,p.y-this.mv.y)>16){this.mv={x:p.x,y:p.y};this.stk=0}else this.stk=(this.stk||0)+1;if(this.stk<=(wait?420:70))return;
  this.stk=0;this.mv=null;this.escT=0;this.esc=null;const now=performance.now();if(!this.st0||Math.hypot(p.x-this.st0.x,p.y-this.st0.y)>190||now-this.st0.t>40000)this.st0={x:p.x,y:p.y,t:now,n:0};const n=++this.st0.n;this.out=n>1;this.rev=n%2?45:75;this.rs=n%4<2?1:-1;
  /* po několika marných pokusech zpátky do nejbližšího pruhu */if(n>5&&!wait)this.rescue(p)};
-AP.rescue=function(p){let b=null,bd=1e9;const cx=Math.floor(p.x/600),cy=Math.floor(p.y/600);for(let R=1;R<4&&!b;R++)for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++)for(const E of this.cell.get((cx+i)+','+(cy+j))||[]){if(E.w<1)continue;const L=lanePts(E,1);for(let q=0;q<L.length-1;q++)for(let f=0;f<1;f+=.1){const x=L[q].x+(L[q+1].x-L[q].x)*f,y=L[q].y+(L[q+1].y-L[q].y)*f,d=Math.hypot(x-p.x,y-p.y);if(d<bd&&!apSol(x,y)&&!BLK.push(x,y,14)&&!G.world.cars.some(o=>o!==p&&Math.hypot(o.x-x,o.y-y)<60)){bd=d;b={x,y,a:Math.atan2(L[q+1].y-L[q].y,L[q+1].x-L[q].x)}}}}
+AP.rescue=function(p){let b=null,bd=1e9;const cx=Math.floor(p.x/600),cy=Math.floor(p.y/600);for(let R=1;R<4&&!b;R++)for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++)for(const E of this.cell.get((cx+i)+','+(cy+j))||[]){if(E.w<1&&!E.nr)continue;const L=lanePts(E,1);for(let q=0;q<L.length-1;q++)for(let f=0;f<1;f+=.1){const x=L[q].x+(L[q+1].x-L[q].x)*f,y=L[q].y+(L[q+1].y-L[q].y)*f,d=Math.hypot(x-p.x,y-p.y);if(d<bd&&!apSol(x,y)&&!BLK.push(x,y,14)&&!G.world.cars.some(o=>o!==p&&Math.hypot(o.x-x,o.y-y)<60)){bd=d;b={x,y,a:Math.atan2(L[q+1].y-L[q].y,L[q+1].x-L[q].x)}}}}
  if(!b)return;p.x=b.x;p.y=b.y;p.a=b.a;p.v=p.vx=p.vy=0;this.path=this.esc=this.st0=null;this.rev=0;this.out=false;this.resc=(this.resc||0)+1;toast('🚋 Autopilot: zpátky na silnici')};
 /* bod na silnici před autem ve vzdálenosti len: po trase autopilota, jinak nejrovnějším směrem dál */
 AP.ahead=function(p,len){this.prep();const walk=(P,i,len)=>{for(;i<P.length-1;i++){const l=Math.hypot(P[i+1].x-P[i].x,P[i+1].y-P[i].y);if(l>=len)return{x:P[i].x+(P[i+1].x-P[i].x)*len/l,y:P[i].y+(P[i+1].y-P[i].y)*len/l};len-=l}return len};

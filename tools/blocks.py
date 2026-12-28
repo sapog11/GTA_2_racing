@@ -63,7 +63,7 @@ def roof(P,streets,lv,H):
     hf=lambda x:min([cap]+[max(-6,(np.array(x)-p)@n*sl) for p,n in pl])
     return out,hf
 def build(fn):
-    S=json.load(open(fn));H=S['houses'];P=[set_precision(Polygon(h['p']).buffer(0),.1) for h in H];reg0=Polygon(S['region']).buffer(0)
+    S=fn if isinstance(fn,dict) else json.load(open(fn));H=S['houses'];P=[set_precision(Polygon(h['p']).buffer(0),.1) for h in H];reg0=Polygon(S['region']).buffer(0)
     ok=[max(polys(p),key=lambda q:q.area) if polys(p) else None for p in P];H=[h for h,p in zip(H,ok) if p is not None and p.area>300];P=[p for p in ok if p is not None and p.area>300]
     asph=unary_union([LineString(l).buffer(w*T/2,cap_style=2) for w,l in S['roads']]);free=reg0.difference(asph.buffer(S.get('walk',WALKW)))
     WMIN=S.get('walk',WALKW);FREE={}
@@ -152,7 +152,7 @@ def build(fn):
             for s in ([rest] if rest.geom_type=='LineString' else getattr(rest,'geoms',[])):
                 if s.length<1:continue
                 m=s.interpolate(.5,normalized=True);n=((b[1]-a[1])/L,-(b[0]-a[0])/L)
-                d=min(r.distance(m)-w*T/2 for r,w in roads);out2=Point(m.x+n[0]*40,m.y+n[1]*40)
+                d=min([r.distance(m)-w*T/2 for r,w in roads]or[9e9]);out2=Point(m.x+n[0]*40,m.y+n[1]*40)
                 k='s' if d<95 and min(r.distance(out2)-w*T/2 for r,w in roads)<d-15 else 'y'
                 if k=='s' and allu.contains(Point(m.x+n[0]*12,m.y+n[1]*12)):k='y'
                 parts.append((s,k,0))
@@ -198,12 +198,10 @@ def build(fn):
         for tx in range(int(x0//T),int(x1//T)+1):
             q=box(tx*T,ty*T,tx*T+T,ty*T+T);c=q.centroid
             if q.intersection(reg).area<.5*T*T:continue
-            if min(r.distance(c)-w*T/2 for r,w in roads)<4:tl.append([tx,ty,0]);continue # vozovka
+            if min([r.distance(c)-w*T/2 for r,w in roads]or[9e9])<S.get('road',4):tl.append([tx,ty,0]);continue # vozovka
             cov=q.intersection(U).area/T/T;tl.append([tx,ty,2 if cov>.55 else 3 if (cov<.04 and core.contains(q) if S.get('d') in(None,'centrum') else cov<.4 and core.contains(c)) and not S.get('paved') else 1])
     d={'n':S['name'],'d':S.get('d',''),'g':[r1(v) for p in S['region'] for v in p],'t':tl,'h':out};print(S['name'],'domů',len(out),'dlaždic',len(tl),{k:sum(t[2]==k for t in tl) for k in range(4)});return d
-if __name__=='__main__':
-    from multiprocessing import Pool
-    with Pool(min(4,os.cpu_count())) as q:D=q.map(build,sorted(glob.glob(HERE+'/blocks/*.json')),1)
+def pack(D):
     # mimo historické jádro stačí celé px (16 cm): menší soubor
     # dlaždice po řádcích: [y,x0,"0112…"]
     for d in D:
@@ -221,5 +219,10 @@ if __name__=='__main__':
             for k in 'xywh':h[k]=R(h[k])
             h['x']-=1;h['y']-=1;h['w']+=2;h['h']+=2
             for f in h.get('r',[]):f[0]=[v if i%3==2 else R(v) for i,v in enumerate(f[0])]
+    return D
+if __name__=='__main__':
+    from multiprocessing import Pool
+    with Pool(min(4,os.cpu_count())) as q:D=q.map(build,sorted(glob.glob(HERE+'/blocks/*.json')),1)
+    pack(D)
     s='/* vygenerováno: tools/blocks.py; data © OpenStreetMap contributors (ODbL) */\nwindow.BLOCKS='+json.dumps(D,ensure_ascii=False,separators=(',',':'))+';\n'
     open(HERE+'/../public/map/blocks.js','w').write(s);print(len(s),'B')
