@@ -82,7 +82,7 @@ function helpDraw(){const el=$('helpOv'),T=HELP[HS.tab],S=T.s[HS.i],n=T.s.length
  <button class="hx" data-hx="1">✖ ZAVŘÍT</button></div>`}
 addEventListener('keydown',e=>{if(e.code==='KeyH'&&typeof G!=='undefined'&&(G.mode==='roam'||G.mode==='race'||G.mode==='paused')){const el=$('helpOv');if(el&&el.classList.contains('on'))helpClose();else helpOpen(typeof FLY!=='undefined'&&FLY.on?'letadla':null)}else if(e.code==='Escape'){const el=$('helpOv');if(el&&el.classList.contains('on')){helpClose();e.stopImmediatePropagation()}}},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#helpB,#mHelp,#pHelp');if(!b)return;e.stopPropagation();Snd.click&&Snd.click();helpOpen(b.id==='helpB'&&typeof FLY!=='undefined'&&FLY.on?'letadla':null)},true);
-{const _sr=window.startRoam;if(_sr)window.startRoam=function(){const r=_sr.apply(this,arguments);if(!SAVE.helpV1)setTimeout(()=>{if(G.mode==='roam'&&!SAVE.helpV1)helpOpen('auta')},1800);return r}}
+{const _sr=window.startRoam;if(_sr)window.startRoam=function(){const r=_sr.apply(this,arguments);if(!SAVE.helpV1)setTimeout(()=>{if(G.mode==='roam'&&!G.zombie&&!SAVE.helpV1)helpOpen('auta')},1800);return r}}
 {const st=document.createElement('style');st.textContent=`
 #helpOv{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(4,5,12,.78);padding:12px;font-family:Oswald,sans-serif;color:#fff}#helpOv.on{display:flex}
 #helpOv .hbox2{width:min(96vw,520px);max-height:94vh;overflow:auto;background:linear-gradient(180deg,#151a2e,#0a0c16);border:2px solid #1aa3ff;border-radius:16px;padding:44px 14px 14px;box-shadow:0 10px 40px rgba(0,0,0,.6);position:relative}

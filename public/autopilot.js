@@ -118,15 +118,17 @@ function autopilot(p,c,A){const now=performance.now(),man=(A.r?1:0)-(A.l?1:0);AP
  {const Rm=100/turn*1.08;for(let g=0;g<9;g++){const q=S[Math.min(S.length-1,Math.max(2,Math.round(la/16)))],e=wrapA(Math.atan2(q.y-p.y,q.x-p.x)-p.a),k=Math.sign(e)||1;if(Math.hypot(q.x-(p.x-Math.sin(p.a)*k*Rm),q.y-(p.y+Math.cos(p.a)*k*Rm))>=Rm)break;la+=20}}
  const q=S[Math.min(S.length-1,Math.max(2,Math.round(la/16)))];let tx=q.x-q.uy*AP.off,ty=q.y+q.ux*AP.off;
  if(GT){const gd=Math.hypot(GT.x-p.x,GT.y-p.y),bag=AP.tgt&&AP.tgt.bag&&GT.k===AP.tgt.k;if(gd<(bag?330:200)){let fr=true;for(let i=1;i<8&&fr;i++)if(apSol(p.x+(GT.x-p.x)*i/8,p.y+(GT.y-p.y)*i/8))fr=false;const ga=Math.abs(wrapA(Math.atan2(GT.y-p.y,GT.x-p.x)-p.a));if(fr&&ga<1.9&&gd>30){tx=GT.x;ty=GT.y;if(ga>.5)vt=Math.min(vt,150)}}
-  if(!bag&&!(GT.k==null&&G.mode!=='roam')){if(gd<88||AP.hold2)vt=0;else vt=Math.min(vt,Math.sqrt(60*60+2*dec*Math.max(0,gd-80)))}}
+  if(!bag&&!G.zombie&&!(GT.k==null&&G.mode!=='roam')){if(gd<88||AP.hold2)vt=0;else vt=Math.min(vt,Math.sqrt(60*60+2*dec*Math.max(0,gd-80)))}}
  const err=wrapA(Math.atan2(ty-p.y,tx-p.x)-p.a),d=Math.max(30,Math.hypot(tx-p.x,ty-p.y));
  const yaw=Math.abs(err)>1.3?Math.sign(err)*9:2*Math.max(v,45)*Math.sin(err)/d;c.steer=clamp(yaw/(turn*clamp(v/100,.4,1)*(1-.35*clamp((v-130)/420,0,1)))*1.12,-1,1)*clamp((now-(AP.relT||-1e4))/350,.25,1);
  // smyk do ostré zatáčky: krátká ruční brzda, zadek vyletí a auto se dotočí bez brzdění
  {AP.dr=Math.abs(err)<.25?Math.max(0,(AP.dr||0)-1):AP.dr||0;if(c.thr>0&&v>165&&Math.abs(err)>.42&&Math.abs(err)<1.9&&Rn<150&&AP.dr<22&&!(p.z>0)){AP.dr++;c.hb=true}}
  if(Math.abs(err)>1.2){vt=Math.min(vt,105);if(c.thr>0&&v>120&&Math.abs(err)>1.7)c.hb=true}
+ // krouží kolem ostré odbočky (jede, ale nikam nedojede): couvnout a zkusit to pomalu
+ {const O=AP.orb;if(!O||c.thr<=0||Math.hypot(p.x-O.x,p.y-O.y)>190)AP.orb={x:p.x,y:p.y,t:now};else if(now-O.t>5000&&v>40&&!(AP.rev>0)&&vt>0){AP.orb=null;AP.rev=50;AP.slow=now+4500;AP.uq=null}if(AP.slow>now)vt=Math.min(vt,58)}
  // kroužení na místě: couvnout a najet znovu
  AP.spin=Math.abs(err)<.2?0:(AP.spin||0)+wrapA(p.a-(AP.la0??p.a));AP.la0=p.a;if(Math.abs(AP.spin)>7.5&&!(AP.rev>0)){AP.spin=0;AP.rev=50}
- if(AP.jam&&vt>0)vt=Math.min(vt,Math.max(60,v*.9));if(c.thr>0){if(vt<=0){c.thr=v>12?-1:0;c.ap=1;AP.stk=0;AP._vt=0;return c}if(v>vt+6)c.thr=-clamp((v-vt)/70,.12,1);else if(v>vt-8)c.thr=.15;c.ap=1;
+ if(G.zombie&&vt>0)vt=Math.min(vt,Rn<220?210:320);if(AP.jam&&vt>0)vt=Math.min(vt,Math.max(60,v*.9));if(c.thr>0){if(vt<=0){c.thr=v>12?-1:0;c.ap=1;AP.stk=0;AP._vt=0;return c}if(v>vt+6)c.thr=-clamp((v-vt)/70,.12,1);else if(v>vt-8)c.thr=.15;c.ap=1;
   // zaseknutí: kousek couvnout a najet znovu
   if(AP.rev>0){AP.rev--;c.thr=-1;c.steer=-Math.sign(err||1)*(Math.abs(err)>.25?1:.3)*(AP.rs||1);if(!AP.rev)AP.rs=1;AP.path=null;AP.uq=null;AP.ut=0}else AP.jamTick(p,G.world.cars.some(o=>{if(o===p||o.wreck||o.parked)return false;const r=AP.rel(o);return r&&r.s>0&&r.s<95&&Math.abs(r.lat)<26}))}
  AP._vt=vt;AP._c=c.thr;return c}

@@ -11,7 +11,7 @@ const LDRS=[
  {img:'art/ld_lock.jpg',h:'KONCEPT Z: ZAMĚŘENÍ',p:'Fialový <b>laser</b> i <b>rakety</b> Konceptu Z se samy navádějí na zamčený cíl. Drž soupeře v kruhu, až se zamkne — pak stačí pálit.',k:['Q přepnout zbraň','MEZERNÍK / PAL']},
  {img:'art/rap.jpg',h:'DOKTOR RAP',p:'Černý plášť, zlatý mikrofon a plán, aby celé Ústí poslouchalo jen jeho rap. Porazíš ho v ulicích i ve vzduchu — <b>Vzdušný koncert</b> je finální letecká mise.',k:['💀 kapitoly Doktor Rap','🎤 letecká mise']},
  {img:'art/lucie.jpg',h:'KOČKA A ŠROT',p:'<b>Kočka</b> — řidička: nitro 2× silnější a 2× delší. <b>Šrot</b> — střelec: střílí 2× rychleji v autě i v letadle. Vybereš si na začátku hry.',k:['🦸 výběr hrdiny']},
- {img:'art/zombie.jpg',h:'ZOMBIE PŘEŽITÍ',p:'Noc, mlha a hordy zombie. Ve dvou: jeden řídí, druhý střílí. Sbírej bonusy a vydrž co nejdéle.',k:['🧟 MÓDY v menu','🎮 gamepad']},
+ {img:'art/zombie.webp?v=1',h:'ZOMBIE PŘEŽITÍ',p:'Noc, mlha a hordy zombie. Ve dvou: jeden řídí, druhý střílí. Sbírej bonusy a vydrž co nejdéle.',k:['🧟 MÓDY v menu','🎮 gamepad']},
  {img:'art/shootout.jpg',h:'ONLINE VERSUS',p:'1 na 1 nebo 2 na 2 — řidič a střelec v jednom autě. Narážení bolí jen ve vysoké rychlosti.',k:['🌐 ONLINE v menu']},
  {img:'art/usti_radio_cover.jpg',h:'RÁDIO ÚSTÍ',p:'Rock, rap, DnB, synth i country. Když stanice dohraje, přepne se sama. Hudbu ovládáš i z hlavního menu a z pauzy.',k:['R další stanice','B další písnička']},
  {img:'art/bridge.jpg',h:'ŠIRŠÍ MĚSTO',p:'Ústí je o čtvrtinu větší — širší silnice na honičky a drift. A za městem začíná kraj: Teplice, Děčín, Most, Litoměřice…',k:['🛣 drift SHIFT']}
@@ -36,11 +36,12 @@ function ldrEl(){let e=$('ldr');if(e)return e;ldrCss();e=document.createElement(
 function ldrSlide(i){const e=ldrEl();LDR.i=(i+LDRS.length)%LDRS.length;LDR.t=0;const s=LDRS[LDR.i];{const im=new Image();im.src=LDRS[(LDR.i+1)%LDRS.length].img}e.querySelector('.im').style.backgroundImage=`url(${s.img})`;e.querySelector('.im b').textContent=s.h;e.querySelector('.p').innerHTML=s.p;e.querySelector('.ks').innerHTML=s.k.map(k=>`<span>${k}</span>`).join('');e.querySelectorAll('.dots i').forEach((d,j)=>d.classList.toggle('on',j===LDR.i))}
 /* progress 0..1 */
 const LDRC=['golfik','civka','bavorak','felda','traffic_kombi','traffic_taxi'];
-function ldrCars(){if(typeof R3==='undefined'||!R3.aiCar)return 1;let n=0;for(const id of LDRC){try{R3.aiCar(id)}catch(e){}if(R3.aiCars&&R3.aiCars[id])n++}return n/LDRC.length}
+function ldrCars(){if(typeof R3==='undefined'||!R3.aiCar)return 1;let n=0;const LC=isTouch&&typeof G!=='undefined'&&(G.zombie||G.zIntro)?['civka','traffic_kombi']:LDRC;for(const id of LC){try{R3.aiCar(id)}catch(e){}if(R3.aiCars&&R3.aiCars[id])n++}return n/LC.length}
 function ldrProg(){if(typeof R3==='undefined')return 0;let p=0;if(R3.ok)p+=.2;if(R3.pkDone)p+=.15;p+=.15*Math.min(1,((R3.aiPeople&&R3.aiPeople.length)||0)/6);p+=.15*ldrCars();
  const w=typeof G!=='undefined'&&G.world,q=w&&(w.player||w.cam);if(q&&R3.chunks&&R3.CH){const S=R3.CH*T,cx=Math.floor(q.x/S),cy=Math.floor(q.y/S),nx=Math.ceil(MAPPX/S),ny=Math.ceil(MAPPY/S);let want=0,have=0;for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++){if(x<0||y<0||x>=nx||y>=ny)continue;want++;if(R3.chunks.has(R3.chunkKey(x,y)))have++}p+=.35*(want?have/want:1)}
+ if(typeof G!=='undefined'&&G.zombie&&typeof ZM!=='undefined'&&ZM.ld&&ZM.M){const all=new Set(Object.values(ZM.K).flat()).size,n=Object.keys(ZM.M).length+(ZM.err||0)+(R3.aiCars&&R3.aiCars.z1z!==null&&R3.aiCars.z1z!==undefined?1:0);p=Math.min(1,p)*.7+.3*Math.min(1,n/(all+1))}
  return Math.min(1,p)}
-function ldrShow(){if(typeof R3!=='undefined'&&R3.off)return;const e=ldrEl();if(LDR.on)return;LDR.on=true;LDR.since=performance.now();if(!LDR.shown)ldrSlide(Math.random()*LDRS.length|0);else ldrSlide(LDR.i+1);LDR.shown++;e.classList.add('on');requestAnimationFrame(()=>e.classList.add('vis'))}
+function ldrShow(){if(typeof R3!=='undefined'&&R3.off)return;const e=ldrEl();if(LDR.on)return;LDR.on=true;LDR.warm=0;LDR.since=performance.now();if(!LDR.shown)ldrSlide(Math.random()*LDRS.length|0);else ldrSlide(LDR.i+1);LDR.shown++;e.classList.add('on');requestAnimationFrame(()=>e.classList.add('vis'))}
 function ldrHide(){const e=$('ldr');if(!e||!LDR.on)return;LDR.on=false;e.classList.remove('vis');setTimeout(()=>{if(!LDR.on)e.classList.remove('on')},500)}
 setInterval(()=>{const w=typeof G!=='undefined'&&G.world,inGame=w&&(G.mode==='roam'||G.mode==='race'||G.mode==='entering'),pr=ldrProg(),q=w&&w.player,air=q&&q.air||'',now=performance.now();
  if(w!==LDR.w||air!==LDR.air){LDR.w=w;LDR.air=air;LDR.arm=now}const armed=now-(LDR.arm||0)<2500,dead=typeof R3==='undefined'||R3.off||(!R3.ok&&now>30000);
@@ -48,4 +49,4 @@ setInterval(()=>{const w=typeof G!=='undefined'&&G.world,inGame=w&&(G.mode==='ro
  if(dead){ldrHide();return}
  const e=$('ldr');e.querySelector('.bar i').style.width=Math.round(pr*100)+'%';e.querySelector('.st').textContent=pr<.45?'NAČÍTÁM ÚSTECKÝ KRAJ… '+Math.round(pr*100)+' %':pr<.999?'STAVÍM ULICE KOLEM TEBE… '+Math.round(pr*100)+' %':'HOTOVO!';
  LDR.t+=.25;if(LDR.t>=5.5)ldrSlide(LDR.i+1);
- const el=performance.now()-LDR.since;if((pr>=.999&&el>1200)||!inGame&&el>400||el>90000){LDR.miss=0;ldrHide()}},250);
+ const el=performance.now()-LDR.since;if((pr>=.999&&el>1200&&(!G.zombie||LDR.warm||typeof R3==='undefined'||!R3.warmHold))||!inGame&&el>400||el>90000){LDR.miss=0;ldrHide()}},250);

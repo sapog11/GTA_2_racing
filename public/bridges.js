@@ -30,7 +30,7 @@ const BRG={L:[],
   while(R.length){const g=[R.shift()],a=g[0].p,l=Math.hypot(a[2]-a[0],a[3]-a[1]),ux=(a[2]-a[0])/l,uy=(a[3]-a[1])/l,o={x:a[0],y:a[1],ux,uy};
    for(let i=R.length-1;i>=0;i--){const q=R[i].p,m=this.at(o,(q[0]+q[2])/2,(q[1]+q[3])/2);if(Math.abs(m[1])<260&&m[0]>0&&m[0]<l)g.push(R.splice(i,1)[0])}
    let t0=1e9,t1=-1e9,s0=1e9,s1=-1e9;for(const q of g)for(const k of[0,2]){const[t,s]=this.at(o,q.p[k],q.p[k+1]);t0=Math.min(t0,t);t1=Math.max(t1,t);s0=Math.min(s0,s-q.hw);s1=Math.max(s1,s+q.hw)}
-   const m=(s0+s1)/2,b={x:o.x+ux*t0-uy*m,y:o.y+uy*t0+ux*m,ux,uy,l:t1-t0,w:(s1-s0)/2,gap:0};const cx=b.x+ux*b.l/2,cy=b.y+uy*b.l/2,c=Math.hypot(cx-C.x,cy-C.y)<4500;b.n=c?(g.length>1?'MARIÁNSKÝ MOST':'BENEŠŮV MOST'):'MOST';b.pyl=c&&g.length>1;b.cx=cx;b.cy=cy;this.L.push(b)}
+   const m=(s0+s1)/2,b={x:o.x+ux*t0-uy*m,y:o.y+uy*t0+ux*m,ux,uy,l:t1-t0,w:(s1-s0)/2,gap:0};const cx=b.x+ux*b.l/2,cy=b.y+uy*b.l/2,c=Math.hypot(cx-C.x,cy-C.y)<4500;b.n=c?(g.length>1?'MARIÁNSKÝ MOST':'BENEŠŮV MOST'):cx>90000?(cy<16000?'TYRŠŮV MOST':'NOVÝ MOST'):'MOST';b.pyl=c&&g.length>1;/* oba předválečné mosty nesou ocelové oblouky s táhly */b.arc=b.n==='BENEŠŮV MOST'?[.1,.9,.17]:b.n==='TYRŠŮV MOST'?[.14,.86,.16]:0;b.cx=cx;b.cy=cy;this.L.push(b)}
   /* ostrůvky trávy vedle mostu -> voda, okraj řeší přesně oříznutá hladina */
   for(const b of this.L){b.wq=[];const r=Math.ceil((b.l/2+b.w+300)/T),X=Math.floor(b.cx/T),Y=Math.floor(b.cy/T);for(let ty=Y-r;ty<=Y+r;ty++)for(let tx=X-r;tx<=X+r;tx++){const[t,s]=this.at(b,(tx+.5)*T,(ty+.5)*T),k=tileAt(tx,ty),as=Math.abs(s);if(t<-10||t>b.l+10||as>b.w+260)continue;
      if(as>b.w+62){if(k!==ROAD&&k!==BRIDGE&&k!==WATER&&k!==BUILD)tiles[ty*MAPW+tx]=WATER}else if(as>b.w-42){tiles[ty*MAPW+tx]=BRIDGE;b.wq.push(tx,ty,s>0?1:-1)}}}
@@ -58,6 +58,10 @@ const BRG={L:[],
    PT.forEach((t,i)=>{const w=W(t,0),big=b.pyl&&!i,L=big?S-10:S-52,q=big?17:10;prism(t,L+4,q+4,-20,L+4,q+4,-29,pc);prism(t,L,q,-29,L+3,q+2,w+7,pc);prism(t,L+12,q+9,w+7,L+12,q+9,w-4,pd,1)});
    /* voda pod mostem */const wp=[],wu=[],M=14,K=6,X0=-60,XL=b.l+120,E2=b.w+15;for(let i=0;i<M;i++)for(let j=0;j<K;j++){const t=X0+XL*i/M,u=X0+XL*(i+1)/M,s=-E2+2*E2*j/K,r=-E2+2*E2*(j+1)/K;for(const[a,c]of[[t,s],[t,r],[u,s],[t,r],[u,r],[u,s]]){const p=P(a,c,0);wp.push(p[0],this.wy(p[0],p[2]),p[2]);wu.push(p[0]/T,p[2]/T)}}
    const wg=new T3.BufferGeometry();wg.setAttribute('position',new T3.Float32BufferAttribute(wp,3));wg.setAttribute('uv',new T3.Float32BufferAttribute(wu,2));wg.setAttribute('normal',new T3.Float32BufferAttribute(wp.map((v,i)=>i%3===1?1:0),3));const wm=new T3.Mesh(wg,R.waterMat());wm.userData.brg=1;grp.add(wm)}
+  if(b.arc){const[f0,f1,hh]=b.arc,t0=b.l*f0,L=b.l*(f1-f0),H=L*hh,n=18,S=b.w+2,gr=hx(0x74827f),dk=hx(0x4d5856),y=f=>4+H*4*f*(1-f),A=(k,f,o)=>P(t0+L*f,k*S,y(f)+(o||0));
+   for(const k of[-1,1]){for(let i=0;i<n;i++){beam(A(k,i/n),A(k,(i+1)/n),5.5,8,gr);beam(A(k,i/n,4.2),A(k,(i+1)/n,4.2),8,1,dk);beam(P(t0+L*i/n,k*S,5),P(t0+L*(i+1)/n,k*S,5),3.4,7,gr)}
+    for(let i=1;i<n;i++)beam(P(t0+L*i/n,k*S,5),A(k,i/n,-3),1.7,1.7,gr);for(const f of[0,1])beam(P(t0+L*f,k*S,-9),P(t0+L*f,k*S,16),11,11,con)}
+   /* příčné ztužení jen tam, kde je pod ním dost místa pro autobus */for(let i=4;i<=n-4;i+=2){beam(A(-1,i/n),A(1,i/n),3,4,gr);if(i<n-4){beam(A(-1,i/n),A(1,(i+2)/n),1.6,1.8,gr);beam(A(1,i/n),A(-1,(i+2)/n),1.6,1.8,gr)}}}
   if(b.pyl){/* šikmý pylon a dvě roviny lan */const H=430,tb=b.l*.3,tt=tb-105,S=b.w+17,top=k=>P(tt,k*13,H),leg=(k,f)=>{const A=P(tb,k*S,-30),B=top(k);return[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f]};
    for(const k of[-1,1]){for(let i=0;i<8;i++)beam(leg(k,i/8),leg(k,(i+1)/8),19-i*.9,24-i*1.1,st);for(let i=0;i<13;i++)beam(leg(k,.99-i*.026),P(tb+(b.l-tb-14)*(1-i/14),k*(b.w+14),2),1.5,1.5,st);for(let i=0;i<5;i++)beam(leg(k,.98-i*.05),P(8+i*tb*.13,k*(b.w+14),2),1.7,1.7,st)}
    for(const f of[.34,.62,.86,1])beam(leg(-1,f),leg(1,f),9,11,st)}

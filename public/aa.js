@@ -19,7 +19,7 @@ window.AA={on:false,v:'',
   const draw=(m,rt)=>{quad.material=m;r.setRenderTarget(rt);r.render(quad,cam)};
   const VS='precision highp float;attribute vec3 position;attribute vec2 uv;varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
   const raw=(fs,u,d)=>new T3.RawShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:'precision highp float;varying vec2 vUv;\n'+fs,defines:d||{},depthTest:false,depthWrite:false,blending:T3.NoBlending});
-  const fin=bl=>raw(`uniform sampler2D tDiffuse;uniform sampler2D tBloom;
+  const fin=bl=>raw(`uniform float uSat;uniform sampler2D tDiffuse;uniform sampler2D tBloom;
 #include <tonemapping_pars_fragment>
 #include <colorspace_pars_fragment>
 void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;
@@ -27,8 +27,9 @@ void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;
 c+=texture2D(tBloom,vUv).rgb;
 #endif
 c=sRGBTransferOETF(vec4(ACESFilmicToneMapping(c),1.)).rgb;
+c=mix(vec3(dot(c,vec3(.3,.59,.11)))*vec3(.96,1.,1.05),c,uSat);
 c+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;
-gl_FragColor=vec4(c,1.);}`,{tDiffuse:{value:null},tBloom:{value:null},toneMappingExposure:{value:1}},bl?{BLOOM:1}:{});
+gl_FragColor=vec4(c,1.);}`,{uSat:{value:1},tDiffuse:{value:null},tBloom:{value:null},toneMappingExposure:{value:1}},bl?{BLOOM:1}:{});
   const mF=fin(false),mFB=fin(true),mBr=raw(`uniform sampler2D tDiffuse;uniform vec2 px;uniform float th;
 void main(){vec3 c=.25*(texture2D(tDiffuse,vUv+px*vec2(.5,.5)).rgb+texture2D(tDiffuse,vUv+px*vec2(-.5,.5)).rgb+texture2D(tDiffuse,vUv+px*vec2(.5,-.5)).rgb+texture2D(tDiffuse,vUv+px*vec2(-.5,-.5)).rgb);
 float v=dot(c,vec3(.299,.587,.114));gl_FragColor=vec4(c*smoothstep(th,th+.01,v),1.);}`,{tDiffuse:{value:null},px:{value:new T3.Vector2()},th:{value:.92}});
@@ -39,11 +40,11 @@ float v=dot(c,vec3(.299,.587,.114));gl_FragColor=vec4(c*smoothstep(th,th+.01,v),
   if(o.smaa){P.smaa=new A.SMAAPass(W(),H());P.smaa.edgesRT.texture.type=P.smaa.weightsRT.texture.type=T3.UnsignedByteType;P.smaa.renderToScreen=true;ldr=plain(T3.UnsignedByteType)}
   const size=()=>{const w=W(),h=H();sc.setSize(w,h);if(mid)mid.setSize(w,h);if(ldr)ldr.setSize(w,h);if(P.smaa)P.smaa.setSize(w,h);if(P.ao)P.ao.setSize(w,h);
    /* záře má stálou velikost v bodech displeje: vypadá stejně při každém rozlišení */if(P.bloom)P.bloom.setSize(Math.round(P.w*1.2),Math.round(P.h*1.2))};
-  P.setPixelRatio=p=>{P.pr=p;size()};P.setSize=(w,h)=>{P.w=w;P.h=h;size()};size();
+  P.sc=sc;P.setPixelRatio=p=>{P.pr=p;size()};P.setSize=(w,h)=>{P.w=w;P.h=h;size()};size();
   const glow=src=>{const b=P.bloom,H0=b.renderTargetsHorizontal,V0=b.renderTargetsVertical,B=A.UnrealBloomPass;mBr.uniforms.tDiffuse.value=src;/* ve dne nesmí zářit každá zasněžená plocha (bílý závoj, hlavně z letadla) */mBr.uniforms.th.value=!R.lampOn&&window.ADV&&ADV.snowOn?1.7:b.threshold;mBr.uniforms.px.value.set(.5/b.renderTargetBright.width,.5/b.renderTargetBright.height);draw(mBr,b.renderTargetBright);let q=b.renderTargetBright;
    for(let i=0;i<b.nMips;i++){const m=b.separableBlurMaterials[i],u=m.uniforms;u.colorTexture.value=q.texture;u.direction.value=B.BlurDirectionX;draw(m,H0[i]);u.colorTexture.value=H0[i].texture;u.direction.value=B.BlurDirectionY;draw(m,V0[i]);q=V0[i]}
    const u=b.compositeMaterial.uniforms;u.bloomStrength.value=b.strength;u.bloomRadius.value=b.radius;u.bloomTintColors.value=b.bloomTintColors;draw(b.compositeMaterial,H0[0]);return H0[0].texture};
-  const last=(src,bl,rt)=>{const m=bl?mFB:mF,u=m.uniforms;u.tDiffuse.value=src;u.tBloom.value=bl;{const p=G.world&&G.world.player;u.toneMappingExposure.value=r.toneMappingExposure*(p&&p.air&&!R.lampOn&&window.ADV&&ADV.snowOn?.8:1)}draw(m,rt)};
+  const last=(src,bl,rt)=>{const m=bl?mFB:mF,u=m.uniforms;u.tDiffuse.value=src;u.tBloom.value=bl;/* noc je tlumenější, v zombie režimu ještě víc */u.uSat.value=R.tod==='night'?(G.zombie?.68:.8):1;{const p=G.world&&G.world.player;u.toneMappingExposure.value=r.toneMappingExposure*(p&&p.air&&!R.lampOn&&window.ADV&&ADV.snowOn?.8:1)}draw(m,rt)};
   /* hloubka se po MSAA nikde nečte, tak se ani nepřevádí */
   const scene=(rt,c)=>{r.properties.get(rt).__ignoreDepthValues=true;AA.on=rt.samples>0;r.setRenderTarget(rt);r.render(R.scene,c);AA.on=false};
   P.render=()=>{const au=r.shadowMap.autoUpdate;scene(sc,R.cam);let src=sc;if(P.ao&&P.ao.enabled){P.ao.render(r,mid,sc);src=mid}

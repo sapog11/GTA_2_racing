@@ -278,3 +278,5 @@
 - [x] Взрывы на крышах, пламя СУ-7Б из сопла, радио со случайной песни
 - [x] Koncept Z: автонаведение лазера, самонаводящиеся ракеты; разные звуки самолётов
 - [x] Оптимизация для телефонов (текстуры, поэтапная загрузка машин, без пересборки шейдеров)
+- [x] Zombie režim: 27 úrovní, 17 druhů zombie, velcí jako překážka, vozy zombie a zátarasy, bossové, Koncept Z 1 s pancířem; odkaz andelyusti.cz/zombie; shadery se překládají pod načítací obrazovkou, počet zombie se řídí výkonem
+- [x] Město: zastávky, autobusy a trolejbusy, názvy ulic, zaparkovaná auta, Větruše a hrady, Santa se soby
