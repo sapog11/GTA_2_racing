@@ -6,7 +6,7 @@ Privacy policy: https://gta-2-racing.web.app/privacy/
 Category: Games → Racing (secondary: Action)
 Age rating: 16+ / PEGI 16 (cartoon violence, shooting, crude humour and swearing in Czech)
 
-Screenshots (na výšku, pořadí podle čísla): store/ios (1290×2796, iPhone 6.7"/6.9", 9 ks), store/play (1290×2293, 8 ks)
+Screenshots (na výšku, pořadí podle čísla): store/ios (1290×2796, iPhone 6.7"/6.9", 8 ks), store/play (1290×2293, 8 ks)
 Play graphics: store/play/icon-512.png, store/play/feature-1024x500.jpg
 
 ## Čeština (primary)
