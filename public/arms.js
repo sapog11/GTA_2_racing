@@ -1,5 +1,5 @@
 /* ZBRANĚ A TRIKY: řetězový blesk, oheň zpod auta, pily, miny, ohnivé nitro. Kulky i blesky kreslí jedna síť (1 vykreslovací volání).
-   Úrovně: zbraně SAVE.wup (jako kulomet), triky SAVE.sk (vln, saw, mine, nfi). */
+   Úrovně: zbraně SAVE.wup (jako kulomet), triky SAVE.sk (vln, mine, nfi). */
 const ARM={F:[],M:[],Z:[],own:{tesla:1,flame:1},
  lv(w,k){return((SAVE.wup||{})[w]||{})[k]|0},
  /* obtížnost 0–1 podle úrovně hráče: od 3. úrovně houstnou a sílí zombie, naplno na 30. */
@@ -21,7 +21,6 @@ const ARM={F:[],M:[],Z:[],own:{tesla:1,flame:1},
   this.fo=Math.max(0,(this.fo||0)-dt);const v=Math.hypot(p.vx,p.vy);
   /* ohnivé nitro */const nf=SK.lv('nfi');if(nf&&p.boost&&!p.air&&v>80)this.drop(p,[0,2,3.5,5][nf],[0,10,16,24][nf]);
   for(let i=this.F.length-1;i>=0;i--){const f=this.F[i];f.t+=dt;if(f.t>f.l){this.F.splice(i,1);continue}if((f.q-=dt)<=0){f.q=.2;for(const[,t]of this.foes(w,p,f.x,f.y,40)){t.brn=1.2;this.hurt(w,t,(t.zombie?f.d:f.d*.4)*2,'gun')}}}
-  /* pily po stranách kol */const sw=this.sw=p.air?0:SK.lv('saw');if(sw&&v>50&&G.zombie){const D=[0,140,240,380][sw]*dt,ca=Math.cos(p.a),sa=Math.sin(p.a),hw=(p.Wd||20)*.5+[0,16,20,25][sw];for(const z of w.peds.slice()){if(!z.zombie||z.dead)continue;const dx=z.x-p.x,dy=z.y-p.y;if(Math.abs(dx*ca+dy*sa)<p.L*.6+6&&Math.abs(-dx*sa+dy*ca)<hw+(z.heavy?z.scl*3:0)){this.hurt(w,z,D,'ram');if(R()<dt*14)sparks(w,z.x,z.y,4,'#ffd27a')}}}
   /* miny: padají za auto, jen když je kdo za námi */const ml=SK.lv('mine');if(ml&&!p.air&&v>40&&(G.zombie||w.cars.some(c=>aimHostile(c,p)&&Math.hypot(c.x-p.x,c.y-p.y)<600))&&(this.mt=(this.mt||0)-dt)<=0){this.mt=[0,5,3.6,2.4][ml];this.M.push({x:p.x-Math.cos(p.a)*p.L*.8,y:p.y-Math.sin(p.a)*p.L*.8,t:0});if(this.M.length>8)this.M.shift()}
   for(let i=this.M.length-1;i>=0;i--){const m=this.M[i];m.t+=dt;if(m.t>25){this.M.splice(i,1);continue}if(m.t<.6||((m.c=(m.c||0)+1)&3))continue;if(this.foes(w,p,m.x,m.y,46).length){this.M.splice(i,1);blast(w,m.x,m.y,[0,105,125,150][ml||1],[0,80,115,160][ml||1])}}},
  /* proužky větru a ztmavené okraje: rychlost je vidět, i když auto jede klidněji */
@@ -37,7 +36,7 @@ const ARM={F:[],M:[],Z:[],own:{tesla:1,flame:1},
   const m=this.m=new T3.ShaderMaterial({transparent:true,depthWrite:false,blending:T3.CustomBlending,blendSrc:T3.OneFactor,blendDst:T3.OneMinusSrcAlphaFactor,side:T3.DoubleSide,vertexShader:'attribute vec2 aU;attribute vec4 aC;varying vec2 vU;varying vec4 vC;void main(){vU=aU;vC=aC;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
    fragmentShader:'varying vec2 vU;varying vec4 vC;void main(){float d=abs(vU.y),l=1.;if(vU.x>=0.){float h=smoothstep(1.,.86,vU.x);l=vU.x*vU.x*h;d/=mix(.45,1.,smoothstep(0.,.8,vU.x));}float g=max(0.,1.-d);float c=smoothstep(.52,.92,g);float a=(g*g*.55+c)*l*vC.a;if(a<.004)discard;a=min(1.,a);gl_FragColor=vec4(mix(vC.rgb*vC.rgb,vec3(1.),c*c*.32)*1.15,1.);\n#include <colorspace_fragment>\ngl_FragColor=vec4(gl_FragColor.rgb*a,a*.75);}'});m.userData.noTerr=true;
   this.b=new T3.Mesh(g,m);this.b.frustumCulled=false;this.b.renderOrder=7;R.scene.add(this.b);
-  /* pila a mina: vlastní malé modely */const S=new T3.Shape(),k=16;for(let i=0;i<k;i++){const a=i/k*6.2832,b=(i+.75)/k*6.2832;S[i?'lineTo':'moveTo'](Math.cos(a)*.78,Math.sin(a)*.78);S.lineTo(Math.cos(b)*1,Math.sin(b)*1)}const sg=new T3.ExtrudeGeometry(S,{depth:.12,bevelEnabled:false}),sm=new T3.MeshStandardMaterial({color:0x7d858d,metalness:.9,roughness:.38});this.sm=[0,1,2,3].map(()=>{const q=new T3.Mesh(sg,sm);q.visible=false;R.scene.add(q);return q});
+  /* mina: vlastní malý model */
   const c1=new T3.CylinderGeometry(6,7.5,3.4,12),c2=new T3.SphereGeometry(2.4,8,6),m1=new T3.MeshStandardMaterial({color:0x33383d,metalness:.5,roughness:.5}),m2=this.ml=new T3.MeshBasicMaterial({color:0xff2a1a});this.mm=Array.from({length:8},()=>{const q=new T3.Group(),t=new T3.Mesh(c2,m2);t.position.y=2.4;q.add(new T3.Mesh(c1,m1),t);q.visible=false;R.scene.add(q);return q});
   this.E=new T3.Vector3()},
  /* pásek natočený ke kameře */
@@ -50,9 +49,8 @@ const ARM={F:[],M:[],Z:[],own:{tesla:1,flame:1},
   for(let i=this.Z.length-1;i>=0;i--){const q=this.Z[i];q.t+=dt;if(q.t>q.l){this.Z.splice(i,1);continue}this.bolt(q)}
   this.b.visible=this.n>0;if(this.n){this.g.setDrawRange(0,this.n*6);for(const[k,s]of[['position',12],['aU',8],['aC',16]]){const a=this.g.attributes[k];a.clearUpdateRanges();a.addUpdateRange(0,this.n*s);a.needsUpdate=true}}
   if(this.m.depthTest===!!cock)this.m.depthTest=!cock;
-  const rr=(a,b)=>a+Math.random()*(b-a),A=FX3.add;
-  if(A&&PL&&this.fo>0&&!cock){/* věnec plamenů kolem auta */const ca=Math.cos(PL.a),sa=Math.sin(PL.a),g=this.gh(PL.x,PL.y);this.fe=(this.fe||0)+dt*(isTouch?95:170);while(this.fe>=1){this.fe--;const a=Math.random()*6.28,cx=Math.cos(a)*PL.L*.5,cy=Math.sin(a)*(PL.Wd||20)*.6,x=PL.x+cx*ca-cy*sa,z=PL.y+cx*sa+cy*ca,o=a+PL.a,s=this.fr*rr(1.5,2.6);A({k:1,g,x,y:g+7,z,vx:Math.cos(o)*s+PL.vx*.8,vy:rr(8,26),vz:Math.sin(o)*s+PL.vy*.8,s:rr(11,16),e:rr(30,44),t:0,l:rr(.3,.42),r:rr(0,6),w:rr(-3,3),a:.92})}}
-  if(A)for(const f of this.F){if((f.e-=dt)>0)continue;f.e=isTouch?.2:.12;const g=this.gh(f.x,f.y),k=Math.min(1,(f.l-f.t)*1.5);A({k:1,g,x:f.x+rr(-12,12),y:g+7,z:f.y+rr(-12,12),vx:0,vy:rr(22,42),vz:0,s:rr(16,22)*k,e:rr(30,40)*k,t:0,l:rr(.4,.55),r:rr(-.4,.4),a:.85})}
-  const sw=this.sw|0;this.sr=(this.sr||0)+dt*26;this.sm.forEach((q,i)=>{q.visible=sw>0&&!!PL&&!cock&&!PL.air;if(!q.visible)return;const ca=Math.cos(PL.a),sa=Math.sin(PL.a),fx=(i&2?-1:1)*PL.L*.32,s=i&1?1:-1,sy=s*((PL.Wd||20)*.5),r=[0,4.5,5.5,6.5][sw],x=PL.x+fx*ca-sy*sa,y=PL.y+fx*sa+sy*ca;/* naležato, ať je vidět i shora */q.position.set(x,6.5,y);q.scale.setScalar(r);q.rotation.set(-Math.PI/2+s*.25,0,this.sr*s)});
+  const rr=(a,b)=>a+Math.random()*(b-a),A=FX3.add,fk=top?1:.5/* zezadu menší plameny, ať je vidět auto a silnice */;
+  if(A&&PL&&this.fo>0&&!cock){/* věnec plamenů kolem auta */const ca=Math.cos(PL.a),sa=Math.sin(PL.a),g=this.gh(PL.x,PL.y);this.fe=(this.fe||0)+dt*(isTouch?95:170);while(this.fe>=1){this.fe--;const a=top?Math.random()*6.28:rr(-2.1,2.1),cx=Math.cos(a)*PL.L*.5,cy=Math.sin(a)*(PL.Wd||20)*.6,x=PL.x+cx*ca-cy*sa,z=PL.y+cx*sa+cy*ca,o=a+PL.a,s=this.fr*rr(1.5,2.6);A({k:1,g,x,y:g+7,z,vx:Math.cos(o)*s+PL.vx*.8,vy:rr(8,26),vz:Math.sin(o)*s+PL.vy*.8,s:rr(11,16)*fk,e:rr(30,44)*fk,t:0,l:rr(.3,.42),r:rr(0,6),w:rr(-3,3),a:.92})}}
+  if(A)for(const f of this.F){if((f.e-=dt)>0)continue;f.e=isTouch?.2:.12;const g=this.gh(f.x,f.y),k=Math.min(1,(f.l-f.t)*1.5)*(top?1:.6);if(!top&&PL&&Math.hypot(f.x-PL.x,f.y-PL.y)<170&&(f.x-PL.x)*Math.cos(PL.a)+(f.y-PL.y)*Math.sin(PL.a)<0)continue;A({k:1,g,x:f.x+rr(-12,12),y:g+7,z:f.y+rr(-12,12),vx:0,vy:rr(22,42),vz:0,s:rr(16,22)*k,e:rr(30,40)*k,t:0,l:rr(.4,.55),r:rr(-.4,.4),a:.85})}
   const bl=(performance.now()/260|0)&1;this.ml.color.setRGB(bl?3:.6,.12,.08);this.mm.forEach((q,i)=>{const m=this.M[i];q.visible=!!m;if(m)q.position.set(m.x,1.6,m.y)})}
 };

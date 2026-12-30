@@ -3,33 +3,37 @@
 Vložit do App Store Connect („Co je nového") a Play Console („Poznámky k verzi", max 500 znaků na jazyk). Bez obchodních značek.
 
 ## Čeština (cs-CZ)
-• Strom vylepšení: úroveň hráče a 7 větví – motor, nitro, pancíř, kulomet, granáty, raketomet, letadla
-• Zombie režim: noví bossové s komiksovými kartami před bojem i po vítězství a odměny od 30 000 Kč
-• Zkušenosti i ve městě: soupeři, zakázky, drift a letecké mise
-• Soupeři jezdí v pořádných autech, hra běží plynuleji
-• Vyber si pohled předem: zezadu, shora, nebo z auta
-• Shora je víc vidět na silnici před tebou
+• Strom vylepšení: úroveň hráče a 10 větví – motor, zbraně, triky, letadla
+• Nové zbraně: řetězový blesk a oheň zpod auta, k tomu miny a ohnivé nitro
+• Zombie režim: noví bossové s komiksovými kartami, odměny od 30 000 Kč, obtížnost roste s úrovní
+• Lepší pocit z rychlosti a nové střely
+• Chytřejší autopilot, soupeři v pořádných autech
+• Vyber si pohled: zezadu, shora, nebo z auta
+• Nová ikona a plynulejší hra
 
 ## English (en-US)
-• Upgrade tree: player levels and 7 branches – engine, nitro, armour, machine gun, grenades, rockets, planes
-• Zombie mode: new bosses with comic cards before the fight and after the win, rewards from 30,000 Kč
-• Earn XP in the city too: rivals, jobs, drifting and air missions
-• Rivals drive proper car models and the game runs smoother
-• Pick your view before you start: behind, from above or in the car
-• The top view now shows more of the road ahead
+• Upgrade tree: player levels and 10 branches – engine, weapons, tricks, planes
+• New weapons: chain lightning and fire from under the car, plus mines and fire nitro
+• Zombie mode: new bosses with comic cards, rewards from 30,000 Kč, difficulty grows with your level
+• Better feeling of speed and new bullets
+• Smarter autopilot, rivals in proper cars
+• Pick your view: behind, from above or in the car
+• New icon and smoother gameplay
 
 ## Русский (ru)
-• Дерево улучшений: уровень игрока и 7 веток – двигатель, нитро, броня, пулемёт, гранаты, ракетомёт, самолёты
-• Зомби-режим: новые боссы с комикс-карточками до боя и после победы, награды от 30 000 Kč
-• Опыт и в городе: соперники, заказы, дрифт и воздушные миссии
-• У соперников настоящие модели машин, игра идёт плавнее
-• Вид выбирается заранее: сзади, сверху или из машины
-• Сверху видно больше дороги впереди
+• Дерево улучшений: уровень игрока и 10 веток – двигатель, оружие, трюки, самолёты
+• Новое оружие: цепная молния и огонь из-под машины, ещё мины и огненное нитро
+• Зомби-режим: новые боссы с комикс-карточками, награды от 30 000 Kč, сложность растёт с уровнем
+• Лучше чувство скорости и новые пули
+• Автопилот умнее, у соперников настоящие модели машин
+• Вид на выбор: сзади, сверху или из машины
+• Новая иконка, игра идёт плавнее
 
 ## Українська (uk)
-• Дерево покращень: рівень гравця і 7 гілок – двигун, нітро, броня, кулемет, гранати, ракетомет, літаки
-• Зомбі-режим: нові боси з комікс-картками до бою і після перемоги, нагороди від 30 000 Kč
-• Досвід і в місті: суперники, замовлення, дрифт і повітряні місії
-• У суперників справжні моделі машин, гра працює плавніше
-• Вигляд обирається заздалегідь: ззаду, згори або з машини
-• Згори видно більше дороги попереду
+• Дерево покращень: рівень гравця і 10 гілок – двигун, зброя, трюки, літаки
+• Нова зброя: ланцюгова блискавка і вогонь з-під машини, ще міни та вогняне нітро
+• Зомбі-режим: нові боси з комікс-картками, нагороди від 30 000 Kč, складність росте з рівнем
+• Краще відчуття швидкості та нові кулі
+• Розумніший автопілот, у суперників справжні моделі машин
+• Вигляд на вибір: ззаду, згори або з машини
+• Нова іконка, гра працює плавніше

@@ -37,8 +37,7 @@ const SK={
    ['w','dmg','Žár',['+40 %','+90 %','+160 %'],[20000,50000,110000]],
    ['w','rad','Dosah',['+22 %','+47 %','+75 %']],
    ['w','len','Hořící stopa',['2,5 s','4 s','6 s']]]},
-  {id:'trik',ic:'🪚',n:'TRIKY',c:'#2fe0c8',t:'Fungují samy, k jakékoli zbrani',r:[
-   ['c','saw','Pily na kolech',['Pily po stranách','Větší a ostřejší','Rozřežou i tanky'],[25000,60000,120000]],
+  {id:'trik',ic:'🧨',n:'TRIKY',c:'#2fe0c8',t:'Fungují samy, k jakékoli zbrani',r:[
    ['c','mine','Miny za autem',['Každých 5 s','Každé 3,6 s','Každé 2,4 s'],[25000,60000,120000]],
    ['c','nfi','Ohnivé nitro',['Stopa hoří 2 s','Stopa 3,5 s','Stopa 5 s'],[20000,50000,100000]],
    ['c','vln','Zvuková vlna',['Nabití 5,8 s','4,8 s + dosah','3,8 s + omráčení'],[20000,50000,100000]]]},
@@ -54,7 +53,7 @@ const SK={
  cur:'motor',
  need(l){return 80+40*(l-1)},
  /* jednorázově: staré zakoupené díly platí nově pro všechna auta, XP za hotové mise */
- init(){if(SAVE.sk)return;const s=SAVE.sk={};for(const id in SAVE.tune||{}){const t=SAVE.tune[id]||{};for(const k of['eng','gbx','turbo','aero','nos','nost'])if(+t[k]>(s[k]||0))s[k]=+t[k]}
+ init(){if(SAVE.sk){/* pily na kolech už ve hře nejsou: body zpátky */const l=SAVE.sk.saw|0;if('saw'in SAVE.sk){delete SAVE.sk.saw;SAVE.pts=(SAVE.pts|0)+l*(l+1)/2;save()}return}const s=SAVE.sk={};for(const id in SAVE.tune||{}){const t=SAVE.tune[id]||{};for(const k of['eng','gbx','turbo','aero','nos','nost'])if(+t[k]>(s[k]||0))s[k]=+t[k]}
   for(const id in SAVE.unl||{})for(const q of SAVE.unl[id]||[]){const m=/^(eng|gbx|turbo|aero|nos|nost):(\d)$/.exec(q);if(m&&+m[2]>(s[m[1]]||0))s[m[1]]=+m[2]}
   SAVE.lvl=1;SAVE.xp=0;SAVE.pts=0;let x=0;for(const L of LEVELS)if((SAVE.done||{})[L.id])x+=L.reward?L.reward.resp:0;if(x)this.add(x,1);save()},
  lv(k){return(SAVE.sk&&SAVE.sk[k])|0},
@@ -93,7 +92,7 @@ const SK={
   const first=this.cnt(B)[0]===0;if(I.s==='own'){SAVE.wpns.push(B.w);SAVE.wpn=B.w}else if(I.r[0]==='c')SAVE.sk[I.r[1]]=I.l+1;else{const w=I.r[5]||B.w;SAVE.wup=SAVE.wup||{};(SAVE.wup[w]=SAVE.wup[w]||{})[I.r[1]]=I.l+1}
   save();wpnUI();this.live();AN.ev('skill_buy',{item:B.id+':'+I.s,how});
   if(I.s!=='own'&&I.l+1<I.r[3].length)this.sel=I.i+':'+(I.l+1);else this.sel=null;this.draw();this.fx(I,first||I.s==='own')},
- pic(B){return this.IMG[B.id]?`<img src="art/skill/${B.id}.webp?v=1" alt="">`:`<span>${B.ic}</span>`},
+ pic(B){return this.IMG[B.id]?`<img src="art/skill/${B.id}.webp?v=2" alt="">`:`<span>${B.ic}</span>`},
  draw(anim){const B=this.B.find(b=>b.id===this.cur),I=this.info(),f=n=>n.toLocaleString('cs-CZ'),own=this.owned(B),L=SAVE.lvl;
   const cols=B.r.map((r,i)=>{const v=this.get(B,r);return`<div class="sc"><h5>${r[2]}</h5>${r[3].map((t,l)=>{const st=v>l?'on':v===l&&own?'av':'lk';return`<s class="${v>l?'on':''}"></s><button class="sn ${st}${I.s===i+':'+l?' sel':''}" data-sn="${i}:${l}"><b>${v>l?'✔':st==='lk'?'🔒':['I','II','III'][l]}</b></button><small>${t}</small>`}).join('')}</div>`}).join('');
   const sx=$('skT').querySelector('.sbs'),keep=sx?sx.scrollLeft:0;

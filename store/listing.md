@@ -6,7 +6,7 @@ Privacy policy: https://gta-2-racing.web.app/privacy/
 Category: Games → Racing (secondary: Action)
 Age rating: 16+ / PEGI 16 (cartoon violence, shooting, crude humour and swearing in Czech)
 
-Screenshots: store/ios (2796×1290, iPhone 6.7"/6.9"), store/play (1920×960)
+Screenshots (na výšku, pořadí podle čísla): store/ios (1290×2796, iPhone 6.7"/6.9", 9 ks), store/play (1290×2293, 8 ks)
 Play graphics: store/play/icon-512.png, store/play/feature-1024x500.jpg
 
 ## Čeština (primary)
@@ -58,7 +58,7 @@ Google Play indexuje Název (30), Krátký popis (80) a celý Popis (4000) — t
 Název (30): Ústí nad Labem: Město andělů        <- 28 znaků, „Ústí nad Labem“ hned na začátku
 Podtitul / Apple (30): Akční hra z Ústí, auta a mise   <- 30
 Klíčová slova Apple (100): usti,labem,akcni hra,open world,zombie,letadla,honicka,mise,ceska hra,zavody,auta,mesto
-Promo text Apple (170): Projeď celé Ústí nad Labem: od Západního nádraží po Střekov. Auta, letadla, policejní honičky a zombie. Zdarma, bez reklam a bez registrace.
+Promo text Apple (170): Nové zbraně, strom vylepšení a bossové! Projeď celé Ústí nad Labem autem i letadlem a přežij zombie. Zdarma, bez reklam a bez registrace.
 Krátký popis Google (80): Akční hra v Ústí nad Labem: auta, letadla, mise a zombie ve skutečném městě.
 
 Popis (Apple + Google):
@@ -69,7 +69,9 @@ Co v Ústí nad Labem zažiješ:
 • Hlavní příběh, desítky vedlejších misí, taxi, kurýr, radar a driftování
 • Garáž s auty, která si odemkneš, vylepšíš a nastavíš náhodným tuningem
 • Letadla – mise a letecké souboje nad Ústeckým krajem
-• Zombie režim, minihry a online souboje s kamarády
+• Zombie režim: kampaň přes celý kraj, bossové a odměny od 30 000 Kč
+• Strom vylepšení: 10 větví, řetězový blesk, oheň zpod auta, miny a ohnivé nitro
+• Pohled zezadu, shora i z auta, minihry a online souboje s kamarády
 • Dopravní semafory, autobusy a trolejbusy s lajnami z Ústí, život na ulicích
 • Vlastní rádio s původní hudbou přímo v autě
 • Denní cíle a úspěchy, ovládání dotykem i gamepadem
@@ -82,7 +84,7 @@ Hra je zdarma, bez reklam a bez registrace. Všechny postavy a podniky ve hře j
 Title (30): Ústí nad Labem: City of Angels   <- 30
 Subtitle Apple (30): Open-world action in Ústí
 Keywords Apple (100): usti,labem,czech,cars,planes,zombie,missions,police chase,racing,city,radio,game
-Promo text (170): Drive all of Ústí nad Labem, from the West Station to Střekov. Cars, planes, police chases and zombies. Free, no ads, no account needed.
+Promo text (170): New weapons, an upgrade tree and bosses! Drive and fly across Ústí nad Labem and survive the zombies. Free, no ads, no account needed.
 Short description Google (80): Open-world action in Ústí nad Labem: cars, planes, missions and zombies.
 
 Description:
@@ -93,7 +95,9 @@ What you get in Ústí nad Labem:
 • A main story, dozens of side missions, taxi, courier, speed-trap and drift challenges
 • A garage of cars to unlock, upgrade and style with random tuning
 • Planes: missions and dogfights over the Ústí region
-• Zombie mode, mini-games and online duels with friends
+• Zombie mode: a campaign across the whole region, bosses and rewards from 30,000 Kč
+• Upgrade tree: 10 branches, chain lightning, fire from under the car, mines and fire nitro
+• Views from behind, from above and from the driver's seat, mini-games and online duels with friends
 • Traffic lights, buses and trolleybuses with real Ústí line numbers, a city full of life
 • In-car radio with original music
 • Daily goals and achievements, touch controls and gamepad support
@@ -109,4 +113,4 @@ Free, no ads, no account needed. All characters and businesses in the game are f
 - Apple „Custom Product Pages“ (až 35): stránka pro hledání „Ústí“ s screenshoty města a mostu.
 - Google Play „Promotional content“ (Play Console → Growth → Promotional content): akce/události; plus Store listing experiments (A/B test ikony a názvu).
 - Pro hledání bez diakritiky: „usti“ je v klíčových slovech; v popisu je „Ústí“ i „Usti“ stačí 1× v textu.
-- Screenshoty: do prvního screenshotu dát nápis „ÚSTÍ NAD LABEM – otevřený svět“.
+- Screenshoty: hotovo, první má nápis „ÚSTÍ NAD LABEM – Otevřený svět podle skutečné mapy“.
