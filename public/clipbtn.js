@@ -19,7 +19,7 @@ const mk=()=>{const d=document.createElement('div');d.innerHTML='<div class="clp
 const inl=document.createElement('div');inl.id='clp';inl.append(...mk());{const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Skrýt klip');inl.appendChild(x);const g=document.createElement('button');g.className='go';g.textContent='🔊 PUSTIT SE ZVUKEM';inl.appendChild(g)}
 const m=document.createElement('div');m.id='clpM';m.innerHTML='<div class="bx"></div>';const bx=m.firstChild;bx.append(...mk());{const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Zavřít');bx.appendChild(x);const g=document.createElement('div');g.className='tap';g.innerHTML='<b>ÚSTÍ RÁDIO</b><i>🔊 KLEPNI A HRAJEME</i>';bx.appendChild(g)}document.body.appendChild(m);
 const full=()=>m.classList.contains('on'),box=()=>full()?bx:inl,trk=()=>Q[qi],tk=t=>t.f.replace(/^.*\//,'').replace(/\.mp3.*$/,'');
-const url=f=>'art/'+f+(f.startsWith('story/')?'.webp?v=5':'.jpg?v=5'),IM={};
+const CB=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?'https://gta-2-racing.web.app/':'';const url=f=>f.startsWith('story/')?CB+'art/'+f+'.webp?v=5':'art/'+f+'.jpg?v=5',IM={};
 const pic=f=>{if(!IM[f]){const i=new Image();i.decoding='async';i.src=url(f);IM[f]=i}return IM[f]};
 function load(){if(TL||tLoad)return;tLoad=1;fetch('clips/tl.json?v=15').then(r=>r.json()).then(j=>{TL=j;key=''}).catch(()=>{setTimeout(()=>{tLoad=0},8000)})}
 // střih podle hlasitosti: tichá část → klidné obrázky, hlasitá → akce

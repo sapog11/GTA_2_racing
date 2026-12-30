@@ -7,7 +7,7 @@
     ],
     "headers": [
       {
-        "source": "**/*.@(mp3|ogg)",
+        "source": "**/*.@(mp3|ogg|eq)",
         "headers": [
           {
             "key": "Access-Control-Allow-Origin",

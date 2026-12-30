@@ -182,11 +182,12 @@ $('nav').innerHTML=ST.map(s=>`<a href="#st-${s.k}">${s.i} ${s.n}</a>`).join('');
 $('grid').innerHTML=ST.map(s=>`<article class="st" id="st-${s.k}" style="--c:${s.c}"><div class="hd"><div class="ic">${s.i}</div><div><h2>${s.n}</h2><p>${s.d}</p></div></div>
  <div class="tools"><button data-ps="${s.k}">▶ Pustit stanici</button><button data-os="${s.k}">📲 Uložit offline</button></div>
  ${s.tr.map(t=>`<div class="tr" data-n="${t.n}"><button class="pl" aria-label="Přehrát">▶</button><div class="tt"><b>${t.t}${/_rock\.mp3/.test(t.f)?'<span class="rock">ROCK</span>':''}</b><small>#${t.n}</small></div><span class="du">${fmt(t.d)}</span>${RATE?`<button class="rt" data-r="1" data-f="${t.f}" aria-label="Líbí">👍</button><button class="rt" data-r="-1" data-f="${t.f}" aria-label="Pryč">👎</button>`:''}<button class="of" data-of="${t.f}" aria-label="Uložit offline" title="Uložit do telefonu pro offline poslech">📲</button></div>`).join('')}</article>`).join('');
-const A=new Audio();A.preload='metadata';
+/* v aplikaci hudba není v balíčku, hraje z webu */const RB=(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?'https://gta-2-racing.web.app/':'';
+const A=new Audio();A.preload='metadata';if(RB)A.crossOrigin='anonymous';
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let AC=null,AN=null,FB=null;
 function eqInit(){if(AN||IOS)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();const src=AC.createMediaElementSource(A);AN=AC.createAnalyser();AN.fftSize=128;AN.smoothingTimeConstant=.78;src.connect(AN);AN.connect(AC.destination);FB=new Uint8Array(AN.frequencyBinCount)}catch(e){AN=null}}
-let EQD=null,EQK='';function eqLoad(f){const k=f.replace(/^.*\//,'').replace(/\.mp3.*$/,'');if(k===EQK)return;EQK=k;EQD=null;fetch('music/eq/'+k+'.eq').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b&&EQK===k)EQD=new Uint8Array(b)}).catch(()=>{})}
+let EQD=null,EQK='';function eqLoad(f){const k=f.replace(/^.*\//,'').replace(/\.mp3.*$/,'');if(k===EQK)return;EQK=k;EQD=null;fetch(RB+'music/eq/'+k+'.eq').then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b&&EQK===k)EQD=new Uint8Array(b)}).catch(()=>{})}
 function eqVal(i,n){if(!EQD)return null;const fr=Math.min(Math.floor(A.currentTime*12),Math.floor(EQD.length/24)-1)*24;if(fr<0)return null;const b=i/n*24,b0=Math.floor(b),b1=Math.min(23,b0+1),w=b-b0;return(EQD[fr+b0]*(1-w)+EQD[fr+b1]*w)/255}
 function eqDraw(cv,n){if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height,bw=W/n,on=!A.paused;if(AN&&on){if(AC.state==='suspended')AC.resume();AN.getByteFrequencyData(FB)}
  c.clearRect(0,0,W,H);const t=performance.now()/1000;for(let i=0;i<n;i++){let v,ev=on&&!AN?eqVal(i,n):null;if(ev!==null)v=ev;else if(AN&&on){v=(FB[Math.floor(Math.pow(i/n,1.25)*(FB.length-6))+1]||0)/255}else if(on){v=.25+.55*Math.abs(Math.sin(t*3.1+i*.9)*Math.sin(t*1.7+i*.37))}else v=.04;
@@ -196,7 +197,7 @@ function stPlace(e){const w=$('wa').getBoundingClientRect(),H=innerHeight,W=inne
  let a=vis?Math.max(0,w.bottom):0,b=lo;if(vis&&w.top-64>b-a){a=64;b=w.top}
  const h=Math.min((b-a)-44,Math.min(W*.86,520)/1.5);if(h<110)return false;e.style.width=h*1.5+'px';e.style.top=a+(b-a)/2+'px';return true}
 function stPromo(t){const k=t.s.k;if(k===LSK)return;LSK=k;if(!STA.includes(k))return;let e=$('stP');if(!e){e=document.createElement('div');e.id='stP';document.body.appendChild(e)}e.style.setProperty('--c',t.s.c);e.innerHTML='<img src="art/st_'+k+'.jpg?v=3" alt="'+t.s.n+'"><b>'+t.s.i+' '+t.s.n+'</b>';if(!stPlace(e)){e.classList.remove('on');return}clearTimeout(stT);requestAnimationFrame(()=>e.classList.add('on'));stT=setTimeout(()=>e.classList.remove('on'),2600)}
-function play(list,i){eqInit();Q=list;qi=i;const t=Q[qi];A.src=t.f;eqLoad(t.f);stPromo(t);A.play().catch(()=>{});ui();try{rEv('radio_play',{track:t.t,station:t.s.k})}catch(e){}}
+function play(list,i){eqInit();Q=list;qi=i;const t=Q[qi];A.src=RB+t.f;eqLoad(t.f);stPromo(t);A.play().catch(()=>{});ui();try{rEv('radio_play',{track:t.t,station:t.s.k})}catch(e){}}
 function ui(){const t=Q[qi];if(!t)return;$('bar').classList.add('on');$('bar').style.setProperty('--c',t.s.c);$('bIc').textContent=t.s.i;$('bT').textContent=t.t;$('bS').textContent=t.s.n+' • Zoryx Studio';
  document.querySelectorAll('.tr.on').forEach(e=>e.classList.remove('on'));const r=document.querySelector(`.tr[data-n="${t.n}"]`);
  document.querySelectorAll('.tr .pl').forEach(b=>b.textContent='▶');if(r){r.classList.add('on');r.querySelector('.pl').textContent=A.paused?'▶':'❚❚'}
@@ -222,7 +223,7 @@ function skip(d){shQ();const cur=Q[qi];if(!cur||SHF||cur.my||!ST.includes(cur.s)
 $('nx').onclick=()=>skip(1);$('pv').onclick=()=>skip(-1);
 if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('nexttrack',()=>skip(1));navigator.mediaSession.setActionHandler('previoustrack',()=>skip(-1));navigator.mediaSession.setActionHandler('play',()=>A.play());navigator.mediaSession.setActionHandler('pause',()=>A.pause());try{navigator.mediaSession.setActionHandler('seekto',e=>{A.currentTime=e.seekTime})}catch(e){}}
 $('all').onclick=()=>{SHF=false;$('waSh').classList.remove('on');const f=ALL.find(t=>tKey(t)===FIRST);play(f?[f,...ALL.filter(t=>t!==f)]:ALL,0)};$('shuf').onclick=()=>{SHF=true;$('waSh').classList.add('on');const s=ALL.slice().sort(()=>Math.random()-.5);play(s,0)};
-const OFF=new Set(),OC='usti-offline-v1',offOK='caches' in window&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost');
+const OFF=new Set(),OC='usti-offline-v1',offOK=!RB&&'caches' in window&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost');
 function offMark(f){document.querySelectorAll('[data-of="'+f+'"]').forEach(b=>{b.classList.toggle('ok',OFF.has(f));b.classList.remove('bz');b.textContent=OFF.has(f)?'✅':'📲'})}
 async function offInit(){if(!offOK){$('offAll').style.display='none';document.querySelectorAll('.of,[data-os]').forEach(b=>b.style.display='none');return}try{await navigator.serviceWorker.register('/sw-radio.js');const c=await caches.open(OC);for(const r of await c.keys()){const p=new URL(r.url).pathname.replace(/^\//,'');if(p.startsWith('music/')&&!p.startsWith('music/eq/'))OFF.add(p)}ALL.forEach(t=>offMark(t.f));fetch(location.pathname).then(r=>r.ok&&c.put('/radio',r)).catch(()=>{})}catch(e){}}
 async function offSave(list,note){if(!offOK)return;if(navigator.storage&&navigator.storage.persist)try{await navigator.storage.persist()}catch(e){}const c=await caches.open(OC);const todo=list.filter(t=>!OFF.has(t.f));let k=0;for(const t of todo){const bs=document.querySelectorAll('[data-of="'+t.f+'"]');bs.forEach(b=>{b.classList.add('bz');b.textContent='⏳'});$('offM').textContent=(note||'Ukládám')+' '+(++k)+' / '+todo.length+' …';try{const r=await fetch(t.f);if(!r.ok)throw 0;await c.put('/'+t.f,r);try{const q=await fetch('music/eq/'+t.f.replace(/^.*\//,'').replace(/\.mp3.*$/,'')+'.eq');if(q.ok)await c.put('/music/eq/'+t.f.replace(/^.*\//,'').replace(/\.mp3.*$/,'')+'.eq',q)}catch(e){}OFF.add(t.f)}catch(e){$('offM').textContent='Nepodařilo se uložit (málo místa nebo chyba sítě).';offMark(t.f);return}offMark(t.f)}$('offM').textContent=todo.length?'✅ Uloženo do telefonu – hraje i bez internetu.':'Vše už je uloženo.';setTimeout(()=>{if($('offM').textContent.startsWith('✅')||$('offM').textContent.startsWith('Vše'))$('offM').textContent=''},5000)}
@@ -241,7 +242,7 @@ let zipStop=false;$('zC').onclick=()=>{zipStop=true;$('zipM').classList.remove('
 function loadZip(){return window.JSZip?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function zip(list,name){zipStop=false;$('zipM').classList.add('on');$('zT').textContent='Balím hudbu…';$('zB').style.width='0';
  try{await loadZip();const z=new JSZip(),f=z.folder(name);let i=0;
-  for(const t of list){if(zipStop)return;$('zN').textContent=`${i+1} / ${list.length} • ${t.t}`;const r=await fetch(t.f);f.file(fname(t),await r.arrayBuffer());i++;$('zB').style.width=(i/list.length*90)+'%'}
+  for(const t of list){if(zipStop)return;$('zN').textContent=`${i+1} / ${list.length} • ${t.t}`;const r=await fetch(RB+t.f);f.file(fname(t),await r.arrayBuffer());i++;$('zB').style.width=(i/list.length*90)+'%'}
   f.file('INFO.txt',`ÚSTÍ RÁDIO – Soundtrack\nZoryx Studio • ZORYX Team s.r.o.\n℗ & © 2026 ZORYX Team s.r.o. Všechna práva vyhrazena.\n\nSoundtrack ze hry ÚSTÍ – Město andělů: https://gta-2-racing.web.app/radio\nSdílení a použití ve videích o hře s uvedením „Hudba: Zoryx Studio – ÚSTÍ RÁDIO“.\n`);
   try{f.file('cover.jpg',await (await fetch('art/usti_radio_cover.jpg')).arrayBuffer())}catch(e){}$('zT').textContent='Skoro hotovo…';const blob=await z.generateAsync({type:'blob',compression:'STORE'},m=>{$('zB').style.width=(90+m.percent/10)+'%'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
@@ -253,19 +254,19 @@ async function zip(list,name){zipStop=false;$('zipM').classList.add('on');$('zT'
 /* sdílená skladba: /radio?s=<soubor> otevře a pustí přesně tuhle písničku */
 const tKey=t=>t.f.replace(/^.*\//,'').replace(/\.mp3.*$/,'');
 const SHT=(()=>{const m=location.search.match(/[?&]s=([\w-]+)/);return m?ALL.find(t=>tKey(t)===m[1])||null:null})();
-if(SHT)(()=>{Q=SHT.s.tr;qi=Q.indexOf(SHT);A.src=SHT.f;LSK=SHT.s.k;try{eqLoad(SHT.f)}catch(e){}ui();
+if(SHT)(()=>{Q=SHT.s.tr;qi=Q.indexOf(SHT);A.src=RB+SHT.f;LSK=SHT.s.k;try{eqLoad(SHT.f)}catch(e){}ui();
  const c=document.createElement('button');c.id='shC';c.innerHTML='<small>🎧 Někdo ti posílá písničku</small><b></b><span>▶ PUSTIT</span>';c.querySelector('b').textContent=SHT.t+' — '+SHT.s.n;c.style.setProperty('--c',SHT.s.c);
  const w=$('waH');c.onclick=()=>{eqInit();A.play().catch(()=>{})};w.parentNode.insertBefore(c,w.nextSibling);A.addEventListener('playing',()=>c.remove(),{once:true});
  try{rEv('radio_shared_open',{track:SHT.t,station:SHT.s.k})}catch(e){}
  const p=A.play();if(p&&p.catch)p.then(()=>{try{eqInit()}catch(e){}ui()}).catch(()=>{const f=e=>{if(e.target.closest&&e.target.closest('#wa,#shC,.tr,.cta,.nav,.gorow,a,[data-ps]'))return;removeEventListener('click',f,true);if(A.paused&&Q[qi]===SHT){eqInit();A.play().catch(()=>{})}};addEventListener('click',f,true)})})();
 /* rádio začíná touhle písničkou (má nejlepší klip), dál náhodně */const FIRST='techno_v1',mix=()=>{const f=ALL.find(t=>tKey(t)===FIRST),s=ALL.filter(t=>t!==f).sort(()=>Math.random()-.5);if(f)s.unshift(f);s.sh=1;return s};
 (function(){if(SHT||/[?&]auto=0/.test(location.search))return;
- SHF=true;try{$('waSh').classList.add('on')}catch(e){}Q=mix();qi=0;A.src=Q[0].f;LSK=Q[0].s.k;try{eqLoad(Q[0].f)}catch(e){}ui();
+ SHF=true;try{$('waSh').classList.add('on')}catch(e){}Q=mix();qi=0;A.src=RB+Q[0].f;LSK=Q[0].s.k;try{eqLoad(Q[0].f)}catch(e){}ui();
  /* telefon zvuk sám nepustí: klip čeká s velkým tlačítkem a zkouší se to při každém klepnutí, dokud hudba opravdu nehraje */
  const ev=['touchend','click','keydown'],off=()=>{ev.forEach(n=>removeEventListener(n,f,true));A.removeEventListener('playing',off);window.CLP_COVER=0;const t=Q[qi];if(t){LSK='';stPromo(t)}},
  f=e=>{if(!A.paused)return off();if(e.target&&e.target.closest&&e.target.closest('button,a,input,.tr,.pl,.cta,.nav,#bar,#clp,#clpM,[data-ps],[data-of],[data-os]'))return;try{eqInit()}catch(e){}A.play().catch(()=>{})};
  A.addEventListener('playing',off);const pr=A.play();if(pr&&pr.then)pr.then(()=>{try{eqInit()}catch(e){}ui()}).catch(()=>{window.CLP_COVER=1;ui();ev.forEach(n=>addEventListener(n,f,true))})})();
-</script><script src="likes.js?v=2"></script><script src="clipbtn.js?v=22"></script>
+</script><script src="likes.js?v=2"></script><script src="clipbtn.js?v=23"></script>
 <!-- Moje hudba je dočasně vypnutá: <script src="mymusic.js?v=1"></script> -->
 <script src="radio-xmas.js?v=1"></script>
 </body></html>

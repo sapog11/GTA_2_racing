@@ -1,5 +1,6 @@
 // Copies ../public into ./www for the native app.
-// Music (~140 MB) streams from the web host at runtime, dev folders are left out.
+// Music (~140 MB), promo videos and radio clip pictures (~47 MB) stream from the web host at runtime,
+// dev folders are left out. Google Play accepts at most 200 MB for the base module.
 import { cpSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
@@ -13,6 +14,8 @@ cpSync(SRC, OUT, {
   filter: (p) => {
     const r = relative(SRC, p);
     if (!r) return true;
+    const u = r.split(sep).join('/');
+    if (u === 'art/story' || /^promo\/.*\.mp4$/.test(u)) return false;
     const top = r.split(sep)[0];
     return !SKIP.includes(top) && !top.startsWith('.');
   },
