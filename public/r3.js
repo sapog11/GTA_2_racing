@@ -1301,7 +1301,7 @@ if(vHs>.01){vec3 c=pow(sampledDiffuseColor.rgb,vec3(.4545));float mx=max(c.r,max
   const fl=new T3.Mesh(this.flG,this.flM);fl.position.set(-L/2-8,5*zs,0);fl.visible=false;g.add(fl);
   g.userData={beam,paint,pc:sp.p1,wheels:[],cw:wheels,ch,glow,fl,concept:true,knF:g.userData_kn,pop:kit.userData.pop,sx:bx,sy:by,sw:swSpin,dice:diceG,scr:scrM,brk,zs,zw,lo,tk:c.st?this.tuneKey(c.st.id):''};if(!noAdd)this.scene.add(g);return g},
  // ---------- 3D garage studio (far away in the same scene, so bloom + reflections work) ----------
- ck:{back:10,up:9.4,upP:9.8,pitchL:4.5,pitchP:8.5,fovL:60,fovP:76},
+ ck:{back:10,up:9.4,upP:9.8,pitchL:.5,pitchP:-5,fovL:60,fovP:76},
  GX:-60000,GZ:-60000,
  garageBuild(){const T3=THREE,S=this.scene,gr=this.gRoom=new T3.Group();gr.position.set(this.GX,0,this.GZ);gr.visible=false;S.add(gr);const TL=new T3.TextureLoader();
   // hangar floor: polished concrete with yellow guide lines

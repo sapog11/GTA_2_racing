@@ -36,7 +36,7 @@ const ZX={
  start(w,p){const Z=G.zombie,S=Z.safe,q=roadNear(S.x,S.y),F=Z.lv%3===1,hp=Math.round((520+Z.lv*35+(Z.lap||0)*500)*(F?1.4:1)),c=makeCar(F?{id:'zfura',col:'#3e4a2c',max:205,acc:150,turn:1.8,grip:6,hp,L:128,Wd:34,zcar:1}:{id:'zboss',col:'#3e4a2c',max:235,acc:190,turn:2.4,grip:6,hp,L:78,Wd:36,zcar:1},q.x,q.y,Math.atan2(p.y-q.y,p.x-q.x),'police');
   c.zcar=1;c.zb=F?2:1;c.zi=3;c.name='💀 '+this.N[Z.lv%this.N.length];c.ft=1.5;w.cars.push(c);Z.bf={c,n:this.N[Z.lv%this.N.length],t:0,mt:0,mx:c.x,my:c.y};
   const n=isTouch?2+(Z.lv>8?1:0):2+Math.min(2,Z.lv>>3);for(let i=0;i<n;i++){const r=this.near(p,380,650);if(r)this.car(w,p,r.x,r.y,[4,3,1][i%3])}
-  toast((F?'🚛 BOSS FURA: ':'💀 BOSS: ')+Z.bf.n);Snd.alarm&&Snd.alarm();Snd.tone&&Snd.tone(65,38,1.4,'sawtooth',.35);shake(8);NAV.key=''},
+  toast((F?'🚛 BOSS FURA: ':'💀 BOSS: ')+Z.bf.n);Snd.alarm&&Snd.alarm();Snd.tone&&Snd.tone(65,38,1.4,'sawtooth',.35);shake(8);NAV.key='';BC.z(Z.bf.n,0)},
  /* boss je u cíle, ale zelený kruh zůstává na místě a platí pořád; zabitý boss = odměna navíc */
  tick(w,p,dt){const Z=G.zombie,S=Z.safe,F=Z.bf;this.fire(w,p,dt);this.old(w,p);if(!F){Z.blk=(Z.blk===undefined?26:Z.blk)-dt;if(Z.blk<=0){const n=w.cars.filter(c=>c.zcar&&!c.wreck).length;Z.blk=n<this.max(Z)+1&&Math.hypot(S.x-p.x,S.y-p.y)>1500&&this.block(w,p)?rr(34,52):6}if(ZC.ok()&&!S.mid&&!S.boss&&Math.hypot(S.x-p.x,S.y-p.y)<560){S.boss=1;this.start(w,p)}return false}
   const c=F.c;F.t+=dt;if(c.wreck||!w.cars.includes(c)){this.won(w,p,c);return false}
@@ -48,8 +48,8 @@ const ZX={
  /* hráč dojel do kruhu a boss žije: úroveň platí, boss jede dál za ním, zabít ho jde i potom */
  leave(){const Z=G.zombie,F=Z.bf;if(!F)return;Z.bf=null;(Z.ob||(Z.ob=[])).push(F)},
  old(w,p){const Z=G.zombie;if(!Z.ob||!Z.ob.length)return;Z.ob=Z.ob.filter(F=>{const c=F.c;if(c.wreck){this.won(w,p,c,1);return false}if(!w.cars.includes(c))return false;if(Math.hypot(c.x-p.x,c.y-p.y)>1800){w.cars=w.cars.filter(q=>q!==c);return false}return true})},
- won(w,p,c,o){const Z=G.zombie,pts=5000+Z.lv*200;if(!o)Z.bf=null;Z.score+=pts;SAVE.cash+=5000;Z.cash=(Z.cash||0)+5000;for(let k=0;k<4;k++)setTimeout(()=>{if(G.world===w)explode(w,c.x+rr(-22,22),c.y+rr(-22,22))},k*220);for(const[i,k]of['hp','ammo','nitro'].entries())w.pickups.push({x:c.x+(i-1)*34,y:c.y+26,k,t:0});
-  toast('💀 BOSS PORAŽEN! +'+pts.toLocaleString('cs-CZ'));Z.bn=(Z.bn||0)+1;if(Z.bn%4===0)Z.kingT=4},
+ won(w,p,c,o){const Z=G.zombie,pts=5000+Z.lv*200;if(!o)Z.bf=null;Z.score+=pts;SK.add(300);BC.z(c.name.replace('💀 ',''),1);const kc=BC.pay();SAVE.cash+=kc;Z.cash=(Z.cash||0)+kc;save();for(let k=0;k<4;k++)setTimeout(()=>{if(G.world===w)explode(w,c.x+rr(-22,22),c.y+rr(-22,22))},k*220);for(const[i,k]of['hp','ammo','nitro'].entries())w.pickups.push({x:c.x+(i-1)*34,y:c.y+26,k,t:0});
+  toast('💀 BOSS PORAŽEN! +'+BC.kc(kc));Z.bn=(Z.bn||0)+1;if(Z.bn%4===0)Z.kingT=4},
  obj(){const F=G.zombie.bf;if(!F)return'';const k=Math.max(0,Math.ceil(F.c.hp/F.c.maxhp*10));return`💀 ${F.n} ${'▰'.repeat(k)}${'▱'.repeat(10-k)}`},
  /* zbraň na kapotě, otáčí se za hráčem */
  guns(R,w,dt){const S=ZM.gunSc;if(!S||!S.mg||!S.rk||!S.gl)return;for(const c of w.cars){if(!c.zcar)continue;const g=R.cars.get(c),U=g&&g.userData;if(!U||U.pending)continue;if(!U.zg){U.zg=1;if(!c.zb){const par=U.ch||g,H=this.top||(this.top={});let y=H[c.zi];if(y===undefined){par.updateWorldMatrix(true,true);const o=new THREE.Vector3(c.L*.26,60,0).applyMatrix4(par.matrixWorld),h=new THREE.Raycaster(o,new THREE.Vector3(0,-1,0)).intersectObject(par,true).filter(h=>h.object.isMesh&&h.object.visible&&!h.object.material.isMeshBasicMaterial)[0];y=H[c.zi]=h?par.worldToLocal(h.point.clone()).y:9}
