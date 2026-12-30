@@ -17,6 +17,12 @@ const ZX={
  car(w,p,x,y,zi){const k=zi===undefined?this.kind(G.zombie):zi,c=makeCar(chaseSpec(Object.assign({},ZCAR,this.KD[k]),null),x,y,Math.atan2(p.y-y,p.x-x),'police');c.zcar=1;c.zi=k;c.name='🧟';c.v=60;c.ft=rr(1.2,2.6);w.cars.push(c);return c},
  near(p,a,b){const q=zSpot(p,a,b);return q&&roadNear(q.x,q.y)},
  sees(c,p){const dx=p.x-c.x,dy=p.y-c.y;for(let i=1;i<9;i++)if(BLK.solid(c.x+dx*i/9,c.y+dy*i/9))return false;return true},
+ /* většinou krouží kolem hráče a střílejí, jen občas jedno auto na chvíli najede přímo; na silnici jedou vedle něj */
+ go(c,p,d,dt){if(c.md===undefined){c.md=0;c.mdT=rr(7,13);c.sg=R()<.5?-1:1}c.mdT-=dt;if(c.mdT<=0){const o=G.world.cars.some(q=>q!==c&&q.zcar&&!q.wreck&&q.md);c.md=!c.md&&!o?1:0;c.mdT=c.md?rr(3,5):rr(8,15)}
+  if(c.md||d>560){const k=d<300?.35:.15;return{x:p.x+p.vx*k,y:p.y+p.vy*k,k:d<200?1.1:1}}
+  const sp=Math.hypot(p.vx,p.vy),rx=c.x-p.x,ry=c.y-p.y,r=c.zb?230:c.zi===2||c.zi===3?205:165;c.sgT=(c.sgT||0)-dt;
+  if(sp>130){const ux=p.vx/sp,uy=p.vy/sp,s=(-uy*rx+ux*ry)>=0?1:-1,f=ux*rx+uy*ry,o=62+c.L*.4;let x=p.x+p.vx*.55-uy*s*o,y=p.y+p.vy*.55+ux*s*o;if(BLK.solid(x,y)){x=p.x-ux*150;y=p.y-uy*150}return{x,y,k:f>90?.6:1.12}}
+  const pt=g=>{const a=Math.atan2(ry,rx)+.8*g;return{x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r}};let q=pt(c.sg);if(c.sgT<=0&&BLK.solid(q.x,q.y)){c.sg=-c.sg;c.sgT=1.6;q=pt(c.sg)}return{x:q.x,y:q.y,k:.72}},
  /* 0 = kulomet, 1 = rakety, 2 = kyselina; boss střídá všechno */
  fire(w,p,dt){const Z=G.zombie,K=this.k();for(const c of w.cars){if(!c.zcar||c.wreck)continue;const dx=p.x-c.x,dy=p.y-c.y,d=Math.hypot(dx,dy)||1,B=!!c.zb;c.mf=Math.max(0,(c.mf||0)-dt);
    const t=d/900,ang=Math.atan2(dy+p.vy*t*.7,dx+p.vx*t*.7);c.ga=ang;

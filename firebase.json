@@ -20,7 +20,7 @@
         ]
       },
       {
-        "source": "**/*.@(jpg|mp4)",
+        "source": "**/*.@(jpg|mp4|webp)",
         "headers": [
           {
             "key": "Cache-Control",

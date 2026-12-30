@@ -21,9 +21,17 @@ const ZC={
  /* první úroveň města = místo, kam se vrací po smrti; 0 = úplný začátek */
  last(){return SAVE.zlv>0&&SAVE.zlv<this.L.length?SAVE.zlv:0},
  town(i){return this.T[this.L[i][2]]},
- start(i){if(!i||!this.ok())return HOME;const q=this.pt(i),a=q.a||0;return{x:q.x-Math.sin(a)*14,y:q.y+Math.cos(a)*14,a}},
+ start(i){if(!this.ok())return HOME;if(!i){/* čumákem k cíli */const P=this.path({x:HOME.x,y:HOME.y},this.pt(0));return P&&P.length>1?{...HOME,a:Math.atan2(P[1].y-P[0].y,P[1].x-P[0].x)}:HOME}const q=this.pt(i),a=q.a||0;return{x:q.x-Math.sin(a)*14,y:q.y+Math.cos(a)*14,a}},
  len(P){let l=0;for(let i=1;i<P.length;i++)l+=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);return l},
- path(p,g){const P=navPath(p.x,p.y,g.x,g.y,1);if(P&&P.length>1){const e=P[P.length-1];if(Math.hypot(e.x-g.x,e.y-g.y)>30)P.push({x:g.x,y:g.y})}return P},
+ /* cesta začíná na silnici, na které auto stojí, tím koncem, kudy je to blíž; jednosměrky v mrtvém městě neplatí */
+ from(p,g){AP.prep();const h=AP.near(p.x,p.y);if(!h)return navPath(p.x,p.y,g.x,g.y,0);const Q=h.E.pts;let k=1,bd=1e18,qx=p.x,qy=p.y;for(let i=1;i<Q.length;i++){const A=Q[i-1],B=Q[i],vx=B.x-A.x,vy=B.y-A.y,t=clamp(((p.x-A.x)*vx+(p.y-A.y)*vy)/(vx*vx+vy*vy||1),0,1),x=A.x+vx*t,y=A.y+vy*t,d=(x-p.x)**2+(y-p.y)**2;if(d<bd){bd=d;k=i;qx=x;qy=y}}
+  const s={x:qx,y:qy},G=AP.near(g.x,g.y);if(G&&G.E===h.E&&Math.hypot(g.x-qx,g.y-qy)<900){/* cíl na stejné ulici */let m=1;bd=1e18;for(let i=1;i<Q.length;i++){const A=Q[i-1],B=Q[i],vx=B.x-A.x,vy=B.y-A.y,t=clamp(((g.x-A.x)*vx+(g.y-A.y)*vy)/(vx*vx+vy*vy||1),0,1),d=(A.x+vx*t-g.x)**2+(A.y+vy*t-g.y)**2;if(d<bd){bd=d;m=i}}return[s,...(m>k?Q.slice(k,m):m<k?Q.slice(m,k).reverse():[]),{x:g.x,y:g.y}]}
+  const L=[[s,...Q.slice(0,k).reverse()],[s,...Q.slice(k)]];let b=null,bl=1e18;for(const H of L){const e=H[H.length-1],N=navPath(e.x,e.y,g.x,g.y,0);if(!N)continue;const O=H.concat(N.filter((q,i)=>i||Math.hypot(q.x-e.x,q.y-e.y)>3)),l=this.len(O)+(p.a!==undefined&&H.length>1&&Math.cos(Math.atan2(H[1].y-s.y,H[1].x-s.x)-p.a)<-.3?260:0);if(l<bl){bl=l;b=O}}return b},
+ path(p,g){const P=this.from(p,g);if(P&&P.length>1){const e=P[P.length-1];if(Math.hypot(e.x-g.x,e.y-g.y)>30)P.push({x:g.x,y:g.y})}return P},
+ /* kam ukazuje zelená šipka: bod na silnici kus před autem + nejbližší odbočka */
+ way(p){const S=G.zombie.safe,n=performance.now();if(G.zombie.bf)return{x:S.x,y:S.y,t:'💀 '+Math.round(Math.hypot(S.x-p.x,S.y-p.y)/T*9.6)+' m'};let W=this.wy;if(!W||W.S!==S||n>W.n||W.sx!==S.x){const P=this.path(p,S);W=this.wy={S,sx:S.x,n:n+450,x:S.x,y:S.y,t:''};if(P&&P.length>1){let r=230;W.x=P[P.length-1].x;W.y=P[P.length-1].y;for(let i=1;i<P.length;i++){const A=P[i-1],B=P[i],d=Math.hypot(B.x-A.x,B.y-A.y);if(d>=r){W.x=A.x+(B.x-A.x)*r/d;W.y=A.y+(B.y-A.y)*r/d;break}r-=d}
+   /* odbočka: směr 60 před a 90 za křižovatkou, aby oblouky neblikaly */const at=(P,s)=>{for(let i=1;i<P.length;i++){const d=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);if(d>=s)return{x:P[i-1].x+(P[i].x-P[i-1].x)*s/d,y:P[i-1].y+(P[i].y-P[i-1].y)*s/d};s-=d}return P[P.length-1]};const l=this.len(P);let t='⬆',D=l;for(let s=30;s<Math.min(l-60,1500);s+=30){const a=at(P,s),b=at(P,s+50),c=at(P,s+110),q=wrapA(Math.atan2(c.y-b.y,c.x-b.x)-Math.atan2(b.y-a.y,b.x-a.x));if(Math.abs(q)>.75){t=q>0?'↱':'↰';D=s+50;break}}
+   const m=D/T*9.6,f=wrapA(Math.atan2(W.y-p.y,W.x-p.x)-p.a);W.t=Math.abs(f)>2.2?'↩ OTOČ SE':(D===l?'🏁 ':t+' ')+(m>950?(m/1000).toFixed(1).replace('.',',')+' km':Math.round(m/10)*10+' m')}}return W},
  next(w,p){const Z=G.zombie,g=this.pt(Z.lv),n=this.L[Z.lv][1],P=this.path(p,g),l=P&&P.length>1?this.len(P):0;let S={x:g.x,y:g.y,n,rem:0};
   if(l>6500){let r=5000;for(let i=1;i<P.length;i++){const A=P[i-1],B=P[i],d=Math.hypot(B.x-A.x,B.y-A.y);if(d>=r){S={x:A.x+(B.x-A.x)*r/d,y:A.y+(B.y-A.y)*r/d,n:'➜ '+n,mid:1,rem:l-5000};break}r-=d}}
   Z.safe=S;Z.chk=3;NAV.to={id:'z:safe',x:S.x,y:S.y,name:S.n};NAV.key=''},
@@ -41,7 +49,7 @@ const ZC={
   if(Z.traps)Z.traps=Z.traps.filter(t=>Math.hypot(t.x-p.x,t.y-p.y)<4500);w.pickups=w.pickups.filter(k=>Math.hypot(k.x-p.x,k.y-p.y)<4500)},
  obj(p){const Z=G.zombie,S=Z.safe;if(!S)return'';if(Z.bf)return ZX.obj();const m=(Math.hypot(S.x-p.x,S.y-p.y)+(S.rem||0))/T*9.6;return`🏁 ÚROVEŇ ${Z.lv+1}/${this.L.length} • ${this.L[Z.lv][1]} ${m>950?(m/1000).toFixed(1).replace('.',',')+' km':Math.round(m)+' m'} • vlna ${Z.wave} • zabito ${Z.kills}`},
  /* tlačítka na úvodní a koncové kartě */
- btns(){const i=this.last(),g='style="background:#7bd34a;color:#111"';return i?`<button class="btn" id="zGo" ${g}>▶ ${this.town(i)}</button> <button class="btn dark" id="zGo0">OD ZAČÁTKU</button>`:`<button class="btn" id="zGo" ${g}>▶ HRÁT</button>`},
+ btns(){const i=this.last(),g='style="background:#7bd34a;color:#111"';return i?`<button class="btn" id="zGo" ${g}>▶ HRÁT — ${this.town(i)}</button> <button class="btn dark" id="zGo0">OD ZAČÁTKU</button>`:`<button class="btn" id="zGo" ${g}>▶ HRÁT</button>`},
  wire(el){const go=i=>{el.classList.remove('on');G.zombie=null;startZombie(i)};$('zGo').onclick=()=>go(this.last());const b=$('zGo0');if(b)b.onclick=()=>go(0)},
  /* autopilot i na počítači: tlačítko vedle zvukové vlny, klávesa T */
  apBtn(){if(isTouch)return;let b=$('zApB');if(!b){b=document.createElement('button');b.id='zApB';b.title='Autopilot (T)';b.style.cssText='position:fixed;right:14px;bottom:calc(34% + 58px);z-index:40;padding:12px 14px;border-radius:14px;border:2px solid;font:700 15px Oswald,sans-serif;cursor:pointer';b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});b.addEventListener('click',e=>{e.stopPropagation();b.blur();$('apB').click()});document.body.appendChild(b)}
