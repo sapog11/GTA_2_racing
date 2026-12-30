@@ -2,8 +2,8 @@
    Úrovně: zbraně SAVE.wup (jako kulomet), triky SAVE.sk (vln, saw, mine, nfi). */
 const ARM={F:[],M:[],Z:[],own:{tesla:1,flame:1},
  lv(w,k){return((SAVE.wup||{})[w]||{})[k]|0},
- /* síla výzbroje 0–1: podle ní houstnou zombie (kulomet na 3. stupni už sám stačil na všechno) */
- pow(){const n=performance.now();if(n<(this.pT||0))return this.pv;this.pT=n+2000;const L=(w,...a)=>a.reduce((s,k)=>s+this.lv(w,k),0),mg=(this.lv('mg','cnt')*1.2+this.lv('mg','dmg')*.9+this.lv('mg','back')*.5)/7.8,o=['gren','rpg','tesla','flame'].filter(w=>(SAVE.wpns||[]).includes(w));let b=mg;for(const w of o)b=Math.max(b,(2+L(w,'dmg','cnt','rad','spd','len'))/11);return this.pv=clamp(b+o.length*.06,0,1)},
+ /* obtížnost 0–1 podle úrovně hráče: od 3. úrovně houstnou a sílí zombie, naplno na 30. */
+ pow(){return clamp(((SAVE.lvl||1)-3)/27,0,1)},
  foes(w,p,x,y,r){const L=[];if(G.zombie)for(const z of w.peds)if(z.zombie&&!z.dead){const d=Math.hypot(z.x-x,z.y-y)-(z.scl>2.5?z.scl*3:0);if(d<r)L.push([d,z])}for(const c of w.cars){if(c===p||!(c.zcar&&!c.wreck||aimHostile(c,p)))continue;const d=Math.hypot(c.x-x,c.y-y)-(c.L||40)*.4;if(d<r)L.push([d,c])}return L},
  hurt(w,t,d,how){if(t.zombie){t.hp-=d;t.hitT=.1;if(t.hp<=0)zKill(w,t,how||'gun')}else if(t.kind==='net'){if(G.vs)vsHit(t,d)}else{hurt(t,d);t.lastBy='P';t.hitT=.12}},
  // ---------- řetězový blesk ----------
