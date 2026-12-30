@@ -31,7 +31,7 @@ function boom(b){const B=Math.min(2.4,Math.max(.8,b.big||1)),x=b.x,z=b.y,g=gh(x,
  for(let i=0;i<(touch?7:13)&&D.length<60;i++){const a=Math.random()*6.28,s=rr(50,190)*B;D.push({x,y:y+12,z,vx:Math.cos(a)*s,vy:rr(90,230),vz:Math.sin(a)*s,s:[rr(2,6),rr(.8,2),rr(2,5)],r:[rr(0,6),rr(0,6),rr(0,6)],w:[rr(-9,9),rr(-9,9),rr(-9,9)],t:0,l:rr(1.2,2.2),hot:i%2===0,tr:0})}
  if(!air&&sco){let o=sco[0];for(const q of sco)if(q.t<o.t)o=q;o.t=14;o.q.position.set(x,1.1,z);o.q.rotation.y=Math.random()*6;o.q.scale.set(95*B,1,95*B)}}
 let mzT=0;
-const FX3=window.FX3={ok:false,P,D,render(R,w,dt){if(!mesh)init(R);if(!this.ok)return;dt=Math.min(dt||.016,.05);const T3=T();
+const FX3=window.FX3={ok:false,P,D,add,render(R,w,dt){if(!mesh)init(R);if(!this.ok)return;dt=Math.min(dt||.016,.05);const T3=T();
   if(w!==this.w){this.w=w;P.length=0;D.length=0;for(const s of sco)s.t=0}
   if(w.booms)for(const b of w.booms)if(!seen.has(b)){seen.add(b);boom(b)}
   /* stopa rakety a granátu */const ck=R.camMode==='cockpit'&&(G.mode==='roam'||G.mode==='race');

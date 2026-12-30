@@ -55,13 +55,13 @@ Object.assign(AP,{live:0,plan:[],seen:new Map(),smp:[],
   for(const q of pts){const l=P[P.length-1];if(Math.hypot(q.x-l.x,q.y-l.y)>1.5)P.push({x:q.x,y:q.y})}},
  extend(){let len=0;const P=this.path;for(let i=this.i+1;i<P.length;i++)len+=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);
   for(let g=0;len<1000&&g<16;g++){const o=this.next();if(!o||this.uq)break;if(o.E===this.E){/* slepá ulice: dál až po otočce */this.uq=P[P.length-1];this.uq.a=this.head(o.E,o.dir);break}this.join(lanePts(o.E,o.dir));len+=o.E.L;this.E=o.E;this.dir=o.dir;this.node=o.dir>0?o.E.b:o.E.a}
-  if(this.i>60){this.path=P.slice(this.i-1);this.i=1}},
+  if(this.i>60){this.path=P.slice(this.i-1);this.i=1;this.tP=this.path;this.tI=1}},
  snap(p){const n=this.near(p.x,p.y,p.a);this.plan=[];this.uq=null;if(!n){this.path=null;return}this.E=n.E;this.dir=n.dir;this.node=n.dir>0?n.E.b:n.E.a;this.path=lanePts(n.E,n.dir).map(q=>({x:q.x,y:q.y}));if(this.path.length<2){this.path=null;return}this.i=0;this.track(p,1e9);
   /* cíl je za námi: otočit hned, když je to výrazně kratší */
   if(this.D&&!AP.ow(n.E)&&n.E.w>=1.6&&performance.now()-(this.uT||-1e5)>9000&&!(typeof ADV!=='undefined'&&(ADV.santa||ADV.bags.length))){const f=this.D[n.E.i*2+(n.dir>0?0:1)],b=this.D[n.E.i*2+(n.dir>0?1:0)];if(b<1e14&&b+900<f){this.uq={x:p.x,y:p.y,a:this.head(n.E,-n.dir),now:1};this.uT=performance.now()}}
   this.extend()},
  /* nejbližší místo na trase před námi; vrací odchylku */
- track(p,far){const P=this.path;let bd=1e18,bi=this.i,bt=0,s=0;for(let i=this.i;i<P.length-1&&s<far;i++){const A=P[i],B=P[i+1],vx=B.x-A.x,vy=B.y-A.y,L=Math.hypot(vx,vy)||1,t=clamp(((p.x-A.x)*vx+(p.y-A.y)*vy)/(L*L),0,1),d=Math.hypot(A.x+vx*t-p.x,A.y+vy*t-p.y);if(d<bd-.5){bd=d;bi=i;bt=t}s+=L}this.i=bi;this.t=bt;return bd},
+ track(p,far){const P=this.path,t0=far<1e8&&this.tP===P&&this.tI===this.i?this.t:0;const i0=this.i,tc=far<1e8&&this.tP===P?this.t||0:0;let bd=1e18,bi=this.i,bt=0,s=0;for(let i=this.i;i<P.length-1&&s<far;i++){const A=P[i],B=P[i+1],vx=B.x-A.x,vy=B.y-A.y,L=Math.hypot(vx,vy)||1,t=clamp(((p.x-A.x)*vx+(p.y-A.y)*vy)/(L*L),/* po trase nikdy zpátky: jinak auto po přejetí zatáčky krouží kolem ní */i===this.i?t0:0,1),d=Math.hypot(A.x+vx*t-p.x,A.y+vy*t-p.y);if(d<bd-.5){bd=d;bi=i;bt=t}/* z rozjeté úsečky se počítá jen zbytek, jinak se za zatáčku na konci dlouhé rovinky nedohlédlo */s+=i===i0?L*(1-tc):L}this.i=bi;this.t=bt;this.tP=P;this.tI=bi;return bd},
  /* vzorky trasy po 16 px od auta dopředu */
  sample(len){const P=this.path,S=this.smp,H=16;S.length=0;let i=this.i,A=P[i],B=P[i+1];if(!B)return S;let L=Math.hypot(B.x-A.x,B.y-A.y)||1,r=this.t*L;for(let s=0;s<len;s+=H){while(r>L){r-=L;i++;A=P[i];B=P[i+1];if(!B)return S;L=Math.hypot(B.x-A.x,B.y-A.y)||1}S.push({x:A.x+(B.x-A.x)*r/L,y:A.y+(B.y-A.y)*r/L,ux:(B.x-A.x)/L,uy:(B.y-A.y)/L,s});r+=H}return this.smooth(S)},
  /* závodní stopa: vyhlazení klikaté osy silnice (dvakrát klouzavý průměr ~±64 px) */
@@ -120,16 +120,17 @@ function autopilot(p,c,A){const now=performance.now(),man=(A.r?1:0)-(A.l?1:0);AP
  const q=S[Math.min(S.length-1,Math.max(2,Math.round(la/16)))];let tx=q.x-q.uy*AP.off,ty=q.y+q.ux*AP.off;
  if(GT){const gd=Math.hypot(GT.x-p.x,GT.y-p.y),bag=AP.tgt&&AP.tgt.bag&&GT.k===AP.tgt.k;if(gd<(bag?330:200)){let fr=true;for(let i=1;i<8&&fr;i++)if(apSol(p.x+(GT.x-p.x)*i/8,p.y+(GT.y-p.y)*i/8))fr=false;const ga=Math.abs(wrapA(Math.atan2(GT.y-p.y,GT.x-p.x)-p.a));if(fr&&ga<1.9&&gd>30){tx=GT.x;ty=GT.y;if(ga>.5)vt=Math.min(vt,150)}}
   if(!bag&&!G.zombie&&!(GT.k==null&&G.mode!=='roam')){if(gd<88||AP.hold2)vt=0;else vt=Math.min(vt,Math.sqrt(60*60+2*dec*Math.max(0,gd-80)))}}
+ /* povolená rychlost neskáče nahoru uprostřed zatáčky */if(vt>0){vt=Math.min(vt,(AP.vm||0)>60?AP.vm+5:1e9);AP.vm=vt>2000?0:vt}else AP.vm=0;
  const err=wrapA(Math.atan2(ty-p.y,tx-p.x)-p.a),d=Math.max(30,Math.hypot(tx-p.x,ty-p.y));
  const yaw=Math.abs(err)>1.3?Math.sign(err)*9:2*Math.max(v,45)*Math.sin(err)/d;c.steer=clamp(yaw/(turn*clamp(v/100,.4,1)*(1-.35*clamp((v-130)/420,0,1)))*1.12,-1,1)*clamp((now-(AP.relT||-1e4))/350,.25,1);
  // smyk do ostré zatáčky: krátká ruční brzda, zadek vyletí a auto se dotočí bez brzdění
  {AP.dr=Math.abs(err)<.25?Math.max(0,(AP.dr||0)-1):AP.dr||0;if(c.thr>0&&v>165&&Math.abs(err)>.42&&Math.abs(err)<1.9&&Rn<150&&AP.dr<22&&!(p.z>0)){AP.dr++;c.hb=true}}
  if(Math.abs(err)>1.2){vt=Math.min(vt,105);if(c.thr>0&&v>120&&Math.abs(err)>1.7)c.hb=true}
  // krouží kolem ostré odbočky (jede, ale nikam nedojede): couvnout a zkusit to pomalu
- {const O=AP.orb;/* měří se jen skutečné točení; při couvání a pomalém nájezdu ne, jinak by se couvalo pořád dokola */if(!O||c.thr<=0||AP.rev>0||AP.slow>now||Math.hypot(p.x-O.x,p.y-O.y)>190)AP.orb={x:p.x,y:p.y,t:now,q:0,a:p.a};else if((O.q+=Math.abs(wrapA(p.a-O.a)),O.a=p.a,now-O.t>5000)&&O.q>4&&v>40&&vt>0){AP.orb=null;AP.rev=50;AP.slow=now+4500;AP.uq=null}if(AP.slow>now)vt=Math.min(vt,58)}
+ {const O=AP.orb;/* měří se jen skutečné točení; při couvání a pomalém nájezdu ne, jinak by se couvalo pořád dokola */if(!O||c.thr<=0||AP.rev>0||AP.slow>now||Math.hypot(p.x-O.x,p.y-O.y)>190)AP.orb={x:p.x,y:p.y,t:now,q:0,a:p.a};else if((O.q+=Math.abs(wrapA(p.a-O.a)),O.a=p.a,now-O.t>5000&&O.q>4||now-O.t>2200&&O.q>4.9&&!(AP.E&&AP.E.ring))&&v>40&&vt>0){AP.orb=null;AP.rev=50;AP.slow=now+4500;AP.uq=null}if(AP.slow>now)vt=Math.min(vt,58)}
  // kroužení na místě: couvnout a najet znovu
  AP.spin=Math.abs(err)<.2?0:(AP.spin||0)+wrapA(p.a-(AP.la0??p.a));AP.la0=p.a;if(Math.abs(AP.spin)>7.5&&!(AP.rev>0)){AP.spin=0;AP.rev=50}
- if(G.zombie&&vt>0)vt=Math.min(vt,Rn<220?210:320);if(AP.jam&&vt>0)vt=Math.min(vt,Math.max(60,v*.9));if(c.thr>0){if(vt<=0){c.thr=v>12?-1:0;c.ap=1;AP.stk=0;AP._vt=0;return c}if(v>vt+6)c.thr=-clamp((v-vt)/70,.12,1);else if(v>vt-8)c.thr=.15;c.ap=1;
+ if(G.zombie&&vt>0)vt=Math.min(vt,Rn<220?190:260);if(AP.jam&&vt>0)vt=Math.min(vt,Math.max(60,v*.9));if(c.thr>0){if(vt<=0){c.thr=v>12?-1:0;c.ap=1;AP.stk=0;AP._vt=0;return c}if(v>vt+6)c.thr=-clamp((v-vt)/70,.12,1);else if(v>vt-8)c.thr=.15;c.ap=1;
   // zaseknutí: kousek couvnout a najet znovu
   if(AP.rev>0){AP.rev--;c.thr=-1;c.steer=-Math.sign(err||1)*(Math.abs(err)>.25?1:.3)*(AP.rs||1);if(!AP.rev)AP.rs=1;AP.path=null;AP.uq=null;AP.ut=0}else AP.jamTick(p,G.world.cars.some(o=>{if(o===p||o.wreck||o.parked)return false;const r=AP.rel(o);return r&&r.s>0&&r.s<95&&Math.abs(r.lat)<26}))}
  AP._vt=vt;AP._c=c.thr;return c}

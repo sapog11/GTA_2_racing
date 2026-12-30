@@ -29,6 +29,19 @@ const SK={
    ['w','rad','Dosah výbuchu',['+37 %','+79 %','+132 %']],
    ['w','dmg','Síla výbuchu',['+17 %','+33 %','+122 %'],[20000,50000,110000]],
    ['w','spd','Rychlost rakety',['+16 %','+34 %','+52 %']]]},
+  {id:'tesla',ic:'🌩',n:'BLESK',c:'#39a8ff',t:'Řetězový blesk skáče z jednoho na druhého',w:'tesla',own:[3,60000],r:[
+   ['w','cnt','Skoky',['6 cílů','8 cílů','11 cílů'],[20000,50000,110000]],
+   ['w','dmg','Síla',['+42 %','+100 %','+175 %']],
+   ['w','rad','Dosah',['+20 %','+43 %','+73 %']]]},
+  {id:'flame',ic:'🔥',n:'OHEŇ',c:'#ff5a1a',t:'Plameny zpod auta a hořící stopa',w:'flame',own:[3,50000],r:[
+   ['w','dmg','Žár',['+40 %','+90 %','+160 %'],[20000,50000,110000]],
+   ['w','rad','Dosah',['+22 %','+47 %','+75 %']],
+   ['w','len','Hořící stopa',['2,5 s','4 s','6 s']]]},
+  {id:'trik',ic:'🪚',n:'TRIKY',c:'#2fe0c8',t:'Fungují samy, k jakékoli zbrani',r:[
+   ['c','saw','Pily na kolech',['Pily po stranách','Větší a ostřejší','Rozřežou i tanky'],[25000,60000,120000]],
+   ['c','mine','Miny za autem',['Každých 5 s','Každé 3,6 s','Každé 2,4 s'],[25000,60000,120000]],
+   ['c','nfi','Ohnivé nitro',['Stopa hoří 2 s','Stopa 3,5 s','Stopa 5 s'],[20000,50000,100000]],
+   ['c','vln','Zvuková vlna',['Nabití 5,8 s','4,8 s + dosah','3,8 s + omráčení'],[20000,50000,100000]]]},
   {id:'air',ic:'✈',n:'LETADLA',c:'#b25cff',t:'Zbraně všech letadel',r:[
    ['w','rate','Kadence kanónu',['×1,3','×1,6','×2'],0,'fgun'],
    ['w','dmg','Síla kanónu',['×1,4','×1,8','×2,4'],0,'fgun'],
@@ -37,7 +50,7 @@ const SK={
    ['w','cnt','Koberec bomb',['9 bomb','12 bomb','16 bomb'],0,'fbomb'],
    ['w','rad','Dosah bomb',['+23 %','+46 %','+77 %'],0,'fbomb']]}],
  /* obrázky větví v art/skill/<id>.webp; dokud nejsou, kreslí se ikona */
- IMG:{motor:1,nitro:1,pancir:1,mg:1,gren:1,rpg:1,air:1},
+ IMG:{motor:1,nitro:1,pancir:1,mg:1,gren:1,rpg:1,air:1,tesla:1,flame:1,trik:1},
  cur:'motor',
  need(l){return 80+40*(l-1)},
  /* jednorázově: staré zakoupené díly platí nově pro všechna auta, XP za hotové mise */
@@ -47,9 +60,11 @@ const SK={
  lv(k){return(SAVE.sk&&SAVE.sk[k])|0},
  hpM(){return[1,1.15,1.3,1.5][this.lv('hp')]},shM(){return[0,.15,.3,.5][this.lv('shd')]},ramM(){return[1,1.25,1.5,1.8][this.lv('ram')]},
  add(n,q){if(!SAVE.sk)return;SAVE.xp=(SAVE.xp||0)+Math.round(n);let up=0;while(SAVE.xp>=this.need(SAVE.lvl)){SAVE.xp-=this.need(SAVE.lvl);SAVE.lvl++;SAVE.pts+=SAVE.lvl%5?1:2;up=1}if(up){save();if(!q)this.lvlUp()}this.hud()},
- lvlUp(){let e=$('skUp');if(!e){e=document.createElement('div');e.id='skUp';document.body.appendChild(e)}e.innerHTML=`<b>ÚROVEŇ ${SAVE.lvl}</b><span>Máš ${this.pn(SAVE.pts)} na vylepšení</span>`;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');Snd.pb&&Snd.pb('cash',.6);if(Snd.tone){Snd.tone(420,840,.25,'triangle',.18);setTimeout(()=>Snd.tone(630,1260,.35,'triangle',.16),140)}},
+ lvlUp(){let e=$('skUp');if(!e){e=document.createElement('div');e.id='skUp';for(const v of['pointerdown','touchstart'])e.addEventListener(v,q=>q.stopPropagation());e.onclick=q=>{q.stopPropagation();e.classList.remove('on');SK.open()};document.body.appendChild(e)}e.innerHTML=`<i>NOVÁ ÚROVEŇ</i><b>${SAVE.lvl}</b><span>⭐ Máš ${this.pn(SAVE.pts)}</span><u>VYLEPŠIT ▸</u>`;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');Snd.pb&&Snd.pb('cash',.6);if(Snd.tone){Snd.tone(420,840,.25,'triangle',.18);setTimeout(()=>Snd.tone(630,1260,.35,'triangle',.16),140)}},
  pn(n){return n+(n===1?' bod':n>1&&n<5?' body':' bodů')},
- hud(){const b=$('skB');if(!b||!SAVE.sk)return;const k=SAVE.lvl+'|'+SAVE.pts+'|'+Math.round(SAVE.xp/this.need(SAVE.lvl)*40);if(k===this.hk)return;this.hk=k;b.innerHTML=`<b>LV ${SAVE.lvl}</b><i><u style="width:${Math.min(100,SAVE.xp/this.need(SAVE.lvl)*100)}%"></u></i>${SAVE.pts?`<em>+${SAVE.pts}</em>`:''}`;b.classList.toggle('hot',SAVE.pts>0)},
+ hud(){const b=$('skB');if(!b||!SAVE.sk)return;const k=SAVE.lvl+'|'+SAVE.pts+'|'+Math.round(SAVE.xp/this.need(SAVE.lvl)*40);if(k===this.hk)return;this.hk=k;b.innerHTML=`<b>LV ${SAVE.lvl}</b><i><u style="width:${Math.min(100,SAVE.xp/this.need(SAVE.lvl)*100)}%"></u></i>${SAVE.pts?`<em>⭐ ${SAVE.pts}</em>`:''}`;b.classList.toggle('hot',SAVE.pts>0);this.fit()},
+ /* řádek úkolu vždy až pod rámečkem AUTO, ať se nepřekrývají */
+ fit(){const b=$('skB'),o=$('obj'),x=b&&b.closest('.hbox');if(!x||!o)return;const r=x.getBoundingClientRect();if(r.height)o.style.setProperty('top',Math.round(r.bottom+4)+'px','important')},
  /* úroveň, další cena */
  get(B,r){return r[0]==='c'?this.lv(r[1]):(((SAVE.wup||{})[r[5]||B.w]||{})[r[1]]|0)},
  price(r,i){return(r[4]||this.K3)[i]},
@@ -113,8 +128,10 @@ window.SK=SK;window.BC=BC;
 {const s=document.createElement('style');s.textContent=`
 #skB{position:relative;pointer-events:auto;margin:-5px 0 -6px auto;padding:2px 7px 5px;border:1px solid rgba(255,255,255,.28);border-radius:6px;background:rgba(8,9,16,.6);color:#fff;font:700 12px/1.25 Oswald,sans-serif;letter-spacing:.5px;white-space:nowrap;cursor:pointer}#skB::after{content:'';position:absolute;inset:-12px -10px -12px -12px}
 #skB i{position:absolute;left:4px;right:4px;bottom:2px;height:2px;border-radius:2px;background:#33384a;overflow:hidden}#skB u{display:block;height:100%;background:#7bd34a}#skB em{font-style:normal;background:#ffcc1a;color:#111;border-radius:4px;padding:0 4px;margin-left:4px}
-#skB.hot{border-color:#ffcc1a;animation:skp 1.6s ease-in-out infinite}@keyframes skp{50%{box-shadow:0 0 12px rgba(255,204,26,.75)}}
-#skUp{position:fixed;left:50%;top:34%;z-index:60;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;text-align:center;color:#fff;font:600 15px Oswald,sans-serif;text-shadow:0 2px 6px #000}#skUp b{display:block;font:400 42px Bangers,Impact,sans-serif;letter-spacing:3px;color:#ffcc1a;text-shadow:3px 3px 0 #111}#skUp.on{animation:sku 2.2s ease-out}@keyframes sku{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}20%,80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+#skB.hot{border:2px solid #111;background:#ffcc1a;color:#111;font-size:14px;padding:3px 8px 6px}#skB.hot em{background:#111;color:#ffcc1a}#skB.hot i{background:#8a6a00}#skB.hot u{background:#111}#skB.hot{animation:skp 1.6s ease-in-out infinite}@keyframes skp{50%{box-shadow:0 0 12px rgba(255,204,26,.75)}}
+#skUp{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 178px);z-index:60;display:none;grid-template-columns:auto auto;column-gap:14px;align-items:center;transform:translateX(-50%);padding:10px 16px;border:3px solid #ffcc1a;border-radius:14px;background:rgba(12,13,24,.94);box-shadow:0 0 0 3px #000,0 0 34px rgba(255,204,26,.65);color:#fff;font:700 15px/1.15 Oswald,sans-serif;white-space:nowrap;cursor:pointer;pointer-events:auto;touch-action:manipulation}
+#skUp i{font-style:normal;color:#ffe27a;letter-spacing:1px}#skUp b{grid-column:1;grid-row:1/4;order:-1;font:400 60px/1 Bangers,Impact,sans-serif;color:#ffcc1a;text-shadow:3px 3px 0 #000}#skUp i,#skUp span,#skUp u{grid-column:2}#skUp u{text-decoration:none;margin-top:5px;padding:5px 12px;border-radius:8px;background:#ffcc1a;color:#111;text-align:center;font-size:16px}
+#skUp.on{display:grid;animation:sku 5.5s ease-out forwards}@keyframes sku{0%{opacity:0;transform:translateX(-50%) scale(.4)}5%{opacity:1;transform:translateX(-50%) scale(1.14)}9%,92%{opacity:1;transform:translateX(-50%) scale(1);visibility:visible}100%{opacity:0;transform:translateX(-50%) scale(.9);visibility:hidden}}@media(max-height:520px){#skUp{top:64px}}
 #skT{position:fixed;inset:0;z-index:220;display:none;flex-direction:column;background:radial-gradient(120% 80% at 50% 0,#1b2033,#07080c 70%);color:#f3efe6;font-family:Oswald,sans-serif;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none}#skT.on{display:flex}#skT button{font-family:inherit;color:inherit;cursor:pointer}
 #skT .stop{display:flex;align-items:center;gap:12px;max-width:760px;width:100%;margin:0 auto}#skT .slv{display:flex;align-items:center;gap:9px;flex:1}#skT .slv>b{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:3px solid #7bd34a;font:400 24px Bangers,sans-serif;color:#fff}#skT .slv small{display:block;font-size:11px;color:#9a9eb2;letter-spacing:1px}#skT .slv>div{flex:1;max-width:220px}#skT .slv i{display:block;height:7px;border-radius:4px;background:#2c3040;overflow:hidden;margin:2px 0}#skT .slv u{display:block;height:100%;background:#7bd34a}
 #skT .spt{text-align:right}#skT .spt b{display:block;font:400 22px Bangers,sans-serif;letter-spacing:1px;color:#8b90a5}#skT .spt b.h{color:#ffcc1a}#skT .spt small{font-size:13px;color:#cfd3e2}#skT .sx{width:44px;height:44px;border-radius:10px;border:1px solid #3a4056;background:#161925;font-size:18px}
