@@ -63,7 +63,7 @@ function botAI(w,c,dt){
   return{thr,steer}}
 function botFeed(t){BW.feed.unshift({t,l:4.5});BW.feed.length=Math.min(BW.feed.length,3)}
 function botDead(w,c){const p=w.player,k=c.lastBy;
-  if(k==='P'||(!k&&p&&p.air&&Math.hypot(c.x-p.x,c.y-p.y)<1600)){BW.kills++;BW.streak=w.t-BW.lastK<10?BW.streak+1:1;BW.lastK=w.t;const m=Math.round((150+140*(c.lvl||1))*Math.min(BW.streak,4));SAVE.cash+=m;save();
+  if(k==='P'||(!k&&p&&p.air&&Math.hypot(c.x-p.x,c.y-p.y)<1600)){BW.kills++;BW.streak=w.t-BW.lastK<10?BW.streak+1:1;BW.lastK=w.t;const m=Math.round((600+400*(c.lvl||1))*Math.min(BW.streak,4));SAVE.cash+=m;window.SK&&SK.add(20+5*(c.lvl||1));save();
     floatMsg(`💀 ${c.name.toUpperCase()} ZNIČEN! +${m} Kč`+(BW.streak>1?` • SÉRIE ×${Math.min(BW.streak,4)}`:''),1.6);botFeed('TY ✖ '+c.name)}
   else if(k&&k.bot){k.kills++;botFeed(k.name+' ✖ '+c.name)}}
 function botClear(w){for(let i=w.cars.length-1;i>=0;i--)if(w.cars[i].bot&&!w.cars[i].airM)w.cars.splice(i,1);const h=document.getElementById('botHud');if(h)h.style.display='none'}

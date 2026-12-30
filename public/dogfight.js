@@ -79,7 +79,7 @@ function dfClear(){for(const b of DF.bots){if(b.mesh)R3.scene.remove(b.mesh);if(
 function dfEnd(quiet){if(!DF.on)return;DF.on=false;document.body.classList.remove('df');const res=DF.bots.map(b=>({n:b.name,k:b.kills,d:b.deaths,c:b.col}));dfClear();
  if(typeof FLY!=='undefined')for(let i=FLY.shots.length-1;i>=0;i--)if(FLY.shots[i].o)FLY.shots.splice(i,1);
  const dm=$('dfDmg');if(dm)dm.style.opacity=0;if(quiet)return;
- if(DF.mis){const M=DF.mis,won=!!DF.won,first=won&&!(SAVE.dfMis&&SAVE.dfMis[M.id]);let rew=0;if(won){rew=first?M.rew:Math.round(M.rew*.3);SAVE.cash+=rew;DF.cash+=rew;SAVE.dfMis=SAVE.dfMis||{};SAVE.dfMis[M.id]=1;save();AN&&AN.ev&&AN.ev('airmission_win',{id:M.id})}
+ if(DF.mis){const M=DF.mis,won=!!DF.won,first=won&&!(SAVE.dfMis&&SAVE.dfMis[M.id]);let rew=0;if(won){rew=first?M.rew:Math.round(M.rew*.3);SAVE.cash+=rew;DF.cash+=rew;window.SK&&SK.add(first?120:40);SAVE.dfMis=SAVE.dfMis||{};SAVE.dfMis[M.id]=1;save();AN&&AN.ev&&AN.ev('airmission_win',{id:M.id})}
   const el=$('dfRes');el.innerHTML=`<h3>${won?'🏆 MISE SPLNĚNA!':'☠ MISE NESPLNĚNA'}</h3><p style="margin:4px 0 8px">${M.ic} ${M.n}</p>${won&&M.boss?'<p style="color:#ffcc1a">Doktor Rap skončil v Labi i se zlatým mikrofonem. Ústí si zase pustí, co chce!</p>':''}${won?'':`<p>${DF.t<=0?'Došel čas.':'Sestřelili tě '+DF.deaths+'×.'} Zkus to znovu!</p>`}
 <div>Sestřelů: <b>${DF.kills}</b> / ${DF.n} • Vyděláno: <b style="color:#7bd34a">${DF.cash.toLocaleString('cs-CZ')} Kč</b>${rew?` (odměna za misi ${rew.toLocaleString('cs-CZ')} Kč${first?'':' — opakování'})`:''}</div>
 <button class="go" data-a="1">${won?'🔁 ZNOVU':'⚔ ZKUSIT ZNOVU'}</button><button class="go x" data-x="1">ZAVŘÍT</button>`;
@@ -134,7 +134,7 @@ function dfDmg(v,d,by){const w=G.world,p=w.player;
  if(v.inv>0)return;v.hp-=d;if(by!=='P'&&by)v.tg=by;if(v.hp<=0)dfKill(v,by)}
 
 function dfKill(v,by){const w=G.world,p=w.player,kn=by==='P'?'TY':by&&by.name?by.name:'';
- if(by==='P'){DF.kills++;DF.streak=w.t-DF.lastK<10?DF.streak+1:1;DF.lastK=w.t;const c=dfRew(DF.n)*(DF.streak>1?2:1);SAVE.cash+=c;DF.cash+=c;save();floatMsg('💥 SESTŘELEN '+v.name+'! +'+c.toLocaleString('cs-CZ')+' Kč'+(DF.streak>1?' (SÉRIE ×'+DF.streak+')':''),1.8);Snd.cash&&Snd.cash()}
+ if(by==='P'){DF.kills++;DF.streak=w.t-DF.lastK<10?DF.streak+1:1;DF.lastK=w.t;const c=dfRew(DF.n)*(DF.streak>1?2:1);SAVE.cash+=c;DF.cash+=c;window.SK&&SK.add(25);save();floatMsg('💥 SESTŘELEN '+v.name+'! +'+c.toLocaleString('cs-CZ')+' Kč'+(DF.streak>1?' (SÉRIE ×'+DF.streak+')':''),1.8);Snd.cash&&Snd.cash()}
  else if(by&&by.dfb)by.kills++;
  dfFeed(kn?`${kn} 💥 ${v===p?'TY':v.name}`:`${v===p?'TY':v.name} havaroval`);
  if(v===p){DF.deaths++;DF.streak=0;dfBoom(p.x,p.y,p.z,1.5);if(DF.mis&&DF.deaths>=DF.lives){floatMsg('☠ MISE NESPLNĚNA',2);setTimeout(()=>dfEnd(0),50);return}floatMsg('☠ SESTŘELIL TĚ '+(kn||'NĚKDO')+'!'+(DF.mis?' ŽIVOTY: '+(DF.lives-DF.deaths):' NOVÉ LETADLO…'),2);
