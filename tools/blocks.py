@@ -83,9 +83,9 @@ def build(fn):
             b=fit([P[i] for i in g],wd2)
             if b[0] is not None:a=b
         return a
-    # prostor před domem: zkouší se největší odstup od vozovky, který dům skoro nezmenší a nikam daleko neposune
+    # prostor před domem: jen úzká předzahrádka, ať je ulice sevřená domy; zkouší se největší odstup, který dům skoro nezmenší a nikam daleko neposune
     def steps(g):
-        n=S.get('d');A=sum(P[i].area for i in g);w=[80,64,50,38] if n in PANEL and A>2500 else [38,32] if n in(None,'centrum') else [74,60,48,38,30] if len(g)<4 and A<14000 else [48,38,30]
+        n=S.get('d');A=sum(P[i].area for i in g);w=[46,38,32] if n in PANEL and A>2500 else [32] if n in(None,'centrum') else [36,31]
         return [x for x in w if x>WMIN] if S.get('walk')!=12 else []
     def wide(g,done):
         base=None
