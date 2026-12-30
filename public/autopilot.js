@@ -93,11 +93,20 @@ AP.ahead=function(p,len){this.prep();const walk=(P,i,len)=>{for(;i<P.length-1;i+
  if(this.live===1&&this.path&&this.path.length>this.i+2){const r=walk(this.path,this.i+1,len);if(typeof r==='object')return r;if(r<len*.45)return this.path[this.path.length-1]}
  const n=this.near(p.x,p.y,p.a);if(!n)return null;let E=n.E,dir=n.dir,L=lanePts(E,dir),b=0,bd=1e18;for(let i=0;i<L.length;i++){const d=Math.hypot(L[i].x-p.x,L[i].y-p.y)-((L[i].x-p.x)*Math.cos(p.a)+(L[i].y-p.y)*Math.sin(p.a)>0?60:0);if(d<bd){bd=d;b=i}}
  for(let g=0;g<14;g++){const r=walk(L,b,len);if(typeof r==='object')return r;const end=L[L.length-1];len=r;const a=this.head(E,dir,true),C=this.cand(dir>0?E.b:E.a,E).filter(o=>o.E!==E&&!(AP.ow(o.E)&&o.dir<0));if(!C.length)return end;let o=null,s=9;for(const c of C){const q=Math.abs(wrapA(this.head(c.E,c.dir)-a))+(c.E.w<E.w-.2?.25:0);if(q<s){s=q;o=c}}E=o.E;dir=o.dir;L=lanePts(E,dir);b=0}return L[0]};
+/* souboj s bossem: cíl trasy se posouvá jen občas (přepočet celé sítě je drahý) */
+AP.bossGoal=function(b,now){const q=this.bg;if(!q||q.b!==b||now-q.t>1500&&Math.hypot(q.x-b.x,q.y-b.y)>160)this.bg={b,x:b.x,y:b.y,t:now,k:'boss'};return this.bg};
+/* blízko bosse krouží kolem něj; když mu dům stojí v cestě, jede dál po silnici */
+AP.circle=function(p,c,b){const d=Math.hypot(b.x-p.x,b.y-p.y);if(d>470)return false;const R=b.king?330:b.zb===2?250:215,a0=Math.atan2(p.y-b.y,p.x-b.x);let q=null;
+ for(const s of[this.cs||1,-(this.cs||1)]){for(const k of[.95,.6,.35]){const x=b.x+Math.cos(a0+k*s)*R,y=b.y+Math.sin(a0+k*s)*R;if(!apSol(x,y)&&tileAt(Math.floor(x/T),Math.floor(y/T))!==WATER&&this.los(p.x,p.y,x,y)){q={x,y};this.cs=s;break}}if(q)break}
+ if(!q)return false;const e=wrapA(Math.atan2(q.y-p.y,q.x-p.x)-p.a),v=Math.abs(p.v);this.live=2;this.out=false;c.ap=1;
+ if(this.rev>0){this.rev--;c.thr=-1;c.steer=-Math.sign(e||1)*.9;return true}
+ const vt=Math.abs(e)>1.2?110:Math.abs(e)>.6?160:235;c.steer=clamp(e*1.9,-1,1);c.thr=v>vt+15?-.4:v>vt?.1:1;if(Math.abs(e)>2.1&&v<60){this.rev=34;return true}this.jamTick(p,false);return true};
 function apOn(){return isTouch&&SAVE.autopilot!==false&&U0&&RG&&RG.edges.length}
 function autopilot(p,c,A){const now=performance.now(),man=(A.r?1:0)-(A.l?1:0);AP.live=0;if(p.air)return c;AP.prep();
  for(const k of['l','r']){if(A[k]){if(!AP.hold[k])AP.hold[k]=now}else if(AP.hold[k]){const dur=now-AP.hold[k];AP.hold[k]=0;AP.path=null;if(dur<200){AP.pref=k==='r'?1:-1;AP.prefT=now;const h=$('apHint');h.textContent=k==='r'?'➡ Na další křižovatce DOPRAVA':'⬅ Na další křižovatce DOLEVA';h.classList.add('on')}}}
  if(AP.pref&&now-AP.prefT>12000){AP.pref=0;$('apHint').classList.remove('on')}
- AP.goalTick(G.world,p);const GT=navTarget();AP.route(GT);if(man){AP.path=null;AP.relT=now;AP.stk=0;c.steer=man;return c}
+ AP.goalTick(G.world,p);const BT=ZB.tg(),GT=BT?AP.bossGoal(BT,now):navTarget();AP.route(GT);if(man){AP.path=null;AP.relT=now;AP.stk=0;c.steer=man;return c}
+ if(BT&&c.thr>0&&AP.circle(p,c,BT)){AP.path=null;return c}
  if(!AP.path)AP.snap(p);{const tl=tileAt(Math.floor(p.x/T),Math.floor(p.y/T)),no=!AP.path||AP.path.length<2;if(tl===ROAD||tl===BRIDGE)AP.out=false;else if(no)AP.out=true;else if(!AP.out&&now-(AP.chk||0)>300){AP.chk=now;const q=AP.path[Math.min(AP.path.length-1,AP.i+1)],A=AP.path[AP.i],vx=q.x-A.x,vy=q.y-A.y,f=clamp(((p.x-A.x)*vx+(p.y-A.y)*vy)/(vx*vx+vy*vy||1),0,1);if(!AP.los(p.x,p.y,A.x+vx*f,A.y+vy*f))AP.out=true}
   if(AP.out){if(AP.flee(p,c,now)){AP.path=null;return c}if(no){c.steer=man;return c}}}
  if(AP.track(p,260+Math.abs(p.v)*.5)>T*2.2){AP.snap(p);if(!AP.path||AP.path.length<2)return c}AP.extend();
@@ -118,7 +127,7 @@ function autopilot(p,c,A){const now=performance.now(),man=(A.r?1:0)-(A.l?1:0);AP
  // bod uvnitř nejmenšího poloměru otáčení je nedosažitelný (auto by kolem něj kroužilo) -> mířit dál
  {const Rm=100/turn*1.08;for(let g=0;g<9;g++){const q=S[Math.min(S.length-1,Math.max(2,Math.round(la/16)))],e=wrapA(Math.atan2(q.y-p.y,q.x-p.x)-p.a),k=Math.sign(e)||1;if(Math.hypot(q.x-(p.x-Math.sin(p.a)*k*Rm),q.y-(p.y+Math.cos(p.a)*k*Rm))>=Rm)break;la+=20}}
  const q=S[Math.min(S.length-1,Math.max(2,Math.round(la/16)))];let tx=q.x-q.uy*AP.off,ty=q.y+q.ux*AP.off;
- if(GT){const gd=Math.hypot(GT.x-p.x,GT.y-p.y),bag=AP.tgt&&AP.tgt.bag&&GT.k===AP.tgt.k;if(gd<(bag?330:200)){let fr=true;for(let i=1;i<8&&fr;i++)if(apSol(p.x+(GT.x-p.x)*i/8,p.y+(GT.y-p.y)*i/8))fr=false;const ga=Math.abs(wrapA(Math.atan2(GT.y-p.y,GT.x-p.x)-p.a));if(fr&&ga<1.9&&gd>30){tx=GT.x;ty=GT.y;if(ga>.5)vt=Math.min(vt,150)}}
+ if(GT&&!BT){const gd=Math.hypot(GT.x-p.x,GT.y-p.y),bag=AP.tgt&&AP.tgt.bag&&GT.k===AP.tgt.k;if(gd<(bag?330:200)){let fr=true;for(let i=1;i<8&&fr;i++)if(apSol(p.x+(GT.x-p.x)*i/8,p.y+(GT.y-p.y)*i/8))fr=false;const ga=Math.abs(wrapA(Math.atan2(GT.y-p.y,GT.x-p.x)-p.a));if(fr&&ga<1.9&&gd>30){tx=GT.x;ty=GT.y;if(ga>.5)vt=Math.min(vt,150)}}
   if(!bag&&!G.zombie&&!(GT.k==null&&G.mode!=='roam')){if(gd<88||AP.hold2)vt=0;else vt=Math.min(vt,Math.sqrt(60*60+2*dec*Math.max(0,gd-80)))}}
  /* povolená rychlost neskáče nahoru uprostřed zatáčky */if(vt>0){vt=Math.min(vt,(AP.vm||0)>60?AP.vm+5:1e9);AP.vm=vt>2000?0:vt}else AP.vm=0;
  const err=wrapA(Math.atan2(ty-p.y,tx-p.x)-p.a),d=Math.max(30,Math.hypot(tx-p.x,ty-p.y));

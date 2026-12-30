@@ -38,8 +38,8 @@ const ZC={
   if(l>6500){let r=5000;for(let i=1;i<P.length;i++){const A=P[i-1],B=P[i],d=Math.hypot(B.x-A.x,B.y-A.y);if(d>=r){S={x:A.x+(B.x-A.x)*r/d,y:A.y+(B.y-A.y)*r/d,n:'➜ '+n,mid:1,rem:l-5000};break}r-=d}}
   Z.safe=S;Z.chk=3;NAV.to={id:'z:safe',x:S.x,y:S.y,name:S.n};NAV.key=''},
  /* dojel k zelenému sloupu */
- hit(w,p){const Z=G.zombie,S=Z.safe;if(!S.mid)ZX.leave();if(S.mid){Z.score+=300;p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.2);RS.nitro=Math.min(1,(RS.nitro||0)+.4);floatMsg('✚ KONTROLNÍ BOD +300',1.4);return}
-  const b=1000+Z.lv*150;Z.score+=b;p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.5);RS.nitro=1;const i=Z.lv,T0=i?this.L[i-1][2]:0,T1=this.L[i][2];
+ hit(w,p){const Z=G.zombie,S=Z.safe;if(!S.mid)ZX.leave();if(S.mid){Z.score+=300;p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.2);RS.nitro=Math.min(1,(RS.nitro||0)+.4);MUN.give('mg');floatMsg('✚ KONTROLNÍ BOD +300',1.4);return}
+  const b=1000+Z.lv*150;Z.score+=b;p.hp=Math.min(p.maxhp,p.hp+p.maxhp*.5);RS.nitro=1;for(const k of wpnList())MUN.give(k);const i=Z.lv,T0=i?this.L[i-1][2]:0,T1=this.L[i][2];
   if(i<this.L.length-1&&i>(SAVE.zlv||0)){/* pokračuje se od posledního dokončeného místa */SAVE.zlv=i;save()}if(T1!==T0&&i<this.L.length-1){this.big(this.T[T1]);toast('🏙 '+this.T[T1]+' — odtud můžeš příště začít');Snd.pb&&Snd.pb('cash',.8)}else this.big(this.L[i][1]);
   floatMsg('🏁 ÚROVEŇ '+(i+1)+' HOTOVÁ +'+b,2);Z.lv++;
   if(Z.lv>=this.L.length){Z.lv=0;Z.lap=(Z.lap||0)+1;Z.wave+=3;Z.score+=50000;this.big('KRAJ JE VOLNÝ!');toast('🏆 Projel jsi celý kraj! +50 000 — a teď znovu, hůř.')}},

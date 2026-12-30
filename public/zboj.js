@@ -1,3 +1,12 @@
+/* SOUBOJ S BOSSEM: Z.ft = boss, na kterého se hráč soustředí (autopilot krouží, kulomet míří na něj). Tlačítko přepíná boj / jet dál. */
+const ZB={
+ live(b){const w=G.world;return!!b&&!b.dead&&!b.wreck&&b.hp>0&&(b.zombie?w.peds:w.cars).includes(b)},
+ tg(){const Z=G.zombie;if(!Z||!Z.ft)return null;if(!this.live(Z.ft))Z.ft=null;return Z.ft},
+ all(){const Z=G.zombie,L=G.world.peds.filter(q=>q.boss&&!q.dead);if(Z.bf)L.push(Z.bf.c);for(const F of Z.ob||[])L.push(F.c);return L.filter(b=>this.live(b))},
+ near(p){let b=null,bd=1500;for(const q of this.all()){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;b=q}}return b},
+ set(b){const Z=G.zombie;if(!Z)return;Z.ft=b||null;AP.path=null;AP.bg=null;this.ui()},
+ ui(){let e=$('zFt');const p=G.world&&G.world.player,b=G.zombie&&!G.zombie.dead&&G.mode==='roam'&&p?this.tg()||this.near(p):null,k=b?(this.tg()?2:1):0;if(!e){if(!k)return;e=document.createElement('button');e.id='zFt';e.style.cssText='position:fixed;left:max(12px,env(safe-area-inset-left));bottom:'+(isTouch?'38%':'34%')+';z-index:40;padding:9px 12px;min-height:44px;border-radius:12px;border:2px solid;font:700 15px Oswald,sans-serif;white-space:nowrap;cursor:pointer;touch-action:manipulation';for(const v of['pointerdown','touchstart'])e.addEventListener(v,x=>x.stopPropagation());e.addEventListener('click',x=>{x.stopPropagation();e.blur();Snd.click();if(this.tg())this.set(null);else this.set(this.near(G.world.player))});document.body.appendChild(e)}
+  if(this.k===k)return;this.k=k;e.style.display=k?'':'none';e.textContent=k===2?'🏁 PROJET DÁL':'💀 DO BOJE!';e.style.background=k===2?'rgba(10,30,16,.82)':'rgba(120,16,10,.88)';e.style.color=k===2?'#9dffb0':'#fff';e.style.borderColor=k===2?'#5affa0':'#ff7a1a'}};
 /* ZOMBIE: boje aut. Start až po načtení, zbraně na autech zombíků, boss na bojovém náklaďáku v cíli každé úrovně. */
 const ZX={
  /* dokud není město i zombíci načtení, nic se nehýbe a nikdo neútočí */
@@ -9,12 +18,12 @@ const ZX={
  KD:[{},{hp:150,L:48,Wd:23},{hp:300,max:195,acc:160,turn:2.1,L:64,Wd:27},{hp:230,max:210,acc:180,turn:2.3,L:54,Wd:26},{hp:170,max:240,acc:225,L:46,Wd:24}],WK:[0,1,2,2,0],
  kind(Z){const r=R(),v=Math.min(8,Z.wave+Z.lv/3);return r<.24?0:r<.44?4:r<.62?1:r<.8+v*.004?3:2},
  /* síla protivníků roste s úrovní */
- k(){const Z=G.zombie;return Math.min(1.15,.5+Z.lv*.03+(Z.lap||0)*.2)},
+ k(){const Z=G.zombie;return Math.min(1.15,.5+Z.lv*.03+(Z.lap||0)*.2)*Math.pow(ARM.dmK(),.5)},
  /* zátaras: auta napříč přes silnici před hráčem, vždy zůstane mezera */
  block(w,p){const Z=G.zombie;if(!Z.safe)return false;const P=ZC.path(p,Z.safe);if(!P||P.length<2)return false;let r=isTouch?820:1000;for(let i=1;i<P.length;i++){const A=P[i-1],B=P[i],d=Math.hypot(B.x-A.x,B.y-A.y);if(d<r){r-=d;continue}if(d<90)return false;const ux=(B.x-A.x)/d,uy=(B.y-A.y)/d,x=A.x+ux*r,y=A.y+uy*r,q=roadNear(x,y),E=RG&&ZC.at(x,y).E,hw=Math.max(40,(E?E.w:2)*T/2),nx=-uy,ny=ux,gap=R()<.5?-1:1,n=hw>85?3:2;if(Math.hypot(x-p.x,y-p.y)<500)return false;
    for(let j=0;j<n;j++){const o=gap*(-hw+22+j*42),cx=x+nx*o+ux*(j%2?16:0),cy=y+ny*o+uy*(j%2?16:0);if(BLK.solid(cx,cy))continue;const c=this.car(w,p,cx,cy,[2,3,1][(j+Z.kills)%3]);c.a=Math.atan2(ny,nx)+rr(-.15,.15);c.v=0;c.parked=true;c.bk0=[ux,uy];c.ft=rr(.4,1.4)}
    toast('⛔ ZÁTARAS!');return true}return false},
- car(w,p,x,y,zi){const k=zi===undefined?this.kind(G.zombie):zi,S=chaseSpec(Object.assign({},ZCAR,this.KD[k]),null),pm=p&&p.st?p.st.max*(p.st.drv||1):0;/* musí hráče dohnat: lehká auta jsou o kousek rychlejší, náklaďák o kousek pomalejší */S.max=Math.max(S.max,pm*[1.08,1.02,.93,.97,1.05][k]);S.acc=Math.max(S.acc,(p&&p.st?p.st.acc:0)*[.95,.85,.65,.75,.9][k]);const c=makeCar(S,x,y,Math.atan2(p.y-y,p.x-x),'police');c.zcar=1;c.zi=k;c.name='🧟';c.v=60;c.ft=rr(1.2,2.6);w.cars.push(c);return c},
+ car(w,p,x,y,zi){const k=zi===undefined?this.kind(G.zombie):zi,S=chaseSpec(Object.assign({},ZCAR,this.KD[k],{hp:Math.round((this.KD[k].hp||ZCAR.hp)*(1+(ARM.hpK()-1)*.7))}),null),pm=p&&p.st?p.st.max*(p.st.drv||1):0;/* musí hráče dohnat: lehká auta jsou o kousek rychlejší, náklaďák o kousek pomalejší */S.max=Math.max(S.max,pm*[1.08,1.02,.93,.97,1.05][k]);S.acc=Math.max(S.acc,(p&&p.st?p.st.acc:0)*[.95,.85,.65,.75,.9][k]);const c=makeCar(S,x,y,Math.atan2(p.y-y,p.x-x),'police');c.zcar=1;c.zi=k;c.name='🧟';c.v=60;c.ft=rr(1.2,2.6);w.cars.push(c);return c},
  near(p,a,b){const q=zSpot(p,a,b);return q&&roadNear(q.x,q.y)},
  sees(c,p){const dx=p.x-c.x,dy=p.y-c.y;for(let i=1;i<9;i++)if(BLK.solid(c.x+dx*i/9,c.y+dy*i/9))return false;return true},
  /* většinou krouží kolem hráče a střílejí, jen občas jedno auto na chvíli najede přímo; na silnici jedou vedle něj */
@@ -33,17 +42,17 @@ const ZX={
    else if(k===1){const n=B?3:1;for(let i=0;i<n;i++){const a=ang+(i-(n-1)/2)*.2+rr(-.04,.04);w.bullets.push({x:c.x+Math.cos(a)*c.L*.7,y:c.y+Math.sin(a)*c.L*.7,vx:Math.cos(a)*430,vy:Math.sin(a)*430,life:1.7,dmg:0,ex:1,rk:1,rad:70,edmg:(B?34:22)*K,own:c,vmax:430})}c.mf=.12;c.ft=B?rr(1.8,2.6):rr(3.6,5.4);Snd.nz&&Snd.nz(.45,'lowpass',900,.35)}
    else{const n=B?3:1;for(let i=0;i<n;i++)Z.acid.push({x:p.x+p.vx*1.1+(i?rr(-120,120):0),y:p.y+p.vy*1.1+(i?rr(-120,120):0),sx:c.x,sy:c.y,r:62,t:0,warn:1.5,fly:.8,max:6});c.ft=B?rr(2,2.8):rr(4,6)}}},
  N:['Řezník z Krásného Března','Kat ze Střekova','Obr z Klíše','Netvor z Bukova','Masař z Vaňova','Hrobař z Povrl','Popelář z Trmic','Převozník z Děčína','Skalní dědek z Tisé'],
- start(w,p){const Z=G.zombie,S=Z.safe,q=roadNear(S.x,S.y),F=Z.lv%3===1,hp=Math.round((520+Z.lv*35+(Z.lap||0)*500)*(F?1.4:1)),c=makeCar(F?{id:'zfura',col:'#3e4a2c',max:205,acc:150,turn:1.8,grip:6,hp,L:128,Wd:34,zcar:1}:{id:'zboss',col:'#3e4a2c',max:235,acc:190,turn:2.4,grip:6,hp,L:78,Wd:36,zcar:1},q.x,q.y,Math.atan2(p.y-q.y,p.x-q.x),'police');
+ start(w,p){const Z=G.zombie,S=Z.safe,q=roadNear(S.x,S.y),F=Z.lv%3===1,hp=Math.round((520+Z.lv*35+(Z.lap||0)*500)*(F?1.4:1)*ARM.bossK()),c=makeCar(F?{id:'zfura',col:'#3e4a2c',max:205,acc:150,turn:1.8,grip:6,hp,L:128,Wd:34,zcar:1}:{id:'zboss',col:'#3e4a2c',max:235,acc:190,turn:2.4,grip:6,hp,L:78,Wd:36,zcar:1},q.x,q.y,Math.atan2(p.y-q.y,p.x-q.x),'police');
   c.zcar=1;c.zb=F?2:1;c.zi=3;c.name='💀 '+this.N[Z.lv%this.N.length];c.ft=1.5;w.cars.push(c);Z.bf={c,n:this.N[Z.lv%this.N.length],t:0,mt:0,mx:c.x,my:c.y};
   const n=isTouch?2+(Z.lv>8?1:0):2+Math.min(2,Z.lv>>3);for(let i=0;i<n;i++){const r=this.near(p,380,650);if(r)this.car(w,p,r.x,r.y,[4,3,1][i%3])}
   toast((F?'🚛 BOSS FURA: ':'💀 BOSS: ')+Z.bf.n);Snd.alarm&&Snd.alarm();Snd.tone&&Snd.tone(65,38,1.4,'sawtooth',.35);shake(8);NAV.key='';BC.z(Z.bf.n,0)},
  /* boss je u cíle, ale zelený kruh zůstává na místě a platí pořád; zabitý boss = odměna navíc */
- tick(w,p,dt){const Z=G.zombie,S=Z.safe,F=Z.bf;this.fire(w,p,dt);this.old(w,p);if(!F){Z.blk=(Z.blk===undefined?26:Z.blk)-dt;if(Z.blk<=0){const n=w.cars.filter(c=>c.zcar&&!c.wreck).length;Z.blk=n<this.max(Z)+1&&Math.hypot(S.x-p.x,S.y-p.y)>1500&&this.block(w,p)?rr(34,52):6}if(ZC.ok()&&!S.mid&&!S.boss&&Math.hypot(S.x-p.x,S.y-p.y)<560){S.boss=1;this.start(w,p)}return false}
+ tick(w,p,dt){const Z=G.zombie,S=Z.safe,F=Z.bf;if((ZB.t=(ZB.t||0)-dt)<=0){ZB.t=.3;ZB.ui()}this.fire(w,p,dt);this.old(w,p);if(!F){Z.blk=(Z.blk===undefined?26:Z.blk)-dt;if(Z.blk<=0){const n=w.cars.filter(c=>c.zcar&&!c.wreck).length;Z.blk=n<this.max(Z)+1&&Math.hypot(S.x-p.x,S.y-p.y)>1500&&this.block(w,p)?rr(34,52):6}if(ZC.ok()&&!S.mid&&!S.boss&&Math.hypot(S.x-p.x,S.y-p.y)<560){S.boss=1;this.start(w,p)}return false}
   const c=F.c;F.t+=dt;if(c.wreck||!w.cars.includes(c)){this.won(w,p,c);return false}
   const d=Math.hypot(c.x-p.x,c.y-p.y);
   F.mt+=dt;if(F.mt>1.6){const mv=Math.hypot(c.x-F.mx,c.y-F.my);F.bad=mv<30&&d>150?(F.bad||0)+1:0;F.mt=0;F.mx=c.x;F.my=c.y;
    if(d>1500||F.bad>2){const q=this.near(p,460,760);if(q){c.x=q.x;c.y=q.y;c.vx=c.vy=c.v=0;c.a=Math.atan2(p.y-q.y,p.x-q.x);F.bad=0}}}
-  if(!F.h&&c.hp<c.maxhp*.5){F.h=1;toast('⚠ BOSS VOLÁ POSILY!');zSpawn(w,p,isTouch?5:10);for(let i=0;i<2;i++){const r=this.near(p,420,700);if(r)this.car(w,p,r.x,r.y)}}
+  if((F.h|0)<(ARM.pow()>.4?2:1)&&c.hp<c.maxhp*(F.h?.25:.55)){F.h=(F.h|0)+1;MUN.drop(w,c.x,c.y,2);toast('⚠ BOSS VOLÁ POSILY!');zSpawn(w,p,Math.round((isTouch?5:10)*(1+ARM.pow())),'horde');for(let i=0;i<2;i++){const r=this.near(p,420,700);if(r)this.car(w,p,r.x,r.y)}}
   return false},
  /* hráč dojel do kruhu a boss žije: úroveň platí, boss jede dál za ním, zabít ho jde i potom */
  leave(){const Z=G.zombie,F=Z.bf;if(!F)return;Z.bf=null;(Z.ob||(Z.ob=[])).push(F)},

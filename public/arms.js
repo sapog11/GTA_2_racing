@@ -1,9 +1,32 @@
 /* ZBRANĚ A TRIKY: řetězový blesk, oheň zpod auta, pily, miny, ohnivé nitro. Kulky i blesky kreslí jedna síť (1 vykreslovací volání).
    Úrovně: zbraně SAVE.wup (jako kulomet), triky SAVE.sk (vln, mine, nfi). */
+/* MUNICE v zombie režimu: každá zbraň má omezené náboje, došly = přepne se další, došlo všechno = narážet a sbírat bedny */
+const MUN={ST:{mg:250,rpg:6,gren:8,tesla:30,flame:110},MX:{mg:500,rpg:15,gren:20,tesla:80,flame:300},PK:{mg:75,rpg:3,gren:4,tesla:12,flame:45},
+ on(){return!!G.zombie&&!G.vs},
+ a(){const Z=G.zombie;if(!Z.am){Z.am={};for(const k of wpnList())Z.am[k]=this.ST[k]}return Z.am},
+ n(k){return this.on()?this.a()[k]|0:1e9},
+ /* další zbraň s náboji po té současné */
+ next(){const L=wpnList(),i=L.indexOf(SAVE.wpn);for(let j=1;j<L.length;j++){const k=L[(i+j)%L.length];if(this.n(k)>0)return k}return null},
+ set(k){SAVE.wpn=k;save();wpnUI()},
+ /* před výstřelem: false = není čím střílet */
+ ok(){if(!this.on())return true;wpnInit();if(this.n(SAVE.wpn)>0)return true;const k=this.next();if(k){floatMsg('🔁 '+WPN[SAVE.wpn].n+' prázdný → '+WPN[k].n,1.6);this.set(k);return true}
+  const t=performance.now();if(t>(this.mt||0)){this.mt=t+4000;floatMsg('⚠ BEZ MUNICE! Narážej a sbírej bedny',2);Snd.tone&&Snd.tone(180,90,.2,'square',.12)}return false},
+ use(){if(!this.on())return;const A=this.a();A[SAVE.wpn]=Math.max(0,(A[SAVE.wpn]|0)-1)},
+ give(k,m){const A=this.a(),old=A[k]|0;A[k]=Math.min(this.MX[k],old+Math.round(this.PK[k]*(m||1)));if((A[SAVE.wpn]|0)<=0)this.set(k)},
+ /* bedna: hlavně do kulometu, jinak náhodná zbraň (i nová, do konce hry) */
+ box(){wpnInit();const Z=G.zombie,k=R()<(this.n('mg')<150?.75:.45)?'mg':pick(['rpg','gren','tesla','flame']);if(!wpnList().includes(k))(Z.tw=Z.tw||[]).push(k);const o=this.n(k);this.give(k);floatMsg('📦 '+WPN[k].n+' +'+(this.n(k)-o),1.4)},
+ drop(w,x,y,n){for(let i=0;i<n;i++)w.pickups.push({x:x+rr(-70,70),y:y+rr(-70,70),k:'ammo',t:0})},
+ /* když dochází, bedny se objevují poblíž */
+ tick(w,p,dt){if(!this.on()||(this.ct=(this.ct||0)-dt)>0)return;this.ct=2.5;let s=0;for(const k of wpnList())s+=this.n(k)/this.ST[k];if(s>.5)return;if(w.pickups.filter(k=>k.k==='ammo'&&Math.hypot(k.x-p.x,k.y-p.y)<900).length>=3)return;const q=zSpot(p,260,520);if(q){const r=roadNear(q.x,q.y);w.pickups.push({x:r.x,y:r.y,k:'ammo',t:0})}}};
 const ARM={F:[],M:[],Z:[],own:{tesla:1,flame:1},
  lv(w,k){return((SAVE.wup||{})[w]||{})[k]|0},
  /* obtížnost 0–1 podle úrovně hráče: od 3. úrovně houstnou a sílí zombie, naplno na 30. */
  pow(){return clamp(((SAVE.lvl||1)-3)/27,0,1)},
+ /* výdrž zombie roste dál i po 30. úrovni: 10 → ×1,9, 20 → ×3,8, 30 → ×6,7, 38 → ×9,7, 50 → ×15 (plný kulomet má ×8) */
+ hpK(){const x=clamp((SAVE.lvl||1)-3,0,60);return 1+.09*x+.0045*x*x},
+ bossK(k){return 1+(this.hpK()-1)*(k?.55:1)},
+ /* kolik ubírají hráči; naražení a vlna zůstávají užitečné */
+ dmK(){return 1+clamp((SAVE.lvl||1)-3,0,60)*.11},rmK(){return Math.sqrt(this.hpK())},
  foes(w,p,x,y,r){const L=[];if(G.zombie)for(const z of w.peds)if(z.zombie&&!z.dead){const d=Math.hypot(z.x-x,z.y-y)-(z.scl>2.5?z.scl*3:0);if(d<r)L.push([d,z])}for(const c of w.cars){if(c===p||!(c.zcar&&!c.wreck||aimHostile(c,p)))continue;const d=Math.hypot(c.x-x,c.y-y)-(c.L||40)*.4;if(d<r)L.push([d,c])}return L},
  hurt(w,t,d,how){if(t.zombie){t.hp-=d;t.hitT=.1;if(t.hp<=0)zKill(w,t,how||'gun')}else if(t.kind==='net'){if(G.vs)vsHit(t,d)}else{hurt(t,d);t.lastBy='P';t.hitT=.12}},
  // ---------- řetězový blesk ----------
@@ -17,7 +40,7 @@ const ARM={F:[],M:[],Z:[],own:{tesla:1,flame:1},
  drop(p,l,d){const L=this.F[this.F.length-1],x=p.x-Math.cos(p.a)*p.L*.45,y=p.y-Math.sin(p.a)*p.L*.45;if(L&&Math.hypot(L.x-x,L.y-y)<34)return;this.F.push({x,y,l,t:0,d,q:0,e:0});if(this.F.length>(isTouch?14:26))this.F.shift()},
  hit(x,y){const n=performance.now();if(n<(this.ht||0)||!FX3.add)return;this.ht=n+35;FX3.add({k:3,x,y:this.gh(x,y)+13,z:y,s:9,e:19,t:0,l:.07,r:Math.random()*6,f:14,a:.9})},
  gh(x,y){try{return TERR.on&&TERR.ready?TERR.h(x,y):0}catch(e){return 0}},
- tick(w,p,dt){if(w!==this.w){this.w=w;this.F.length=this.M.length=this.Z.length=0;this.fo=0}
+ tick(w,p,dt){MUN.tick(w,p,dt);if(w!==this.w){this.w=w;this.F.length=this.M.length=this.Z.length=0;this.fo=0}
   this.fo=Math.max(0,(this.fo||0)-dt);const v=Math.hypot(p.vx,p.vy);
   /* ohnivé nitro */const nf=SK.lv('nfi');if(nf&&p.boost&&!p.air&&v>80)this.drop(p,[0,2,3.5,5][nf],[0,10,16,24][nf]);
   for(let i=this.F.length-1;i>=0;i--){const f=this.F[i];f.t+=dt;if(f.t>f.l){this.F.splice(i,1);continue}if((f.q-=dt)<=0){f.q=.2;for(const[,t]of this.foes(w,p,f.x,f.y,40)){t.brn=1.2;this.hurt(w,t,(t.zombie?f.d:f.d*.4)*2,'gun')}}}
