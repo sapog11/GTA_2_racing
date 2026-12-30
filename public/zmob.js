@@ -41,9 +41,12 @@ const ZM={on:true,M:{},snd:{},dead:[],gun:null,V:3,
   // pád po nárazu: těžiště letí, tělo se složí směrem od auta a zase se zvedne
   const dn=p.down>.12&&!p.heavy;if(dn&&!U.fell){U.fell=1;const fx=(p.kvx||0)*Math.cos(p.a)+(p.kvy||0)*Math.sin(p.a);U.fs=fx<=0?1:-1;this.say('pain',p.x,p.y,.35)}else if(!dn)U.fell=0;
   U.fl+=((dn?1:0)-U.fl)*Math.min(1,dt*(dn?9:3.5));const cr=U.n==='crawler';U.tl.rotation.z=U.fl*(cr?.12:1.45)*(U.fs||1);U.tl.position.y=cr?0:U.fl*2.2*(p.scl||1);if(cr){const wl=(p.sp>0&&!p.atkNow?.12:.02)*U.k;U.body.position.y+=(wl-U.body.position.y)*Math.min(1,dt*6)}
+  // skok: přikrčení, let po oblouku s předkloněným tělem
+  const jp=p.leap>0,cr2=p.crT>0;if(jp||cr2||U.jp){const k=jp?1-p.leap/p.lT:0,v=jp?-.75+k*.9:cr2?-.4:0;U.jl=(U.jl||0)+(v-(U.jl||0))*Math.min(1,dt*14);U.tl.rotation.z+=U.jl;const sy=cr2?.74:jp?1.06:1;U.tl.scale.y+=(sy-U.tl.scale.y)*Math.min(1,dt*16);if(jp)g.position.y+=p.lH*4*k*(1-k)+7*k*k;U.jp=jp||cr2||Math.abs(U.jl)>.02||Math.abs(U.tl.scale.y-1)>.01;if(!U.jp)U.tl.scale.y=1}
   if(!p.atkNow)p.av=null;if(p.latch){this.atk(p,dt);g.position.y+=7}if(U.fk%sk)return;const du=U.dt;U.dt=0;let ts=1;
   if(p.cast!==undefined&&U.act.atk2&&!dn){p.cast+=du;const a=U.act.atk2,D=a.getClip().duration;this.to(U,'atk2',.16);a.setEffectiveTimeScale(0);a.time=Math.min(p.cast,D-.02);if(p.cast>=D)p.cast=undefined}
   else if(dn)this.to(U,'hit',.12);
+  else if(jp&&U.act.atk1){const a=U.act.atk1;this.to(U,'atk1',.12);a.setEffectiveTimeScale(0);a.time=.3}
   else if(p.atkNow&&p.av){const n=p.av.c?'atk2':'atk1',a=U.act[n]||U.act.atk1;if(U.act[n]?U.cur!==n:U.cur!=='atk1')this.to(U,U.act[n]?n:'atk1',.16);a.setEffectiveTimeScale(0);a.time=Math.min(p.av.t,a.getClip().duration-.02)}
   else if((U.hz=p.hitT>0?.38:(U.hz||0)-du)>0&&U.act.hit&&!p.heavy){p.hitT=0;this.to(U,'hit',.08)}
   else{const sp=p.dash>0?175:p.sp||0,um=U.k*(typeof PSC!=='undefined'?PSC:1),G2=this.G[U.n],w=G2[0]*um,r=G2[1]*um;if(sp<=0)this.to(U,'idle');else{const run=sp>w*1.75;this.to(U,run?'run':'walk',.3);U.act[run?'run':'walk'].setEffectiveTimeScale(Math.max(.75,Math.min(1.35,sp/(run?r:w))))}}
