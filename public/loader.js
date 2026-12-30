@@ -55,8 +55,8 @@ function ldrShow(){if(typeof R3!=='undefined'&&R3.off)return;const e=ldrEl();if(
 function ldrHide(){const e=$('ldr');if(!e||!LDR.on)return;LDR.on=false;e.classList.remove('vis');setTimeout(()=>{if(!LDR.on)e.classList.remove('on')},500)}
 setInterval(()=>{const w=typeof G!=='undefined'&&G.world,inGame=w&&(G.mode==='roam'||G.mode==='race'||G.mode==='entering'),pr=ldrProg(),q=w&&w.player,air=q&&q.air||'',now=performance.now();
  if(w!==LDR.w||air!==LDR.air){LDR.w=w;LDR.air=air;LDR.arm=now}const armed=now-(LDR.arm||0)<2500,dead=typeof R3==='undefined'||R3.off||(!R3.ok&&now>30000);
- if(!LDR.on){if(inGame&&!dead&&(pr<.6||armed&&pr<.999)){LDR.miss=(LDR.miss||0)+1;if(LDR.miss>=2)ldrShow()}else LDR.miss=0;return}
+ if(!LDR.on){if(inGame&&!dead&&(pr<.6||armed&&(pr<.999||!LDR.wd&&typeof R3!=='undefined'&&R3.warmHold))){LDR.miss=(LDR.miss||0)+1;if(LDR.miss>=2)ldrShow()}else LDR.miss=0;return}
  if(dead){ldrHide();return}
- const e=$('ldr');e.querySelector('.bar i').style.width=Math.round(pr*100)+'%';e.querySelector('.st').textContent=LDR.z&&pr<.999?'VJÍŽDÍM DO MRTVÉHO MĚSTA… '+Math.round(pr*100)+' %':pr<.45?'NAČÍTÁM ÚSTECKÝ KRAJ… '+Math.round(pr*100)+' %':pr<.999?'STAVÍM ULICE KOLEM TEBE… '+Math.round(pr*100)+' %':'HOTOVO!';
+ const e=$('ldr');e.querySelector('.bar i').style.width=Math.round(pr*100)+'%';e.querySelector('.st').textContent=LDR.z&&pr<.999?'VJÍŽDÍM DO MRTVÉHO MĚSTA… '+Math.round(pr*100)+' %':pr<.45?'NAČÍTÁM ÚSTECKÝ KRAJ… '+Math.round(pr*100)+' %':pr<.999?'STAVÍM ULICE KOLEM TEBE… '+Math.round(pr*100)+' %':LDR.warm?'HOTOVO!':'LADÍM GRAFIKU…';
  LDR.t+=.25;if(LDR.t>=5.5)ldrSlide(LDR.i+1);
- const el=performance.now()-LDR.since;if((pr>=.999&&el>1200&&(!G.zombie||LDR.warm||typeof R3==='undefined'||!R3.warmHold))||!inGame&&el>400||el>90000){LDR.miss=0;ldrHide()}},250);
+ const el=performance.now()-LDR.since;if((pr>=.999&&el>1200&&(LDR.warm||typeof R3==='undefined'||!R3.warmHold))||!inGame&&el>400||el>90000){LDR.miss=0;ldrHide()}},250);

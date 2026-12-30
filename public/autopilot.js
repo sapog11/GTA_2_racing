@@ -8,7 +8,7 @@ Object.assign(AP,{live:0,plan:[],seen:new Map(),smp:[],
   if(typeof GIG!=='undefined'&&(GIG.ph==='ride'||GIG.ph==='wait'&&/taxi|kuryr/.test(GIG.k))){const m=GIG.markers()[0];if(m)add('g'+GIG.ph+Math.round(m.x),m.x,m.y,m.L.name,GIG.ph==='ride'?.05:.5,{gig:1})}
   for(const m of MARKERS())if(m.open)add('m:'+m.L.id,m.x,m.y,(m.main?'★ ':'')+m.L.name,m.main?.6:1,{mis:1});
   L.sort((a,b)=>a.s-b.s);const T0=this.tgt,B=L[0]||null;if(!T0)return B;const C=L.find(q=>q.k===T0.k);if(!C||!B)return B;return B.k!==C.k&&B.s<C.s*.55?B:C},
- goalTick(w,p){const on=(isTouch?SAVE.autopilot!==false:SAVE.autopilotPC!==false)&&G.mode==='roam'&&!G.zombie&&!G.vs&&!G.online&&!p.air;if(!on){this.tgt=null;return}
+ goalTick(w,p){const on=(isTouch?SAVE.autopilot!==false:apPC())&&G.mode==='roam'&&!G.zombie&&!G.vs&&!G.online&&!p.air;if(!on){this.tgt=null;return}
   this.gT=(this.gT||0)-1;if(this.gT<=0){this.gT=20;this.tgt=this.want(w,p)}
   const U=NAV.to||RS&&RS.arrowTo,g=U||this.tgt;if(!g||this.tgt&&!U&&this.tgt.bag){this.hold2=0;return}const d=Math.hypot(g.x-p.x,g.y-p.y),now=performance.now();
   /* u cíle přibrzdit, chvíli nabídnout misi a pokračovat k další */
@@ -34,7 +34,7 @@ Object.assign(AP,{live:0,plan:[],seen:new Map(),smp:[],
   for(const dir of AP.ow(g.E)?[1]:[1,-1]){const o={E:g.E,dir};D[id(o)]=0;push(0,o)}
   while(H.length){const[d,o]=pop();if(d>D[id(o)])continue;const c=d+this.cost(o.E,o.dir),st=o.dir>0?o.E.a:o.E.b;for(const q of this.inn.get(st)||[]){const u=q.E===o.E?2500:0,n=c+u;if(n<D[id(q)]){D[id(q)]=n;push(n,q)}}}
   this.D=D},
- cost(E,dir){return E.L*(E.nr?1.35:E.w<1?3:E.w<2.2?1.12:1)*(AP.ow(E)&&dir<0?14:1)+18+(AP.ow(E)&&dir<0?1500:0)},
+ cost(E,dir){/* v zombie režimu stejně jako zelená šipka: nejkratší cesta, bez zajížděk */return E.L*(G.zombie?(E.nr||E.w<1?1.12:1):E.nr?1.35:E.w<1?3:E.w<2.2?1.12:1)*(AP.ow(E)&&dir<0?14:1)+18+(AP.ow(E)&&dir<0?1500:0)},
  // ---------- průjezd kruhem: seznam hran až k výjezdu ----------
  lap(X,a0,want){const plan=[],opt=[];let E=X,n=E.b;for(let g=0;g<14;g++){const L=this.cand(n,E),nx=L.find(o=>o.E.ring===X.ring&&o.dir>0);for(const o of L)if(o.E.ring!==X.ring&&!(AP.ow(o.E)&&o.dir<0))opt.push({plan:plan.concat(o),s:Math.abs(wrapA(this.head(o.E,o.dir)-a0-want))+(o.E.w<X.w?.25:0)});if(!nx||nx.E===X)break;plan.push(nx);E=nx.E;n=E.b}
   opt.sort((a,b)=>a.s-b.s);return opt.length?opt[0].plan:[]},
@@ -126,7 +126,7 @@ function autopilot(p,c,A){const now=performance.now(),man=(A.r?1:0)-(A.l?1:0);AP
  {AP.dr=Math.abs(err)<.25?Math.max(0,(AP.dr||0)-1):AP.dr||0;if(c.thr>0&&v>165&&Math.abs(err)>.42&&Math.abs(err)<1.9&&Rn<150&&AP.dr<22&&!(p.z>0)){AP.dr++;c.hb=true}}
  if(Math.abs(err)>1.2){vt=Math.min(vt,105);if(c.thr>0&&v>120&&Math.abs(err)>1.7)c.hb=true}
  // krouží kolem ostré odbočky (jede, ale nikam nedojede): couvnout a zkusit to pomalu
- {const O=AP.orb;if(!O||c.thr<=0||Math.hypot(p.x-O.x,p.y-O.y)>190)AP.orb={x:p.x,y:p.y,t:now};else if(now-O.t>5000&&v>40&&!(AP.rev>0)&&vt>0){AP.orb=null;AP.rev=50;AP.slow=now+4500;AP.uq=null}if(AP.slow>now)vt=Math.min(vt,58)}
+ {const O=AP.orb;/* měří se jen skutečné točení; při couvání a pomalém nájezdu ne, jinak by se couvalo pořád dokola */if(!O||c.thr<=0||AP.rev>0||AP.slow>now||Math.hypot(p.x-O.x,p.y-O.y)>190)AP.orb={x:p.x,y:p.y,t:now,q:0,a:p.a};else if((O.q+=Math.abs(wrapA(p.a-O.a)),O.a=p.a,now-O.t>5000)&&O.q>4&&v>40&&vt>0){AP.orb=null;AP.rev=50;AP.slow=now+4500;AP.uq=null}if(AP.slow>now)vt=Math.min(vt,58)}
  // kroužení na místě: couvnout a najet znovu
  AP.spin=Math.abs(err)<.2?0:(AP.spin||0)+wrapA(p.a-(AP.la0??p.a));AP.la0=p.a;if(Math.abs(AP.spin)>7.5&&!(AP.rev>0)){AP.spin=0;AP.rev=50}
  if(G.zombie&&vt>0)vt=Math.min(vt,Rn<220?210:320);if(AP.jam&&vt>0)vt=Math.min(vt,Math.max(60,v*.9));if(c.thr>0){if(vt<=0){c.thr=v>12?-1:0;c.ap=1;AP.stk=0;AP._vt=0;return c}if(v>vt+6)c.thr=-clamp((v-vt)/70,.12,1);else if(v>vt-8)c.thr=.15;c.ap=1;

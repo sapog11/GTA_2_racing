@@ -153,12 +153,12 @@ const ADV={
   if(ch){this.trM.instanceMatrix.needsUpdate=true;this.trM.instanceColor.needsUpdate=true}}catch(e){if(!this.trW){this.trW=1;console.warn('ADVtr',e)}}},
  whitenFar(){const F=typeof TERR!=='undefined'&&TERR.farG;if(!F||this.far)return;this.far=true;F.traverse(o=>{const c=o.geometry&&o.geometry.attributes&&o.geometry.attributes.color;if(!c)return;for(let i=0;i<c.count;i++){const k=.72;c.setXYZ(i,c.getX(i)*(1-k)+.9*k,c.getY(i)*(1-k)+.94*k,c.getZ(i)*(1-k)+1*k)}c.needsUpdate=true})},
  // ---------- sníh na střechách a ulicích (shader) + sosulky (r3.js) + oblečení lidí ----------
- snowOn:false,
+ snowOn:false,/* sdílené pole: všechny materiály vidí stejnou hodnotu */zs:new Float32Array(2),
  patch(T3){if(!this.act()||this.patched)return;this.patched=true;this.snowOn=true;for(const K of[T3.MeshStandardMaterial,T3.MeshPhysicalMaterial]){const c0=K.prototype.copy;K.prototype.copy=function(s){c0.call(this,s);if(s.defines&&s.defines.NOSNOW!==undefined)this.defines.NOSNOW='';return this}}/* clone() drops custom defines */const code=`
 #if !defined(FLAT_SHADED)&&!defined(NOSNOW)
-{vec3 nS=normalize(vNormal);float upS=dot(nS,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));float sS=smoothstep(.5,.86,upS);float aS=mix(.92,.62,smoothstep(.95,.995,upS));float lS=dot(diffuseColor.rgb,vec3(.3,.59,.11));float cS=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));float asS=(1.-smoothstep(.16,.4,lS))*(1.-smoothstep(.1,.26,cS));vec3 snC=mix(vec3(.94,.97,1.),vec3(.56,.59,.64),asS*.9);diffuseColor.rgb=mix(diffuseColor.rgb,snC,sS*aS);}
+{vec3 nS=normalize(vNormal);float upS=dot(nS,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz));float sS=smoothstep(.5,.86,upS);float aS=mix(.92,.62,smoothstep(.95,.995,upS));float lS=dot(diffuseColor.rgb,vec3(.3,.59,.11));float cS=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));float asS=(1.-smoothstep(.16,.4,lS))*(1.-smoothstep(.1,.26,cS));vec3 snC=mix(vec3(.94,.97,1.),vec3(.56,.59,.64),asS*.9);/* mrtvé město: místo sněhu špinavý popel */snC=mix(snC,vec3(.115,.102,.092),uZsn.x);diffuseColor.rgb=mix(diffuseColor.rgb,snC,sS*aS*(1.-.45*uZsn.x));}
 #endif
-`;for(const k of['lambert','standard','physical']){const L=T3.ShaderLib[k];if(L&&L.fragmentShader.indexOf('#include <color_fragment>')>=0)L.fragmentShader=L.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>'+code)}},
+`;for(const k of['lambert','standard','physical']){const L=T3.ShaderLib[k];if(L&&L.fragmentShader.indexOf('#include <color_fragment>')>=0){L.uniforms.uZsn={value:this.zs};L.fragmentShader='uniform vec2 uZsn;\n'+L.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>'+code)}}},
  dressT:0,dn:0,
  dress(R,w,dt){this.dressT-=dt;if(this.dressT>0)return;this.dressT=.6;const T3=THREE,m=this.M2||(this.M2=(()=>{const L=(c)=>{const x=new T3.MeshBasicMaterial({color:c,transparent:true,opacity:1});x.userData.noTerr=true;return x};return{red:L(0xd0201a),white:L(0xf4f8ff),cols:[0x2f6bd0,0x2fa05a,0x8a8f9a,0xe05a9a,0xe0a020,0x7a3fc0,0x303640].map(L)}})());
   for(const[p,g]of R.peds){if(!g||g.userData.advD||!g.visible||g.userData.hid)continue;g.userData.advD=1;if(p.zombie)continue;
@@ -181,27 +181,12 @@ const ADV={
   this.whitenFar();this.dress(R,w,dt);this.tracks(R,w,dt);
   this.load();this.uT.value=t;this.uE.value=R.lampOn?.75:.22;if(this.uGH)this.uGH.value=R.renderer.domElement.height/2;const L=this.mdl;
   if(L.tree){if(!this.trIM){this.trIM=['M','L'].map(k=>{const m=new THREE.InstancedMesh(L.tree[k],k==='M'?this.mM:this.mL,16);m.frustumCulled=false;m.count=0;sc.add(m);return m})}const D=this.trO||(this.trO=new THREE.Object3D());let i=0;for(const tr of this.trees){if(i>15)break;D.position.set(tr.x,this.gh(tr.x,tr.y),tr.y);D.rotation.y=tr.ph;D.scale.setScalar(tr.s*1.9);D.updateMatrix();for(const m of this.trIM)m.setMatrixAt(i,D.matrix);i++}for(const m of this.trIM){m.count=i;m.instanceMatrix.needsUpdate=true}}
-  const S=this.santa;if(S&&(S.g||(S.g=this.mkSanta())&&sc.add(S.g))){S.g.position.set(S.x,this.gh(S.x,S.y)+S.h+Math.sin(t*2)*3,S.y);S.g.rotation.set(S.bk,-Math.atan2(S.dy,S.dx),Math.sin(t*1.7)*.05,'YXZ')}
-  for(const F of this.fleet)if(F.g||(F.g=this.mkSanta())&&sc.add(F.g)){const x=F.x+Math.cos(F.a)*F.R,y=F.y+Math.sin(F.a)*F.R;F.g.position.set(x,this.gh(F.x,F.y)+F.h+Math.sin(t+F.R)*12,y);F.g.rotation.set(F.w>0?.25:-.25,-(F.a+(F.w>0?1:-1)*Math.PI/2),0,'YXZ');F.g.scale.setScalar(1.7)}
+  const S=this.santa;if(S&&(S.g||(S.g=this.mkSanta())&&sc.add(S.g))){{/* pohled shora: saně nesmějí zakrýt silnici */const C=R.cam.position;S.g.visible=!(R.camMode==='top'&&Math.hypot(C.x-S.x,C.z-S.y)<420)}S.g.position.set(S.x,this.gh(S.x,S.y)+S.h+Math.sin(t*2)*3,S.y);S.g.rotation.set(S.bk,-Math.atan2(S.dy,S.dx),Math.sin(t*1.7)*.05,'YXZ')}
+  for(const F of this.fleet)if(F.g||(F.g=this.mkSanta())&&sc.add(F.g)){const x=F.x+Math.cos(F.a)*F.R,y=F.y+Math.sin(F.a)*F.R;F.g.visible=!(R.camMode==='top'&&Math.hypot(cam.x-x,cam.z-y)<420);F.g.position.set(x,this.gh(F.x,F.y)+F.h+Math.sin(t+F.R)*12,y);F.g.rotation.set(F.w>0?.25:-.25,-(F.a+(F.w>0?1:-1)*Math.PI/2),0,'YXZ');F.g.scale.setScalar(1.7)}
   for(const F of[S,...this.fleet])if(F&&F.g)for(const f of F.g.userData.fl){const k=.75+Math.random()*.5;f.scale.set(1,k,1)}
   try{this.deco(sc,R.focus);this.busLights(R)}catch(e){if(!this.dW){this.dW=1;console.warn('ADVd',e)}}
   for(const b of this.bags){if(!b.g){b.g=this.mkBag(b.gold);if(!b.g)continue;sc.add(b.g)}
    b.g.position.set(b.x,b.z-9,b.y);b.g.rotation.y=t*1.4;b.g.userData.beam.visible=!!b.land;b.g.scale.setScalar((b.land?1+Math.sin(t*5)*.05:1)*1.15)}}
 };
-/* Zimní pozdrav při vstupu do hry (1× denně během adventu) + vánoční dárek */
 window.ADV=ADV;
-/* 3D motor čeká, až hráč pozdrav zavře (jinak start 3D zablokuje stránku a tlačítko nereaguje) */
 ADV.gate=null;
-(()=>{if(!ADV.act()||/[?&](nogreet|zombie)/.test(location.search))return;const d=new Date().toISOString().slice(0,10),im=new Image();let n=0,open=null;im.src='art/greet_2026.webp?v=1';
- const tm=setInterval(()=>{let S=null;try{S=SAVE}catch(e){}if(!S){if(++n>300)clearInterval(tm);return}clearInterval(tm);const big=!S.ny27;if(S.advG100===d&&!big)return;const gift=100000;
-  ADV.gate=new Promise(r=>{open=r});let shown=false;
-  const show=()=>{if(shown)return;shown=true;try{const o=document.createElement('div');o.id='advG';
-   o.style.cssText='position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;z-index:200;background:rgba(5,6,14,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;padding:calc(10px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));font-family:Bangers,Impact,sans-serif;touch-action:manipulation;cursor:pointer';
-   im.alt='Veselé Vánoce';im.style.cssText='display:block;flex:0 1 auto;min-height:0;max-width:min(100%,560px);max-height:100%;aspect-ratio:2/3;object-fit:contain;border-radius:14px;border:3px solid #ffcc1a;box-sizing:border-box;box-shadow:0 0 40px #ff2e88aa';
-   o.appendChild(im);o.insertAdjacentHTML('beforeend','<div style="flex:none;color:#ffcc1a;font-size:20px;letter-spacing:.05em;text-align:center">🎁 '+(big?'Novoroční':'Vánoční')+' dárek od ZORYX: +'+gift.toLocaleString('cs-CZ')+' Kč<div style="font:500 15px Oswald,sans-serif;letter-spacing:.02em;color:#fff;margin-top:3px">Utrať je v GARÁŽI: nové auto, tuning, lak</div></div><button style="flex:none;font:inherit;font-size:26px;letter-spacing:.06em;padding:12px 44px;border:2px solid #000;background:#ffcc1a;color:#111;border-radius:10px;box-shadow:3px 3px 0 #000">HRÁT ▶</button>');
-   let done=false;o.onclick=e=>{if(done)return;done=true;o.remove();S.advG100=d;S.ny27=1;S.cash=(S.cash||0)+gift;try{save()}catch(e){}
-    const go=()=>setTimeout(open,120),cn=document.getElementById('consent'),bs=document.getElementById('bStart');
-    if(cn&&cn.classList.contains('on')){/* nejdřív souhlas: 3D až po odpovědi, HRÁT nebo za 6 s */for(const id of['cYes','cNo','bStart']){const b=document.getElementById(id);b&&b.addEventListener('click',go)}setTimeout(open,6000)}
-    else{if(e.target.tagName==='BUTTON'&&bs){try{Snd.unlock()}catch(e){}setTimeout(()=>{try{bs.click()}catch(e){}go()},60)}else go()}};
-   document.body.appendChild(o)}catch(e){open()}};
-  if(im.complete)show();else{im.onload=show;im.onerror=()=>{shown=true;open()};setTimeout(show,2500)}},60)})();

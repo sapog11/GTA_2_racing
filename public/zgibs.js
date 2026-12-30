@@ -21,7 +21,7 @@ Object.assign(ZM,{gibs:[],
   for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),k=h(Math.round(x*50),Math.round(y*50),Math.round(z*50)),f=.8+.5*k;P.setXYZ(i,x*f,y*.62*f,z*f);c.set(k>.8?0x56601f:k>.45?0x3b2a18:0x1d150d);co.push(c.r,c.g,c.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(co,3));g.deleteAttribute('uv');{const N=g.attributes.normal,v=new THREE.Vector3();for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).normalize();N.setXYZ(i,v.x,v.y,v.z)}}
   const b=new THREE.CylinderGeometry(.24,.2,2.5,7,1).toNonIndexed(),bc=[];c.set(0xb9ad88);for(let i=0;i<b.attributes.position.count;i++)bc.push(c.r,c.g,c.b);b.setAttribute('color',new THREE.Float32BufferAttribute(bc,3));b.deleteAttribute('uv');
   this.stG=TADD.mergeGeometries([g.index?g.toNonIndexed():g,b]);this.stM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42})},
- gmat(m){return m.userData.st||(m.userData.st=(()=>{const q=m.clone();q.userData={};q.side=THREE.DoubleSide;return q})())},
+ gmat(m){return m.userData.st||(m.userData.st=(()=>{const q=m.clone();if(m._zs){const c=m.color.clone();ZM.zskin(q);q.color.copy(c)}q.userData={};q.side=THREE.DoubleSide;return q})())},
  // zapéct kus v aktuální póze do světa
  bake(sk,Q,c){const S=sk.skeleton,G=sk.geometry,A=G.attributes,N=c.vs.length,pos=new Float32Array(N*3),nor=new Float32Array(N*3),uv=new Float32Array(N*2),M=[],v=new THREE.Vector3(),w=new THREE.Vector3(),pre=new THREE.Matrix4().multiplyMatrices(sk.matrixWorld,sk.bindMatrixInverse),mt=b=>M[b]||(M[b]=new THREE.Matrix4().fromArray(S.boneMatrices,b*16).premultiply(pre).multiply(sk.bindMatrix));
   const ce=new THREE.Vector3();for(let i=0;i<N;i++){const k=c.vs[i];w.set(0,0,0);let sw=0;for(let j=0;j<4;j++){const a=A.skinWeight.getComponent(k,j);if(a<=0)continue;sw+=a;v.fromBufferAttribute(A.position,k).applyMatrix4(mt(A.skinIndex.getComponent(k,j)));w.addScaledVector(v,a)}w.divideScalar(sw||1);w.toArray(pos,i*3);ce.add(w);
@@ -71,3 +71,18 @@ Object.assign(ZM,{gibs:[],
     if(nw>0&&G.zombie&&!(typeof LDR!=='undefined'&&LDR.on)){const p=R.precomp(o);if(p){const go=()=>{if(W.get(o)!==go)return;W.delete(o);add.call(S,o)};W.set(o,go);p.then(go,go);setTimeout(go,1500);continue}}add.call(S,o)}return S};
   S.remove=function(...L){for(const o of L)W.delete(o);return rem.apply(S,L)}}
  return tk.call(this,R,w,dt)}}
+/* Hladká jízda: věc s novým materiálem se kreslí, až když je shader přeložený a textury v grafické kartě. Do té doby se vynechá a hra nečeká. */
+const GATE={W:new WeakMap(),Q:[],on:false,skip:0,
+ v:o=>(o.isSkinnedMesh?1:0)|(o.isInstancedMesh?2:0)|(o.instanceColor?4:0)|(o.receiveShadow?8:0),
+ init(R){if(this.R)return;this.R=R;const r=R.renderer,d=r.renderBufferDirect,W=this.W,me=this;if(!d||!r.compileAsync)return;
+  r.renderBufferDirect=function(cam,sc,g,m,o,gr){if(me.on&&cam===R.cam&&!m.isShaderMaterial&&!m.isMeshDepthMaterial&&!m.isMeshNormalMaterial&&o.isMesh){let s=W.get(m);const k=me.v(o);if(!s)W.set(m,s={});const q=s[k];if(q!==1){if(q===undefined){s[k]=0;me.Q.push({m,o,s,k,st:0,t:performance.now()})}me.skip++;return}}else if(!me.on&&cam===R.cam&&o.isMesh){let s=W.get(m);if(!s)W.set(m,s={});s[me.v(o)]=1}
+   return d.call(this,cam,sc,g,m,o,gr)}},
+ tick(R){this.init(R);this.on=(!!G.zombie||G.mode==='roam'||G.mode==='race')&&!(typeof LDR!=='undefined'&&LDR.on);const Q=this.Q;if(!Q.length)return;const now=performance.now(),r=R.renderer;if(!this.on){for(const q of Q)q.s[q.k]=undefined;Q.length=0;return}
+  const L=[];for(const q of Q)if(!q.st&&L.length<3){q.st=1;L.push(q)}
+  if(L.length)R.precomp({traverse:f=>{for(const q of L)f(q.o.material===q.m?q.o:Object.assign(Object.create(q.o),{material:q.m}))},traverseVisible(){}});
+  let tx=0;for(let i=0;i<Q.length;i++){const q=Q[i];if(q.st!==1)continue;let ok=now-q.t>2500;if(!ok){const p=r.properties.get(q.m).currentProgram;ok=!p||!p.isReady||p.isReady();if(ok){if(!q.T){q.T=[];for(const k of['map','normalMap','emissiveMap','roughnessMap','metalnessMap','aoMap','alphaMap','lightMap'])if(q.m[k]&&q.m[k].image&&!r.properties.get(q.m[k]).__webglTexture)q.T.push(q.m[k])}
+     if(q.T.length){ok=false;if(!tx){tx=1;try{r.initTexture(q.T.shift())}catch(e){}ok=!q.T.length}}}}
+   if(ok){q.s[q.k]=1;Q.splice(i--,1)}}}};
+{const tk=ZM.tick;ZM.tick=function(R,w,dt){try{GATE.tick(R)}catch(e){console.warn('gate',e)}return tk.call(this,R,w,dt)}}
+/* pohled shora: světlo přímo nad hlavou zombíky přepalovalo do běla, proto tmavší a sytější barva */
+{const tk=ZM.tick;let last=null;ZM.tick=function(R,w,dt){const n=Object.keys(this.M).length,vn=Object.values(this.M).reduce((a,m)=>a+(m.vs?Object.keys(m.vs).length:0),0),key=R.camMode+'|'+R.tod+'|'+n+'|'+vn;if(key!==last){last=key;const top=R.camMode==='top'&&R.tod==='night',k=top?.85:1;for(const M of Object.values(this.M))for(const m of Object.values(M.vs||{})){const c=m.userData.c0||(m.userData.c0=m.color.toArray());m.color.setRGB(c[0]*k*(top?1.06:1),c[1]*k,c[2]*k*(top?.86:1));const st=m.userData.st;if(st&&st.color)st.color.copy(m.color)}}return tk.call(this,R,w,dt)}}

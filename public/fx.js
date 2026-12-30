@@ -26,8 +26,8 @@ const gh=(x,y)=>{try{return TERR.on&&TERR.ready?TERR.h(x,y):0}catch(e){return 0}
 const add=o=>{if(P.length>=MAX)P.shift();P.push(o);return o};
 function boom(b){const B=Math.min(2.4,Math.max(.8,b.big||1)),x=b.x,z=b.y,g=gh(x,z),y=g+(b.z||0),n=touch?4:7,air=(b.z||0)>60;
  add({k:3,x,y:y+20,z,s:170*B,e:110*B,t:0,l:.12,f:15,a:.8});
- for(let i=0;i<n;i++){const a=Math.random()*6.28,d=i?rr(8,26)*B:0;add({k:1,x:x+Math.cos(a)*d,y:y+rr(12,34)*B,z:z+Math.sin(a)*d,vx:Math.cos(a)*rr(10,45),vy:rr(22,60),vz:Math.sin(a)*rr(10,45),s:rr(34,50)*B,e:rr(80,120)*B,t:-i*.035,l:rr(.7,1.05),r:rr(0,6.28),w:rr(-.8,.8),a:1})}
- for(let i=0;i<(touch?4:8);i++){const a=Math.random()*6.28;add({k:2,x:x+Math.cos(a)*rr(0,18)*B,y:y+rr(20,45)*B,z:z+Math.sin(a)*rr(0,18)*B,vx:Math.cos(a)*rr(4,16)+8,vy:rr(26,52),vz:Math.sin(a)*rr(4,16),s:rr(40,60)*B,e:rr(120,175)*B,t:-rr(.18,.5),l:rr(1.8,3),r:rr(0,6.28),w:rr(-.35,.35),f:10+(i&3),a:.62,c:.55})}
+ for(let i=0;i<n;i++){const a=Math.random()*6.28,d=i?rr(8,26)*B:0;add({k:1,g,x:x+Math.cos(a)*d,y:y+rr(12,34)*B,z:z+Math.sin(a)*d,vx:Math.cos(a)*rr(10,45),vy:rr(22,60),vz:Math.sin(a)*rr(10,45),s:rr(34,50)*B,e:rr(80,120)*B,t:-i*.035,l:rr(.7,1.05),r:rr(0,6.28),w:rr(-.8,.8),a:1})}
+ /* shora by černý mrak zakryl auto i zombíky */const top=typeof R3!=='undefined'&&R3.camMode==='top';for(let i=0;i<(top?3:touch?4:8);i++){const a=Math.random()*6.28;add({k:2,g,x:x+Math.cos(a)*rr(0,18)*B,y:y+rr(20,45)*B,z:z+Math.sin(a)*rr(0,18)*B,vx:Math.cos(a)*rr(4,16)+8,vy:rr(26,52),vz:Math.sin(a)*rr(4,16),s:rr(40,60)*B,e:rr(120,175)*B*(top?.7:1),t:-rr(.18,.5),l:top?rr(.9,1.3):rr(1.8,3),r:rr(0,6.28),w:rr(-.35,.35),f:10+(i&3),a:top?.26:.62,c:.55})}
  for(let i=0;i<(touch?7:13)&&D.length<60;i++){const a=Math.random()*6.28,s=rr(50,190)*B;D.push({x,y:y+12,z,vx:Math.cos(a)*s,vy:rr(90,230),vz:Math.sin(a)*s,s:[rr(2,6),rr(.8,2),rr(2,5)],r:[rr(0,6),rr(0,6),rr(0,6)],w:[rr(-9,9),rr(-9,9),rr(-9,9)],t:0,l:rr(1.2,2.2),hot:i%2===0,tr:0})}
  if(!air&&sco){let o=sco[0];for(const q of sco)if(q.t<o.t)o=q;o.t=14;o.q.position.set(x,1.1,z);o.q.rotation.y=Math.random()*6;o.q.scale.set(95*B,1,95*B)}}
 let mzT=0;
@@ -43,7 +43,7 @@ const FX3=window.FX3={ok:false,P,D,render(R,w,dt){if(!mesh)init(R);if(!this.ok)r
   const g=mesh.geometry,A=g.attributes.iP.array,F=g.attributes.iF.array,C=g.attributes.iC.array,cp=R.cam.position;let n=0;
   for(let i=P.length-1;i>=0;i--){const q=P[i];q.t+=dt;if(q.t>=q.l){P.splice(i,1);continue}if(q.t<0)continue;if(q.vx!==undefined){const dr=Math.exp(-dt*1.4);q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;q.vx*=dr;q.vz*=dr;q.vy*=Math.exp(-dt*.5)}if(q.w)q.r+=q.w*dt;q.d=(q.x-cp.x)**2+(q.y-cp.y)**2+(q.z-cp.z)**2}
   P.sort((a,b)=>(b.d||0)-(a.d||0));
-  for(const q of P){if(q.t<0||n>=MAX)continue;const k=q.t/q.l,e=1-(1-k)*(1-k);A.set([q.x,q.y,q.z,q.s+(q.e-q.s)*e],n*4);
+  for(const q of P){if(q.t<0||n>=MAX)continue;const k=q.t/q.l,e=1-(1-k)*(1-k),S=q.s+(q.e-q.s)*e;A.set([q.x,q.g===undefined?q.y:Math.max(q.y,q.g+S*.4)/* oheň nezajíždí pod silnici, jinak ho uřízne rovná čára */,q.z,S],n*4);
    if(q.k===1){F.set([q.r||0,Math.min(8.99,k*9),1,1],n*4);C.set([1,1,1,q.a*(1-ss(.75,1,k))],n*4)}
    else if(q.k===2){const c=q.c||.6,w0=k<.25&&c<.8?(1-k*4)*.9:0;F.set([q.r||0,q.f,0,0],n*4);C.set([c+w0,c+w0*.45,c+w0*.12,q.a*ss(0,.12,k)*(1-ss(.35,1,k))],n*4)}
    else{F.set([q.r||0,q.f,0,1],n*4);C.set([1,1,1,q.a*(1-k*k)],n*4)}n++}
