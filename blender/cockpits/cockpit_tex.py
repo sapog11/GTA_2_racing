@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 F = 'C:/Windows/Fonts/arialbd.ttf'; FN = 'C:/Windows/Fonts/arial.ttf'
 FI = 'C:/Windows/Fonts/impact.ttf' if os.path.exists('C:/Windows/Fonts/impact.ttf') else F
+if not os.path.exists(F): F = FN = FI = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def font(s, f=F): return ImageFont.truetype(f, int(s))
 
 W = 2048
@@ -203,27 +204,28 @@ def tex_jet():
     return im
 
 def tex_su7():
-    TQ = (78, 164, 158)
+    TQ = (52, 55, 62)
     im = Image.new('RGB', (W, W), TQ); d = ImageDraw.Draw(im)
     noise_fill(im, (0, 0, W, 1024), TQ, 8, 3)
     bez = (30, 34, 36); face = (10, 10, 10)
-    gauge(d, 300, 300, 150, 'км/ч', 0, 1200, 820, 12, bezel=bez, face=face, fsz=26)
+    gauge(d, 300, 300, 150, 'km/h', 0, 1200, 820, 12, bezel=bez, face=face, fsz=26)
     adi(d, 700, 300, 165, sky=(60, 60, 64), gnd=(20, 20, 20), bezel=bez, roll=12)
-    gauge(d, 1100, 300, 150, 'H км', 0, 10, 2.3, 10, bezel=bez, face=face)
+    gauge(d, 1100, 300, 150, 'km', 0, 10, 2.3, 10, bezel=bez, face=face)
     gauge(d, 1480, 300, 130, 'M', .5, 2.5, 1.2, 8, bezel=bez, face=face, fsz=24)
-    gauge(d, 1800, 300, 130, 'Vy м/с', -60, 60, 10, 6, bezel=bez, face=face, start=-180, span=180, fsz=22)
-    gauge(d, 300, 690, 120, 'об/мин %', 0, 110, 95, 11, bezel=bez, face=face, fsz=20)
+    gauge(d, 1800, 300, 130, 'm/s', -60, 60, 10, 6, bezel=bez, face=face, start=-180, span=180, fsz=22)
+    gauge(d, 300, 690, 120, 'OT. %', 0, 110, 95, 11, bezel=bez, face=face, fsz=20)
     gauge(d, 620, 690, 120, 't°C', 0, 1000, 650, 10, bezel=bez, face=face, fsz=20)
-    gauge(d, 940, 690, 120, 'ГМК', 0, 360, 120, 12, bezel=bez, face=face, start=-90, span=360, fsz=20)
-    gauge(d, 1260, 690, 120, 'n', -2, 10, 3, 6, bezel=bez, face=face)
-    gauge(d, 1580, 690, 120, 'ТОПЛИВО', 0, 4000, 2600, 8, bezel=bez, face=face, fsz=18)
+    gauge(d, 940, 690, 120, 'KURS', 0, 360, 120, 12, bezel=bez, face=face, start=-90, span=360, fsz=20)
+    gauge(d, 1260, 690, 120, 'G', -2, 10, 3, 6, bezel=bez, face=face)
+    gauge(d, 1580, 690, 120, 'PALIVO', 0, 4000, 2600, 8, bezel=bez, face=face, fsz=18)
     gauge(d, 1860, 690, 100, 'P', 0, 250, 160, 5, bezel=bez, face=face, fsz=18)
-    lamps(d, 160, 880, [('ПОЖАР', (255, 50, 40)), ('ОПАСНО', (255, 50, 40)), ('ШАССИ', (90, 255, 120)), ('ФОРСАЖ', (255, 180, 0)),
-                        ('ТОПЛ', (255, 180, 0)), ('ГЕНЕР', (255, 180, 0)), ('КИСЛ', (90, 255, 120)), ('РУЛ', (255, 180, 0))], w=150, h=50)
-    d.text((1700, 940), '27', font=font(90), fill=(200, 30, 30), anchor='mm')
-    d.text((1700, 870), 'Су-7Б', font=font(44), fill=(240, 240, 235), anchor='mm')
+    lamps(d, 160, 880, [('POŽÁR', (255, 50, 40)), ('POZOR', (255, 50, 40)), ('KOLA', (90, 255, 120)), ('FORSÁŽ', (255, 180, 0)),
+                        ('PALIVO', (255, 180, 0)), ('GENER.', (255, 180, 0)), ('KYSLÍK', (90, 255, 120)), ('KORM.', (255, 180, 0))], w=150, h=50)
+    d.text((1700, 940), 'ÚSTÍ', font=font(70), fill=(255, 175, 20), anchor='mm')
+    d.text((1700, 870), 'ŠERŠEŇ', font=font(44), fill=(240, 240, 235), anchor='mm')
+    for k in range(8): d.polygon([(960+k*64,880),(992+k*64,880),(952+k*64,980),(920+k*64,980)], fill=(255,175,20))
     for x in range(40, W, 300): screw(d, x, 30, 9); screw(d, x, 1000, 9)
-    console(d, (0, 1024, 1024, 2048), TQ, 31, cyr=True); console(d, (1024, 1024, 2048, 2048), TQ, 32, cyr=True)
+    console(d, (0, 1024, 1024, 2048), TQ, 31); console(d, (1024, 1024, 2048, 2048), TQ, 32)
     return im
 
 def tex_liner():

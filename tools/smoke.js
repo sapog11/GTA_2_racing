@@ -17,6 +17,7 @@ const URL=process.argv[2]||'http://localhost:8123/index.html?nogreet=1';
   const px=async()=>{const b64=(await pg.screenshot()).toString('base64');return pg.evaluate(async b64=>{const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();const g=document.createElement('canvas');g.width=64;g.height=36;const x=g.getContext('2d');x.drawImage(im,0,0,64,36);const d=x.getImageData(0,0,64,36).data;let s=0,v=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];const m=s/(d.length/4*3);for(let i=0;i<d.length;i+=4)v+=Math.abs(d[i]-m);return{mean:Math.round(m),spread:Math.round(v/(d.length/4))}},b64)};
   const p1=await px();ok(p1.mean>6,'frame is black');
   await pg.keyboard.down('ArrowUp');for(let i=0;i<6;i++){await pg.keyboard.down('ArrowLeft');await pg.waitForTimeout(400);await pg.keyboard.up('ArrowLeft');await pg.waitForTimeout(1500)}await pg.keyboard.up('ArrowUp');
+  /* nováčkovi se sama otevře karta kampaně – zavřít ji jako hráč */await pg.evaluate(()=>{const b=document.querySelector("#kmpC.on [data-k=x]");if(b)b.click()});
   await pg.evaluate(()=>{flyStart(Object.keys(PLANES)[0])});await pg.waitForTimeout(8000);
   const fl=await pg.evaluate(()=>({on:FLY.on,ap:FLY.ap,z:G.world.player.z,gH:FLY.gH}));ok(fl.on,'flight did not start');
   const p2=await px();ok(p2.mean>6,'flight frame is black');
