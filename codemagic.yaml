@@ -98,3 +98,29 @@ workflows:
     artifacts:
       - mobile/android/app/build/outputs/bundle/release/*.aab
       - mobile/android/app/build/outputs/apk/release/*.apk
+
+  # Sends the newest TestFlight build to App Review. By hand only.
+  ios-submit:
+    name: iOS · App Store review
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    integrations:
+      app_store_connect: ZORYX team
+    environment:
+      vars:
+        APP_ID: 6846228543
+        RELEASE: MANUAL
+        NOTES_JSON: /tmp/notes.json
+    scripts:
+      - name: What is new
+        script: |
+          python3 - <<'PY'
+          import json, re
+          text = open('store/release-notes-%s.md' % open('store/VERSION').read().strip(), encoding='utf-8').read()
+          found = {k: v.strip() for k, v in re.findall(r'^## .*?\(([\w-]+)\)\s*\n(.*?)(?=^#|^---|\Z)', text, re.S | re.M)}
+          notes = {'cs': found['cs-CZ'], 'en-US': found['en-US'], 'ru': found['ru'], 'uk': found['uk']}
+          json.dump(notes, open('/tmp/notes.json', 'w', encoding='utf-8'), ensure_ascii=False)
+          print({k: len(v) for k, v in notes.items()})
+          PY
+      - name: Submit
+        script: $(head -1 "$(which app-store-connect)" | cut -c3-) tool/app_store_submit.py
