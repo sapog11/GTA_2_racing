@@ -16,7 +16,7 @@ const SK={
    ['c','hp','Výztuhy',['+15 % zdraví','+30 % zdraví','+50 % zdraví'],[15000,45000,90000]],
    ['c','shd','Štít',['Štít 15 %','Štít 30 %','Štít 50 %'],[15000,45000,90000]],
    ['c','ram','Beranidlo',['Náraz ×1,25','Náraz ×1,5','Náraz ×1,8'],[12000,35000,80000]]]},
-  {id:'mg',ic:'🔫',n:'KULOMET',c:'#ffcc1a',t:'Nekonečná munice, víc hlavní',w:'mg',r:[
+  {id:'mg',ic:'🔫',n:'KULOMET',c:'#ffcc1a',t:'Rychlá palba, víc hlavní',w:'mg',r:[
    ['w','dmg','Poškození',['×1,3','×1,6','×2']],
    ['w','cnt','Hlavně',['2 kulky','3 kulky','4 kulky'],[20000,50000,110000]],
    ['w','spd','Rychlost kulek',['+21 %','+42 %','+68 %']],

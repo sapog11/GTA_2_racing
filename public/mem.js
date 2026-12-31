@@ -18,4 +18,15 @@ const MEM={touch:(('ontouchstart' in window)||matchMedia('(pointer:coarse)').mat
  async shrink(g,u){const S=new Map(),C=this.cap(u);for(const sc of g.scenes||[g.scene])sc.traverse(o=>{for(const m of[].concat(o.material||[]))for(const k in m){const t=m[k];if(!t||!t.isTexture||t.isCompressedTexture||t.isDataTexture||!t.source||!t.source.data)continue;const col=k==='map'||k==='emissiveMap',e=S.get(t.source);if(!e)S.set(t.source,{col});else e.col=e.col||col}});
   await Promise.all([...S].map(async([s,e])=>{try{s.data=await this.one(s.data,C[e.col?0:1])}catch(x){console.warn('mem',x)}}))},
  patch(L){if(!this.touch)return;const me=this,o=L.prototype.load;L.prototype.load=function(u,ok,pr,er){return o.call(this,u,g=>{me.shrink(g,String(u)).catch(()=>{}).then(()=>{try{ok&&ok(g)}catch(e){console.error(e);er&&er(e)}})},pr,er)}}};
-MEM.init();
+/* Návrat do hry: iPhone skryté hře bere grafickou paměť, nebo ji celou ukončí. Pak se načte znovu a vrátí hráče do zombie, ne do menu */
+Object.assign(MEM,{fr:0,back:false,rl:0,
+ /* nové načtení až ve chvíli, kdy je hra vidět (na pozadí by zůstala viset) */
+ again(){if(this.rl)return;this.rl=1;const go=()=>setTimeout(()=>location.reload(),300);if(!document.hidden)return go();const f=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',f);go()}};document.addEventListener('visibilitychange',f)},
+ /* po návratu: ztracená grafika nebo stojící smyčka hry = načíst znovu */
+ wake(){if(document.hidden||this.rl)return;const f0=this.fr;let n=0;const t=setInterval(()=>{if(document.hidden||this.fr!==f0&&!this.gone())return clearInterval(t);if(++n>=3){clearInterval(t);this.mark();this.again()}},1500)},
+ gone(){try{return R3.renderer.getContext().isContextLost()}catch(e){return false}},
+ keep(){if(this.rl||typeof G==='undefined')return;if(G.zombie&&!G.zombie.dead)this.set('zRun',String(Date.now()));else if(G.mode)this.set('zRun',null)},
+ resume(){if(!this.touch)return;this.back=Date.now()-(+this.get('zRun')||0)<9e5;this.set('zRun',null);
+  document.addEventListener('visibilitychange',()=>{this.keep();this.wake()});setInterval(()=>this.keep(),2000);addEventListener('pagehide',()=>{if(!this.rl)this.set('zRun',null)});
+  if(this.back&&!/[?&]/.test(location.search))addEventListener('load',()=>setTimeout(()=>{try{if(G.mode==='ambient'&&!G.zIntro&&!G.zombie){zombieIntro();toast('Hra se obnovila. Pokračuj tam, kde jsi skončil.')}}catch(e){console.warn('back',e)}},300))}});
+MEM.init();MEM.resume();
