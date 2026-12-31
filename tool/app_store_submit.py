@@ -101,6 +101,8 @@ else:
     try:
         patch('appStoreVersions', current['id'], build=('builds', build['id']))
     except Exception as error:
+        if 'returned 403' in str(error):
+            sys.exit('The API key may not submit: it needs the App Manager role')
         # A version held by a rejected submission is locked: take that one back.
         print('locked, taking back the old submission:', str(error)[:300])
         for x in submissions():
