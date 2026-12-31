@@ -16,10 +16,28 @@ from codemagic.apple.app_store_connect import AppStoreConnectApiClient
 
 E = os.environ
 APP = E['APP_ID']
+
+
+def secret(name):
+    # Codemagic may store a pointer (@file:, @env:) instead of the value.
+    v = E[name].strip()
+    if v.startswith('@file:'):
+        v = open(os.path.expanduser(v[6:]), encoding='utf-8').read()
+    elif v.startswith('@env:'):
+        v = E[v[5:]]
+    if '\\n' in v and '\n' not in v:
+        v = v.replace('\\n', '\n')
+    return v.strip()
+
+
 API = 'https://api.appstoreconnect.apple.com/v1'
-s = AppStoreConnectApiClient(E['APP_STORE_CONNECT_KEY_IDENTIFIER'],
-                             E['APP_STORE_CONNECT_ISSUER_ID'],
-                             E['APP_STORE_CONNECT_PRIVATE_KEY']).session
+key = secret('APP_STORE_CONNECT_PRIVATE_KEY')
+if 'PRIVATE KEY' not in key:
+    raw = E['APP_STORE_CONNECT_PRIVATE_KEY']
+    sys.exit(f'unknown key format: {len(raw)} characters, {raw.count(chr(10))} line breaks, starts with @: {raw[:1] == "@"}')
+s = AppStoreConnectApiClient(secret('APP_STORE_CONNECT_KEY_IDENTIFIER'),
+                             secret('APP_STORE_CONNECT_ISSUER_ID'),
+                             key).session
 
 
 def get(path, **params):
