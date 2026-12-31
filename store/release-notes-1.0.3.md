@@ -9,7 +9,7 @@ Vložit do App Store Connect („Co je nového") a Play Console („Poznámky k 
 • Lepší pocit z rychlosti a nové střely
 • Chytřejší autopilot, soupeři v pořádných autech
 • Vyber si pohled: zezadu, shora, nebo z auta
-• Nová ikona a plynulejší hra
+• Stabilnější a plynulejší hra na telefonu
 
 ## English (en-US)
 • Upgrade tree: player levels and 10 branches – engine, weapons, tricks, planes
@@ -18,7 +18,7 @@ Vložit do App Store Connect („Co je nového") a Play Console („Poznámky k 
 • Better feeling of speed and new bullets
 • Smarter autopilot, rivals in proper cars
 • Pick your view: behind, from above or in the car
-• New icon and smoother gameplay
+• More stable and smoother on phones
 
 ## Русский (ru)
 • Дерево улучшений: уровень игрока и 10 веток – двигатель, оружие, трюки, самолёты
@@ -27,7 +27,7 @@ Vložit do App Store Connect („Co je nového") a Play Console („Poznámky k 
 • Лучше чувство скорости и новые пули
 • Автопилот умнее, у соперников настоящие модели машин
 • Вид на выбор: сзади, сверху или из машины
-• Новая иконка, игра идёт плавнее
+• Игра на телефоне стабильнее и плавнее
 
 ## Українська (uk)
 • Дерево покращень: рівень гравця і 10 гілок – двигун, зброя, трюки, літаки
@@ -36,4 +36,4 @@ Vložit do App Store Connect („Co je nového") a Play Console („Poznámky k 
 • Краще відчуття швидкості та нові кулі
 • Розумніший автопілот, у суперників справжні моделі машин
 • Вигляд на вибір: ззаду, згори або з машини
-• Нова іконка, гра працює плавніше
+• Гра на телефоні стабільніша і плавніша
