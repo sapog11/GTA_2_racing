@@ -105,7 +105,7 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 15
     integrations:
-      app_store_connect: ZORYX team
+      app_store_connect: ZORYX submit
     environment:
       vars:
         APP_ID: 6846228543
